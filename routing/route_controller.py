@@ -101,6 +101,12 @@ def main():
         if ext != ".kicad_pcb":
             shutil.copy2(a.board.with_suffix(ext), prepared / (stem + ext))
             shutil.copy2(a.board.with_suffix(ext), output / (stem + ext))
+    # Preserve project-local symbol/footprint library tables for schematic-parity DRC.
+    for name in ("sym-lib-table", "fp-lib-table", "stm8_local.kicad_sym"):
+        local_file = a.board.parent / name
+        if local_file.is_file():
+            for folder in (input_dir, prepared, output):
+                shutil.copy2(local_file, folder / local_file.name)
     dru = a.board.with_suffix(".kicad_dru")
     if dru.exists():
         for folder in (input_dir, prepared, output):
