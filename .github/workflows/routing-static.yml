@@ -1,0 +1,26 @@
+name: KiCad router static checks
+on:
+  push:
+    paths:
+      - "stm8_rgb_usb_c_v2/**"
+      - "routing/**"
+      - ".github/workflows/routing-static.yml"
+  pull_request:
+    paths:
+      - "stm8_rgb_usb_c_v2/**"
+      - "routing/**"
+      - ".github/workflows/routing-static.yml"
+jobs:
+  source-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Syntax validation
+        run: python -m compileall -q routing
+      - name: Export per-net metrics
+        run: python routing/audit_pcb.py stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb --json-out /tmp/audit.json
+      - name: KiCad source static gate (NOT native DRC)
+        run: python routing/static_gate.py stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb --json-out /tmp/static_gate.json
