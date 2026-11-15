@@ -49,6 +49,9 @@ For USB trial, separate run `--net /USB_DP --net /USB_DM`, and compare GND refer
 - Files `routing_runs/` must be ignored by git. Never produce Gerbers as PASS based on a FreeRouting clean session alone.
 - If native DRC command or JSON format differs by version, stop/adjust adapter; do not silently skip validation. Passing DRC is necessary, not sufficient for SI, EMI or power.
 
+## Automatic static validation on push
+The [routing-static workflow](../.github/workflows/routing-static.yml) runs Python syntax, per-net audit and `routing/static_gate.py` against the committed board. The current board on GitHub has 32 segments narrower than its 0.2mm project minimum, so its initial static-gate outcome is **expected to fail until the corrected PCB is actually pushed**. This is intentional visibility, not a false native DRC claim. Local owner upload already has all 237 tracks at 0.2mm, but is not yet the repo PCB.
+
 ## Known limitations
 - Full DSN/SES import backend untested here; functions available in official KiCad10 API but exact environment/interpreter, Java and plugins must be smoke-tested.
 - Source has no verified maximum RGB LED current. 0.2mm is a **minimum rule**, not proof +5V or LED traces can carry requested current.
