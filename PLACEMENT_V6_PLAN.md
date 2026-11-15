@@ -26,6 +26,9 @@ V5 is not merely a collection of fixed footprints: the actual V2 board already c
 - Maintain J1 shell insertion space and edge contacts.
 - Schematic-to-board parity, component mapping, net names, footprints, pin mappings (including U1 PA3 PWM_R) are invariant.
 
+## New route experiment backend
+Use [routing/README.md](routing/README.md) for selected-net ripup, KiCad10 DSN/SES Freerouting, protected-track diff and post-import native DRC. It does not replace this placement plan: if R5→Q2 remains >20mm with old coordinates, revise placement first. Check uploaded-vs-GitHub SHA before choosing baseline.
+
 ## V6 phases / agent work orders
 
 ### Phase 0: freeze and independently validate baseline
