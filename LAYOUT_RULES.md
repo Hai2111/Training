@@ -1,4 +1,4 @@
-# Quy tắc sắp xếp linh kiện (placement): chuẩn dùng cho placer phân bậc
+# Quy tắc placement — Training STM8 RGB USB-C V2 (hiệu chỉnh sau trial routing)
 
 Nguồn: quy chuẩn trong `D:\ota`:
 - `HoofVision_layout_techniques.md` (§1–§3, §9, §10)
@@ -52,8 +52,8 @@ Mỗi quy tắc có mã để script và báo cáo tham chiếu.
 
 | Mã | Quy tắc | Loại | Code |
 |---|---|---|---|
-| E1 | Đường nguồn đi theo **một chiều**: nguồn vào → fuse/ESD → tụ bulk → trục nguồn → decoupling → bypass → chân tải. Không vòng ngược. | H | ✔ (F1 sát VBUS, C5 sát F1, tải xa J1 hơn C5) |
-| E2 | Fuse/ESD đặt **ngay sau** chân nguồn của connector (pad VBUS cách pad fuse ≤ 4 mm). | H | ✔ |
+| E1 | **Theo topology nguồn thực:** V2 KHÔNG có fuse F1; D1 TVS là nhánh **song song** từ `+5V` xuống GND, không phải linh kiện nối tiếp trước C5. Đặt TVS/đường dòng xung và C5 gần cổng, kiểm tra mạch nguồn VBUS→MCU/CH340/RGB theo dòng và return; không có luật dây nguồn một chiều hình học. | H (topology), S (thứ tự hình học) | Chưa xác minh code; audit TR03/TR04 |
+| E2 | TVS sát vùng VBUS cổng và đường dòng xung GND ngắn; **4 mm không phải quy định phổ quát**. Nếu mạch có fuse, fuse phải đặt *nối tiếp* đường nguồn đúng chức năng; nếu không có, cảnh báo bảo vệ quá dòng để owner duyệt. | CONDITIONAL | Chưa xác minh code / D1 MPN TBD |
 | E3 | Mỗi bộ ổn áp (LDO, hoặc ổn áp nội như V3/VCAP) có tụ vào/ra sát chân. Tụ của ổn áp nội ưu tiên sát chân hơn tụ VDD. | H | ✔ (thứ tự đặt C4, C2 trước) |
 | E4 | Hướng tụ bypass: chân nguồn IC → pad tải của tụ → thân tụ → pad GND quay về phía via GND. Cài bằng: \|góc(tâm→pad nối, tâm→pad đích)\| < 90° và pad GND xa IC hơn pad nối. | H | ✔ |
 | E5 | Dây nguồn không chui dưới IC. Trục nguồn đi vòng theo chu vi khi có thể. | S | ✗ (giai đoạn route) |
@@ -64,9 +64,9 @@ Mỗi quy tắc có mã để script và báo cáo tham chiếu.
 |---|---|---|---|
 | S1 | Đảo chức năng gom quanh IC tiêu thụ tín hiệu. Không xếp linh kiện thụ động thành hàng chung chung. Không lấp hành lang trung tâm chỉ để board trông đầy. | S | ✔ (thông qua vệ tinh) |
 | S2 | Giữ trước **hành lang route** (corridor) cho các bus quan trọng (USB, SDIO, MDI): không có linh kiện lạ nằm trong hành lang. | H | ◐ (USB: trọng số ×3) |
-| S3 | USB: cặp D± ngắn, song song, đi thẳng tới chân PHY. Chỗ chéo bắt buộc A6/B6–A7/B7 của USB-C nối bằng một via sát connector, không tính vào điểm bắt chéo. | H | ✔ |
+| S3 | USB-C A6/B6 D+ và A7/B7 D− phải nối đúng polarity theo footprint; **không bắt buộc đúng 1 via để crossover**. Ưu tiên routing USB D± gọn, ít layer changes, GND reference liên tục, và ràng buộc theo PHY CH340C Full Speed. | H (net mapping), CONDITIONAL (geometry) | Chưa xác minh code; USB DP/DM mỗi net 2 via ở baseline |
 | S4 | Thạch anh và tụ tải là một cụm, sát chân IC, không via, không dây khác chạy qua. | H | n/a (STM8 dùng HSI) |
-| S5 | Điện trở nối tiếp đặt **ở phía nguồn tín hiệu**, trục lệch dưới 45° so với đường nối hai pad đích. | S | ✔ |
+| S5 | **Phân loại điện trở theo mục đích:** source-termination trên đường số dài thường đặt gần driver; **MOSFET gate resistor R4/R5/R6 nên bố trí gần gate Q1/Q2/Q3** để giảm đoạn đường gate chưa giảm chấn và hạn chế nhiễu/rung. Không ép mọi series-R gần MCU hoặc khóa góc 45° nếu làm route tệ hơn. | CONDITIONAL | Cần sửa thuật toán: hiện R5→Q2 21.92 mm, R6→Q3 14.59 mm |
 | S6 | Ít bắt chéo ratsnest. Không có ratsnest đi xuyên thân IC. Không trace luồn giữa hai pad của 0603/0402. | S | ✔ (C, H) / ✗ (khe 0603: lúc route) |
 | S7 | Linh kiện cùng loại cùng hướng, cực tính dễ đọc, chừa chỗ cho silkscreen (cỡ chữ ≥ 0,8 mm). | S | ✗ |
 
@@ -77,3 +77,14 @@ Mỗi quy tắc có mã để script và báo cáo tham chiếu.
 3. Danh sách quy tắc **O** cần owner xác nhận.
 4. DRC native kèm parity do owner chạy, hoặc ghi **DRC NOT RUN**.
 5. Định dạng file KiCad 10: giữ CRLF, net theo tên. Góc pad và text là góc tuyệt đối nên cập nhật theo góc xoay mới. Số đúng 4 chữ số thập phân. Đếm ngoặc `(` = `)` và số footprint trước/sau.
+
+
+## Đối chiếu trạng thái sau khi thử routing (2026-11-15)
+
+- PCB hiện tại đã route: **24 footprints, 237 segments, 18 vias**, B.Cu zone net `/GND` (chưa có polygon fill lưu). Không phải placement-only.
+- `/GATE_G` 21.92mm / 2 vias và `/GATE_B` 14.59mm chứng minh policy đặt series-R gần nguồn tín hiệu cho **mọi loại điện trở** là chưa hợp lý. Cần thay bằng rule nhận biết gate-R và ghép vệ tinh theo đúng pad MOSFET.
+- `/LED_B` 16.63mm do Q3 ở phía phải trong khi pin B J2 nằm bên trái. Sửa placement theo **drain output-to-J2 actual pin mapping**, không chỉ làm ngắn ratsnest signal đầu vào.
+- CH340C U2 (10,15) → USB/STM8: đánh giá lại floorplan/rotation để giảm các via/trace khi giữ J1,J3,J4 anchored. C1/C2 của CH340C và C3/C4 của STM8 không cần dời nếu không cải thiện đường return.
+- **32 segments <0.2mm**, source có cấu hình global minimum 0.2mm. Netclass Power 0.4mm là bề rộng routing mặc định, **không tự động là hard min**. Xem KiCad 10 PCB docs.
+- **Mọi dấu “Code ✔” ở trên là trạng thái cũ chưa được chứng thực** vì không có source placer/CI ở repo này. Không dùng chúng để công bố placement engine đã PASS.
+- Validation: `kicad-cli pcb drc ... --refill-zones --schematic-parity --severity-all --all-track-errors`; nếu chưa chạy ghi `DRC NOT RUN`.
