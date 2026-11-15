@@ -1,30 +1,58 @@
-# stm8_rgb_usb_c_v2: KiCad project (WIP, not released)
+# STM8 RGB USB-C V2 — KiCad 10 (WIP, routed candidate, NOT released)
 
-Created 2026-11-15 by Claude with owner approval. Starts from `../stm8_rgb_usb_c` plus the owner-approved changes below.
+**Current reviewed GitHub commit**: [e1c321f](https://github.com/Hai2111/Training/commit/e1c321fab9bf25cfa498075acc193df8af46c099) (2026-11-15). Board blob SHA `9872eabddd9b3852fbf3be43290a31557d9d7bbd`. Re-check this README if the KiCad project files change.
 
-## Changes from v1
+## Design intent and V1 → V2 changes
+- USB-C receptacle J1, USB Full Speed through U2 CH340C, UART interface to U1 STM8S003F3P6.
+- RGB output driver: Q1–Q3 AO3400A, R4–R6 series gates, R7–R9 gate pulldowns; J2 JST 4-pin `+5V,R,G,B`.
+- J3 SWIM and J4 UART debug on edge; J3 pin order must match programming adapter.
+- V1 fuse F1 removed in V2; D1 unidirectional VBUS TVS, cathode = `/+5V`, anode = `/GND`; **D1 exact MPN TBD**. Not a substitute for system short-circuit/current protection.
+- `PWM_R` was moved from PD2/pin19 to PA3/pin10 (TIM2_CH3 default); **firmware mapping must be updated/confirmed**. PD2 has NC.
+- Custom TVS symbol: `stm8_local.kicad_sym` loaded by `sym-lib-table`; update and verify D1 footprint against actual part datasheet/library.
 
-| Item | v1 | v2 |
-|---|---|---|
-| USB input protection | F1 500 mA fuse (VBUS → +5V) | **No fuse.** **D1** unidirectional TVS 0402, K = +5V, A = GND. Footprint `Diode_SMD:D_0402_1005Metric`, value `TVS_5V_0402`, **MPN TBD** (VRWM 5 V). |
-| J1 VBUS pads | net VBUS | net **+5V** |
-| PWM_R | PD2 / pin 19 (TIM2_CH3 only with option byte AFR1) | **PA3 / pin 10** (TIM2_CH3 default, DS7147). Pin 19 is no-connect. **Firmware: move PWM_R to PA3.** |
-| Placement | auto-placement tests | **v5** = owner topology v4b: CH340C west at 180°, STM8 east at 0°, J1 on the top edge (mouth at the edge), J3 SWIM on the right edge, J4 UART on the left edge, D1 + C5 at the J1 VBUS pads. |
+## Current repository truth (checked by reading the board file)
 
-The TVS symbol is in the project-local library `stm8_local.kicad_sym` (`sym-lib-table`, nickname `STM8_Local`).
+| Item | Current value |
+|---|---|
+| Board | 30×30 mm, 2-layer F.Cu/B.Cu |
+| 24 footprint placements | Placed |
+| Track segments | **237** — board **has been routed** |
+| Vias | **18** |
+| Zone | **1**, B.Cu `/GND` (net name corrected); no saved filled-polygon cache |
+| `.kicad_pro` Power pattern | `/+5V` (name corrected) |
+| KiCad global minimum track width | **0.2 mm**, but **30 segments 0.15mm and 2 segments 0.10mm** remain |
+| Power netclass width | **0.4 mm routing default**, not a hard DRC minimum unless custom rule exists |
+| Native KiCad 10 DRC/ERC/parity | **NOT RUN in this GitHub review; no current logs in repo** |
+| Approval | **NOT RELEASED** |
 
-## Verification status
+**Warning about prior documents:** the first V2 draft README described the placement state as `no routing/no zones`, which is **false for the current pushed board**. Root `REVIEW.md` is now based on the actual routed board and the older findings are archived separately.
 
-- Schematic ↔ PCB netlist: checked by script from schematic labels against PCB pads. All pins match. **ERC / DRC NOT RUN** (kicad-cli not available in this session).
-- D1 footprint was transcribed by hand from the KiCad `D_0402_1005Metric` pattern. **Run `Tools → Update Footprints from Library` for D1** so it matches the real library.
-- Placement metrics (script): signal ratsnest 154 mm, 2 crossings, 13 body crossings, 0 courtyard overlaps, 0 power-order (E1) violations. Satellites are within 3.5 mm of their target pad, except the series gate resistors R4 (4.7 mm) and R6 (7.9 mm).
-- No routing. No board-level zones.
+## Placement feedback after routing
 
-## Owner TODO in KiCad
+**Keep initial orientation:** J1 USB-C, J2 RGB, J3 SWIM, J4 UART and the MCU/USB-UART local decoupling groups. C4 VCAP, C2 V3, C1/C3 100n are relatively reasonable by actual pad-to-pad proximity; they are **not** the main reason for long routes.
 
-1. Open `stm8_rgb_usb_c_v2.kicad_pro` → Schematic → **ERC**.
-2. PCB → **Update Footprints from Library** (D1) → **DRC with schematic parity**.
-3. Pick the D1 MPN.
-4. Open review items (not changed): UART contention between J4 and CH340C, J3 pin order vs ST-LINK, V3 capacitor value, LED current limiting at J2.
+**Reconsider:** Q1/Q2/Q3 and gate resistor groups near J2: `/GATE_G` has 21.92 mm/2 vias; `/GATE_B` 14.59 mm; `/LED_B` 16.63 mm. Consider U2+local bypass repositioning to reduce USB and UART congestion, then route with a continuous return-reference strategy. Measured details: [../REVIEW.md](../REVIEW.md).
 
-Placement scripts: `../experiments/v5/` (`run_v5.py`, rule set `../experiments/tier/LAYOUT_RULES.md`).
+**Next placement candidate**: [../PLACEMENT_V6_PLAN.md](../PLACEMENT_V6_PLAN.md), with alternative candidate A/B/C, review gates and required evidence. The current PCB on `main` remains an untouched baseline.
+
+## Outstanding decisions before manufacture
+1. Select D1 exact MPN and confirm footprint pin1/pin2 polarity, reverse-standoff/ESD and clamping suitability.
+2. Define LED strip/load type, maximum RGB current, external current limiting and USB source capability/short protection; then size `/+5V`/GND and driver copper.
+3. Confirm UART contention scenario: whether CH340C and external UART debug J4 are simultaneously driven; confirm J3 programmer pin order and voltage.
+4. Confirm firmware `PWM_R` pin PA3, VCAP/V3 capacitor value against STM8/CH340C datasheets, and correct any actual errors in schematic.
+5. Run ERC/DRC/parity with **KiCad 10** against a saved candidate copy after zone refill; record actual results before claiming completion.
+
+## Verify on a computer with KiCad 10
+
+From this directory, with the `reports` folder created at repo root:
+```powershell
+New-Item -ItemType Directory -Force ..\reports | Out-Null
+kicad-cli sch erc stm8_rgb_usb_c_v2.kicad_sch -o ..\reports\erc_v2.rpt
+kicad-cli pcb drc stm8_rgb_usb_c_v2.kicad_pcb --refill-zones --schematic-parity --severity-all --all-track-errors -o ..\reports\drc_v2.rpt
+```
+Verify command flags with your installed KiCad version: https://docs.kicad.org/10.0/en/cli/cli.html.
+
+## Training provenance / reproducibility
+This repository includes `LAYOUT_RULES.md` as **design intent**, not a proven executable placer. Previous experiments noted `../experiments/v5/` and `D:\ota`, which are **not included** in the current Training repository. Therefore placement automation claims/code-state checkmarks have **not** been independently verified here. No code or absent placement scripts should be assumed runnable simply because mentioned.
+
+**Do not overwrite** the current KiCad PCB or silently change schematic/pin/connector constraints while executing V6 experiments.
