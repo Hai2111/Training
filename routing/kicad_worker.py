@@ -24,9 +24,10 @@ def tracks(board, pcbnew):
         net = str(item.GetNetname())
         start, end = item.GetStart(), item.GetEnd()
         layer = int(item.GetLayer())
-        is_via = isinstance(item, pcbnew.PCB_VIA)
+        is_via = item.GetClass() == "PCB_VIA"  # KiCad 10: GetTracks() items are not downcast, isinstance fails
         token = ["V" if is_via else "S", layer, int(start.x), int(start.y),
-                 int(end.x), int(end.y), int(item.GetWidth())]
+                 int(end.x), int(end.y),
+                 int(item.GetWidth(pcbnew.F_Cu)) if is_via else int(item.GetWidth())]  # KiCad 10 asserts if via width has no layer
         if is_via:
             token.append(int(item.GetDrillValue()))
         result.setdefault(net, []).append(token)
@@ -85,7 +86,7 @@ def main():
         if not pcbnew.ExportSpecctraDSN(board, str(a.dsn.resolve())):
             raise SystemExit("ExportSpecctraDSN returned false")
         report = {"command": "prepare", "removed_nets": a.nets,
-                  "before": before, "after": manifest(board, pcbnew)}
+                  "before": before}  # no "after": SWIG wrappers are stale after board.Remove(); controller snapshots separately
     elif a.command == "import":
         if not a.out or not a.ses or not a.ses.is_file():
             p.error("import requires --out and existing --ses")
