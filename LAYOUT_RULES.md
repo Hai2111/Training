@@ -55,7 +55,7 @@ Mỗi quy tắc có mã để script và báo cáo tham chiếu.
 | E1 | **Theo topology nguồn thực:** V2 KHÔNG có fuse F1; D1 TVS là nhánh **song song** từ `+5V` xuống GND, không phải linh kiện nối tiếp trước C5. Đặt TVS/đường dòng xung và C5 gần cổng, kiểm tra mạch nguồn VBUS→MCU/CH340/RGB theo dòng và return; không có luật dây nguồn một chiều hình học. | H (topology), S (thứ tự hình học) | Chưa xác minh code; audit TR03/TR04 |
 | E2 | TVS sát vùng VBUS cổng và đường dòng xung GND ngắn; **4 mm không phải quy định phổ quát**. Nếu mạch có fuse, fuse phải đặt *nối tiếp* đường nguồn đúng chức năng; nếu không có, cảnh báo bảo vệ quá dòng để owner duyệt. | CONDITIONAL | Chưa xác minh code / D1 MPN TBD |
 | E3 | Mỗi bộ ổn áp (LDO, hoặc ổn áp nội như V3/VCAP) có tụ vào/ra sát chân. Tụ của ổn áp nội ưu tiên sát chân hơn tụ VDD. | H | ✔ (thứ tự đặt C4, C2 trước) |
-| E4 | Hướng tụ bypass: chân nguồn IC → pad tải của tụ → thân tụ → pad GND quay về phía via GND. Cài bằng: \|góc(tâm→pad nối, tâm→pad đích)\| < 90° và pad GND xa IC hơn pad nối. | H | ✔ |
+| E4 | **Tụ bypass phải có loop power-pin → cap power-pad → cap GND-pad → ground return ngắn/ít inductance.** Không ép pad GND ở xa IC hoặc dùng điều kiện góc từ tâm footprint để PASS/FAIL; kiểm tra theo pad và plane. | CONDITIONAL | Chưa xác minh code; cần bỏ constraint góc cứng |
 | E5 | Dây nguồn không chui dưới IC. Trục nguồn đi vòng theo chu vi khi có thể. | S | ✗ (giai đoạn route) |
 
 ## 5. Tín hiệu và vùng
