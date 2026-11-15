@@ -6,7 +6,8 @@
 - [CURRENT REVIEW](REVIEW.md) — latest static inspection of the **already routed** current board; source blob pinned and quantified.
 - [PLACEMENT V6 PLAN](PLACEMENT_V6_PLAN.md) — group/candidate placement changes with output metrics and acceptance conditions.
 - [ROUTING RULES](ROUTING_RULES.md), [router implementation](routing/README.md), [engine survey](ROUTER_REPO_EVALUATION.md) — scoped route experiments for Claude; needs KiCad10+Freerouting and native DRC.
-- [CLAUDE.md](CLAUDE.md) — project agent runbook for safe source-hash-aware routing.
+- [CLAUDE.md](CLAUDE.md) and [.claude/commands/route.md](.claude/commands/route.md) — project agent runbook and `/route` Claude command.
+- [routing/static_gate.py](routing/static_gate.py) and [GitHub Action](.github/workflows/routing-static.yml) — automatic **static** min-width/GND check on source commits; does **not** run native KiCad DRC. Existing GitHub PCB should fail this static gate until its 32 too-narrow segments are fixed and committed.
 - [LAYOUT RULES](LAYOUT_RULES.md) — updated design heuristics (especially correct MOSFET gate resistors, USB-C and shunt TVS); old implementation checkmarks remain **unverified** because experiment code is not committed.
 - [KiCad project](stm8_rgb_usb_c_v2/) — `stm8_rgb_usb_c_v2.kicad_pro/.kicad_sch/.kicad_pcb`.
 - [Legacy board A review](reviews/REVIEW_legacy_boardA_2026-11-15.md) — archive only; previous GND/Power naming issues are no longer true for the current file.
@@ -25,6 +26,9 @@ The latest owner-uploaded board file differs from the PCB in main: owner upload 
 | Power netclass | `/+5V` correctly assigned; 0.4mm is a routing default, not inherently a hard minimum |
 | Native KiCad ERC / DRC / schematic parity | **NOT VERIFIED for this revision** |
 | Placement V6 | **Proposed only, not applied to PCB** |
+
+## Routing status
+The routing adapter is code-complete enough for Python syntax and plan-only checks, **not yet KiCad10 + Freerouting end-to-end tested**. Only the user machine with KiCad/Java can prove the DSN→SES→DRC execution path. See `routing/README.md`.
 
 ## Main next engineering steps
 1. Confirm D1 TVS MPN, PCB footprint polarity, USB source and RGB current/short protection.
