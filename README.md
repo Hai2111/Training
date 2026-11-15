@@ -5,9 +5,14 @@
 ## Start here
 - [CURRENT REVIEW](REVIEW.md) — latest static inspection of the **already routed** current board; source blob pinned and quantified.
 - [PLACEMENT V6 PLAN](PLACEMENT_V6_PLAN.md) — group/candidate placement changes with output metrics and acceptance conditions.
+- [ROUTING RULES](ROUTING_RULES.md), [router implementation](routing/README.md), [engine survey](ROUTER_REPO_EVALUATION.md) — scoped route experiments for Claude; needs KiCad10+Freerouting and native DRC.
+- [CLAUDE.md](CLAUDE.md) — project agent runbook for safe source-hash-aware routing.
 - [LAYOUT RULES](LAYOUT_RULES.md) — updated design heuristics (especially correct MOSFET gate resistors, USB-C and shunt TVS); old implementation checkmarks remain **unverified** because experiment code is not committed.
 - [KiCad project](stm8_rgb_usb_c_v2/) — `stm8_rgb_usb_c_v2.kicad_pro/.kicad_sch/.kicad_pcb`.
 - [Legacy board A review](reviews/REVIEW_legacy_boardA_2026-11-15.md) — archive only; previous GND/Power naming issues are no longer true for the current file.
+
+## Source mismatch alert
+The latest owner-uploaded board file differs from the PCB in main: owner upload has **237×0.20mm track segments**, main has **32 narrow tracks below 0.20mm**. See [routing/baseline_upload_2026-11-15.json](routing/baseline_upload_2026-11-15.json). Do not overwrite either board; verify the actual file SHA before routing.
 
 ## Current board summary
 | Metric | Verified from current PCB source |
