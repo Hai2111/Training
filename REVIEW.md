@@ -6,6 +6,11 @@
 >
 > **PCB blob SHA** `9872eabddd9b3852fbf3be43290a31557d9d7bbd`; **schematic blob SHA** `812ebaf5f426decc14d9dc9429f74160d4869078`; **project blob SHA** `9d56b7ff57d8ad42bcbc18a923545761d8082931`. Revalidate if any of these files change.
 
+## Alert: newer uncommitted owner-uploaded PCB
+A file uploaded later on 2026-11-15 is **NOT byte-identical nor LF-normalized-identical** to the PCB in the listed commit. Its 237 track segments are all 0.2mm (correcting the 32 narrow tracks on GitHub), but GATE_G remains 21.922mm, GATE_B 14.586mm, LED_B 16.663mm, USB_DP 12.907mm/2 vias, USB_DM 14.681mm/2 vias. Details: [routing/baseline_upload_2026-11-15.json](routing/baseline_upload_2026-11-15.json). The table below describes the older **GitHub board blob**, not the upload. No current native DRC has been run on either in this review.
+
+The scoped Claude/Freerouting integration and route rules are at [routing/README.md](routing/README.md) and [ROUTING_RULES.md](ROUTING_RULES.md).
+
 ## Current truth — board, not stale README
 
 - 30×30 mm, 2 copper layers, **24 footprints**, **237 routed segments**, **18 vias**, **1 GND zone definition** on B.Cu.
