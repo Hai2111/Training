@@ -1,0 +1,54 @@
+{
+  "status": "HISTORICAL_OBSERVATION_NOT_TEST_EXPECTATION",
+  "date": "2026-11-16",
+  "training_github_pcb_blob": "9872eabddd9b3852fbf3be43290a31557d9d7bbd",
+  "owner_newer_local_sha256": "d6a43a2db978c0d4dca811e8ab9663bd8f70fb64bc210fa27f11c7e132039b31",
+  "baseline_git": {
+    "footprints": 24,
+    "segments": 237,
+    "vias": 18,
+    "route_nets": 21,
+    "width_lt_0_2_count": 32,
+    "ninety_degree_elbows": 10
+  },
+  "rgb_pad_distances_mm": {
+    "R": {
+      "mcu_to_series_r": 4.6598,
+      "series_r_to_gate": 2.3427,
+      "pulldown_to_gate": 1.8035,
+      "mosfet_to_connector": 6.5673
+    },
+    "G": {
+      "mcu_to_series_r": 1.5754,
+      "series_r_to_gate": 19.9672,
+      "pulldown_to_gate": 1.7261,
+      "mosfet_to_connector": 6.2453
+    },
+    "B": {
+      "mcu_to_series_r": 7.9097,
+      "series_r_to_gate": 10.9839,
+      "pulldown_to_gate": 1.7261,
+      "mosfet_to_connector": 13.6612
+    }
+  },
+  "passive_corridor": [
+    [
+      "R1",
+      "/+5V"
+    ],
+    [
+      "R3",
+      "/UART_TX"
+    ],
+    [
+      "R4",
+      "/LED_B"
+    ],
+    [
+      "C5",
+      "/CC2"
+    ]
+  ],
+  "evidence": "GitHub Actions run 43884769898, 7/7 Python tests; no native KiCad DRC; no filled zone analysis.",
+  "policy": "Use only as dated comparison reference; a better new PCB must not fail tests simply because these counts changed."
+}
