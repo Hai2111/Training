@@ -135,6 +135,24 @@ jobs:
           tail -60 reports/placement_A_route.log
           exit "$rc"
 
+      - name: New placement trials B and C — preserve USB pair, optimize UART+RESET+5V
+        if: steps.kicad.outcome == 'success' && steps.freerouting.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set +e
+          /usr/bin/python3 routing/multi_candidate_trials.py \
+            --jar tools_download/freerouting.jar \
+            --python /usr/bin/python3 \
+            --cli kicad-cli \
+            --source stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb \
+            --baseline-drc reports/original_drc.json \
+            --outdir routing_runs/round_B \
+            > reports/multi_candidate.log 2>&1
+          rc=$?
+          cat reports/multi_candidate.log
+          echo "multi_candidate_runner_exit_code=$rc"
+          exit "$rc"
+
       - name: Native KiCad DRC of every emitted routing candidate, including rejected candidates
         if: always() && steps.kicad.outcome == 'success'
         continue-on-error: true
