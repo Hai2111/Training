@@ -39,7 +39,6 @@ jobs:
         run: python3 routing/candidates/prepare_project.py
       - name: Route both trials, export copper images and run KiCad native DRC
         id: route
-        continue-on-error: true
         env:
           FREEROUTING_JAR: /tmp/freerouting-2.5.0.jar
         run: /usr/bin/python3 routing/real_kicad_trials.py
@@ -76,7 +75,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f review/real_trials_2026-11-17
+          git add -A -f review/real_trials_2026-11-17
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Record actual KiCad/Freerouting placement trials with DRC and PCB SVG evidence"
           git push origin HEAD:experiments/routed-visual-score-2026-11-17
