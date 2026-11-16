@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0-experimental",
+  "project": "STM8 RGB USB-C v2",
+  "status": "TRIAL_ACCEPTANCE_POLICY_NOT_PRODUCT_CERTIFICATION",
+  "updated": "2026-11-16",
+  "priority_semantics": "P0 applies to ALL nets and is never a tradeable score. P1/P2/P3 are simultaneous candidate-ranking groups; no one-net wins over higher-priority regressions. Route order may vary based on congestion and return paths.",
+  "global_hard_checks": {
+    "source_schematic_parity": "required",
+    "native_erc_drc": "required_for_acceptance",
+    "zero_new_hard_drc_types": [
+      "track_width",
+      "clearance",
+      "shorting_items",
+      "unconnected_items",
+      "starved_thermal",
+      "hole_clearance",
+      "copper_edge_clearance"
+    ],
+    "pad_net_identity": "preserve",
+    "manual_locks": "preserve",
+    "source_immutability": "preserve",
+    "project_min_track_width_mm": 0.2,
+    "power_current_rating": "NEEDS_MEASURED_LOAD_SPEC",
+    "ground_return": "NEEDS_GEOMETRY_INSPECTION"
+  },
+  "groups": [
+    {
+      "id": "USB_FS_PAIR",
+      "priority": "P1",
+      "nets": [
+        "/USB_DP",
+        "/USB_DM"
+      ],
+      "route_together": true,
+      "role": "CH340C USB Full-Speed differential data",
+      "constraints": {
+        "max_per_net_length_increase_fraction": 0.2,
+        "max_pair_imbalance_increase_mm": 1,
+        "max_parallel_fraction_drop": 0.1,
+        "proximity_mm_for_geometry_probe": 1.5,
+        "minimum_orientation_cosine": 0.9
+      },
+      "conditions": "These values are board-specific regression thresholds for experiments, NOT USB-IF impedance/skew standards. Pin escape exceptions possible; prefer adjacent same-layer routes over detours."
+    },
+    {
+      "id": "SUPPLY_AND_RETURNS",
+      "priority": "P1",
+      "nets": [
+        "/+5V",
+        "/GND"
+      ],
+      "route_together": false,
+      "role": "USB VBUS and common return, LED supply current",
+      "constraints": {
+        "max_per_net_length_increase_fraction": 0.3,
+        "max_new_width_reduction_mm": 0
+      },
+      "conditions": "Must assess copper polygons, actual current and return. Global 0.2-mm track DRC minimum does NOT certify current rating."
+    },
+    {
+      "id": "LOCAL_IC_CAPS",
+      "priority": "P1",
+      "nets": [
+        "/V3",
+        "/VCAP"
+      ],
+      "route_together": false,
+      "role": "CH340C V3 and STM8 VCAP local capacitor loops",
+      "constraints": {
+        "max_per_net_length_increase_fraction": 0.15
+      },
+      "conditions": "Vendor-defined local decoupling loops and GND. Moving C2/C4 requires pad/return geometry check; static segment length insufficient."
+    },
+    {
+      "id": "LED_OUTPUT_CURRENT",
+      "priority": "P1",
+      "nets": [
+        "/LED_R",
+        "/LED_G",
+        "/LED_B"
+      ],
+      "route_together": false,
+      "role": "MOSFET-switched LED output load traces",
+      "constraints": {
+        "max_per_net_length_increase_fraction": 0.3
+      },
+      "conditions": "Actual max LED load current unspecified; keep NEEDS_EVIDENCE for current carrying rating."
+    },
+    {
+      "id": "RESET_AND_DEBUG",
+      "priority": "P2",
+      "nets": [
+        "/NRST",
+        "/SWIM"
+      ],
+      "route_together": false,
+      "role": "STM8 reset, SWIM debug",
+      "constraints": {
+        "max_per_net_length_increase_fraction": 0.35,
+        "max_per_net_length_increase_absolute_mm": 4
+      },
+      "conditions": "R3 changes require rerouting reset and power. Apply whichever growth limit is tighter."
+    },
+    {
+      "id": "USB_CC",
+      "priority": "P2",
+      "nets": [
+        "/CC1",
+        "/CC2"
+      ],
+      "route_together": false,
+      "role": "USB-C attach detection via separate CC resistors",
+      "constraints": {
+        "max_per_net_length_increase_fraction": 0.3
+      },
+      "conditions": "Independent CC nets, NOT a differential pair; verify Rd topology, 5.1k when applicable and port current budget."
+    },
+    {
+      "id": "MOSFET_GATES_AND_PWM",
+      "priority": "P2",
+      "nets": [
+        "/PWM_R",
+        "/PWM_G",
+        "/PWM_B",
+        "/GATE_R",
+        "/GATE_G",
+        "/GATE_B"
+      ],
+      "route_together": false,
+      "role": "STM8 PWM control and gate resistor path",
+      "constraints": {
+        "max_per_net_length_increase_fraction": 0.35
+      },
+      "conditions": "Place gate series resistors near MOSFET gates; return-path and output-current consequences matter more than generic no-via score."
+    },
+    {
+      "id": "UART_DEBUG",
+      "priority": "P3",
+      "nets": [
+        "/UART_RX",
+        "/UART_TX"
+      ],
+      "route_together": true,
+      "role": "CH340C-to-STM8 and debug header UART",
+      "constraints": {
+        "max_per_net_length_increase_fraction": 0.35
+      },
+      "conditions": "Ordinary UART may tolerate more placement/routing freedom than USB and power. Routed net total includes branches, not exact CH340C-to-STM8 delay."
+    }
+  ],
+  "unclassified_net_policy": "NEEDS_EVIDENCE; cannot silently skip or auto-accept unknown nets",
+  "selection_rule": "Evaluate all groups simultaneously. Candidate may reduce errors but is rejected as an optimization if ANY P1 protected group materially regresses; never trade hard DRC for path length. Then optimize P2, P3 with explicit Pareto and rollback; never claim global optimum.",
+  "version_scope": "Experimental Training evaluation only. Canonical LayoutRule governed by owner approval."
+}
