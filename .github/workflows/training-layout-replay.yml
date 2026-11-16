@@ -155,6 +155,34 @@ jobs:
               print('CANDIDATE_DRC',p,len(errors),'errors',len(d.get('violations',[])),'total findings')
           PY
 
+      - name: Run whole-board priority and coupled USB pair scoring for every trial
+        if: always() && steps.kicad.outcome == 'success'
+        continue-on-error: true
+        run: |
+          mkdir -p reports/priority_evaluation
+          set +e
+          board=stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb
+          while IFS= read -r -d '' candidate; do
+            digest="$(echo "$candidate" | sha256sum | cut -c1-12)"
+            cand_drc="reports/candidate_DRC/$digest.json"
+            if [ ! -s "$cand_drc" ]; then
+              echo "MISSING_DRC $candidate" | tee -a reports/priority_evaluation/status.txt
+              continue
+            fi
+            /usr/bin/python3 routing/evaluate_candidate.py \
+              --baseline "$board" --candidate "$candidate" \
+              --policy routing/net_priority_policy.json \
+              --baseline-drc reports/original_drc.json --candidate-drc "$cand_drc" \
+              --out "reports/priority_evaluation/$digest.json" \
+              >> reports/priority_evaluation/status.txt 2>&1
+            echo "candidate=$candidate score_exit=$?" | tee -a reports/priority_evaluation/status.txt
+          done < <(find routing_runs -path '*/candidate/*.kicad_pcb' -type f -print0)
+          cat reports/priority_evaluation/status.txt || true
+
+      - name: Verify coupled-net scorer regression fixtures
+        if: always()
+        run: /usr/bin/python3 -m unittest discover -s routing -p 'test_evaluate_candidate.py' -v
+
       - name: Summarize evidence without claiming electrical PASS
         if: always()
         run: |
