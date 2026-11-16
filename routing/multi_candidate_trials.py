@@ -19,8 +19,9 @@ from evaluate_candidate import evaluate
 
 SOURCE = Path("stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb")
 TARGETS = (
-    ("B_near_mcu", 20.75, 21.25),
-    ("C_far_edge", 25.75, 10.50),
+    ("D_shift_down", 20.75, 22.10),
+    ("E_shift_right", 21.50, 22.10),
+    ("F_shift_left", 19.75, 22.10),
 )
 NETS = ("/UART_RX", "/NRST", "/+5V")
 PROTECTED_PAIR = ("/USB_DP", "/USB_DM")
