@@ -153,6 +153,24 @@ jobs:
           echo "multi_candidate_runner_exit_code=$rc"
           exit "$rc"
 
+      - name: Try correcting underwidth tracks on cloned D E F candidates
+        if: always() && steps.kicad.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set +e
+          while IFS= read -r -d '' candidate; do
+            dirname="$(dirname "$(dirname "$(dirname "$(dirname "$candidate")")")")"
+            study="$(echo "$candidate" | sed -n 's|.*round_B/\\([^/]*\\)/.*|\\1|p')"
+            [ -z "$study" ] && continue
+            out="routing_runs/round_B/$study/width_refined/candidate/stm8_rgb_usb_c_v2.kicad_pcb"
+            report="routing_runs/round_B/$study/width_refined/width_changes.json"
+            /usr/bin/python3 routing/repair_candidate_widths.py \
+              --input "$candidate" --output "$out" --min-mm 0.2 --report "$report" \
+              >> reports/width_refinement.log 2>&1
+            echo "refinement=$study rc=$? output=$out" | tee -a reports/width_refinement.log
+          done < <(find routing_runs/round_B -path '*/trials/*/candidate/*.kicad_pcb' -type f -print0)
+          cat reports/width_refinement.log 2>/dev/null || true
+
       - name: Native KiCad DRC of every emitted routing candidate, including rejected candidates
         if: always() && steps.kicad.outcome == 'success'
         continue-on-error: true
