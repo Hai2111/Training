@@ -50,7 +50,7 @@ def evaluate(pcb, dest, cli="kicad-cli"):
     import re
     violations = None
     if drc_path.exists():
-        m = re.search(r"Found\\s+(\\d+)\\s+DRC violations", drc_path.read_text(errors="replace"))
+        m = re.search(r"Found\s+(\d+)\s+DRC violations", drc_path.read_text(errors="replace"))
         if m:
             violations = int(m.group(1))
     status["drc"]={"command_exit":rc,"log_exists":drc_path.exists(),
