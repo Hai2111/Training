@@ -9,20 +9,54 @@
   "freerouting": "/tmp/freerouting-2.5.0.jar",
   "trials": {
     "T01_Q2_locked": {
-      "status": "FAILED_CANDIDATE",
+      "status": "ROUTED_NATIVE_DRC_UNVERIFIED",
       "input_sha256": "282f5bebec8f9e388ce984f552b1fcf53a6ec7f8d77b6115f6f90c38516a9c98",
       "export_dsn_bytes": 32016,
-      "router_exit": 1,
-      "ses_bytes": 0,
-      "error": "RuntimeError('Freerouting did not create usable SES, exit=1')"
+      "router_exit": 0,
+      "ses_bytes": 18875,
+      "output_sha256": "e31a637a652a07ac976315fb6ccb5e35d9895a2e86404d99e82d3000e265d18c",
+      "output_bytes": 155607,
+      "validation": {
+        "front": {
+          "command_exit": 0,
+          "exists": true
+        },
+        "back": {
+          "command_exit": 0,
+          "exists": true
+        },
+        "drc": {
+          "command_exit": 0,
+          "log_exists": true,
+          "reported_violations": 53,
+          "native_drc_pass": false
+        }
+      }
     },
     "T02_RGB_grouped": {
-      "status": "FAILED_CANDIDATE",
+      "status": "ROUTED_NATIVE_DRC_UNVERIFIED",
       "input_sha256": "10138bcf3249959ee09be3a36ea5f3a006be586eb9b2dfe60c0c9da4467d9678",
       "export_dsn_bytes": 32597,
-      "router_exit": 1,
-      "ses_bytes": 0,
-      "error": "RuntimeError('Freerouting did not create usable SES, exit=1')"
+      "router_exit": 0,
+      "ses_bytes": 19738,
+      "output_sha256": "4a7eeb6ac23b2206794e33aecadbe8381f9d9ab393a3fe203d097db1a3957c23",
+      "output_bytes": 156282,
+      "validation": {
+        "front": {
+          "command_exit": 0,
+          "exists": true
+        },
+        "back": {
+          "command_exit": 0,
+          "exists": true
+        },
+        "drc": {
+          "command_exit": 0,
+          "log_exists": true,
+          "reported_violations": 63,
+          "native_drc_pass": false
+        }
+      }
     }
   },
   "native_drc_pass": false,
@@ -39,7 +73,8 @@
     "drc": {
       "command_exit": 0,
       "log_exists": true,
-      "native_drc_pass": true
+      "reported_violations": 77,
+      "native_drc_pass": false
     }
   },
   "source_still_unchanged": true

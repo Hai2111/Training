@@ -1,10 +1,44 @@
-$ java -jar /tmp/freerouting-2.5.0.jar -de /home/runner/work/Training/Training/review/real_trials_2026-11-17/T02_RGB_grouped/board.dsn+/home/runner/work/Training/Training/routing/candidates/T02_RGB_grouped/stm8_rgb_usb_c_v2.kicad_pro -do /home/runner/work/Training/Training/review/real_trials_2026-11-17/T02_RGB_grouped/result.ses -mp 12 --gui.enabled=false
-2026-11-16 23:30:44.338 INFO   Freerouting v2.5.0 (build-date: 2026-10-05)
-2026-11-16 23:30:44.634 INFO   Hardware: 2 CPU cores, 452 CPU score, 1946 MB RAM
-2026-11-16 23:30:44.634 WARN   Unknown file type in -de argument: /home/runner/work/Training/Training/review/real_trials_2026-11-17/T02_RGB_grouped/board.dsn+/home/runner/work/Training/Training/routing/candidates/T02_RGB_grouped/stm8_rgb_usb_c_v2.kicad_pro. Expected .dsn, .json, .ses, or .rules
-2026-11-16 23:30:44.635 WARN   Deprecated settings path '-mp / --router.max_passes'; use '--router.autorouter.max_passes' instead. The old path will be removed in a future release.
-2026-11-16 23:30:44.636 WARN   GUI is disabled and you don't have a console available, so the only feedback from Freerouting is in the log.
-2026-11-16 23:30:44.966 WARN   Analytics tracking: first delivery failure in this window - /v1/analytics/identify - IOException: Server returned HTTP response code: 403 for URL: https://api.freerouting.app/v1/analytics/identify | Server response: <!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=Edge"><meta name="robots" content="noindex,nofollow"><meta name="…. Further failures will be aggregated and reported every 60 minutes.
-2026-11-16 23:30:45.682 WARN   Deprecated settings path 'router.max_passes'; use 'router.autorouter.max_passes' instead. The old path will be removed in a future release.
-2026-11-16 23:30:45.693 ERROR  Both an input file and an output file must be specified with command line arguments if you are running in CLI mode.
-2026-11-16 23:30:45.693 ERROR  Both an input file and an output file must be specified with command line arguments if you are running in CLI mode.
+$ java -jar /tmp/freerouting-2.5.0.jar -de /home/runner/work/Training/Training/review/real_trials_2026-11-17/T02_RGB_grouped/board.dsn -do /home/runner/work/Training/Training/review/real_trials_2026-11-17/T02_RGB_grouped/result.ses --router.autorouter.max_passes=12 --router.neck_width_um=200 --gui.enabled=false
+2026-11-16 23:34:07.468 INFO   Freerouting v2.5.0 (build-date: 2026-10-05)
+2026-11-16 23:34:07.806 INFO   Hardware: 2 CPU cores, 394 CPU score, 1984 MB RAM
+2026-11-16 23:34:07.808 WARN   GUI is disabled and you don't have a console available, so the only feedback from Freerouting is in the log.
+2026-11-16 23:34:08.345 WARN   Analytics tracking: first delivery failure in this window - /v1/analytics/identify - IOException: Server returned HTTP response code: 403 for URL: https://api.freerouting.app/v1/analytics/identify | Server response: <!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=Edge"><meta name="robots" content="noindex,nofollow"><meta name="…. Further failures will be aggregated and reported every 60 minutes.
+2026-11-16 23:34:09.172 INFO   [A7BB89\DDC648] Loading board file 'board.dsn'...
+2026-11-16 23:34:09.340 INFO   Layer 'B.Cu' contains a power plane / large copper pour covering >=30% of the board; associated net(s) configured for plane routing.
+2026-11-16 23:34:09.389 INFO   [A7BB89\DDC648] Job 'A7BB89\DDC648' started at 2026-11-16T23:34:09.389280304Z.
+2026-11-16 23:34:09.525 WARN   Design Warning: Board has 8 pre-existing clearance violation(s) in the loaded design (before routing):
+  - 8 unfixable violation(s) (cannot be resolved by Freerouting):
+      * 8 pin-to-pin clearance violations (first 5 shown):
+          - J1.B12 [net /GND] <-> J1.B9 [net /+5V]
+          - J1.B12 [net /GND] <-> J1.A4 [net /+5V]
+          - J1.B9 [net /+5V] <-> J1.A1 [net /GND]
+          - J1.B4 [net /+5V] <-> J1.B1 [net /GND]
+          - J1.B4 [net /+5V] <-> J1.A12 [net /GND]
+          ... and 3 more
+  - 0 potentially fixable violations
+Notice: Freerouting does not modify component placement, board outlines, or fixed items.
+Resolving these 8 unfixable violation(s) is the responsibility of the board author in their EDA tool (e.g. KiCad).
+2026-11-16 23:34:09.613 INFO   [A7BB89\DDC648] Pipeline thread limits: autorouter pass is single-threaded, optimizer.max_threads=1.
+2026-11-16 23:34:09.708 INFO   [A7BB89\DDC648] Fanout stage started on board 'b65b2283ab64a91d47ecae725b921507' with 70 of 91 SMD pins needing fanout (21 already connected, 0 netless).
+2026-11-16 23:34:12.513 INFO   [A7BB89\DDC648] Fanout pass #1 on board 'de4007d0c4cf79069d0e068a18c63a1b' completed in 2.77 seconds with 61 SMD pins fanouted, 0 not routed, 0 insert errors, +17 extra vias (0 SMD pins still to check in pass, ripup costs=100).
+2026-11-16 23:34:12.960 INFO   [A7BB89\DDC648] Fanout pass #2 on board '2fc283ad2c504ce94a11e3a5f9804364' completed in 0.42 seconds with 8 SMD pins fanouted, 1 not routed, 0 insert errors, +4 extra vias (0 SMD pins still to check in pass, ripup costs=200).
+2026-11-16 23:34:13.099 INFO   [A7BB89\DDC648] Fanout pass #3 on board '2fc283ad2c504ce94a11e3a5f9804364' completed in 0.11 seconds with 0 SMD pins fanouted, 0 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=300).
+2026-11-16 23:34:13.118 INFO   [A7BB89\DDC648] Fanout stage completed: started with 91 total SMD pins, completed in 3.40 seconds, escaped pins: 69/91 (75.8%), using 2.74 total CPU seconds, 0.59 GB total allocated, and 140.1 MB peak heap usage.
+2026-11-16 23:34:13.208 INFO   [A7BB89\DDC648] Auto-routing stage started on board '2fc283ad2c504ce94a11e3a5f9804364' with baseline score 711.86 for 14 unrouted items.
+2026-11-16 23:34:13.763 INFO   Necked retry routed net '/+5V' at 200.0 um trace width.
+2026-11-16 23:34:14.306 INFO   [A7BB89\DDC648] Auto-routing pass #1 on board '2fc283ad2c504ce94a11e3a5f9804364' was completed in 1.03 seconds with score 999.04 (0 unrouted and 8 violations), using 3.08 CPU seconds and the job allocated 0.65 GB of memory so far.
+2026-11-16 23:34:14.384 INFO   [A7BB89\DDC648] Auto-routing pass #2 on board '197dc0504bc2ab570b88ed8dbcd739ca' was completed in 0.03 seconds with score 999.04 (0 unrouted and 8 violations), using 3.08 CPU seconds and the job allocated 0.65 GB of memory so far.
+2026-11-16 23:34:14.476 INFO   [A7BB89\DDC648] Auto-routing stage completed: started with 55 unrouted nets, completed in 4.83 seconds, final score: 999.04 (0 unrouted and 8 violations), using 4.03 total CPU seconds, 0.94 GB total allocated, and 93.5 MB peak heap usage.
+2026-11-16 23:34:14.611 INFO   [A7BB89\DDC648] Optimization stage started on board 'e97fdb32669b0c9ea54854a0e515fdd8'. Baseline router score: 999.04, optimizer score: 757.08, incomplete connections: 0, clearance violations: 8.
+2026-11-16 23:34:29.301 INFO   [A7BB89\DDC648] Optimizer pass #1 on board 'cb950e450ce3e2022f7b999be77342df' was completed in 14.58 seconds with the score of 752.36 (0 unrouted and 8 violations).
+2026-11-16 23:34:29.322 INFO   [A7BB89\DDC648] Optimizer pass #1 candidate rejected: OPTIMIZER_SCORE_NOT_IMPROVED. Restoring incumbent (optimizer score 757.08, incomplete connections: 0, clearance violations: 8).
+2026-11-16 23:34:29.369 INFO   [A7BB89\DDC648] Optimizer pass #1: optimizer score 757.08 -> 752.36 (REGRESSED, -0.6231%), router score: 999.04, incomplete connections: 0, clearance violations: 8.
+2026-11-16 23:34:42.779 INFO   Necked retry routed net '/+5V' at 200.0 um trace width.
+2026-11-16 23:34:44.857 INFO   [A7BB89\DDC648] Optimizer pass #2 on board 'd7d7359604c87e9897615c3e422dc2e5' was completed in 15.39 seconds with the score of 757.08 (0 unrouted and 8 violations).
+2026-11-16 23:34:44.879 INFO   [A7BB89\DDC648] Optimizer pass #2 candidate rejected: OPTIMIZER_SCORE_NOT_IMPROVED. Restoring incumbent (optimizer score 757.08, incomplete connections: 0, clearance violations: 8).
+2026-11-16 23:34:44.922 INFO   [A7BB89\DDC648] Optimizer pass #2: optimizer score 757.08 -> 757.08 (UNCHANGED, 0.0000%), router score: 999.04, incomplete connections: 0, clearance violations: 8.
+2026-11-16 23:34:44.922 INFO   [A7BB89\DDC648] Stopping optimizer because the improvement in this pass (0.0000%) is below the threshold (2.50%).
+2026-11-16 23:34:44.968 INFO   [A7BB89\DDC648] Optimization stage completed:. Baseline router score: 999.04, baseline optimizer score: 757.08, final router score: 999.04, final optimizer score: 757.08, completed in 30.34 seconds, using 28.88 total CPU seconds, 10.80 GB total allocated, and 113.8 MB peak heap usage.
+2026-11-16 23:34:44.981 INFO   [A7BB89\DDC648] Job 'A7BB89\DDC648' finished with state: COMPLETED (elapsed: 35.59 seconds, finished at UTC: 2026-11-16T23:34:44.980516838Z).
+2026-11-16 23:34:45.006 INFO   Saving output file '/home/runner/work/Training/Training/review/real_trials_2026-11-17/T02_RGB_grouped/result.ses' (SES)...
+2026-11-16 23:34:45.009 INFO   Successfully saved output file '/home/runner/work/Training/Training/review/real_trials_2026-11-17/T02_RGB_grouped/result.ses' (19738 bytes).
