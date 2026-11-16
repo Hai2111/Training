@@ -47,8 +47,15 @@ def evaluate(pcb, dest, cli="kicad-cli"):
     drc_path=dest/"drc.txt"
     rc=call([cli,"pcb","drc","--refill-zones","--schematic-parity","--severity-all",
              "--all-track-errors","--output",drc_path,pcb],dest/"drc_exec.log",180)
+    import re
+    violations = None
+    if drc_path.exists():
+        m = re.search(r"Found\\s+(\\d+)\\s+DRC violations", drc_path.read_text(errors="replace"))
+        if m:
+            violations = int(m.group(1))
     status["drc"]={"command_exit":rc,"log_exists":drc_path.exists(),
-                   "native_drc_pass":rc == 0 and drc_path.exists()}
+                   "reported_violations":violations,
+                   "native_drc_pass":rc == 0 and violations == 0}
     return status
 
 def run():
@@ -98,9 +105,9 @@ def run():
                 raise RuntimeError("KiCad ExportSpecctraDSN returned false")
             rec["export_dsn_bytes"]=dsn.stat().st_size
             ses=(trial/"result.ses").resolve()
-            rc=call(["java","-jar",JAR,"-de",str(dsn)+"+"+
-                     str((CANDIDATES/case/"stm8_rgb_usb_c_v2.kicad_pro").resolve()),
-                     "-do",ses,"-mp","12","--gui.enabled=false"],
+            rc=call(["java","-jar",JAR,"-de",dsn,
+                     "-do",ses,"--router.autorouter.max_passes=12",
+                     "--router.neck_width_um=200","--gui.enabled=false"],
                     trial/"freerouting.log",600)
             rec["router_exit"]=rc
             rec["ses_bytes"]=ses.stat().st_size if ses.exists() else 0
