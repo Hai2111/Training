@@ -159,8 +159,8 @@ jobs:
         run: |
           set +e
           while IFS= read -r -d '' candidate; do
-            dirname="$(dirname "$(dirname "$(dirname "$(dirname "$candidate")")")")"
-            study="$(echo "$candidate" | sed -n 's|.*round_B/\\([^/]*\\)/.*|\\1|p')"
+            study="${candidate#*round_B/}"
+            study="${study%%/*}"
             [ -z "$study" ] && continue
             out="routing_runs/round_B/$study/width_refined/candidate/stm8_rgb_usb_c_v2.kicad_pcb"
             report="routing_runs/round_B/$study/width_refined/width_changes.json"
