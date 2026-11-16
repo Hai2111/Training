@@ -1,4 +1,6 @@
 # Concrete PCB Rework Proposal — STM8 RGB USB-C V2
+> **CORRECTION 2026-11-16 — PREVIOUS RGB TARGET XY INVALID:** A courtyard-aware review of the real J2 footprint determined J2 world `F.CrtYd` spans x=10.55..21.45, y=22.70..28.20mm. Earlier tentative Q2/Q3 target centers around x10.5..12.5, y23..28 would collide with J2; **DO NOT USE** those target rectangles. Use the revised candidate PCB placements in `routing/candidates/T01_Q2_locked` and `T02_RGB_grouped` plus `reviews/REVIEW_LAYOUT_VISUAL_TRIALS_2026-11-16.md`. These also remain placement-only and unverified by native KiCad.
+
 Status: **PROPOSAL / NOT ROUTED / NATIVE DRC NOT RUN**. This does not edit the .kicad_pcb file.
 Source review: `reviews/REVIEW_LAYOUT_PCB_2026-11-16.md`.
 Source PCB blob: `9872eabddd9b3852fbf3be43290a31557d9d7bbd`.
