@@ -3,7 +3,7 @@
   "project": "STM8 RGB USB-C v2",
   "status": "TRIAL_ACCEPTANCE_POLICY_NOT_PRODUCT_CERTIFICATION",
   "updated": "2026-11-16",
-  "priority_semantics": "P0 applies to ALL nets and is never a tradeable score. P1/P2/P3 are simultaneous candidate-ranking groups; no one-net wins over higher-priority regressions. Route order may vary based on congestion and return paths.",
+  "priority_semantics": "P0 applies to all nets. P1 groups (USB pair, +5V/GND, V3/VCAP, LED current, gate nodes) must be assessed simultaneously. P2 includes PWM, CC and NRST. P3 includes UART and SWIM. Electrical criticality is not immutable routing order: plan pad fanout earlier when needed. No per-net optimization can regress a protected group.",
   "global_hard_checks": {
     "source_schematic_parity": "required",
     "native_erc_drc": "required_for_acceptance",
@@ -21,7 +21,8 @@
     "source_immutability": "preserve",
     "project_min_track_width_mm": 0.2,
     "power_current_rating": "NEEDS_MEASURED_LOAD_SPEC",
-    "ground_return": "NEEDS_GEOMETRY_INSPECTION"
+    "ground_return": "NEEDS_GEOMETRY_INSPECTION",
+    "all_21_functional_nets_classified": true
   },
   "groups": [
     {
@@ -87,14 +88,13 @@
       "conditions": "Actual max LED load current unspecified; keep NEEDS_EVIDENCE for current carrying rating."
     },
     {
-      "id": "RESET_AND_DEBUG",
+      "id": "RESET",
       "priority": "P2",
       "nets": [
-        "/NRST",
-        "/SWIM"
+        "/NRST"
       ],
       "route_together": false,
-      "role": "STM8 reset, SWIM debug",
+      "role": "NRST reset topology, U1/J3/R3",
       "constraints": {
         "max_per_net_length_increase_fraction": 0.35,
         "max_per_net_length_increase_absolute_mm": 4
@@ -116,22 +116,34 @@
       "conditions": "Independent CC nets, NOT a differential pair; verify Rd topology, 5.1k when applicable and port current budget."
     },
     {
-      "id": "MOSFET_GATES_AND_PWM",
-      "priority": "P2",
+      "id": "MOSFET_GATE_NODES",
+      "priority": "P1",
       "nets": [
-        "/PWM_R",
-        "/PWM_G",
-        "/PWM_B",
         "/GATE_R",
         "/GATE_G",
         "/GATE_B"
       ],
       "route_together": false,
-      "role": "STM8 PWM control and gate resistor path",
+      "role": "Gate nets between series resistor/pulldown and MOSFET Q1 Q2 Q3; R5-Q2 and R6-Q3 distances are high",
       "constraints": {
         "max_per_net_length_increase_fraction": 0.35
       },
-      "conditions": "Place gate series resistors near MOSFET gates; return-path and output-current consequences matter more than generic no-via score."
+      "conditions": "Keep series resistors R4 R5 R6 close to Q1 Q2 Q3 gates; validate driver/return and GATE_G 21.92mm / 2-via baseline. No singular UART optimization."
+    },
+    {
+      "id": "PWM_SOURCES",
+      "priority": "P2",
+      "nets": [
+        "/PWM_R",
+        "/PWM_G",
+        "/PWM_B"
+      ],
+      "route_together": false,
+      "role": "STM8 U1 PWM to R4 R5 R6 series resistors",
+      "constraints": {
+        "max_per_net_length_increase_fraction": 0.35
+      },
+      "conditions": "PWM source segments may be longer than series-R to MOSFET gate segment; accept only with netlist and noise/return review."
     },
     {
       "id": "UART_DEBUG",
@@ -146,9 +158,30 @@
         "max_per_net_length_increase_fraction": 0.35
       },
       "conditions": "Ordinary UART may tolerate more placement/routing freedom than USB and power. Routed net total includes branches, not exact CH340C-to-STM8 delay."
+    },
+    {
+      "id": "SWIM_DEBUG",
+      "priority": "P3",
+      "nets": [
+        "/SWIM"
+      ],
+      "route_together": false,
+      "role": "J3 SWIM/U1 debug signal",
+      "constraints": {
+        "max_per_net_length_increase_fraction": 0.35
+      },
+      "conditions": "Keep usable debug connection, P0 netlist and DRC still mandatory."
     }
   ],
   "unclassified_net_policy": "NEEDS_EVIDENCE; cannot silently skip or auto-accept unknown nets",
   "selection_rule": "Evaluate all groups simultaneously. Candidate may reduce errors but is rejected as an optimization if ANY P1 protected group materially regresses; never trade hard DRC for path length. Then optimize P2, P3 with explicit Pareto and rollback; never claim global optimum.",
-  "version_scope": "Experimental Training evaluation only. Canonical LayoutRule governed by owner approval."
+  "version_scope": "Experimental Training evaluation only. Canonical LayoutRule governed by owner approval.",
+  "source_reference": "ColdChain CC01..CC16 reference-only; actual target Hai2111/Training STM8 RGB USB-C",
+  "target_board_uploaded_sha256": "d6a43a2db978c0d4dca811e8ab9663bd8f70fb64bc210fa27f11c7e132039b31",
+  "validated_net_coverage": {
+    "functional": 21,
+    "not_connected": 21,
+    "total": 42,
+    "source": "user-provided board: 24 footprints, 237 tracks, 18 vias"
+  }
 }
