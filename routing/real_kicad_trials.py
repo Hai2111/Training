@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -80,6 +81,14 @@ def run():
         trial.mkdir(exist_ok=True)
         input_board=CANDIDATES/case/"stm8_rgb_usb_c_v2.kicad_pcb"
         outboard=trial/"stm8_rgb_usb_c_v2.kicad_pcb"
+        for suffix in (".kicad_pro", ".kicad_sch"):
+            psrc = CANDIDATES/case/("stm8_rgb_usb_c_v2"+suffix)
+            if psrc.is_file():
+                shutil.copy2(psrc, trial/psrc.name)
+        for extra in ("sym-lib-table", "stm8_local.kicad_sym", "fp-lib-table"):
+            psrc = CANDIDATES/case/extra
+            if psrc.exists():
+                shutil.copy2(psrc, trial/psrc.name)
         rec={"status":"START","input_sha256":sha(input_board)}
         report["trials"][case]=rec
         try:
