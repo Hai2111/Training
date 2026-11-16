@@ -84,14 +84,13 @@ def main():
         pcbnew.SaveBoard(str(a.out.resolve()), board)
         if not pcbnew.ExportSpecctraDSN(board, str(a.dsn.resolve())):
             raise SystemExit("ExportSpecctraDSN returned false")
-        # KiCad 10's ExportSpecctraDSN/SaveBoard can invalidate SWIG wrappers
-        # kept from the mutable BOARD. Reload *the saved candidate copy* to
-        # ensure fresh native ownership before snapshotting its footprints.
-        reloaded = pcbnew.LoadBoard(str(a.out.resolve()))
-        if reloaded is None:
-            raise SystemExit("Prepared board failed to reload for post-export manifest")
+        # The KiCad10 SWIG binding may invalidate native board proxies after
+        # ExportSpecctraDSN; even LoadBoard in the same process can return an
+        # untyped SwigPyObject. Do not access the board after export.
+        # A fresh separate process performs all post-save snapshot checks.
         report = {"command": "prepare", "removed_nets": a.nets,
-                  "before": before, "after": manifest(reloaded, pcbnew)}
+                  "before": before, "prepared_saved": a.out.is_file(),
+                  "dsn_exported": a.dsn.is_file()}
     elif a.command == "import":
         if not a.out or not a.ses or not a.ses.is_file():
             p.error("import requires --out and existing --ses")
@@ -99,11 +98,9 @@ def main():
             raise SystemExit("ImportSpecctraSES returned false")
         a.out.parent.mkdir(parents=True, exist_ok=True)
         pcbnew.SaveBoard(str(a.out.resolve()), board)
-        reloaded = pcbnew.LoadBoard(str(a.out.resolve()))
-        if reloaded is None:
-            raise SystemExit("SES candidate failed to reload for post-import manifest")
         report = {"command": "import", "before": before,
-                  "after": manifest(reloaded, pcbnew)}
+                  "candidate_saved": a.out.is_file(),
+                  "session_imported": a.ses.is_file()}
     else:
         report = {"command": "snapshot", "after": before}
     a.manifest.parent.mkdir(parents=True, exist_ok=True)
