@@ -123,13 +123,16 @@ def main():
         invoke([a.pcb_python, worker, "prepare", "--board", input_pcb,
                 "--out", prepared_pcb, "--dsn", dsn, "--nets", *a.net,
                 "--manifest", logs / "prepare.json"], logs / "prepare.log")
-        # Include project: DSN alone drops KiCad minimum track width.
-        dsn_args = [str(dsn), str(prepared / (stem + ".kicad_pro"))]
-        if dru.is_file():
-            dsn_args.append(str(prepared / dru.name))
-        invoke([a.java, "-jar", a.jar, "-de", "+".join(dsn_args), "-do", ses,
-                "-mp", str(a.passes), "--gui.enabled=false",
-                "--router.neck_width_um=200"], logs / "freerouting.log")
+        # Freerouting 2.5.0 treats the entire -de argument as one input filename;
+        # its former 'board.dsn+board.kicad_pro' combination is NOT accepted.
+        # Use plain DSN; the actual 0.2 mm neck minimum is provided explicitly.
+        # Warning: DSN is insufficient to encode all KiCad custom DRU constraints.
+        # Native KiCad DRC/parity after import is mandatory; never report PASS
+        # based on Freerouting's own completion status alone.
+        invoke([a.java, "-jar", a.jar, "-de", dsn, "-do", ses,
+                "--router.autorouter.max_passes=" + str(a.passes),
+                "--gui.enabled=false", "--router.neck_width_um=200"],
+                logs / "freerouting.log")
         if not ses.is_file() or ses.stat().st_size == 0:
             raise RuntimeError("Freerouting did not write valid SES")
         invoke([a.pcb_python, worker, "import", "--board", prepared_pcb,
