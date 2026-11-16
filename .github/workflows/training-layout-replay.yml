@@ -85,6 +85,76 @@ jobs:
           tail -100 reports/route_trial.log
           test "$rc" -eq 0
 
+      - name: Placement-first trial A - move R3 outside UART corridor on cloned KiCad board
+        if: steps.kicad.outcome == 'success' && steps.freerouting.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set +e
+          /usr/bin/python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import shutil
+          import pcbnew
+          src = Path('stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb')
+          destdir = Path('routing_runs/placement_A_source')
+          destdir.mkdir(parents=True,exist_ok=True)
+          for name in (src.name, src.with_suffix('.kicad_pro').name,
+                       src.with_suffix('.kicad_sch').name, 'sym-lib-table','stm8_local.kicad_sym'):
+              shutil.copy2(src.parent / name, destdir / name)
+          board_path=destdir / src.name
+          board=pcbnew.LoadBoard(str(board_path.resolve()))
+          matches=[fp for fp in board.GetFootprints() if str(fp.GetReference())=='R3']
+          if len(matches)!=1:
+              raise RuntimeError('Cannot uniquely identify R3')
+          fp=matches[0]
+          original=(round(pcbnew.ToMM(fp.GetPosition().x),4),
+                    round(pcbnew.ToMM(fp.GetPosition().y),4))
+          fp.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(15.5),pcbnew.FromMM(13.6)))
+          pcbnew.SaveBoard(str(board_path.resolve()),board)
+          data={'move':'R3','source_xy_mm':original,'candidate_xy_mm':[15.5,13.6],
+                'purpose':'release F.Cu UART corridor; reroute +5V/NRST/USB_DP/USB_DM/UART_RX',
+                'electrical_status':'EXPERIMENTAL_UNVERIFIED'}
+          Path('reports/placement_A_move.json').write_text(json.dumps(data,indent=2))
+          print(data)
+          PY
+          prep_rc=$?
+          if [ "$prep_rc" -ne 0 ]; then
+            echo "Placement trial preparation failed: $prep_rc" | tee reports/placement_A_route.log
+            exit "$prep_rc"
+          fi
+          /usr/bin/python3 routing/route_controller.py \
+            --board routing_runs/placement_A_source/stm8_rgb_usb_c_v2.kicad_pcb \
+            --net /UART_RX --net /NRST --net /+5V --net /USB_DP --net /USB_DM \
+            --outdir routing_runs/placement_A \
+            --execute --pcb-python /usr/bin/python3 \
+            --jar tools_download/freerouting.jar \
+            --kicad-cli kicad-cli --passes 4 \
+            > reports/placement_A_route.log 2>&1
+          rc=$?
+          echo "placement_A_controller_exit_code=$rc" | tee -a reports/placement_A_route.log
+          tail -60 reports/placement_A_route.log
+          exit "$rc"
+
+      - name: Native KiCad DRC of every emitted routing candidate, including rejected candidates
+        if: always() && steps.kicad.outcome == 'success'
+        continue-on-error: true
+        run: |
+          mkdir -p reports/candidate_DRC
+          while IFS= read -r -d '' file; do
+            out="reports/candidate_DRC/$(echo "$file" | sha256sum | cut -c1-12).json"
+            kicad-cli pcb drc "$file" --format json --refill-zones \
+              --schematic-parity --output "$out" >> reports/candidate_drc_stdout.log 2>&1
+            echo "candidate=$file drc_report=$out exit=$?" | tee -a reports/candidate_drc_stdout.log
+          done < <(find routing_runs -path '*/candidate/*.kicad_pcb' -type f -print0)
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for p in Path('reports/candidate_DRC').glob('*.json'):
+              d=json.loads(p.read_text())
+              errors=[v for v in d.get('violations',[]) if v.get('severity')=='error']
+              print('CANDIDATE_DRC',p,len(errors),'errors',len(d.get('violations',[])),'total findings')
+          PY
+
       - name: Summarize evidence without claiming electrical PASS
         if: always()
         run: |
