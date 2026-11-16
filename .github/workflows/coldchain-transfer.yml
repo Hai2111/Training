@@ -1,0 +1,41 @@
+name: ColdChain reference transfer static evidence
+on:
+  push:
+    paths:
+      - "routing/coldchain_transfer_audit.py"
+      - "routing/test_coldchain_transfer_audit.py"
+      - "reference/coldchain/**"
+      - ".github/workflows/coldchain-transfer.yml"
+  pull_request:
+    paths:
+      - "routing/coldchain_transfer_audit.py"
+      - "routing/test_coldchain_transfer_audit.py"
+      - "reference/coldchain/**"
+      - ".github/workflows/coldchain-transfer.yml"
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile static auditor
+        run: python -m py_compile routing/coldchain_transfer_audit.py
+      - name: Test against real Training PCB (NOT KiCad DRC)
+        run: python -m unittest discover -s routing -p 'test_coldchain_transfer_audit.py' -v
+      - name: Build read-only audit JSON
+        run: |
+          python routing/coldchain_transfer_audit.py stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb --json-out coldchain_transfer_evidence.json > /tmp/coldchain_transfer_audit.txt
+          python - <<'PY'
+          import json
+          e=json.load(open("coldchain_transfer_evidence.json",encoding="utf-8"))
+          print("21-net coverage:", e["net_coverage"])
+          print("RGB pad metrics:", e["rgb_chain_pad_distance"])
+          print("Passive gap advisories:",[(x["ref"],x["net"]) for x in e["passive_corridor_advisories"]])
+          print("NATIVE DRC RUN: NO; score: STATIC ONLY")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coldchain-training-static-evidence
+          path: coldchain_transfer_evidence.json
