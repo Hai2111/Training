@@ -1,0 +1,82 @@
+name: Actual KiCad placement-routing benchmark (experimental)
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - experiments/routed-visual-score-2026-11-17
+    paths:
+      - ".github/workflows/actual-kicad-trials.yml"
+permissions:
+  contents: write
+jobs:
+  routed-trials:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Install KiCad10 CLI and pcbnew via official PPA
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y software-properties-common
+          sudo add-apt-repository --yes ppa:kicad/kicad-10.0-releases
+          sudo apt-get update -qq
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends kicad
+          kicad-cli version
+          /usr/bin/python3 -c 'import pcbnew; print("KiCad pcbnew:", pcbnew.GetBuildVersion())'
+      - name: Install Java 25 for pinned Freerouting release
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Download and verify Freerouting 2.5.0
+        run: |
+          curl -fL --retry 3 --output /tmp/freerouting-2.5.0.jar https://github.com/freerouting/freerouting/releases/download/v2.5.0/freerouting-2.5.0.jar
+          echo 'f6f51bb02245e8e717f9359bd260cc9c5c0b1bc0acc8b7cb2cd5b8ffeb5de3c7  /tmp/freerouting-2.5.0.jar' | sha256sum -c -
+          java -version
+      - name: Make self-contained trial KiCad projects
+        run: python3 routing/candidates/prepare_project.py
+      - name: Route both trials, export copper images and run KiCad native DRC
+        id: route
+        continue-on-error: true
+        env:
+          FREEROUTING_JAR: /tmp/freerouting-2.5.0.jar
+        run: /usr/bin/python3 routing/real_kicad_trials.py
+      - name: Summarize outputs truthfully
+        if: always()
+        run: |
+          if [ -f review/real_trials_2026-11-17/results.json ]; then
+            /usr/bin/python3 - <<'PY'
+          import json
+          from pathlib import Path
+          j=json.loads(Path('review/real_trials_2026-11-17/results.json').read_text())
+          print("SOURCE",j.get('source'))
+          print("STATUS",j.get('status'))
+          for name,rec in j.get('trials',{}).items():
+              print(name,rec.get('status'),rec.get('error'),rec.get('validation'))
+          print("NOTE: Native DRC PASS only if explicitly recorded for candidate, not from job success.")
+          PY
+          else
+            echo "BLOCKED before creating candidate results: check installation logs."
+          fi
+      - name: Publish reproducible experiment artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: routed-training-trials-2026-11-17
+          path: review/real_trials_2026-11-17/
+          if-no-files-found: warn
+      - name: Commit experiment outputs to branch only
+        if: always()
+        run: |
+          if [ ! -f review/real_trials_2026-11-17/results.json ]; then
+            echo "No trial output to commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f review/real_trials_2026-11-17
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Record actual KiCad/Freerouting placement trials with DRC and PCB SVG evidence"
+          git push origin HEAD:experiments/routed-visual-score-2026-11-17
