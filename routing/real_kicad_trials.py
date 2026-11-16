@@ -81,10 +81,14 @@ def run():
         (OUT/"results.json").write_text(json.dumps(report,indent=2))
         return 2
     report["freerouting"]=str(JAR)
+    if (OUT/"B00_baseline").exists():
+        shutil.rmtree(OUT/"B00_baseline")
     (OUT/"B00_baseline").mkdir(exist_ok=True)
     report["baseline_native"]=evaluate(SOURCE,OUT/"B00_baseline")
     for case in TRIALS:
         trial = OUT/case
+        if trial.exists():
+            shutil.rmtree(trial)
         trial.mkdir(exist_ok=True)
         input_board=CANDIDATES/case/"stm8_rgb_usb_c_v2.kicad_pcb"
         outboard=trial/"stm8_rgb_usb_c_v2.kicad_pcb"
