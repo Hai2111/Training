@@ -21,3 +21,9 @@
 5. Evaluate phase changes and update `REVIEW.md` with before/after **source SHA, net length, via and DRC**, then consider another candidate. Never label PASS on static reports alone.
 
 Do not ask the owner to repeatedly approve ordinary candidate changes in a sandbox. Do ask only for genuine electrical constraints (LED max current, external UART drive conflict, D1 MPN) that cannot be inferred. The first published route must remain a candidate until native checks pass.
+
+## LayoutRule upstream governance
+- The canonical rules live in [Hai2111/LayoutRule](https://github.com/Hai2111/LayoutRule); consume an explicitly pinned commit or release. Training may generate PCB data, review reports and proposals, **not automatically edit, push or merge upstream rules**.
+- Send proposed improvements as local `reviews/layout_rule_proposals/*.md` or an unmerged proposal with before/after geometry, source PCB hashes, evidence, constraints and counterexamples. The owner must expressly approve the exact canonical change before it becomes applicable.
+- The owner controls LayoutRule governance; a successful Training DRC or autorouting experiment is not sufficient for automatic rule promotion.
+- Preserve all local manual edits and do not claim branch protection is configured merely because governance documentation exists.
