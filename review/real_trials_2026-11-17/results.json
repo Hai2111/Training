@@ -1,0 +1,46 @@
+{
+  "status": "EXPERIMENT_FINISHED_REVIEW_REQUIRED",
+  "source_board": "stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb",
+  "source": {
+    "sha256": "485e9ccc32ee8e5d3be2473085f8506293a9b1c526966d8d5da58e99bed9ec10",
+    "bytes": 160520
+  },
+  "kicad": "10.0.8-10.0.8~ubuntu24.04.1",
+  "freerouting": "/tmp/freerouting-2.5.0.jar",
+  "trials": {
+    "T01_Q2_locked": {
+      "status": "FAILED_CANDIDATE",
+      "input_sha256": "282f5bebec8f9e388ce984f552b1fcf53a6ec7f8d77b6115f6f90c38516a9c98",
+      "export_dsn_bytes": 32016,
+      "router_exit": 1,
+      "ses_bytes": 0,
+      "error": "RuntimeError('Freerouting did not create usable SES, exit=1')"
+    },
+    "T02_RGB_grouped": {
+      "status": "FAILED_CANDIDATE",
+      "input_sha256": "10138bcf3249959ee09be3a36ea5f3a006be586eb9b2dfe60c0c9da4467d9678",
+      "export_dsn_bytes": 32597,
+      "router_exit": 1,
+      "ses_bytes": 0,
+      "error": "RuntimeError('Freerouting did not create usable SES, exit=1')"
+    }
+  },
+  "native_drc_pass": false,
+  "caveat": "All results are source-revision-specific. The owner has a newer edited local PCB.",
+  "baseline_native": {
+    "front": {
+      "command_exit": 0,
+      "exists": true
+    },
+    "back": {
+      "command_exit": 0,
+      "exists": true
+    },
+    "drc": {
+      "command_exit": 0,
+      "log_exists": true,
+      "native_drc_pass": true
+    }
+  },
+  "source_still_unchanged": true
+}
