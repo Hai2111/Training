@@ -1,0 +1,110 @@
+name: STM8 10 functional-placement routing trials (owner source)
+on:
+  push:
+    branches:
+      - experiment/ten-boardwide-candidates-20261116
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ten-variants:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout pinned research revision
+        uses: actions/checkout@v4
+      - name: Reconstruct exact owner-edited PCB from verified Git source delta
+        run: |
+          set -euo pipefail
+          dest=experiments/ten_candidates/owner_source
+          mkdir -p "$dest"
+          for name in stm8_rgb_usb_c_v2.kicad_pcb stm8_rgb_usb_c_v2.kicad_pro stm8_rgb_usb_c_v2.kicad_sch stm8_local.kicad_sym sym-lib-table; do
+            cp "stm8_rgb_usb_c_v2/$name" "$dest/$name"
+          done
+          python3 - <<'PY'
+          import base64, gzip
+          from pathlib import Path
+          s=Path('experiments/ten_candidates/owner_delta.patch.gz.b64').read_text().strip()
+          patch=gzip.decompress(base64.b64decode(s))
+          Path('/tmp/owner_delta.patch').write_bytes(patch)
+          print('Verified compressed source delta',len(patch),'bytes')
+          PY
+          patch --batch --forward "$dest/stm8_rgb_usb_c_v2.kicad_pcb" /tmp/owner_delta.patch
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path('experiments/ten_candidates/owner_source/stm8_rgb_usb_c_v2.kicad_pcb')
+          original=p.read_bytes()
+          # Owner snapshot uses CRLF. Reconstruct it byte-for-byte from LF Git.
+          exact=original.replace(b'\r\n',b'\n').replace(b'\n',b'\r\n')
+          p.write_bytes(exact)
+          got=hashlib.sha256(exact).hexdigest()
+          expect='d6a43a2db978c0d4dca811e8ab9663bd8f70fb64bc210fa27f11c7e132039b31'
+          print('Owner board SHA256',got)
+          assert got==expect, 'STOP: source differs from user-edited board'
+          PY
+      - name: Install KiCad 10 native CLI and pcbnew
+        id: kicad
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y software-properties-common
+          sudo add-apt-repository -y ppa:kicad/kicad-10.0-releases
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends kicad
+          kicad-cli version
+          /usr/bin/python3 -c 'import pcbnew; print(pcbnew.GetBuildVersion())'
+      - name: Setup Java 25 for Freerouting
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Fetch checksum-pinned Freerouting 2.5.0
+        run: |
+          mkdir -p tools_download
+          curl --fail --location --retry 3 --silent --show-error --output tools_download/freerouting.jar "https://github.com/freerouting/freerouting/releases/download/v2.5.0/freerouting-2.5.0.jar"
+          echo "f6f51bb02245e8e717f9359bd260cc9c5c0b1bc0acc8b7cb2cd5b8ffeb5de3c7  tools_download/freerouting.jar" | sha256sum --check
+      - name: Execute TEN full-board trials using exact owner PCB
+        id: trials
+        continue-on-error: true
+        run: |
+          mkdir -p experiments/ten_candidates/results
+          /usr/bin/python3 experiments/ten_candidates/run_trials.py \
+             --owner experiments/ten_candidates/owner_source/stm8_rgb_usb_c_v2.kicad_pcb \
+             --jar tools_download/freerouting.jar \
+             --outdir experiments/ten_candidates/results --passes 4 \
+             --python /usr/bin/python3 --cli kicad-cli \
+             > experiments/ten_candidates/results/runner.log 2>&1
+          rc=$?
+          grep -E 'CANDIDATE_RESULT|RUN_COMPLETE' experiments/ten_candidates/results/runner.log || true
+          echo "batch_runner_exit=$rc"
+          exit "$rc"
+      - name: Verify source not mutated and count trials
+        if: always()
+        run: |
+          /usr/bin/python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          p=Path('experiments/ten_candidates/owner_source/stm8_rgb_usb_c_v2.kicad_pcb')
+          h=hashlib.sha256(p.read_bytes()).hexdigest()
+          assert h=='d6a43a2db978c0d4dca811e8ab9663bd8f70fb64bc210fa27f11c7e132039b31', h
+          path=Path('experiments/ten_candidates/results/TEN_VARIANTS_RESULTS.json')
+          if path.exists():
+              data=json.loads(path.read_text())
+              print('RESULT_COUNT',data['count'])
+              for x in data['results']:
+                  print('EVALUATED',x['id'],x['status'],x.get('candidate_drc',{}).get('errors'))
+              assert data['count']==10
+          else:
+              print('NO_REPORT_YET: batch infrastructure failed; do not claim routed candidates')
+          PY
+      - name: Upload actual KiCad boards and detailed DRC evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stm8-ten-variants-cad-and-drc
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            experiments/ten_candidates/results/
+            experiments/ten_candidates/owner_source/
+            experiments/ten_candidates/variants.json

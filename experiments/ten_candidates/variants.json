@@ -1,0 +1,250 @@
+{
+  "schema": "training-10-boardwide-variants-v1",
+  "source": "user-edited owner snapshot reconstructed from pinned Git main + delta",
+  "owner_sha256": "d6a43a2db978c0d4dca811e8ab9663bd8f70fb64bc210fa27f11c7e132039b31",
+  "baseline_git_blob": "9872eabddd9b3852fbf3be43290a31557d9d7bbd",
+  "pass_policy": "Full KiCad native DRC/ERC, no new shorts/open nets, all priority groups, USB D+/D- coupled, +5V current sizing NEEDS_EVIDENCE",
+  "repeated_rule_families": [
+    "gate-loop",
+    "PWM",
+    "LED current",
+    "CC",
+    "USB pair",
+    "power tree",
+    "UART pad escape"
+  ],
+  "status": "TEST_PLANS_NOT_APPROVED",
+  "candidates": [
+    {
+      "id": "C01",
+      "name": "Green gate series R closer to Q2",
+      "move": {
+        "R5": [
+          9.8,
+          25
+        ]
+      },
+      "nets": [
+        "/PWM_G",
+        "/GATE_G"
+      ],
+      "groups": [
+        "MOSFET_GATE_NODES",
+        "PWM_SOURCES",
+        "LED_OUTPUT_CURRENT"
+      ],
+      "hypothesis": "Reduce GATE_G long 21.92mm run without making LED_G power/return worse"
+    },
+    {
+      "id": "C02",
+      "name": "Green gate resistor + pulldown co-placement",
+      "move": {
+        "R5": [
+          10,
+          24.7
+        ],
+        "R8": [
+          7.7,
+          24.6
+        ]
+      },
+      "nets": [
+        "/PWM_G",
+        "/GATE_G"
+      ],
+      "groups": [
+        "MOSFET_GATE_NODES",
+        "PWM_SOURCES",
+        "LED_OUTPUT_CURRENT"
+      ],
+      "hypothesis": "Keep gate resistor and R8 pulldown close to Q2 as connected sub-block"
+    },
+    {
+      "id": "C03",
+      "name": "Blue gate resistor next to Q3",
+      "move": {
+        "R6": [
+          26.5,
+          19.5
+        ]
+      },
+      "nets": [
+        "/PWM_B",
+        "/GATE_B"
+      ],
+      "groups": [
+        "MOSFET_GATE_NODES",
+        "PWM_SOURCES",
+        "LED_OUTPUT_CURRENT"
+      ],
+      "hypothesis": "Improve long GATE_B and assess PWM_B escape"
+    },
+    {
+      "id": "C04",
+      "name": "Blue gate series + pulldown group",
+      "move": {
+        "R6": [
+          26.5,
+          19.5
+        ],
+        "R9": [
+          28.4,
+          24
+        ]
+      },
+      "nets": [
+        "/PWM_B",
+        "/GATE_B"
+      ],
+      "groups": [
+        "MOSFET_GATE_NODES",
+        "PWM_SOURCES",
+        "LED_OUTPUT_CURRENT"
+      ],
+      "hypothesis": "Move R6/R9 together; keep Q3 and J2 fixed"
+    },
+    {
+      "id": "C05",
+      "name": "Green current-channel reposition",
+      "move": {
+        "Q2": [
+          13.9,
+          27.5
+        ],
+        "R5": [
+          13,
+          24
+        ],
+        "R8": [
+          11.7,
+          26.1
+        ]
+      },
+      "nets": [
+        "/PWM_G",
+        "/GATE_G",
+        "/LED_G"
+      ],
+      "groups": [
+        "MOSFET_GATE_NODES",
+        "PWM_SOURCES",
+        "LED_OUTPUT_CURRENT",
+        "SUPPLY_AND_RETURNS"
+      ],
+      "hypothesis": "Place the full green channel nearer J2, retaining MOSFET ground return"
+    },
+    {
+      "id": "C06",
+      "name": "CC2 pad fanout reassessment",
+      "move": {
+        "R2": [
+          17,
+          9
+        ]
+      },
+      "nets": [
+        "/CC2"
+      ],
+      "groups": [
+        "USB_CC",
+        "USB_FS_PAIR",
+        "SUPPLY_AND_RETURNS"
+      ],
+      "hypothesis": "Simplify CC2 escape and reduce 2-via detour while preserving USB pair and CC1"
+    },
+    {
+      "id": "C07",
+      "name": "USB interface block U2 plus C2",
+      "move": {
+        "U2": [
+          12.7,
+          14
+        ],
+        "C2": [
+          14,
+          12
+        ]
+      },
+      "nets": [
+        "/USB_DP",
+        "/USB_DM",
+        "/UART_RX",
+        "/UART_TX",
+        "/V3",
+        "/+5V"
+      ],
+      "groups": [
+        "USB_FS_PAIR",
+        "LOCAL_IC_CAPS",
+        "SUPPLY_AND_RETURNS",
+        "UART_DEBUG"
+      ],
+      "hypothesis": "Move U2 closer to port only when C2 V3 return remains protected and USB pair rerouted jointly"
+    },
+    {
+      "id": "C08",
+      "name": "VBUS power-tree re-route no moves",
+      "move": {},
+      "nets": [
+        "/+5V"
+      ],
+      "groups": [
+        "SUPPLY_AND_RETURNS",
+        "LED_OUTPUT_CURRENT",
+        "LOCAL_IC_CAPS"
+      ],
+      "hypothesis": "Route the supply net as a current-bearing tree and detect width/bottleneck regressions rather than total copper length alone"
+    },
+    {
+      "id": "C09",
+      "name": "Both UART pad escapes without moving parts",
+      "move": {},
+      "nets": [
+        "/UART_RX",
+        "/UART_TX"
+      ],
+      "groups": [
+        "UART_DEBUG",
+        "USB_FS_PAIR",
+        "LOCAL_IC_CAPS",
+        "RESET"
+      ],
+      "hypothesis": "Test joint UART RX/TX corridor fanout with USB and decoupling unchanged"
+    },
+    {
+      "id": "C10",
+      "name": "Joint RGB gate localization",
+      "move": {
+        "R5": [
+          9.8,
+          25
+        ],
+        "R8": [
+          7.7,
+          24.6
+        ],
+        "R6": [
+          26.5,
+          19.5
+        ],
+        "R9": [
+          28.4,
+          24
+        ]
+      },
+      "nets": [
+        "/PWM_G",
+        "/GATE_G",
+        "/PWM_B",
+        "/GATE_B"
+      ],
+      "groups": [
+        "MOSFET_GATE_NODES",
+        "PWM_SOURCES",
+        "LED_OUTPUT_CURRENT",
+        "SUPPLY_AND_RETURNS"
+      ],
+      "hypothesis": "Optimize both long gate channels simultaneously and reject any global USB/power/LED regression"
+    }
+  ]
+}
