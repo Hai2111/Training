@@ -1,0 +1,269 @@
+name: STM8 Training layout replay (experimental)
+
+on:
+  push:
+    branches:
+      - experiment/training-layout-replay-20261116
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Record exact source and static board metrics
+        run: |
+          mkdir -p reports
+          sha256sum stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_* | tee reports/source_sha256.txt
+          python3 routing/audit_pcb.py stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb --json-out reports/original_audit.json
+          python3 routing/static_gate.py stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb --json-out reports/original_static_gate.json > reports/static_gate_log.txt 2>&1 || true
+          cat reports/static_gate_log.txt
+
+      - name: Install KiCad 10 stable using official Ubuntu PPA
+        id: kicad
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y software-properties-common
+          sudo add-apt-repository -y ppa:kicad/kicad-10.0-releases
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends kicad
+          kicad-cli version | tee reports/kicad_version.txt
+          /usr/bin/python3 -c 'import pcbnew; print("pcbnew:",pcbnew.GetBuildVersion())' | tee reports/pcbnew_version.txt
+
+      - name: Native KiCad baseline ERC and DRC
+        if: steps.kicad.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set +e
+          board=stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb
+          sch=stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_sch
+          kicad-cli pcb drc --help > reports/kicad_drc_help.txt 2>&1
+          kicad-cli sch erc --help > reports/kicad_erc_help.txt 2>&1
+          kicad-cli pcb drc "$board" --format json --refill-zones --schematic-parity --output reports/original_drc.json > reports/drc_stdout.log 2>&1
+          echo "board_drc_exit_code=$?" | tee -a reports/drc_stdout.log
+          kicad-cli sch erc "$sch" --format json --output reports/original_erc.json > reports/erc_stdout.log 2>&1
+          echo "schematic_erc_exit_code=$?" | tee -a reports/erc_stdout.log
+          cat reports/drc_stdout.log reports/erc_stdout.log
+          test -f reports/original_drc.json && test -f reports/original_erc.json
+
+      - uses: actions/setup-java@v4
+        if: steps.kicad.outcome == 'success'
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Fetch pinned Freerouting 2.5.0 release with checksum
+        id: freerouting
+        if: steps.kicad.outcome == 'success'
+        continue-on-error: true
+        run: |
+          mkdir -p tools_download
+          curl --fail --location --retry 3 --silent --show-error --output tools_download/freerouting.jar "https://github.com/freerouting/freerouting/releases/download/v2.5.0/freerouting-2.5.0.jar"
+          echo "f6f51bb02245e8e717f9359bd260cc9c5c0b1bc0acc8b7cb2cd5b8ffeb5de3c7  tools_download/freerouting.jar" | sha256sum --check
+          java -version
+
+      - name: Scoped UART RX route trial on an immutable source copy
+        if: steps.kicad.outcome == 'success' && steps.freerouting.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set +e
+          /usr/bin/python3 routing/route_controller.py \
+            --board stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb \
+            --net /UART_RX --outdir routing_runs \
+            --execute --pcb-python /usr/bin/python3 \
+            --jar tools_download/freerouting.jar \
+            --kicad-cli kicad-cli --passes 4 \
+            > reports/route_trial.log 2>&1
+          rc=$?
+          echo "controller_exit_code=$rc" | tee -a reports/route_trial.log
+          tail -100 reports/route_trial.log
+          test "$rc" -eq 0
+
+      - name: Placement-first trial A - move R3 outside UART corridor on cloned KiCad board
+        if: steps.kicad.outcome == 'success' && steps.freerouting.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set +e
+          /usr/bin/python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import shutil
+          import pcbnew
+          src = Path('stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb')
+          destdir = Path('routing_runs/placement_A_source')
+          destdir.mkdir(parents=True,exist_ok=True)
+          for name in (src.name, src.with_suffix('.kicad_pro').name,
+                       src.with_suffix('.kicad_sch').name, 'sym-lib-table','stm8_local.kicad_sym'):
+              shutil.copy2(src.parent / name, destdir / name)
+          board_path=destdir / src.name
+          board=pcbnew.LoadBoard(str(board_path.resolve()))
+          matches=[fp for fp in board.GetFootprints() if str(fp.GetReference())=='R3']
+          if len(matches)!=1:
+              raise RuntimeError('Cannot uniquely identify R3')
+          fp=matches[0]
+          original=(round(pcbnew.ToMM(fp.GetPosition().x),4),
+                    round(pcbnew.ToMM(fp.GetPosition().y),4))
+          fp.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(15.5),pcbnew.FromMM(13.6)))
+          pcbnew.SaveBoard(str(board_path.resolve()),board)
+          data={'move':'R3','source_xy_mm':original,'candidate_xy_mm':[15.5,13.6],
+                'purpose':'release F.Cu UART corridor; reroute +5V/NRST/USB_DP/USB_DM/UART_RX',
+                'electrical_status':'EXPERIMENTAL_UNVERIFIED'}
+          Path('reports/placement_A_move.json').write_text(json.dumps(data,indent=2))
+          print(data)
+          PY
+          prep_rc=$?
+          if [ "$prep_rc" -ne 0 ]; then
+            echo "Placement trial preparation failed: $prep_rc" | tee reports/placement_A_route.log
+            exit "$prep_rc"
+          fi
+          /usr/bin/python3 routing/route_controller.py \
+            --board routing_runs/placement_A_source/stm8_rgb_usb_c_v2.kicad_pcb \
+            --net /UART_RX --net /NRST --net /+5V --net /USB_DP --net /USB_DM \
+            --outdir routing_runs/placement_A \
+            --execute --pcb-python /usr/bin/python3 \
+            --jar tools_download/freerouting.jar \
+            --kicad-cli kicad-cli --passes 4 \
+            > reports/placement_A_route.log 2>&1
+          rc=$?
+          echo "placement_A_controller_exit_code=$rc" | tee -a reports/placement_A_route.log
+          tail -60 reports/placement_A_route.log
+          exit "$rc"
+
+      - name: New placement trials B and C — preserve USB pair, optimize UART+RESET+5V
+        if: steps.kicad.outcome == 'success' && steps.freerouting.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set +e
+          /usr/bin/python3 routing/multi_candidate_trials.py \
+            --jar tools_download/freerouting.jar \
+            --python /usr/bin/python3 \
+            --cli kicad-cli \
+            --source stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb \
+            --baseline-drc reports/original_drc.json \
+            --outdir routing_runs/round_B \
+            > reports/multi_candidate.log 2>&1
+          rc=$?
+          cat reports/multi_candidate.log
+          echo "multi_candidate_runner_exit_code=$rc"
+          exit "$rc"
+
+      - name: Try correcting underwidth tracks on cloned D E F candidates
+        if: always() && steps.kicad.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set +e
+          while IFS= read -r -d '' candidate; do
+            study="${candidate#*round_B/}"
+            study="${study%%/*}"
+            [ -z "$study" ] && continue
+            out="routing_runs/round_B/$study/width_refined/candidate/stm8_rgb_usb_c_v2.kicad_pcb"
+            report="routing_runs/round_B/$study/width_refined/width_changes.json"
+            /usr/bin/python3 routing/repair_candidate_widths.py \
+              --input "$candidate" --output "$out" --min-mm 0.2 --report "$report" \
+              >> reports/width_refinement.log 2>&1
+            echo "refinement=$study rc=$? output=$out" | tee -a reports/width_refinement.log
+          done < <(find routing_runs/round_B -path '*/trials/*/candidate/*.kicad_pcb' -type f -print0)
+          cat reports/width_refinement.log 2>/dev/null || true
+
+      - name: Native KiCad DRC of every emitted routing candidate, including rejected candidates
+        if: always() && steps.kicad.outcome == 'success'
+        continue-on-error: true
+        run: |
+          mkdir -p reports/candidate_DRC
+          while IFS= read -r -d '' file; do
+            out="reports/candidate_DRC/$(echo "$file" | sha256sum | cut -c1-12).json"
+            kicad-cli pcb drc "$file" --format json --refill-zones \
+              --schematic-parity --output "$out" >> reports/candidate_drc_stdout.log 2>&1
+            echo "candidate=$file drc_report=$out exit=$?" | tee -a reports/candidate_drc_stdout.log
+          done < <(find routing_runs -path '*/candidate/*.kicad_pcb' -type f -print0)
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for p in Path('reports/candidate_DRC').glob('*.json'):
+              d=json.loads(p.read_text())
+              errors=[v for v in d.get('violations',[]) if v.get('severity')=='error']
+              print('CANDIDATE_DRC',p,len(errors),'errors',len(d.get('violations',[])),'total findings')
+          PY
+
+      - name: Run whole-board priority and coupled USB pair scoring for every trial
+        if: always() && steps.kicad.outcome == 'success'
+        continue-on-error: true
+        run: |
+          mkdir -p reports/priority_evaluation
+          set +e
+          board=stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb
+          while IFS= read -r -d '' candidate; do
+            digest="$(echo "$candidate" | sha256sum | cut -c1-12)"
+            cand_drc="reports/candidate_DRC/$digest.json"
+            if [ ! -s "$cand_drc" ]; then
+              echo "MISSING_DRC $candidate" | tee -a reports/priority_evaluation/status.txt
+              continue
+            fi
+            /usr/bin/python3 routing/evaluate_candidate.py \
+              --baseline "$board" --candidate "$candidate" \
+              --policy routing/net_priority_policy.json \
+              --baseline-drc reports/original_drc.json --candidate-drc "$cand_drc" \
+              --out "reports/priority_evaluation/$digest.json" \
+              >> reports/priority_evaluation/status.txt 2>&1
+            echo "candidate=$candidate score_exit=$?" | tee -a reports/priority_evaluation/status.txt
+          done < <(find routing_runs -path '*/candidate/*.kicad_pcb' -type f -print0)
+          cat reports/priority_evaluation/status.txt || true
+
+      - name: Verify coupled-net scorer regression fixtures
+        if: always()
+        run: /usr/bin/python3 -m unittest discover -s routing -p 'test_evaluate_candidate.py' -v
+
+      - name: Summarize evidence without claiming electrical PASS
+        if: always()
+        run: |
+          /usr/bin/python3 - <<'PY'
+          import json
+          from pathlib import Path
+          reports = Path('reports')
+          summary = {'kind':'experimental_kicad_replay','release_status':'NOT_RELEASED',
+                     'source_branch':'experiment/training-layout-replay-20261116',
+                     'input_board':'stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb'}
+          for name in ('original_audit','original_static_gate','original_drc','original_erc'):
+              p=reports/(name+'.json')
+              if p.exists():
+                  try:
+                      v=json.loads(p.read_text(encoding='utf-8'))
+                      summary[name] = {'present':True, 'keys':list(v)[:20]}
+                      if name in ('original_drc','original_erc'):
+                          summary[name]['issue_counts']={k:len(v.get(k,[])) for k in
+                          ('violations','unconnected_items','schematic_parity') if isinstance(v.get(k),list)}
+                      if name=='original_static_gate':
+                          summary[name]['static_gate_pass']=v.get('static_gate_pass')
+                          summary[name]['underwidth_histogram']=v.get('underwidth_histogram')
+                  except Exception as e:summary[name]={'present':True,'parse_error':str(e)}
+              else:summary[name]={'present':False}
+          runs=list(Path('routing_runs').glob('*/run.json')) if Path('routing_runs').exists() else []
+          summary['route_trials']=[]
+          for f in runs:
+              try:
+                  run=json.loads(f.read_text())
+                  summary['route_trials'].append({'run_manifest':str(f),
+                     'status':run.get('status'),'source_unchanged':run.get('source_unchanged'),
+                     'error':run.get('error')})
+              except Exception as e:summary['route_trials'].append({'error':str(e)})
+          reports.mkdir(exist_ok=True)
+          (reports/'experiment_summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
+          print(json.dumps(summary,indent=2))
+          PY
+
+      - name: Upload KiCad verification reports and trial board
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: training-stm8-layout-replay
+          if-no-files-found: warn
+          retention-days: 7
+          path: |
+            reports/
+            routing_runs/
