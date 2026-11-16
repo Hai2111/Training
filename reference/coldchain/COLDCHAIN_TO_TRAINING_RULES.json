@@ -1,0 +1,300 @@
+{
+  "schema": "coldchain-to-training-transfer-v1.0",
+  "created": "2026-11-16",
+  "destination_repo": "Hai2111/Training",
+  "reference": "ColdChain user-provided Kicad.zip; earlier static extraction 2026-11-16",
+  "reference_source_sha256_prefix": {
+    "pcb": "a42debdf5ca8f823",
+    "schematic": "c309d3e30b138f56",
+    "project": "7c0ef0425b295ab7"
+  },
+  "evidence_provenance": "Based on already-created user-uploaded ColdChain source extraction COLDCHAIN_REFERENCE_REVIEW.md and LAYOUT_RULE_CANDIDATES.json. The raw ZIP could not be newly materialized in this current runtime. Every metric is PRIOR_STATIC_EXTRACTION, not independently rerun now.",
+  "drc_status": "NOT_RUN",
+  "pcb_modification": "NONE",
+  "owner_rulebook_promotion": "REQUIRES_OWNER_APPROVAL",
+  "target_board": "stm8_rgb_usb_c_v2",
+  "net_domains": {
+    "power_return": [
+      "/+5V",
+      "/GND"
+    ],
+    "usb": [
+      "/USB_DP",
+      "/USB_DM",
+      "/CC1",
+      "/CC2"
+    ],
+    "local_supply": [
+      "/V3",
+      "/VCAP"
+    ],
+    "rgb_load": [
+      "/LED_R",
+      "/LED_G",
+      "/LED_B"
+    ],
+    "rgb_gates": [
+      "/GATE_R",
+      "/GATE_G",
+      "/GATE_B"
+    ],
+    "pwm": [
+      "/PWM_R",
+      "/PWM_G",
+      "/PWM_B"
+    ],
+    "serial_debug": [
+      "/UART_TX",
+      "/UART_RX",
+      "/SWIM",
+      "/NRST"
+    ]
+  },
+  "net_coverage_count": 21,
+  "reasoning_pipeline": [
+    "OBSERVE_REFPATH_AND_GEOMETRY",
+    "DEFINE_FUNCTIONAL_TOPOLOGY",
+    "IDENTIFY_VALID_POSITIVE_PATTERN_AND_NEGATIVE_EXCEPTION",
+    "TEST_BOARD_APPLICABILITY",
+    "DEFINE_PASSIVE_OR_HARD_CHECK_WITH_INPUTS",
+    "MAP_EXACT_TRAINING_NETS",
+    "CONSTRUCT_COUNTEREXAMPLE",
+    "VALIDATE_KICAD_NATIVE_AND_OWNER_APPROVAL"
+  ],
+  "rules": [
+    {
+      "id": "CLT-01",
+      "name": "Freeze revision + distinguish owner geometry changes",
+      "domain": "SOURCE",
+      "enforcement": "HARD",
+      "transfer": "DIRECT",
+      "status": "PROPOSED_NOT_VALIDATED",
+      "coldchain_evidence": "ColdChain PCB `.history` differed in SHA but matched all 155 footprint positions, 895 segments, 630 via geometry; no observed revision learning.",
+      "training_adaptation": "Every experiment uses PCB/SCH/PRO SHA; compare geometry hashes and owner-edited versions before learning.",
+      "check": "same source snapshot, all locked refs unchanged, no false geometry-change claim",
+      "counterexample": "A save-order or text metadata change is not evidence of placement improvement",
+      "requires_native_verification": true
+    },
+    {
+      "id": "CLT-02",
+      "name": "Reconcile project/fabricator constraints before rerouting",
+      "domain": "FAB",
+      "enforcement": "HARD",
+      "transfer": "DIRECT",
+      "status": "PROPOSED_NOT_VALIDATED",
+      "coldchain_evidence": "ColdChain `.kicad_pro` min width .20, via Ø.50, annular .10 vs 684/895 segments <.20 and 626 vias Ø.45/drill .30 (ring .075).",
+      "training_adaptation": "Training .20 global min and manufacturer min must match actual copper/via; inspect width/annular/clearance/hole.",
+      "check": "flag under-min geometry and demand native KiCad DRC with exact design rules",
+      "counterexample": "Do not copy ColdChain Ø.45 or blindly widen tiny tracks; vendor rules may differ",
+      "requires_native_verification": true
+    },
+    {
+      "id": "CLT-03",
+      "name": "Fix connector/enclosure/keepout anchors before groups",
+      "domain": "MECHANICAL",
+      "enforcement": "HARD",
+      "transfer": "DIRECT",
+      "status": "PROPOSED_NOT_VALIDATED",
+      "coldchain_evidence": "ColdChain 76.8×57.0 board, J300/J301/J201/J200/J100/J101, ANT200 and 24 keepouts.",
+      "training_adaptation": "Training J1/J2/J3/J4 mechanical envelopes, mating direction, pin map and board 30×30 are fixed unless explicitly unlocked.",
+      "check": "actual courtyard polygons + mating/assembly no-go zones before placement proposals",
+      "counterexample": "An F.CrtYd center box is not complete mating clearance; do not copy physical positions",
+      "requires_native_verification": true
+    },
+    {
+      "id": "CLT-04",
+      "name": "Classify pin-to-pin functional loops, never just net names",
+      "domain": "GRAPH",
+      "enforcement": "HARD",
+      "transfer": "DIRECT",
+      "status": "PROPOSED_NOT_VALIDATED",
+      "coldchain_evidence": "ColdChain USB port→ESD→modem; RS485 transceiver→TVS→connector; charger/boost; nRF clock/bypass.",
+      "training_adaptation": "Training classify J1→U2 USB; U2↔U1/J4 UART; J1 D1/C5 +5V; U1 VCAP; U1→R4/5/6→Q1/2/3→J2.",
+      "check": "record every connected domain and check all 21 routed nets after a move",
+      "counterexample": "Net named POWER does not indicate current carried by each branch",
+      "requires_native_verification": true
+    },
+    {
+      "id": "CLT-05",
+      "name": "Reserve legal pad escapes before dense placement",
+      "domain": "FANOUT",
+      "enforcement": "HARD",
+      "transfer": "DIRECT",
+      "status": "PROPOSED_NOT_VALIDATED",
+      "coldchain_evidence": "ColdChain fine-pitch IC200, U100, IC302 and J300 require protected fanout corridors.",
+      "training_adaptation": "Trial KiCad pin/pad-aware escapes of J1 USB, U1 TSSOP, U2 SOIC, J2; protect other-net routing corridors.",
+      "check": "test 2–3 legal escape directions per critical pad with width/clearance and courtyard; no passive obstruction",
+      "counterexample": "Via=0 isn't universally optimal if it causes a detour; ignore visual neatness alone",
+      "requires_native_verification": true
+    },
+    {
+      "id": "CLT-06",
+      "name": "Attach each passive to its actual functional pad/loop",
+      "domain": "PASSIVE",
+      "enforcement": "SOFT",
+      "transfer": "DIRECT",
+      "status": "PROPOSED_NOT_VALIDATED",
+      "coldchain_evidence": "ColdChain C312–C315 nRF bypass; charger/boost companion caps; MCU oscillator Y200 local.",
+      "training_adaptation": "Training R4/5/6 belongs to Q1/2/3 gate, R7/8/9 pulldown; C4 to U1 VCAP, C2 to U2 V3; keep source pads and returns together.",
+      "check": "evaluate pad-to-pad loop, source and sink, detours created on upstream/downstream nets",
+      "counterexample": "Do not shorten /GATE_G by shifting equal distance into /PWM_G without full score",
+      "requires_native_verification": true
+    },
+    {
+      "id": "CLT-07",
+      "name": "Route USB by topology region with reference continuity",
+      "domain": "USB",
+      "enforcement": "HARD",
+      "transfer": "DIRECT_CONDITIONAL",
+      "status": "PROPOSED_NOT_VALIDATED",
+      "coldchain_evidence": "ColdChain port fan-in U_P/U_N 5.221/6.096mm, then ESD USB_P/USB_N 60.339/59.010mm with 2 vias each; post-ESD geometry ~96–97% near-parallel heuristic.",
+      "training_adaptation": "Training J1↔U2 CH340 Full-Speed USB_DP/DM; D1 protects VBUS only, so **do not invent a data-ESD stage**; score orientation/polarity, pair reference and transitions.",
+      "check": "check J1 A6/B6 DP, A7/B7 DM pad map; DRC with filled GND, both signal layers, skew/return according to FS PHY",
+      "counterexample": "Do not copy ColdChain 0.65mm trace, 2-via count, 96% pairing as universal USB target",
+      "requires_native_verification": true
+    },
+    {
+      "id": "CLT-08",
+      "name": "Route connector-side ESD/protection by fault current loop",
+      "domain": "PROTECTION",
+      "enforcement": "HARD",
+      "transfer": "DIRECT",
+      "status": "PROPOSED_NOT_VALIDATED",
+      "coldchain_evidence": "ColdChain IC300 USB data ESD + D300 VBUS; RS485 D201 SM712 near external bus.",
+      "training_adaptation": "Training D1 is +5V↔GND shunt TVS (not series), close return to J1 VBUS/GND and C5; verify exact D1 MPN.",
+      "check": "check connector→protector branch length, clamp ground loop, polarity and intended failure current",
+      "counterexample": "Short ESD branch by centroid alone insufficient; choose actual current path",
+      "requires_native_verification": true
+    },
+    {
+      "id": "CLT-09",
+      "name": "Constrain switching supply placement by loop area/current return",
+      "domain": "POWER",
+      "enforcement": "HARD",
+      "transfer": "CONDITIONAL",
+      "status": "PROPOSED_NOT_VALIDATED",
+      "coldchain_evidence": "ColdChain charger IC302 SGM41513 + L301, boost IC301 SX1308 + L300/D301, different topologies.",
+      "training_adaptation": "Training has no buck/boost module; transfer only general power topology lesson to +5V distribution and local decoupling.",
+      "check": "if a future Training rev adds regulator, identify source/SW/output/GND hot-loop graph from exact MPN",
+      "counterexample": "Do not invent a switch node or impose boost hot-loop rules on passive RGB board",
+      "requires_native_verification": true
+    },
+    {
+      "id": "CLT-10",
+      "name": "Rate each power branch by current and neck, not global net length",
+      "domain": "POWER",
+      "enforcement": "HARD",
+      "transfer": "DIRECT",
+      "status": "PROPOSED_NOT_VALIDATED",
+      "coldchain_evidence": "ColdChain VSYS 94.979mm/7 vias of different widths; VDD_CELL 50mm/1 via; VDD_NRF 143.583mm/5 vias.",
+      "training_adaptation": "Training /+5V and LED_R/G/B current path to J2; constrain minimum cross-section, copper weight, vias and source budget.",
+      "check": "compute branch-wise peak/average load, Vdrop, heat; inspect B.Cu plane via/thermal legs; hard-fail unsafe bottlenecks",
+      "counterexample": "A 0.2mm control feed can be fine when a net named +5V also carries a high-current trunk",
+      "requires_native_verification": true
+    },
+    {
+      "id": "CLT-11",
+      "name": "Validate actual GND reference / stitching purpose",
+      "domain": "GROUND",
+      "enforcement": "HARD",
+      "transfer": "DIRECT",
+      "status": "PROPOSED_NOT_VALIDATED",
+      "coldchain_evidence": "ColdChain 545/630 GND vias, median nearest-neighbor spacing 1.365mm; 17 zones; not connectivity verified.",
+      "training_adaptation": "Training B.Cu /GND refill, inspect USB return transitions and LED source current loops; add stitching only with demonstrated connectivity need.",
+      "check": "filled-zone island continuity, pad-return path, layer-transition return; DRC and connectivity graph",
+      "counterexample": "Never copy 545-via density or assume zero GND vias proves a broken plane",
+      "requires_native_verification": true
+    },
+    {
+      "id": "CLT-12",
+      "name": "Protect sensitive clock/oscillator coupled locality",
+      "domain": "CLOCK",
+      "enforcement": "HARD",
+      "transfer": "CONDITIONAL",
+      "status": "PROPOSED_NOT_VALIDATED",
+      "coldchain_evidence": "ColdChain IC200↔Y200 32MHz routes 5.231/5.596mm, zero vias in static source.",
+      "training_adaptation": "Training STM8 HSI on current board; skip external-crystal rule; retain local VCAP/V3 bypass protection.",
+      "check": "enable only if exact MCU board contains external crystal; review clock pad guard/return/oscillator guide",
+      "counterexample": "Do not manufacture a 2mm universal oscillator distance",
+      "requires_native_verification": true
+    },
+    {
+      "id": "CLT-13",
+      "name": "RF feed/matching chain and antenna keepout",
+      "domain": "RF",
+      "enforcement": "HARD",
+      "transfer": "NOT_APPLICABLE",
+      "status": "PROPOSED_NOT_VALIDATED",
+      "coldchain_evidence": "ColdChain U100 LTE L100/C100 and GNSS L101/C105 with J100/J101; nRF ANT200 keepout.",
+      "training_adaptation": "Training has no RF/antenna: register disabled rule, not a mandatory placement penalty.",
+      "check": "activation requires actual RF net graph + stackup/impedance/antenna keepout",
+      "counterexample": "No 50-ohm from a fixed 0.5mm width or copy of ColdChain matching values",
+      "requires_native_verification": true
+    },
+    {
+      "id": "CLT-14",
+      "name": "Field-bus cable protection and termination context",
+      "domain": "RS485",
+      "enforcement": "HARD",
+      "transfer": "NOT_APPLICABLE",
+      "status": "PROPOSED_NOT_VALIDATED",
+      "coldchain_evidence": "ColdChain IC201 MAX485 5V + D201 SM712/R209/J201, A/B 27.827/27.494mm, 0 vias.",
+      "training_adaptation": "Training has no RS485: register as conditional module for future board only.",
+      "check": "activation requires field-bus transceiver/netlist, grounding and interface voltage compatibility",
+      "counterexample": "RS485 A/B are not automatically USB impedance-controlled; 5V vs 1.8V levels need design review",
+      "requires_native_verification": true
+    },
+    {
+      "id": "CLT-15",
+      "name": "Avoid opportunistic unrelated copper through passive body gaps",
+      "domain": "PASSIVE_GAP",
+      "enforcement": "SOFT",
+      "transfer": "DIRECT",
+      "status": "PROPOSED_NOT_VALIDATED",
+      "coldchain_evidence": "Training static board observed /UART_TX through R3, /LED_B through R4, /+5V near R1, /CC2 through C5; ColdChain fanout corridor principle motivates this.",
+      "training_adaptation": "Training pad-gap pass-through is a congestion/courtyard priority alert, not automatically a short: reroute with 45° or legitimate escape, compare whole-board.",
+      "check": "detect trace centerline passing between pads of unrelated two-terminal SMD + evaluate actual pad-to-copper clearance with native DRC",
+      "counterexample": "Legal inter-pad tracks exist; penalize only when unjustified or user routing style disallows",
+      "requires_native_verification": true
+    },
+    {
+      "id": "CLT-16",
+      "name": "Simplify route primitives without worse electrical geometry",
+      "domain": "GEOMETRY",
+      "enforcement": "SOFT",
+      "transfer": "DIRECT",
+      "status": "PROPOSED_NOT_VALIDATED",
+      "coldchain_evidence": "ColdChain 37 straight segments <0.001mm; 12 drill-pairs risk <.25 hole-edge; geometry can include artifacts.",
+      "training_adaptation": "Training detect micro-segments, width exceptions, true two-segment right-angle elbows per owner style; preserve legitimate T junctions.",
+      "check": "compare connectivity + DRC before/after removal, detect actual geometric corner and track angles",
+      "counterexample": "90° electrically not a universal failure; never trade into more vias/return loss to satisfy cosmetics",
+      "requires_native_verification": true
+    },
+    {
+      "id": "CLT-17",
+      "name": "Reject regressions across full set of nets before optimizing scalar length",
+      "domain": "OPTIMIZATION",
+      "enforcement": "HARD",
+      "transfer": "DIRECT",
+      "status": "PROPOSED_NOT_VALIDATED",
+      "coldchain_evidence": "ColdChain multiple coupled USB/power/RS485/RF groups; Training Trial B underperformed despite apparent local gate improvements.",
+      "training_adaptation": "Training report all 21 nets after trial; USB/GND/power local loops evaluated before sum length; use Pareto/no-new-high-risk acceptance.",
+      "check": "per-net delta length/vias/width, reference island, ERC/DRC, courtyard, pad mapping, route completion, graph score",
+      "counterexample": "No winner from partial router traces or airwire MST; comparison must share identical baseline",
+      "requires_native_verification": true
+    },
+    {
+      "id": "CLT-18",
+      "name": "Learn intent + failure modes with revision-proof owner feedback",
+      "domain": "LEARNING",
+      "enforcement": "HARD",
+      "transfer": "DIRECT",
+      "status": "PROPOSED_NOT_VALIDATED",
+      "coldchain_evidence": "ColdChain PCB and local history geometrically identical despite byte changes; prior manual user edits are valuable but unverified if hashes missing.",
+      "training_adaptation": "Training owner manual edits become candidate examples with source/target geometry diffs, rationale and DRC evidence; keep proposal vs approved separated.",
+      "check": "explicit evidence path, rule confidence, counterexample and owner approval; do not silently merge into main",
+      "counterexample": "Auto-promote only after same-baseline verified geometry + independent reviewer signoff",
+      "requires_native_verification": true
+    }
+  ]
+}
