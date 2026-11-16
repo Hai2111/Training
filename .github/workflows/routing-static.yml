@@ -20,7 +20,12 @@ jobs:
           python-version: "3.12"
       - name: Syntax validation
         run: python -m compileall -q routing
+      - name: Unit tests for geometric route policy
+        run: python -m unittest discover -s routing -p 'test_*.py'
       - name: Export per-net metrics
         run: python routing/audit_pcb.py stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb --json-out /tmp/audit.json
       - name: KiCad source static gate (NOT native DRC)
         run: python routing/static_gate.py stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb --json-out /tmp/static_gate.json
+      - name: 90-degree and width geometry gate (legacy baseline expected FAIL)
+        if: always()
+        run: python routing/geometry_gate.py stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb --min-width 0.2 --json-out /tmp/geometry_gate.json
