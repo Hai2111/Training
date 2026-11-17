@@ -13,9 +13,9 @@ No original PCB was changed.
 
 | Iteration | Moved footprints | Courtyard errors | P1 body conflicts | State |
 |---|---:|---:|---:|---|
-| 1 | 7 | 0 | not run | BLOCKED_P1_ROUTE |
-| 2 | 9 | 1 | not run | REJECT_COURTYARD |
-| 3 | 11 | 1 | not run | REJECT_COURTYARD |
+| 1 | 7 | 0 | 1 | REJECT_P1_BODY |
+| 2 | 8 | 0 | 1 | REJECT_P1_BODY |
+| 3 | 10 | 0 | 1 | REJECT_P1_BODY |
 
 ## Routed length on all nets (mm): main vs V6 vs V9
 

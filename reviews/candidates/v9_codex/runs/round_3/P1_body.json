@@ -1,0 +1,32 @@
+{
+  "board": "/__w/Training/Training/reviews/candidates/v9_codex/runs/round_3/P1.kicad_pcb",
+  "violations_count": 1,
+  "violations": [
+    {
+      "rule": "BETWEEN_ADJACENT_PADS",
+      "ref": "U2",
+      "net": "/USB_DP",
+      "layer": "F.Cu",
+      "from_mm": [
+        14.0149,
+        11.19
+      ],
+      "to_mm": [
+        11.4521,
+        11.19
+      ],
+      "width_mm": 0.2,
+      "reason": "foreign net crosses midpoint of adjacent pads 7/8"
+    }
+  ],
+  "footprint_region_count": 19,
+  "tracks_inspected": 50,
+  "exemptions": [
+    [
+      "J1",
+      "/USB_DM"
+    ]
+  ],
+  "scope": "Same-layer copper tracks intersecting F.Fab body boxes, J1 shell perimeter, and foreign traces through 2-pad midpoint; NOT a full 3D/manufacturing proof",
+  "pass": false
+}

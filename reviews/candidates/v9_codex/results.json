@@ -98,29 +98,17 @@
       "router": {
         "P1": {
           "exit": 0,
-          "dsn_sha": "1d595b01643ea00ba919384625e74ace4c47a8170b5aea74e99a7c043145a4ed",
-          "ses_bytes": 6205,
+          "dsn_sha": "1a2ff0048014135c546172504dd7e3022e2310786721c0b45bc7d347238312ea",
+          "ses_bytes": 5073,
           "physical_keepouts": 18,
-          "output_sha": "7bded0d0c2eecea25c449dd27621c34e31fcd41ea2c1b06077d68b597b525dd8"
+          "output_sha": "c92200a0e2d1ae051c805074565fa69bbafedbe102312738261d1d4531639954"
         }
       },
-      "status": "BLOCKED_P1_ROUTE",
-      "message": "P2/P3 copper before P1 checker"
+      "p1_body_count": 1,
+      "status": "REJECT_P1_BODY"
     },
     {
       "moved": {
-        "R2": [
-          [
-            16.5,
-            10.75,
-            -90.0
-          ],
-          [
-            16.5,
-            11.4,
-            -90.0
-          ]
-        ],
         "R3": [
           [
             15.5,
@@ -218,27 +206,23 @@
           ]
         ]
       },
-      "errors": [
-        "COURTYARD_COLLISION_R2_R3"
-      ],
-      "placement_sha": "6f9f2a664e5c3d9fb39b134c32107fc71d8a68bd4d31d44e9791db009b47511f",
+      "errors": [],
+      "placement_sha": "fb59c0a5fab3e1881e317a41a52979a439b2558d940ce8aa372b2e77602071dc",
       "round": 2,
-      "status": "REJECT_COURTYARD"
+      "router": {
+        "P1": {
+          "exit": 0,
+          "dsn_sha": "14bf5e31dcaa396798bedad8529d898c491e55761d494755f1242eef2e39e3aa",
+          "ses_bytes": 5073,
+          "physical_keepouts": 18,
+          "output_sha": "9e967f6e63fab1935bd631fb681844f078086f76a68a0b6e0f16ca8c502493ce"
+        }
+      },
+      "p1_body_count": 1,
+      "status": "REJECT_P1_BODY"
     },
     {
       "moved": {
-        "R2": [
-          [
-            16.5,
-            10.75,
-            -90.0
-          ],
-          [
-            16.5,
-            11.4,
-            -90.0
-          ]
-        ],
         "R3": [
           [
             15.5,
@@ -360,17 +344,25 @@
           ]
         ]
       },
-      "errors": [
-        "COURTYARD_COLLISION_R2_R3"
-      ],
-      "placement_sha": "d88ef1a1ad18f377e3c135d95f3085e35bda4685cdd436ffb8a2f4b5df49a721",
+      "errors": [],
+      "placement_sha": "eea8260fe2cc08a7a5c64c0e79728efe39b26f16a58d1470265f521bdd3b4d5f",
       "round": 3,
-      "status": "REJECT_COURTYARD"
+      "router": {
+        "P1": {
+          "exit": 0,
+          "dsn_sha": "f62f8f74968d8cf2ab8990aaddaf6bebde08689e6f54bb2d102d850c42c3b7d5",
+          "ses_bytes": 5324,
+          "physical_keepouts": 18,
+          "output_sha": "d64d232d6441e3e747e8cc20882ea7a0856f98e813042f3ccec20f3f36ddc1c6"
+        }
+      },
+      "p1_body_count": 1,
+      "status": "REJECT_P1_BODY"
     }
   ],
   "errors": [
     "3 placement trials, none passed P1 body keepout"
   ],
-  "traceback": "Traceback (most recent call last):\n  File \"/__w/Training/Training/reviews/candidates/v9_codex/v9_driver.py\", line 255, in main\n    raise RuntimeError(\"3 placement trials, none passed P1 body keepout\")\nRuntimeError: 3 placement trials, none passed P1 body keepout\n",
+  "traceback": "Traceback (most recent call last):\n  File \"/__w/Training/Training/reviews/candidates/v9_codex/v9_driver.py\", line 274, in main\n    raise RuntimeError(\"3 placement trials, none passed P1 body keepout\")\nRuntimeError: 3 placement trials, none passed P1 body keepout\n",
   "source_unchanged": true
 }
