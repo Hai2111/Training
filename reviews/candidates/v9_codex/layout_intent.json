@@ -1,0 +1,272 @@
+{
+  "schema": "v9_codex_layout_intent_1.0",
+  "created_date": "2026-11-17",
+  "status": "DECLARED_BEFORE_PLACEMENT_AND_ROUTING",
+  "origin": {
+    "repository": "Hai2111/Training",
+    "source_branch": "main",
+    "source_commit": "1135c5218a04bd225541f80959ea8eb128f50d11",
+    "source_pcb": "stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb",
+    "source_local_windows_path": "D:\\Data\\hai\\app\\Kicad\\Auto\\Training\\stm8_rgb_usb_c_v2\\stm8_rgb_usb_c_v2.kicad_pcb",
+    "source_access": "GITHUB_REVISION_ONLY_NOT_LOCAL_WINDOWS_SOURCE",
+    "rulebook_repository": "Hai2111/LayoutRule",
+    "rulebook_pinned_commit": "6fec72f5efda069975bf50e7b56559aaa2f92e8c",
+    "v8_reference": "reviews/candidates/v8_claude/ (not found in git, compare only if supplied, never base)",
+    "v6_reference": "reviews/candidates/v6_500mA/ (independent scored baseline only)"
+  },
+  "scope": {
+    "candidate_folder": "reviews/candidates/v9_codex/",
+    "may_modify_source": false,
+    "lock_refs": [
+      "J1",
+      "J2",
+      "J3",
+      "J4"
+    ],
+    "pin_to_net_must_match_source": true,
+    "layer_count": 2,
+    "pcb_size_mm": [
+      30,
+      30
+    ],
+    "routing_width_min_mm": 0.2
+  },
+  "load_budget": {
+    "source": "previously owner-confirmed design intent, V6 intent_500mA.json",
+    "usb_total_max_a": 0.5,
+    "measured_led_current_per_channel_a": null,
+    "per_led_channel_design_upper_bound_a": 0.5,
+    "simultaneous_currents_sum_max_a": 0.5,
+    "basis": "No measured per-channel current provided; each LED/load branch cannot exceed total USB 500 mA by assumption. This is a bounding exercise, not actual load measurement or proof of trace safety.",
+    "trace_acceptance": "Width and temperature/Vdrop require component LED load and copper/fab verification; no release approval"
+  },
+  "d1": {
+    "mpn": null,
+    "polarity_schematic": "1=K on /+5V, 2=A on /GND",
+    "status": "POLARITY_SCHEMATIC_ONLY_NOT_MPN_VALIDATED"
+  },
+  "firmware": {
+    "mapping": "USE_SCHEMATIC_NO_REMAPPING",
+    "notes": "PWM_R PA3 pin10; UART debug coexistence with CH340 must be reviewed"
+  },
+  "net_classes": [
+    {
+      "name": "usb_fs",
+      "nets": [
+        "/USB_DP",
+        "/USB_DM"
+      ],
+      "width_mm": 0.2,
+      "priority": "P1",
+      "notes": "USB FS data pair: equal topology/return, no mandatory HS impedance copied"
+    },
+    {
+      "name": "usb_cc",
+      "nets": [
+        "/CC1",
+        "/CC2"
+      ],
+      "width_mm": 0.2,
+      "priority": "P1",
+      "notes": "5.1k Rd both CC; no D1 data ESD stage"
+    },
+    {
+      "name": "local_decoupling",
+      "nets": [
+        "/V3",
+        "/VCAP"
+      ],
+      "width_mm": 0.2,
+      "priority": "P1",
+      "notes": "Pad-level decoupling local loops and GND return"
+    },
+    {
+      "name": "power_trunk",
+      "nets": [
+        "/+5V"
+      ],
+      "preferred_width_mm": 0.5,
+      "min_width_mm": 0.3,
+      "current_budget_a": 0.5,
+      "priority": "P2",
+      "notes": "500mA combined including logic+LEDs, power corridor vs USB return"
+    },
+    {
+      "name": "led_load",
+      "nets": [
+        "/LED_R",
+        "/LED_G",
+        "/LED_B"
+      ],
+      "preferred_width_mm": 0.3,
+      "min_width_mm": 0.3,
+      "per_branch_upper_bound_a": 0.5,
+      "priority": "P2"
+    },
+    {
+      "name": "gate_damping",
+      "nets": [
+        "/GATE_R",
+        "/GATE_G",
+        "/GATE_B"
+      ],
+      "width_mm": 0.2,
+      "priority": "P2",
+      "notes": "resistor series near MOSFET gate, pulldown near gate"
+    },
+    {
+      "name": "serial_debug",
+      "nets": [
+        "/UART_TX",
+        "/UART_RX",
+        "/SWIM",
+        "/NRST"
+      ],
+      "width_mm": 0.2,
+      "priority": "P3"
+    },
+    {
+      "name": "pwm",
+      "nets": [
+        "/PWM_R",
+        "/PWM_G",
+        "/PWM_B"
+      ],
+      "width_mm": 0.2,
+      "priority": "P3"
+    },
+    {
+      "name": "ground",
+      "nets": [
+        "/GND"
+      ],
+      "local_stubs_mm": 0.2,
+      "priority": "P1_P2_P3_RETURN",
+      "notes": "B.Cu GND plane refill; include local GND vias and critical return references"
+    }
+  ],
+  "priority_groups": {
+    "P1": [
+      "/USB_DP",
+      "/USB_DM",
+      "/CC1",
+      "/CC2",
+      "/V3",
+      "/VCAP",
+      "connector cluster J1/D1/C5/R1/R2 and local decouplers U1/C3/C4 U2/C1/C2"
+    ],
+    "P2": [
+      "/+5V",
+      "/LED_R",
+      "/LED_G",
+      "/LED_B",
+      "/GATE_R",
+      "/GATE_G",
+      "/GATE_B"
+    ],
+    "P3": [
+      "/UART_TX",
+      "/UART_RX",
+      "/SWIM",
+      "/NRST",
+      "/PWM_R",
+      "/PWM_G",
+      "/PWM_B"
+    ]
+  },
+  "decoupling_map": [
+    {
+      "chip": "U1",
+      "pin": "9",
+      "supply_net": "/+5V",
+      "capacitor": "C3",
+      "return_net": "/GND",
+      "priority": "P1"
+    },
+    {
+      "chip": "U1",
+      "pin": "8",
+      "supply_net": "/VCAP",
+      "capacitor": "C4",
+      "return_net": "/GND",
+      "priority": "P1"
+    },
+    {
+      "chip": "U2",
+      "pin": "16",
+      "supply_net": "/+5V",
+      "capacitor": "C1",
+      "return_net": "/GND",
+      "priority": "P1"
+    },
+    {
+      "chip": "U2",
+      "pin": "4",
+      "supply_net": "/V3",
+      "capacitor": "C2",
+      "return_net": "/GND",
+      "priority": "P1"
+    }
+  ],
+  "hard_constraints": [
+    "Keep J1-J4 XY/rotation, pin/pad net mapping and mechanical mating envelopes immutable.",
+    "Prohibit unrelated traces on same copper layer under R/C/L/D F.Fab body or between their two pads, except explicit J1,/USB_DM user exemption only.",
+    "Prohibit unrelated traces under SOT-23 component bodies, including non-pad gaps.",
+    "Prohibit any copper route under USB-C connector shell in the mechanical exclusion region (not only pad footprint).",
+    "After P1, tools/drc_body_keepout.py <board> --exempt J1,/USB_DM MUST report zero violations before P2.",
+    "P3 max 1 short B.Cu hop per net, with exact hop-length logged, return transfer verified.",
+    "Do not route by increasing numeric net ID.",
+    "Every candidate must include actual routed copper, native KiCad10.0.4 DRC/ERC JSON (if actual patch available), independent_check.txt, SHA, iteration counts, and comparison versus V6; otherwise status BLOCKED."
+  ],
+  "placement_strategy": {
+    "fixed": [
+      "J1",
+      "J2",
+      "J3",
+      "J4"
+    ],
+    "critical": [
+      "U1",
+      "U2",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "D1",
+      "R1",
+      "R2"
+    ],
+    "mosfet_satellites": [
+      [
+        "Q1",
+        "R4",
+        "R7"
+      ],
+      [
+        "Q2",
+        "R5",
+        "R8"
+      ],
+      [
+        "Q3",
+        "R6",
+        "R9"
+      ]
+    ],
+    "other": [
+      "R3"
+    ],
+    "no_auto_pin_swap": true,
+    "candidate_search": "Try local rearrangements preserving true courtyard and body escape corridors. Freeze placement before any P1 routing. If P1 body conflict, rip up candidate and repeat from placement."
+  },
+  "verification": {
+    "native_kicad_target": "10.0.4 (CI may run newer 10.0.x; report actual version)",
+    "body_keepout_command": "python tools/drc_body_keepout.py reviews/candidates/v9_codex/stm8_rgb_usb_c_v2.kicad_pcb --exempt J1,/USB_DM",
+    "native_zone_refill": true,
+    "schematic_parity": true,
+    "erc": true,
+    "all21_net_review": true
+  },
+  "not_released": true
+}
