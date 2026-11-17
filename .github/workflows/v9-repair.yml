@@ -1,0 +1,82 @@
+name: V9R focused independent routing repair
+on:
+  push:
+    branches: [experiments/v9-codex-2026-11-17]
+    paths:
+      - .github/workflows/v9-repair.yml
+      - reviews/candidates/v9_codex/v9_repair.py
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/inti-cmnb/kicad10_auto:1.9.0
+      options: --user 0
+    timeout-minutes: 26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check native KiCad 10.0.4 + Python
+        run: |
+          kicad-cli version
+          python3 -c 'import pcbnew; print(pcbnew.GetBuildVersion())'
+          apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends curl librsvg2-bin
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Pin Freerouting jar
+        run: |
+          curl -fL --retry 3 -o /tmp/freerouting-2.5.0.jar https://github.com/freerouting/freerouting/releases/download/v2.5.0/freerouting-2.5.0.jar
+          echo 'f6f51bb02245e8e717f9359bd260cc9c5c0b1bc0acc8b7cb2cd5b8ffeb5de3c7  /tmp/freerouting-2.5.0.jar' | sha256sum -c -
+      - name: Run one focused layout repair
+        run: |
+          set +e
+          python3 -m py_compile reviews/candidates/v9_codex/v9_repair.py
+          python3 reviews/candidates/v9_codex/v9_repair.py 2>&1 | tee /tmp/v9r.txt
+          echo "ROUTER_EXIT=${PIPESTATUS[0]}" | tee reviews/candidates/v9_codex/v9r_exit.txt
+          cp /tmp/v9r.txt reviews/candidates/v9_codex/v9r_console.log
+          exit 0
+      - name: Produce front/back native KiCad SVG and PNG
+        if: always()
+        run: |
+          d=reviews/candidates/v9_codex/v9r_repair/R01_full_2layer_keepout
+          if [ -f "$d/stm8_rgb_usb_c_v2.kicad_pcb" ]; then
+            cd "$d"
+            kicad-cli pcb export svg stm8_rgb_usb_c_v2.kicad_pcb --mode-single --layers F.Cu,F.Silkscreen,Edge.Cuts --fit-page-to-board --exclude-drawing-sheet --output front.svg
+            kicad-cli pcb export svg stm8_rgb_usb_c_v2.kicad_pcb --mode-single --layers B.Cu,B.Silkscreen,Edge.Cuts --fit-page-to-board --exclude-drawing-sheet --output back.svg
+            rsvg-convert -w 1500 -h 1500 -o front.png front.svg
+            rsvg-convert -w 1500 -h 1500 -o back.png back.svg
+          fi
+      - name: Save V9R independent experiment evidence only
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f reviews/candidates/v9_codex/v9r_repair/ reviews/candidates/v9_codex/v9r_console.log reviews/candidates/v9_codex/v9r_exit.txt
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Record V9R four-net repair, copper images, native KiCad DRC and failure evidence"
+          git push origin HEAD:experiments/v9-codex-2026-11-17
+      - name: Upload detailed outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v9r-focused-repair-evidence
+          path: |
+            reviews/candidates/v9_codex/v9r_repair/
+            reviews/candidates/v9_codex/v9r_console.log
+          if-no-files-found: warn
+      - name: Fail CI if still not a full clean PCB
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("reviews/candidates/v9_codex/v9r_repair/results.json")
+          if not p.exists():raise SystemExit("REJECT: no result file")
+          r=json.loads(p.read_text())
+          print("V9R STATUS",r["status"])
+          if r["status"]!="CANDIDATE_REVIEW":
+              raise SystemExit("REJECT: real DRC / connectivity / body gates not all passing")
+          PY
