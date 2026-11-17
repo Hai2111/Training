@@ -1,0 +1,26 @@
+name: V9 source snapshot for independent body-aware routing
+on:
+  push:
+    branches: [experiments/v9-codex-2026-11-17]
+    paths: [.github/workflows/v10-source-snapshot.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record immutable source manifest
+        run: |
+          sha256sum stm8_rgb_usb_c_v2/*.kicad_pcb reviews/candidates/v6_500mA/*.kicad_pcb > snapshot_hashes.txt
+          git rev-parse HEAD >> snapshot_hashes.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: training-v9-source-snapshot
+          path: |
+            snapshot_hashes.txt
+            stm8_rgb_usb_c_v2/
+            reviews/candidates/v6_500mA/
+            reviews/candidates/v9_codex/layout_intent.json
+          if-no-files-found: error
