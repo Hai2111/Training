@@ -1,0 +1,275 @@
+(session P1
+  (base_design P1)
+  (placement
+    (resolution um 10)
+    (component "Resistor_SMD:R_0603_1608Metric"
+      (place R2 165000 -107500 front 270)
+      (place R1 220000 -107500 front 270)
+      (place R9 54500 -220000 front 270)
+      (place R7 262500 -260000 front 270)
+      (place R3 155000 -135000 front 0)
+      (place R4 232500 -227500 front 0)
+      (place R5 47000 -245000 front 0)
+      (place R8 50000 -270000 front 270)
+      (place R6 113000 -215000 front 180)
+    )
+    (component "Diode_SMD:D_0402_1005Metric"
+      (place D1 235000 -100000 front 270)
+    )
+    (component "Capacitor_SMD:C_0603_1608Metric"
+      (place C2 155000 -152500 front 0)
+      (place C4 155000 -197500 front 180)
+      (place C3 155000 -217500 front 180)
+      (place C1 45000 -192000 front 180)
+    )
+    (component "Connector_PinHeader_1.27mm:PinHeader_1x04_P1.27mm_Vertical"
+      (place J3 273000 -142000 front 0)
+    )
+    (component "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm"
+      (place U1 210000 -180000 front 0)
+    )
+    (component "Capacitor_SMD:C_0805_2012Metric"
+      (place C5 185000 -110000 front 270)
+    )
+    (component "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm"
+      (place U2 100000 -150000 front 180)
+    )
+    (component "Package_TO_SOT_SMD:SOT-23"
+      (place Q1 235000 -260000 front 270)
+      (place Q2 80000 -275000 front 0)
+      (place Q3 80000 -225000 front 270)
+    )
+    (component "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
+      (place J1 210000 -36500 front 180)
+    )
+    (component "Connector_PinHeader_1.27mm:PinHeader_1x03_P1.27mm_Vertical"
+      (place J4 27000 -142000 front 0)
+    )
+    (component "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical"
+      (place J2 190000 -260000 front 180)
+    )
+  )
+  (was_is
+  )
+  (routes 
+    (resolution um 10)
+    (parser
+      (host_cad "KiCad's Pcbnew")
+      (host_version "10.0.4-10.0.4~ubuntu25.10.1")
+    )
+    (library_out 
+      (padstack "Via[0-1]_600:300_um"
+        (shape
+          (circle F.Cu 6000 0 0)
+        )
+        (shape
+          (circle B.Cu 6000 0 0)
+        )
+        (attach off)
+      )
+      (padstack "Via[0-1]_700:350_um"
+        (shape
+          (circle F.Cu 7000 0 0)
+        )
+        (shape
+          (circle B.Cu 7000 0 0)
+        )
+        (attach off)
+      )
+    )
+    (network_out 
+      (net "/GND"
+        (wire
+          (path F.Cu 2000
+            166800 -67800
+            166800 -81317
+          )
+        )
+        (wire
+          (path F.Cu 2000
+            166800 -81317
+            173133 -81317
+            177500 -76950
+          )
+        )
+        (wire
+          (path F.Cu 2000
+            253200 -67800
+            253200 -81317
+          )
+        )
+        (wire
+          (path F.Cu 2000
+            253200 -81317
+            246867 -81317
+            242500 -76950
+          )
+        )
+        (wire
+          (path F.Cu 2000
+            80583 -205515
+            91648 -194450
+            124750 -194450
+          )
+        )
+        (wire
+          (path F.Cu 1500
+            70500 -215625
+            70500 -215598
+            80583 -205515
+          )
+        )
+        (wire
+          (path F.Cu 1500
+            137508 -189739
+            181364 -189739
+            181375 -189750
+          )
+        )
+        (wire
+          (path F.Cu 2000
+            124750 -194450
+            132797 -194450
+            137508 -189739
+          )
+        )
+      )
+      (net "/+5V"
+        (wire
+          (path F.Cu 3000
+            273000 -142000
+            273000 -124889
+            237115 -89004
+            235992 -89004
+            234500 -87512
+            234500 -76950
+          )
+        )
+        (wire
+          (path F.Cu 2250
+            170761 -203744
+            180381 -203744
+            181375 -202750
+          )
+        )
+        (wire
+          (path F.Cu 3000
+            170602 -204410
+            170602 -203903
+            170761 -203744
+          )
+        )
+        (wire
+          (path F.Cu 2250
+            166402 -210476
+            170602 -206276
+            170602 -204410
+          )
+        )
+        (wire
+          (path F.Cu 3000
+            190000 -260000
+            190000 -234074
+            166402 -210476
+          )
+        )
+      )
+      (net "/SWIM"
+        (wire
+          (path F.Cu 1500
+            264998 -162256
+            240119 -162256
+            238625 -163750
+          )
+        )
+        (wire
+          (path F.Cu 2000
+            273000 -154700
+            272554 -154700
+            264998 -162256
+          )
+        )
+      )
+      (net "/USB_DP"
+        (wire
+          (path F.Cu 1500
+            111653 -136958
+            118058 -136958
+            124750 -143650
+          )
+        )
+        (wire
+          (path F.Cu 2000
+            202500 -76950
+            202500 -85036
+            199342 -88194
+            163855 -88194
+            140149 -111900
+            114521 -111900
+            111653 -114768
+            111653 -136958
+          )
+        )
+        (wire
+          (path F.Cu 2000
+            212500 -76950
+            212500 -69312
+            209462 -66274
+            204987 -66274
+            202500 -68761
+            202500 -76950
+          )
+        )
+      )
+      (net "/USB_DM"
+        (wire
+          (path F.Cu 2000
+            209500 -87380
+            207500 -85380
+            207500 -76950
+          )
+        )
+        (wire
+          (path F.Cu 2000
+            217500 -76950
+            217500 -84630
+            214750 -87380
+            209500 -87380
+          )
+        )
+        (wire
+          (path F.Cu 2000
+            209500 -87380
+            209500 -110120
+            191529 -128091
+            175589 -128091
+            171756 -124258
+            139740 -124258
+          )
+        )
+        (wire
+          (path F.Cu 1500
+            139740 -124258
+            131442 -124258
+            124750 -130950
+          )
+        )
+      )
+      (net "/LED_B"
+        (wire
+          (path F.Cu 1800
+            102723 -257098
+            80000 -234375
+          )
+        )
+        (wire
+          (path F.Cu 3000
+            130000 -260000
+            105625 -260000
+            102723 -257098
+          )
+        )
+      )
+    )
+  )
+)

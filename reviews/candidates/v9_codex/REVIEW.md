@@ -2,8 +2,8 @@
 
 Source main SHA256: 9bbb6469cd6b1778f51d0006be7fc783ac7739b1f45305370d9bba9667f5c016
 Rulebook pin: 6fec72f5efda069975bf50e7b56559aaa2f92e8c
-Status: BLOCKED
-Placement iterations: 0
+Status: BLOCKED_P1_BODY
+Placement iterations: 3
 KiCad version: 10.0.4-10.0.4~ubuntu25.10.1
 V8 not used as base; V6 is comparison only.
 500 mA total USB limit is NOT actual measured LED channel load. D1 MPN unresolved.
@@ -13,6 +13,9 @@ No original PCB was changed.
 
 | Iteration | Moved footprints | Courtyard errors | P1 body conflicts | State |
 |---|---:|---:|---:|---|
+| 1 | 7 | 0 | not run | BLOCKED_P1_ROUTE |
+| 2 | 9 | 1 | not run | REJECT_COURTYARD |
+| 3 | 11 | 1 | not run | REJECT_COURTYARD |
 
 ## Routed length on all nets (mm): main vs V6 vs V9
 
