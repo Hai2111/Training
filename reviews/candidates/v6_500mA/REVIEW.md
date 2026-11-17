@@ -4,6 +4,8 @@ Open `stm8_rgb_usb_c_v2.kicad_pro` in this directory. This is an isolated candid
 
 **Layout review status: REJECTED (2026-11-17).** A later same-layer body-corridor inspection found unrelated-net tracks between the pads of C2 (`/UART_TX`), C4 (`/UART_RX`), R2 (`/+5V`), R4 (`/PWM_G`), R6 (`/UART_RX`) and R8 (`/PWM_G`). The DRC-clean result below does not make this routing acceptable. Do not promote or manufacture this candidate. The footprint body/courtyard geometry and solder-mask slivers require visual confirmation; the listed crossings are derived from pad-center corridors on F.Cu.
 
+The findings are now visually confirmed in `visual_review/README.md`, with a full-board map, three functional-region maps, six tight evidence crops and a KiCad 3D top view. These images show component references, F.Fab bodies, pads, vias, copper layers and net names together.
+
 ## Provenance
 
 - Baseline: Training `3801591`, PCB SHA256 `f60b1aa4d082caaa8645a32b0f96bd11d63084f78e21b558d8fe911a13bf38ad`.
