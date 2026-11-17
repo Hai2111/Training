@@ -150,6 +150,15 @@ def one(name,source):
         report["status"]="NO_ROUTER_OUTPUT";return report
     if not P.ImportSpecctraSES(board,str(ses.resolve())):
         report["status"]="SES_IMPORT_FAILED";return report
+    # Explicitly reject undersized copper: KiCad board minimum is 0.20 mm.
+    # Do not silently change the DRC minimum or disable width violations.
+    widened=[]
+    for track in board.GetTracks():
+        if isinstance(track,P.PCB_VIA):continue
+        if P.ToMM(track.GetWidth())<0.1999:
+            widened.append({"net":track.GetNetname(),"old_mm":round(P.ToMM(track.GetWidth()),4)})
+            track.SetWidth(P.FromMM(0.2))
+    report["widened_tracks"]=widened
     final=target/"stm8_rgb_usb_c_v2.kicad_pcb"
     P.SaveBoard(str(final.resolve()),board)
     # Reload saved board for independent pcbnew read.
