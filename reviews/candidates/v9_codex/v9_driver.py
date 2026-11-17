@@ -247,6 +247,11 @@ def main():
         b2=stage(board,folder,"P2",row)
         board=p.LoadBoard(str(b2.resolve()))
         b3=stage(board,folder,"P3",row)
+        # Keep matching project/schematic/lib alongside the final board.
+        for extra in ("stm8_rgb_usb_c_v2.kicad_pro","stm8_rgb_usb_c_v2.kicad_sch",
+                      "sym-lib-table","stm8_local.kicad_sym","fp-lib-table"):
+            src=SOURCE.parent/extra
+            if src.is_file():shutil.copy2(src,HERE/extra)
         dst=HERE/"stm8_rgb_usb_c_v2.kicad_pcb"
         shutil.copy2(b3,dst)
         r["candidate_sha"]=sha(dst)
