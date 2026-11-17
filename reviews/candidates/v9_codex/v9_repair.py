@@ -112,7 +112,10 @@ def one(name,source):
     before=P.LoadBoard(str(Path(source).resolve()))
     board=P.LoadBoard(str(boardfile.resolve()))
     report["baseline_stats"]=stats(before)
-    report["pre_p1_body"]=body_check(boardfile,{("J1","/USB_DM")})["violations_count"]
+    pre=body_check(boardfile,{("J1","/USB_DM")})
+    report["pre_p1_body"]=pre["violations_count"]
+    report["pre_p1_body_violations"]=pre.get("violations",[])
+    (target/"pre_P1_body_details.json").write_text(json.dumps(pre,indent=2))
     if report["pre_p1_body"]!=0:
         report["status"]="PREVIOUS_P1_AND_PROTECTED_NETS_FAILED"
         return report
