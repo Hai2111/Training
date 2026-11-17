@@ -75,7 +75,7 @@ def inspect(board_path, exempt=None):
     pads=[]
     for fp in board.GetFootprints():
         ref=fp.GetReference()
-        name=fp.GetFPID().GetLibItemName()
+        name=str(fp.GetFPID().GetLibItemName())
         body=fab_body(fp,p)
         typ = ("PASSIVE" if ref[:1] in "RCLD" else
                "SOT23" if ref.startswith("Q") and "SOT-23" in name.upper() else
@@ -101,7 +101,7 @@ def inspect(board_path, exempt=None):
         if key not in unique:
             unique.add(key)
             violations.append(dict(rule=category,ref=fp,net=seg["net"],
-                 layer=p.LayerName(seg["layer"]),from_mm=seg["a"],to_mm=seg["b"],
+                 layer=board.GetLayerName(seg["layer"]),from_mm=seg["a"],to_mm=seg["b"],
                  width_mm=seg["w"],reason=why))
     for region in regions:
         ref,typ,b=region["ref"],region["typ"],region["bbox"]
