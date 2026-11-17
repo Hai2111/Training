@@ -1,6 +1,6 @@
 # STM8 RGB USB-C V2 — KiCad 10 (WIP, routed candidate, NOT released)
 
-**Current reviewed GitHub commit**: [e1c321f](https://github.com/Hai2111/Training/commit/e1c321fab9bf25cfa498075acc193df8af46c099) (2026-11-15). Board blob SHA `9872eabddd9b3852fbf3be43290a31557d9d7bbd`. Re-check this README if the KiCad project files change.
+**Current board review:** [2026-11-17 native KiCad review](../reviews/REVIEW_2026-11-17.md), PCB SHA256 `926495726cc749f239e38e773ee726385940ee0d3b65a95f967508250ecf9569`. Historical measurements in [the prior review](../REVIEW.md) use the 2026-11-15 board.
 
 ## Design intent and V1 → V2 changes
 - USB-C receptacle J1, USB Full Speed through U2 CH340C, UART interface to U1 STM8S003F3P6.
@@ -20,9 +20,9 @@
 | Vias | **18** |
 | Zone | **1**, B.Cu `/GND` (net name corrected); no saved filled-polygon cache |
 | `.kicad_pro` Power pattern | `/+5V` (name corrected) |
-| KiCad global minimum track width | **0.2 mm**, but **30 segments 0.15mm and 2 segments 0.10mm** remain |
+| KiCad global minimum track width | **0.2 mm**; all 237 segments are 0.2mm |
 | Power netclass width | **0.4 mm routing default**, not a hard DRC minimum unless custom rule exists |
-| Native KiCad 10 DRC/ERC/parity | **NOT RUN in this GitHub review; no current logs in repo** |
+| Native KiCad 10 DRC/ERC/parity | KiCad 10.0.4: DRC **19 clearance errors, 2 silk warnings**; ERC 0; 0 unconnected/parity issues. Reports in `../reviews/evidence/2026-11-17/` |
 | Approval | **NOT RELEASED** |
 
 **Warning about prior documents:** the first V2 draft README described the placement state as `no routing/no zones`, which is **false for the current pushed board**. Root `REVIEW.md` is now based on the actual routed board and the older findings are archived separately.
@@ -33,7 +33,7 @@
 
 **Reconsider:** Q1/Q2/Q3 and gate resistor groups near J2: `/GATE_G` has 21.92 mm/2 vias; `/GATE_B` 14.59 mm; `/LED_B` 16.63 mm. Consider U2+local bypass repositioning to reduce USB and UART congestion, then route with a continuous return-reference strategy. Measured details: [../REVIEW.md](../REVIEW.md).
 
-**Next placement candidate**: [../PLACEMENT_V6_PLAN.md](../PLACEMENT_V6_PLAN.md), with alternative candidate A/B/C, review gates and required evidence. The current PCB on `main` remains an untouched baseline.
+**Next placement candidate**: [../PLACEMENT_V6_PLAN.md](../PLACEMENT_V6_PLAN.md), with alternative candidate A/B/C, review gates and required evidence. Preserve the current corrected PCB as the baseline for further isolated experiments.
 
 ## Outstanding decisions before manufacture
 1. Select D1 exact MPN and confirm footprint pin1/pin2 polarity, reverse-standoff/ESD and clamping suitability.

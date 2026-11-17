@@ -1,7 +1,7 @@
 # Claude Code instructions — Training STM8 RGB KiCad
 
 ## Start / trust
-1. Read `README.md`, `ROUTING_RULES.md`, `routing/README.md`, `REVIEW.md`, `PLACEMENT_V6_PLAN.md`, `LAYOUT_RULES.md`.
+1. Read `README.md`, `reviews/REVIEW_2026-11-17.md`, `ROUTING_RULES.md`, `routing/README.md`, `REVIEW.md`, `PLACEMENT_V6_PLAN.md`, `LAYOUT_RULES.md`.
 2. Read **the current target KiCad source**, not the README as a proxy. Print its SHA256, Git HEAD and matched `.kicad_pro/.kicad_sch` status. Owner's local PCB may differ from `main`; preserve it.
 3. **Never modify original schematic/PCB or overwrite manually edited baseline.** All route experiments and reports go into a new work directory.
 4. A planning response is not routing. To claim routing execution, produce actual `.dsn`, `.ses`, candidate `.kicad_pcb` and native KiCad DRC JSON, with the installed Freerouting and KiCad versions.

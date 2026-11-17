@@ -9,12 +9,14 @@
 - [PCBWorld](https://github.com/LGAI-Research/PCBWorld) = excellent research benchmark/tool-calling push-and-shove environment, but currently primarily Linux x86_64, and its reset strips pre-existing routing. **Do not call `env.reset()` on the only owner baseline**. Use a sandbox/benchmark separately.
 - Native KiCad router has interactive shove/walk-around and local redundant-track removal; do **not** substitute a generic A* drawing tool that ignores pad geometry and clearance.
 
-## Current source mismatch — CRITICAL
-The latest PCB blob in `main` is **`9872eabddd9b3852fbf3be43290a31557d9d7bbd`**, 160,520 bytes LF. The newly uploaded user's local file has:
+## Historical source mismatch — check before routing
+The 2026-11-15 PCB blob was **`9872eabddd9b3852fbf3be43290a31557d9d7bbd`**, 160,520 bytes LF. The separately uploaded user's local file had:
 - SHA256 raw `d6a43a2db978c0d4dca811e8ab9663bd8f70fb64bc210fa27f11c7e132039b31`, 168,478 bytes CRLF
 - SHA256 normalized LF `e30d952594bc0b70d317d8b15c2410a963f6cec00b645a60707db89ba726ffd2`, 160,486 bytes
 - **All 237 segments width 0.20mm** on uploaded file, versus **205×0.20mm, 30×0.15mm, 2×0.10mm** in GitHub board. Same count of 24 footprints/18 vias; some endpoint coordinates differ slightly. Therefore **not equivalent** even after line-ending normalization.
 - **DO NOT** automatically overwrite GitHub or replace a user's local board with GitHub version. Claude must hash the actual target file, report a source choice, then use that file as new run baseline.
+
+The 2026-11-17 Training PCB is a third source: SHA256 `926495726cc749f239e38e773ee726385940ee0d3b65a95f967508250ecf9569`, derived from the earlier GitHub board by widening only its 32 narrow segments. It has 237×0.20mm tracks but is **not** byte-identical or geometry-identical to the owner upload. See [current review](../reviews/REVIEW_2026-11-17.md).
 
 ## Setup (desktop Windows, KiCad10)
 1. Install matching **KiCad 10** with Python `pcbnew` bindings, Java version required by installed Freerouting release, and `freerouting.jar` from [official releases](https://github.com/freerouting/freerouting/releases). Do **not** download and run unknown third-party JARs.
@@ -50,7 +52,7 @@ For USB trial, separate run `--net /USB_DP --net /USB_DM`, and compare GND refer
 - If native DRC command or JSON format differs by version, stop/adjust adapter; do not silently skip validation. Passing DRC is necessary, not sufficient for SI, EMI or power.
 
 ## Automatic static validation on push
-The [routing-static workflow](../.github/workflows/routing-static.yml) runs Python syntax, per-net audit and `routing/static_gate.py` against the committed board. The current board on GitHub has 32 segments narrower than its 0.2mm project minimum, so its initial static-gate outcome is **expected to fail until the corrected PCB is actually pushed**. This is intentional visibility, not a false native DRC claim. Local owner upload already has all 237 tracks at 0.2mm, but is not yet the repo PCB.
+The [routing-static workflow](../.github/workflows/routing-static.yml) runs Python syntax, per-net audit and `routing/static_gate.py` against the committed board. The corrected 2026-11-17 board passes this static gate. Native KiCad DRC still reports 19 clearance errors and 2 silk warnings; a static pass is not a release gate.
 
 ## Known limitations
 - Full DSN/SES import backend untested here; functions available in official KiCad10 API but exact environment/interpreter, Java and plugins must be smoke-tested.

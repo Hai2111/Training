@@ -1,6 +1,8 @@
-# REVIEW — Current routed board baseline (2026-11-15)
+# REVIEW — Historical routed board baseline (2026-11-15)
 
-> **CURRENT**: document corresponds to the `main` board pushed in commit [e1c321f](https://github.com/Hai2111/Training/commit/e1c321fab9bf25cfa498075acc193df8af46c099). **Do not confuse with legacy board A** archived at [reviews/REVIEW_legacy_boardA_2026-11-15.md](reviews/REVIEW_legacy_boardA_2026-11-15.md).
+For the corrected board and native KiCad 10.0.4 ERC/DRC, see [reviews/REVIEW_2026-11-17.md](reviews/REVIEW_2026-11-17.md). The measurements below remain tied to the earlier board blob and must not be used as the current DRC status.
+
+> **HISTORICAL**: document corresponds to the `main` board pushed in commit [e1c321f](https://github.com/Hai2111/Training/commit/e1c321fab9bf25cfa498075acc193df8af46c099). **Do not confuse with legacy board A** archived at [reviews/REVIEW_legacy_boardA_2026-11-15.md](reviews/REVIEW_legacy_boardA_2026-11-15.md).
 >
 > **Review type**: source-file static geometry / topology inspection by ChatGPT, **not a successful native KiCad DRC/ERC/board-simulation run**.
 >

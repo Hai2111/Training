@@ -2,6 +2,8 @@
 
 **Status**: PROPOSAL ONLY; ***no PCB coordinates or routing changed on `main`***. Based on source `stm8_rgb_usb_c_v2.kicad_pcb` blob `9872eabddd9b3852fbf3be43290a31557d9d7bbd`. Refer to [REVIEW.md](REVIEW.md) for measurements and verification status.
 
+The 2026-11-17 board has all 237 segments at 0.20mm. Its remaining 19 clearance errors and 2 silk warnings are recorded in [the current review](reviews/REVIEW_2026-11-17.md). Recompute candidate deltas from that board when executing this historical plan.
+
 ## Why V5 is NOT placement-pass
 
 V5 is not merely a collection of fixed footprints: the actual V2 board already contains 237 routed segments and 18 vias. The routing attempt exposes *cross-block coupling* that a clean ratsnest/zero courtyard collision metric did not capture:

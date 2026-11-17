@@ -1,5 +1,7 @@
 # Quy tắc placement — Training STM8 RGB USB-C V2 (hiệu chỉnh sau trial routing)
 
+**Trạng thái bằng chứng:** Các số liệu trial 2026-11-15 ở cuối file là lịch sử. Bản PCB hiện tại đã sửa 32 đoạn trace thiếu bề rộng; KiCad 10.0.4 vẫn báo 19 lỗi clearance và 2 cảnh báo silk. Xem [review hiện tại](reviews/REVIEW_2026-11-17.md). Các dấu `Code ✔` vẫn chưa được xác minh bằng source placer trong repo này.
+
 Nguồn: quy chuẩn trong `D:\ota`:
 - `HoofVision_layout_techniques.md` (§1–§3, §9, §10)
 - `agent_workspaces/shared/RULES.md` (gate, verify, owner baseline)
