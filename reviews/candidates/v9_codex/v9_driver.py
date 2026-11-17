@@ -28,10 +28,10 @@ POSES=[
   "R8":(5.0,27.,-90),"R9":(5.45,22.,-90),"Q3":(8.,22.5,-90),"C1":(4.5,19.2,180)},
  {"R3":(15.5,13.5,0),"R5":(4.7,24.5,0),"R6":(11.8,21.5,180),
   "R8":(4.3,27.,-90),"R9":(5.45,22.,-90),"Q3":(8.,22.5,-90),"C1":(4.5,19.2,180),
-  "R2":(16.5,10.75,-90),"C2":(15.5,16.,0)},
+  "R2":(16.5,10.75,-90),"C2":(15.5,16.,0),"U2":(10.,15.,0)},
  {"R3":(15.5,13.5,0),"R5":(4.7,24.5,0),"R6":(11.8,21.5,180),
   "R8":(4.3,27.,-90),"R9":(5.45,22.,-90),"Q3":(8.,22.5,-90),"C1":(4.5,19.2,180),
-  "R2":(16.5,10.75,-90),"C2":(15.5,16.,0),"C4":(15.5,19.6,180),"R4":(24.,22.75,0)}
+  "R2":(16.5,10.75,-90),"C2":(15.5,16.,0),"U2":(10.,15.,0),"C4":(15.5,19.6,180),"R4":(24.,22.75,0)}
 ]
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def mm(n):return p.ToMM(n)
@@ -104,7 +104,7 @@ def make_dsn(board,dir,stage):
     keepouts=[]
     for fp in board.GetFootprints():
         ref=fp.GetReference()
-        if not (ref[:1] in "RCLD" or (ref.startswith("Q") and "SOT-23" in str(fp.GetFPID().GetLibItemName()).upper())):continue
+        if not (ref[:1] in "RCLD" or ref in ("U1","U2") or (ref.startswith("Q") and "SOT-23" in str(fp.GetFPID().GetLibItemName()).upper())):continue
         b=fab_body(fp,p)
         if not b:continue
         x0,y0,x1,y1=b;gap=0.06
@@ -120,7 +120,7 @@ def stage(board,folder,phase,row):
     ses=folder/(phase+".ses")
     cfg=["java","-jar",JAR,"-de",dsn,"-do",ses,
          "--router.autorouter.ignore_net_classes=V9_GND","--gui.enabled=false",
-         "--router.layers.routable="+("true,false" if phase!="P3" else "true,true"),
+         "--router.layers.routable="+("true,false" if phase=="P2" else "true,true"),
          "--router.autorouter.max_passes=12","--router.neck_width_um=200"]
     rc=execute(cfg,folder/(phase+"_router.log"))
     row.setdefault("router",{})[phase]={"exit":rc,"dsn_sha":sha(dsn),"ses_bytes":ses.stat().st_size if ses.exists() else 0,"physical_keepouts":n}
