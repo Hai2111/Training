@@ -120,8 +120,10 @@ def stage(board,folder,phase,row):
     ses=folder/(phase+".ses")
     cfg=["java","-jar",JAR,"-de",dsn,"-do",ses,
          "--router.autorouter.ignore_net_classes=V9_GND","--gui.enabled=false",
-         "--router.layers.routable="+("true,false" if phase=="P2" else "true,true"),
-         "--router.autorouter.max_passes=12","--router.neck_width_um=200"]
+         "--router.layers.routable=true,true",
+         "--router.fanout.enabled=false",
+         "--router.autorouter.priority_net_classes="+("V9_P1" if phase=="P1" else "V9_P1,V9_P2_PWR,V9_P2_LED,V9_P2_GATE"),
+         "--router.autorouter.max_passes=25","--router.neck_width_um=200"]
     rc=execute(cfg,folder/(phase+"_router.log"))
     row.setdefault("router",{})[phase]={"exit":rc,"dsn_sha":sha(dsn),"ses_bytes":ses.stat().st_size if ses.exists() else 0,"physical_keepouts":n}
     if rc!=0 or not ses.exists() or ses.stat().st_size<100:
