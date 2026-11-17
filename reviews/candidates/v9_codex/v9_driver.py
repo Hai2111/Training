@@ -28,10 +28,10 @@ POSES=[
   "R8":(5.0,27.,-90),"R9":(5.45,22.,-90),"Q3":(8.,22.5,-90),"C1":(4.5,19.2,180)},
  {"R3":(15.5,13.5,0),"R5":(4.7,24.5,0),"R6":(11.8,21.5,180),
   "R8":(4.3,27.,-90),"R9":(5.45,22.,-90),"Q3":(8.,22.5,-90),"C1":(4.5,19.2,180),
-  "R2":(16.5,11.4,-90),"C2":(15.5,16.,0)},
+  "R2":(16.5,10.75,-90),"C2":(15.5,16.,0)},
  {"R3":(15.5,13.5,0),"R5":(4.7,24.5,0),"R6":(11.8,21.5,180),
   "R8":(4.3,27.,-90),"R9":(5.45,22.,-90),"Q3":(8.,22.5,-90),"C1":(4.5,19.2,180),
-  "R2":(16.5,11.4,-90),"C2":(15.5,16.,0),"C4":(15.5,19.6,180),"R4":(24.,22.75,0)}
+  "R2":(16.5,10.75,-90),"C2":(15.5,16.,0),"C4":(15.5,19.6,180),"R4":(24.,22.75,0)}
 ]
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def mm(n):return p.ToMM(n)
@@ -76,10 +76,29 @@ def make_dsn(board,dir,stage):
             extras=re.findall(r'"unconnected-\([^)]+\)"',old)
     if len(set(sum((nets for _,nets,_ in CLASSES),[])))!=21:
         raise RuntimeError("Must classify all 21 nets")
+    allowed=set(P1+["/GND"])
+    if stage in ("P2","P3"):allowed.update(P2)
+    if stage=="P3":allowed.update(P3)
+    # Freerouting fanout is allowed to ignore an -inc class filter.
+    # Therefore remove NOT-YET-ELIGIBLE network definitions entirely
+    # from THIS STAGE's DSN, preserving the unmodified KiCad source.
+    sn=sn[:cls[0][0]]+sn[cls[-1][1]:]
+    net_ranges=[];where=0
+    while True:
+        try:a,b=scope(sn,"net",where)
+        except ValueError:break
+        head=sn[a:b]
+        m=re.match(r'\(net\s+(?:"([^"]+)"|([^\s()]+))',head)
+        if not m:raise RuntimeError("Unknown DSN network entry")
+        if (m.group(1) or m.group(2)) not in allowed:net_ranges.append((a,b))
+        where=b
+    for a,b in reversed(net_ranges):sn=sn[:a]+sn[b:]
     newclasses=[]
-    for name,nets,width in CLASSES+[("V9_NC",extras,200)]:
-        newclasses.append("(class "+name+" "+" ".join(nets)+" (circuit (use_via \"Via[0-1]_600:300_um\")) (rule (width "+str(width)+") (clearance 200)))")
-    sn=sn[:cls[0][0]]+"\n    ".join(newclasses)+sn[cls[-1][1]:]
+    for name,nets,width in CLASSES:
+        members=[n for n in nets if n in allowed]
+        if members:
+            newclasses.append("(class "+name+" "+" ".join(members)+" (circuit (use_via \"Via[0-1]_600:300_um\")) (rule (width "+str(width)+") (clearance 200)))")
+    sn=sn[:-1]+"\n    "+"\n    ".join(newclasses)+"\n  )"
     s=s[:x]+sn+s[y:]
     # Physical routing obstacles, not just a scoring penalty after autorouting.
     keepouts=[]
@@ -100,7 +119,7 @@ def stage(board,folder,phase,row):
     dsn,n=make_dsn(board,folder,phase)
     ses=folder/(phase+".ses")
     cfg=["java","-jar",JAR,"-de",dsn,"-do",ses,
-         "-inc",IGNORED[phase],"--gui.enabled=false",
+         "--router.autorouter.ignore_net_classes=V9_GND","--gui.enabled=false",
          "--router.layers.routable="+("true,false" if phase!="P3" else "true,true"),
          "--router.autorouter.max_passes=12","--router.neck_width_um=200"]
     rc=execute(cfg,folder/(phase+"_router.log"))
