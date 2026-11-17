@@ -147,7 +147,7 @@ def prepare(folder,adjust,baseline_pose):
     # Strip top-level copper S-expressions from a COPY, then load fresh.
     target=folder/SOURCE.name
     raw=target.read_text(encoding="utf-8")
-    starts=[x.start()+1 for x in re.finditer(r"\n\t\((?:segment|via)\s",raw)]
+    starts=[x.start()+2 for x in re.finditer(r"\n\t\((?:segment|via)\s",raw)]
     for off in reversed(starts):
         tag=re.match(r"\((segment|via)",raw[off:]).group(1)
         begin,end=scope(raw,tag,off)
