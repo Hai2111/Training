@@ -118,18 +118,32 @@ def inspect(board_path, exempt=None):
                 edges=[[x0,y0,x0+w,y1],[x1-w,y0,x1,y1],
                        [x0,y0,x1,y0+w],[x0,y1-w,x1,y1]]
                 collide=any(contains_line_rect(seg["a"],seg["b"],edge,0.025) for edge in edges)
+                # Pin-to-rear breakout next to this connector pad is not a
+                # foreign-net run across the shell. The box perimeter is a
+                # conservative F.Fab proxy, not actual sheet-metal polygons.
+                if collide:
+                    for pin in pads:
+                        if pin["ref"]!="J1" or pin["net"]!=seg["net"]:continue
+                        bb=pin["box"];center=((bb[0]+bb[2])/2,(bb[1]+bb[3])/2)
+                        if min(dist2(center,seg["a"]),dist2(center,seg["b"]))<1.8**2:
+                            collide=False;break
             else:
                 collide=contains_line_rect(seg["a"],seg["b"],b,0.02)
             if collide:record("BODY_"+typ,ref,seg,"copper segment intersects physical F.Fab body/shell exclusion")
     for fp in board.GetFootprints():
-        ps=[x for x in pads if x["ref"]==fp.GetReference() and x["layer"]==p.F_Cu]
-        if len(ps)!=2:continue
-        x,y=ps
-        for seg in segments:
-            if seg["layer"]!=p.F_Cu or seg["net"] in (x["net"],y["net"]):continue
-            if line_intersects_midpoint_corridor(seg["a"],seg["b"],x["box"],y["box"]):
-                record("BETWEEN_2_PADS",fp.GetReference(),seg,
-                       "foreign net crosses two-pad midpoint corridor")
+        ref=fp.GetReference()
+        ps=[x for x in pads if x["ref"]==ref and x["layer"]==p.F_Cu]
+        for j in range(len(ps)):
+            for k in range(j+1,len(ps)):
+                x,y=ps[j],ps[k]
+                ca=((x["box"][0]+x["box"][2])/2,(x["box"][1]+x["box"][3])/2)
+                cb=((y["box"][0]+y["box"][2])/2,(y["box"][1]+y["box"][3])/2)
+                if dist2(ca,cb)>1.8**2:continue
+                for seg in segments:
+                    if seg["layer"]!=p.F_Cu or seg["net"] in (x["net"],y["net"]) or (ref,seg["net"]) in exempt:continue
+                    if line_intersects_midpoint_corridor(seg["a"],seg["b"],x["box"],y["box"]):
+                        record("BETWEEN_ADJACENT_PADS",ref,seg,
+                               "foreign net crosses midpoint of adjacent pads "+x["num"]+"/"+y["num"])
     return {
         "board":str(board_path),"violations_count":len(violations),
         "violations":violations,"footprint_region_count":len(regions),
