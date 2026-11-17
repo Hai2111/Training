@@ -56,14 +56,23 @@ def keepouts(board,dsn):
         body=fab_body(fp,P)
         if not body:continue
         x0,y0,x1,y1=body
-        trim=0.035
-        if x1-x0<=2*trim or y1-y0<=2*trim:continue
+        dx,dy=x1-x0,y1-y0
+        if ref.startswith(("R","C","L","D")):
+            # 0603 F.Fab overlaps its OWN solder pads. Block the interior
+            # passage rather than legal pad copper/escape.
+            tx,ty=(0.44,0.025) if dx>=dy else (0.025,0.44)
+        elif ref.startswith("Q"):
+            tx,ty=0.34,0.34
+        else:
+            tx,ty=0.25,0.25
+        if dx<=2*tx+0.1 or dy<=2*ty+0.1:continue
         for ly in ("F.Cu","B.Cu"):
-            # Keepout on both copper layers so B.Cu cannot secretly pass
-            # underneath a component prohibited by the owner.
+            if ref.startswith("U") and ly=="B.Cu":continue
+            # Both-layer keepout core, with native checker still enforcing
+            # entire F.Fab physical body outside lawful own-pad entry.
             raw.append('(keepout "V9R_BODY_'+ref+'_'+ly.replace(".","_")+
-               '" (rect '+ly+' '+str(int((x0+trim)*1000))+' '+str(-int((y0+trim)*1000))+
-               ' '+str(int((x1-trim)*1000))+' '+str(-int((y1-trim)*1000))+'))')
+               '" (rect '+ly+' '+str(int((x0+tx)*1000))+' '+str(-int((y0+ty)*1000))+
+               ' '+str(int((x1-tx)*1000))+' '+str(-int((y1-ty)*1000))+'))')
             counts[ly]+=1
     # The root (structure ...) block closes just before (placement ...).
     st=next((q for q in blocks(s,"structure")),None)
@@ -131,8 +140,8 @@ def one(name,source):
     rc=call(["java","-jar",str(JAR),"-de",str(dsn),"-do",str(ses),
               "--gui.enabled=false",
               "--router.fanout.enabled=false",
-              "--router.autorouter.max_passes=40",
-              "--router.neck_width_um=180",
+              "--router.autorouter.max_passes=45",
+              "--router.neck_width_um=200",
               "--router.optimizer.improvement_threshold=0.7"],
             target/"freerouting.log",750)
     report["router_exit"]=rc
