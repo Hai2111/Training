@@ -150,12 +150,18 @@
       "pre_p1_body_violations": [],
       "keepouts": {
         "F.Cu": 20,
-        "B.Cu": 20
+        "B.Cu": 18
       },
       "router_exit": 0,
-      "ses_bytes": 24766,
-      "output_sha256": "3cdc1e02e5133b0271805d777680a53aad051c4614fa892f95f428571ecf5c5f",
+      "ses_bytes": 28271,
+      "output_sha256": "a74b5d068894b59d1eca5898677a128609447fd611b89da52eb611d7b3a12158",
       "net_metrics": {
+        "/CC2": {
+          "front_mm": 3.021,
+          "back_mm": 3.177,
+          "via_count": 2,
+          "min_width_mm": 0.2
+        },
         "/GND": {
           "front_mm": 16.948,
           "back_mm": 0,
@@ -163,10 +169,10 @@
           "min_width_mm": 0.2
         },
         "/+5V": {
-          "front_mm": 38.542,
-          "back_mm": 26.375,
-          "via_count": 1,
-          "min_width_mm": 0.135
+          "front_mm": 40.224,
+          "back_mm": 41.724,
+          "via_count": 2,
+          "min_width_mm": 0.15
         },
         "/NRST": {
           "front_mm": 9.331,
@@ -192,6 +198,12 @@
           "via_count": 0,
           "min_width_mm": 0.2
         },
+        "/PWM_G": {
+          "front_mm": 13.902,
+          "back_mm": 19.125,
+          "via_count": 6,
+          "min_width_mm": 0.15
+        },
         "/GATE_G": {
           "front_mm": 4.11,
           "back_mm": 0,
@@ -210,6 +222,12 @@
           "via_count": 0,
           "min_width_mm": 0.2
         },
+        "/GATE_B": {
+          "front_mm": 4.59,
+          "back_mm": 2.411,
+          "via_count": 2,
+          "min_width_mm": 0.15
+        },
         "/SWIM": {
           "front_mm": 3.812,
           "back_mm": 0,
@@ -223,19 +241,19 @@
           "min_width_mm": 0.2
         },
         "/UART_TX": {
-          "front_mm": 2.731,
-          "back_mm": 22.638,
+          "front_mm": 1.488,
+          "back_mm": 11.747,
           "via_count": 1,
-          "min_width_mm": 0.15
+          "min_width_mm": 0.2
         },
         "/UART_RX": {
-          "front_mm": 5.068,
-          "back_mm": 17.048,
+          "front_mm": 5.074,
+          "back_mm": 13.535,
           "via_count": 2,
-          "min_width_mm": 0.15
+          "min_width_mm": 0.2
         },
         "/USB_DP": {
-          "front_mm": 18.569,
+          "front_mm": 18.075,
           "back_mm": 0,
           "via_count": 0,
           "min_width_mm": 0.15
@@ -268,12 +286,12 @@
       "native_drc": {
         "exitcode": 0,
         "file_exists": true,
-        "violations": 83,
-        "unconnected_items": 9,
+        "violations": 41,
+        "unconnected_items": 1,
         "schematic_parity": 0,
         "errors_by_type": {
           "starved_thermal": 1,
-          "track_width": 56,
+          "track_width": 14,
           "lib_footprint_issues": 24,
           "silk_edge_clearance": 2
         }
