@@ -2,12 +2,12 @@
   "source_sha": "9bbb6469cd6b1778f51d0006be7fc783ac7739b1f45305370d9bba9667f5c016",
   "source_commit": "1135c5218a04bd225541f80959ea8eb128f50d11",
   "rulebook": "6fec72f5efda069975bf50e7b56559aaa2f92e8c",
-  "kicad": "10.0.8-10.0.8~ubuntu24.04.1",
+  "kicad": "10.0.4-10.0.4~ubuntu25.10.1",
   "status": "BLOCKED",
   "rounds": [],
   "errors": [
-    "'SwigPyObject' object has no attribute 'GetReference'"
+    "'NoneType' object has no attribute 'group'"
   ],
-  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/Training/Training/reviews/candidates/v9_codex/v9_driver.py\", line 232, in main\n    board,row=prepare(folder,placement,before)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Training/Training/reviews/candidates/v9_codex/v9_driver.py\", line 149, in prepare\n    old=pos(board)\n        ^^^^^^^^^^\n  File \"/home/runner/work/Training/Training/reviews/candidates/v9_codex/v9_driver.py\", line 39, in pos\n    return {f.GetReference():(round(mm(f.GetPosition().x),4),round(mm(f.GetPosition().y),4),round(f.GetOrientationDegrees(),3)) for f in board.GetFootprints()}\n            ^^^^^^^^^^^^^^\nAttributeError: 'SwigPyObject' object has no attribute 'GetReference'\n",
+  "traceback": "Traceback (most recent call last):\n  File \"/__w/Training/Training/reviews/candidates/v9_codex/v9_driver.py\", line 242, in main\n    board,row=prepare(folder,placement,before)\n              ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/__w/Training/Training/reviews/candidates/v9_codex/v9_driver.py\", line 152, in prepare\n    tag=re.match(r\"\\((segment|via)\",raw[off:]).group(1)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'group'\n",
   "source_unchanged": true
 }
