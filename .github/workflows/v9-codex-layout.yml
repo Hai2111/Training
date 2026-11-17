@@ -13,20 +13,20 @@ permissions:
 jobs:
   route-and-audit:
     runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/inti-cmnb/kicad10_auto:1.9.0
+      options: --user 0
     timeout-minutes: 32
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: true
-      - name: Install KiCad10 with matching pcbnew
+      - name: Verify pinned KiCad 10.0.4 container and tools
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y software-properties-common librsvg2-bin
-          sudo add-apt-repository --yes ppa:kicad/kicad-10.0-releases
-          sudo apt-get update -qq
-          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends kicad
           kicad-cli version
-          /usr/bin/python3 -c 'import pcbnew; print(pcbnew.GetBuildVersion())'
+          python3 -c 'import pcbnew; print("KiCad API:",pcbnew.GetBuildVersion())'
+          apt-get update -qq
+          env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends curl librsvg2-bin
       - name: Java25 for verified Freerouting 2.5.0
         uses: actions/setup-java@v4
         with:
@@ -38,13 +38,13 @@ jobs:
           echo 'f6f51bb02245e8e717f9359bd260cc9c5c0b1bc0acc8b7cb2cd5b8ffeb5de3c7  /tmp/freerouting-2.5.0.jar' | sha256sum -c -
       - name: Compile V9 routing/check scripts
         run: |
-          /usr/bin/python3 -m py_compile tools/drc_body_keepout.py reviews/candidates/v9_codex/v9_driver.py
-          /usr/bin/python3 -m json.tool reviews/candidates/v9_codex/layout_intent.json >/dev/null
+          python3 -m py_compile tools/drc_body_keepout.py reviews/candidates/v9_codex/v9_driver.py
+          python3 -m json.tool reviews/candidates/v9_codex/layout_intent.json >/dev/null
       - name: Run placement then P1 body gate then P2 and P3 (DO NOT SKIP)
         id: route
         run: |
           set +e
-          FREEROUTING_JAR=/tmp/freerouting-2.5.0.jar /usr/bin/python3 reviews/candidates/v9_codex/v9_driver.py 2>&1 | tee /tmp/v9_pipeline.log
+          FREEROUTING_JAR=/tmp/freerouting-2.5.0.jar python3 reviews/candidates/v9_codex/v9_driver.py 2>&1 | tee /tmp/v9_pipeline.log
           CODE=${PIPESTATUS[0]}
           echo "route_exit=${CODE}" >> "$GITHUB_OUTPUT"
           echo "V9 ROUTER exit=${CODE}" | tee reviews/candidates/v9_codex/pipeline_exit.txt
@@ -54,7 +54,7 @@ jobs:
         if: always()
         run: |
           if [ -f reviews/candidates/v9_codex/stm8_rgb_usb_c_v2.kicad_pcb ]; then
-            /usr/bin/python3 tools/drc_body_keepout.py reviews/candidates/v9_codex/stm8_rgb_usb_c_v2.kicad_pcb --exempt J1,/USB_DM --json-out reviews/candidates/v9_codex/body_cli_check.json || true
+            python3 tools/drc_body_keepout.py reviews/candidates/v9_codex/stm8_rgb_usb_c_v2.kicad_pcb --exempt J1,/USB_DM --json-out reviews/candidates/v9_codex/body_cli_check.json || true
           else
             echo "BLOCKED: no routed V9 board passed P1 yet."
           fi
@@ -87,7 +87,7 @@ jobs:
       - name: Final CI result is NOT a fake layout PASS
         if: always()
         run: |
-          /usr/bin/python3 - <<'PY'
+          python3 - <<'PY'
           import json
           from pathlib import Path
           f=Path('reviews/candidates/v9_codex/results.json')
