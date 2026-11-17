@@ -143,8 +143,18 @@ def prepare(folder,adjust,baseline_pose):
     for src in SOURCE.parent.glob("*"):
         if src.is_file() and src.suffix in (".kicad_pcb",".kicad_pro",".kicad_sch",".kicad_sym") or src.name in ("sym-lib-table","fp-lib-table"):
             shutil.copy2(src,folder/src.name)
-    board=p.LoadBoard(str((folder/SOURCE.name).resolve()))
-    for t in list(board.GetTracks()):board.Remove(t)
+    # KiCad10.0.8 SWIG may return invalid SwigPyObject after board.Remove.
+    # Strip top-level copper S-expressions from a COPY, then load fresh.
+    target=folder/SOURCE.name
+    raw=target.read_text(encoding="utf-8")
+    starts=[x.start()+1 for x in re.finditer(r"\n\t\((?:segment|via)\s",raw)]
+    for off in reversed(starts):
+        tag=re.match(r"\((segment|via)",raw[off:]).group(1)
+        begin,end=scope(raw,tag,off)
+        if begin!=off:raise RuntimeError("copper strip parser scope mismatch")
+        raw=raw[:begin]+raw[end:]
+    target.write_text(raw,encoding="utf-8")
+    board=p.LoadBoard(str(target.resolve()))
     # Placement is frozen and its SHA recorded BEFORE ANY routing.
     old=pos(board)
     for fp in board.GetFootprints():
