@@ -3,7 +3,8 @@
 
 Returns 0 only when no violations are detected. Unlike KiCad DRC, this
 rejects under-body routing that can be copper-clearance legal. Conservative
-axis-aligned F.Fab body bounding boxes; an unmodeled shell = NOT VERIFIED.
+axis-aligned F.Fab body bounding boxes minus lawful own-pad entry;
+a connector shell requiring real 3D geometry remains NOT VERIFIED.
 """
 import argparse
 import json
@@ -47,6 +48,47 @@ def contains_line_rect(a,b,rect,shrink=0.025):
             else:t1=min(t1,r)
             if t0>t1:return False
     return t1-t0>1e-6
+
+def line_rect_interval(a,b,rect,shrink=0):
+    """Normalized interval of line segment overlapping rectangle or None."""
+    x0,y0,x1,y1=rect
+    x0+=shrink;y0+=shrink;x1-=shrink;y1-=shrink
+    if x0>=x1 or y0>=y1:return None
+    dx=b[0]-a[0];dy=b[1]-a[1]
+    t0,t1=0.,1.
+    for P,Q in ((-dx,a[0]-x0),(dx,x1-a[0]),(-dy,a[1]-y0),(dy,y1-a[1])):
+        if abs(P)<1e-12:
+            if Q<0:return None
+        else:
+            z=Q/P
+            if P<0:t0=max(t0,z)
+            else:t1=min(t1,z)
+            if t0>t1:return None
+    return (t0,t1) if t1-t0>1e-8 else None
+
+def foreign_body_run_mm(seg,body,pads,ref):
+    """Track copper inside F.Fab NOT covered by its own pad copper.
+
+    The F.Fab rectangle overlaps SMT pad metal. A track legally reaching its
+    own pad is not 'passing under component body'. Pad overlap is permitted,
+    but using the remaining interior as a through-corridor is forbidden.
+    """
+    a,b=seg["a"],seg["b"]
+    interval=line_rect_interval(a,b,body,0.018)
+    if interval is None:return 0.
+    remaining=[interval]
+    for pad in pads:
+        if pad["ref"]!=ref or pad["net"]!=seg["net"]:continue
+        overlap=line_rect_interval(a,b,pad["box"],-.018)
+        if not overlap:continue
+        new=[]
+        for lo,hi in remaining:
+            x,y=overlap
+            if x>=hi or y<=lo:new.append((lo,hi));continue
+            if x>lo:new.append((lo,min(x,hi)))
+            if y<hi:new.append((max(y,lo),hi))
+        remaining=new
+    return sum(hi-lo for lo,hi in remaining)*math.dist(a,b)
 
 def dist2(x,y):
     return (x[0]-y[0])**2+(x[1]-y[1])**2
@@ -128,8 +170,9 @@ def inspect(board_path, exempt=None):
                         if min(dist2(center,seg["a"]),dist2(center,seg["b"]))<1.8**2:
                             collide=False;break
             else:
-                collide=contains_line_rect(seg["a"],seg["b"],b,0.02)
-            if collide:record("BODY_"+typ,ref,seg,"copper segment intersects physical F.Fab body/shell exclusion")
+                uncovered_mm=foreign_body_run_mm(seg,b,pads,ref)
+                collide=uncovered_mm>0.12
+            if collide:record("BODY_"+typ,ref,seg,"track travels through component body beyond allowable copper-to-own-pad entry")
     for fp in board.GetFootprints():
         ref=fp.GetReference()
         ps=[x for x in pads if x["ref"]==ref and x["layer"]==p.F_Cu]
