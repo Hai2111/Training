@@ -3,7 +3,8 @@
 **Last reviewed:** 2026-11-17 against [LayoutRule commit 6fec72f](https://github.com/Hai2111/LayoutRule/commit/6fec72f5efda069975bf50e7b56559aaa2f92e8c). This repository contains **one STM8 RGB USB-C V2 KiCad 10 project**; **not manufacturing-ready**.
 
 ## Start here
-- [Current KiCad review](reviews/REVIEW_2026-11-17.md) — native ERC/DRC results, board hashes and remaining violations.
+- [Current layout review](reviews/REVIEW_2026-11-17-layout.md) — applied copper changes, native ERC/DRC results and remaining violations.
+- [Previous KiCad review](reviews/REVIEW_2026-11-17.md) — width correction baseline.
 - [Previous review](REVIEW.md) — static inspection of the 2026-11-15 board revision.
 - [PLACEMENT V6 PLAN](PLACEMENT_V6_PLAN.md) — group/candidate placement changes with output metrics and acceptance conditions.
 - [ROUTING RULES](ROUTING_RULES.md), [router implementation](routing/README.md), [engine survey](ROUTER_REPO_EVALUATION.md) — scoped route experiments for Claude; needs KiCad10+Freerouting and native DRC.
@@ -25,17 +26,17 @@ The 2026-11-15 owner upload differs from the earlier GitHub board in endpoints a
 | GND zone | B.Cu `/GND`, **defined but no saved fill data** |
 | Width rule | `min_track_width=0.2mm`; all 237 segments now 0.2mm |
 | Power netclass | `/+5V` correctly assigned; 0.4mm is a routing default, not inherently a hard minimum |
-| Native KiCad ERC / DRC / schematic parity | KiCad 10.0.4: ERC 0; DRC **19 errors and 2 warnings**; 0 unconnected and 0 parity issues |
+| Native KiCad ERC / DRC / schematic parity | KiCad 10.0.4: ERC 0; DRC **8 clearance errors and 2 silk warnings**; 0 unconnected and 0 parity issues |
 | Placement V6 | **Proposed only, not applied to PCB** |
 
 ## Routing status
-The routing adapter is code-complete enough for Python syntax and plan-only checks, **not yet KiCad10 + Freerouting end-to-end tested**. Native KiCad 10.0.4 ERC/DRC was run independently on this PCB; that does not test the DSN→SES routing adapter. See `routing/README.md`.
+The routing adapter completed scoped KiCad 10.0.4 → Freerouting 2.5.0 → KiCad trials, but the resulting boards failed candidate gates; no automatic route was promoted. Native ERC/DRC was run on the committed board independently. See `routing/README.md`.
 
 ## Main next engineering steps
 1. Confirm D1 TVS MPN, PCB footprint polarity, USB source and RGB current/short protection.
 2. Keep J1–J4 and local decouplers constrained; evaluate relocating Q3, R5 and R6 as complete MOSFET satellite groups near J2.
 3. Reassess U2 position vs J1 USB-C and U1 UART to reduce congestion; keep CH340C V3/VCC decoupling loop intact.
-4. Repair the 19 remaining clearance errors, inspect the refilled ground zone and return paths, then rerun **native KiCad 10 ERC/DRC + schematic parity** on the candidate.
+4. Repair the 8 remaining clearance errors around R3/U2, inspect the refilled ground zone and return paths, then rerun **native KiCad 10 ERC/DRC + schematic parity** on the candidate.
 5. Promote a candidate to the baseline **only after** comparing current vs candidate DRC, power/return path, current paths, routes and explicit owner changes.
 
-**Project integrity:** The 2026-11-17 PCB edit changed only 32 segment widths from 0.10/0.15mm to 0.20mm. Schematic, project settings, routing endpoints, netlist, connectors and component positions were not changed. This is an intermediate training revision, not a release candidate.
+**Project integrity:** The first 2026-11-17 edit corrected 32 segment widths; the subsequent layout repair moved connected route vertices on five nets and reduced clearance errors from 19 to 8. Schematic, project settings, netlist, connectors and component positions were not changed. This is an intermediate training revision, not a release candidate.

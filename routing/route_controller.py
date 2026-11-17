@@ -127,8 +127,8 @@ def main():
         dsn_args = [str(dsn), str(prepared / (stem + ".kicad_pro"))]
         if dru.is_file():
             dsn_args.append(str(prepared / dru.name))
-        invoke([a.java, "-jar", a.jar, "-de", "+".join(dsn_args), "-do", ses,
-                "-mp", str(a.passes), "--gui.enabled=false",
+        invoke([a.java, "-jar", a.jar, "-de", *dsn_args, "-do", ses,
+                f"--router.autorouter.max_passes={a.passes}", "--gui.enabled=false",
                 "--router.neck_width_um=200"], logs / "freerouting.log")
         if not ses.is_file() or ses.stat().st_size == 0:
             raise RuntimeError("Freerouting did not write valid SES")

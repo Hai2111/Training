@@ -1,0 +1,268 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-17T09:40:02",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.4",
+    "schematic_parity": [],
+    "source": "stm8_rgb_usb_c_v2.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1167 mm)",
+            "items": [
+                {
+                    "description": "Pad 1 [/+5V] of R3 on F.Cu",
+                    "pos": {
+                        "x": 14.675,
+                        "y": 17.0
+                    },
+                    "uuid": "d6d24746-84d7-4243-8b95-4b988114007c"
+                },
+                {
+                    "description": "Track [/UART_TX] on F.Cu, length 0.1599 mm",
+                    "pos": {
+                        "x": 14.3607,
+                        "y": 17.7373
+                    },
+                    "uuid": "f66aaf97-b863-4dc8-9290-2430ba86846c"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1623 mm)",
+            "items": [
+                {
+                    "description": "Track [/UART_TX] on F.Cu, length 0.7421 mm",
+                    "pos": {
+                        "x": 14.3607,
+                        "y": 17.7373
+                    },
+                    "uuid": "4cd8a42e-7371-4849-86de-8ed8228845dd"
+                },
+                {
+                    "description": "Pad 1 [/+5V] of R3 on F.Cu",
+                    "pos": {
+                        "x": 14.675,
+                        "y": 17.0
+                    },
+                    "uuid": "d6d24746-84d7-4243-8b95-4b988114007c"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1880 mm)",
+            "items": [
+                {
+                    "description": "Pad 1 [/+5V] of R3 on F.Cu",
+                    "pos": {
+                        "x": 14.675,
+                        "y": 17.0
+                    },
+                    "uuid": "d6d24746-84d7-4243-8b95-4b988114007c"
+                },
+                {
+                    "description": "Track [/UART_TX] on F.Cu, length 0.5617 mm",
+                    "pos": {
+                        "x": 15.1028,
+                        "y": 17.7373
+                    },
+                    "uuid": "e1c901e2-559c-48fe-95bf-46b3d54197ba"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1592 mm)",
+            "items": [
+                {
+                    "description": "Track [/UART_TX] on F.Cu, length 3.3649 mm",
+                    "pos": {
+                        "x": 9.1101,
+                        "y": 16.905
+                    },
+                    "uuid": "98c9dee6-999a-4845-a4bb-d3d906721d9b"
+                },
+                {
+                    "description": "Via [/+5V] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 11.1994,
+                        "y": 16.3458
+                    },
+                    "uuid": "c05a511b-37a1-4b22-93bd-affcee4019ee"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1587 mm)",
+            "items": [
+                {
+                    "description": "Pad 3 [/UART_TX] of U2 on F.Cu",
+                    "pos": {
+                        "x": 12.475,
+                        "y": 16.905
+                    },
+                    "uuid": "2f92928a-2ba4-4037-82ed-2ce3c8148a67"
+                },
+                {
+                    "description": "Via [/+5V] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 11.1994,
+                        "y": 16.3458
+                    },
+                    "uuid": "c05a511b-37a1-4b22-93bd-affcee4019ee"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1592 mm)",
+            "items": [
+                {
+                    "description": "Pad 3 [/UART_TX] of U2 on F.Cu",
+                    "pos": {
+                        "x": 12.475,
+                        "y": 16.905
+                    },
+                    "uuid": "2f92928a-2ba4-4037-82ed-2ce3c8148a67"
+                },
+                {
+                    "description": "Track [/+5V] on F.Cu, length 2.8214 mm",
+                    "pos": {
+                        "x": 11.1994,
+                        "y": 16.3458
+                    },
+                    "uuid": "bb37b124-f017-4d0c-9dc1-b23c845fbec6"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1531 mm)",
+            "items": [
+                {
+                    "description": "Track [/UART_TX] on F.Cu, length 0.8834 mm",
+                    "pos": {
+                        "x": 14.1863,
+                        "y": 17.6242
+                    },
+                    "uuid": "4b2d641c-dc58-4b44-a4e1-369132e6c855"
+                },
+                {
+                    "description": "Pad 1 [/+5V] of R3 on F.Cu",
+                    "pos": {
+                        "x": 14.675,
+                        "y": 17.0
+                    },
+                    "uuid": "d6d24746-84d7-4243-8b95-4b988114007c"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1167 mm)",
+            "items": [
+                {
+                    "description": "Track [/UART_TX] on F.Cu, length 0.0613 mm",
+                    "pos": {
+                        "x": 14.2476,
+                        "y": 17.6242
+                    },
+                    "uuid": "22a361d6-439e-4633-a89c-de3ddb3a7de6"
+                },
+                {
+                    "description": "Pad 1 [/+5V] of R3 on F.Cu",
+                    "pos": {
+                        "x": 14.675,
+                        "y": 17.0
+                    },
+                    "uuid": "d6d24746-84d7-4243-8b95-4b988114007c"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "uuid": "e2c3bd5a-31b0-4417-ba09-cf4d05219472"
+                },
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 16.3,
+                        "y": 1.65
+                    },
+                    "uuid": "5cdd5ce2-59c5-49c0-8983-023cbcd85965"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "uuid": "e2c3bd5a-31b0-4417-ba09-cf4d05219472"
+                },
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 25.7,
+                        "y": 1.65
+                    },
+                    "uuid": "3cdae078-819f-49cf-88ee-d1791b174a0b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        }
+    ]
+}

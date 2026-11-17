@@ -25,8 +25,10 @@ def tracks(board, pcbnew):
         start, end = item.GetStart(), item.GetEnd()
         layer = int(item.GetLayer())
         is_via = isinstance(item, pcbnew.PCB_VIA)
+        # KiCad 10 requires a copper-layer argument for PCB_VIA.GetWidth().
+        width = item.GetWidth(layer) if is_via else item.GetWidth()
         token = ["V" if is_via else "S", layer, int(start.x), int(start.y),
-                 int(end.x), int(end.y), int(item.GetWidth())]
+                 int(end.x), int(end.y), int(width)]
         if is_via:
             token.append(int(item.GetDrillValue()))
         result.setdefault(net, []).append(token)
@@ -79,13 +81,14 @@ def main():
             raise SystemExit(f"Unroutable/unknown selected net names: {bad}")
         for item in list(board.GetTracks()):
             if str(item.GetNetname()) in a.nets:
-                board.Remove(item)
+                board.RemoveNative(item)
+        after = manifest(board, pcbnew)
         a.out.parent.mkdir(parents=True, exist_ok=True)
         pcbnew.SaveBoard(str(a.out.resolve()), board)
         if not pcbnew.ExportSpecctraDSN(board, str(a.dsn.resolve())):
             raise SystemExit("ExportSpecctraDSN returned false")
         report = {"command": "prepare", "removed_nets": a.nets,
-                  "before": before, "after": manifest(board, pcbnew)}
+                  "before": before, "after": after}
     elif a.command == "import":
         if not a.out or not a.ses or not a.ses.is_file():
             p.error("import requires --out and existing --ses")

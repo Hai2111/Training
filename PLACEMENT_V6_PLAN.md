@@ -2,7 +2,9 @@
 
 **Status**: PROPOSAL ONLY; ***no PCB coordinates or routing changed on `main`***. Based on source `stm8_rgb_usb_c_v2.kicad_pcb` blob `9872eabddd9b3852fbf3be43290a31557d9d7bbd`. Refer to [REVIEW.md](REVIEW.md) for measurements and verification status.
 
-The 2026-11-17 board has all 237 segments at 0.20mm. Its remaining 19 clearance errors and 2 silk warnings are recorded in [the current review](reviews/REVIEW_2026-11-17.md). Recompute candidate deltas from that board when executing this historical plan.
+The first 2026-11-17 board had all 237 segments at 0.20mm. Its 19 clearance errors and 2 silk warnings are recorded in [the width review](reviews/REVIEW_2026-11-17.md). Recompute candidate deltas from the latest board when executing this historical plan.
+
+After a scoped clearance repair on the same date, the PCB has 8 clearance errors and 2 silk warnings; see [the latest review](reviews/REVIEW_2026-11-17-layout.md). The gate-resistor and RGB placement candidates in this plan are still unimplemented.
 
 ## Why V5 is NOT placement-pass
 

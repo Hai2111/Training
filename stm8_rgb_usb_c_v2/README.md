@@ -1,6 +1,6 @@
 # STM8 RGB USB-C V2 — KiCad 10 (WIP, routed candidate, NOT released)
 
-**Current board review:** [2026-11-17 native KiCad review](../reviews/REVIEW_2026-11-17.md), PCB SHA256 `926495726cc749f239e38e773ee726385940ee0d3b65a95f967508250ecf9569`. Historical measurements in [the prior review](../REVIEW.md) use the 2026-11-15 board.
+**Current board review:** [2026-11-17 layout repair](../reviews/REVIEW_2026-11-17-layout.md), PCB SHA256 `f60b1aa4d082caaa8645a32b0f96bd11d63084f78e21b558d8fe911a13bf38ad`. [Previous width review](../reviews/REVIEW_2026-11-17.md) and [older static review](../REVIEW.md) use earlier board revisions.
 
 ## Design intent and V1 → V2 changes
 - USB-C receptacle J1, USB Full Speed through U2 CH340C, UART interface to U1 STM8S003F3P6.
@@ -22,7 +22,7 @@
 | `.kicad_pro` Power pattern | `/+5V` (name corrected) |
 | KiCad global minimum track width | **0.2 mm**; all 237 segments are 0.2mm |
 | Power netclass width | **0.4 mm routing default**, not a hard DRC minimum unless custom rule exists |
-| Native KiCad 10 DRC/ERC/parity | KiCad 10.0.4: DRC **19 clearance errors, 2 silk warnings**; ERC 0; 0 unconnected/parity issues. Reports in `../reviews/evidence/2026-11-17/` |
+| Native KiCad 10 DRC/ERC/parity | KiCad 10.0.4: DRC **8 clearance errors, 2 silk warnings**; ERC 0; 0 unconnected/parity issues. Reports in `../reviews/evidence/2026-11-17-layout/` |
 | Approval | **NOT RELEASED** |
 
 **Warning about prior documents:** the first V2 draft README described the placement state as `no routing/no zones`, which is **false for the current pushed board**. Root `REVIEW.md` is now based on the actual routed board and the older findings are archived separately.
