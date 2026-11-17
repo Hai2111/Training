@@ -14,7 +14,7 @@ OUT=ROOT/"reviews/candidates/v9_codex/v9r_repair"
 JAR=Path(os.getenv("FREEROUTING_JAR","/tmp/freerouting-2.5.0.jar"))
 sys.path.insert(0,str(ROOT/"tools"))
 from drc_body_keepout import inspect as body_check, fab_body
-REROUTE={"/+5V","/UART_TX","/UART_RX","/PWM_G"}
+REROUTE={"/+5V","/UART_TX","/UART_RX","/PWM_G","/USB_DP","/CC2","/GATE_B"}
 HARD=["/USB_DP","/USB_DM","/CC1","/CC2","/V3","/VCAP"]
 def sha(f):return hashlib.sha256(Path(f).read_bytes()).hexdigest()
 def call(cmd,log,timeout=480):
@@ -106,7 +106,7 @@ def one(name,source):
         if src.is_file() and src.suffix in (".kicad_pro",".kicad_sch",".kicad_sym") or src.name in ("sym-lib-table","fp-lib-table"):
             shutil.copy2(src,target/src.name)
     report={"source_v6_sha":sha(source),"source_pcb_unchanged":True,
-            "nets_behind_repair":sorted(REROUTE),"removed_copper_blocks":n,
+            "nets_behind_repair":sorted(REROUTE), "experimental_stage":"DIAGNOSTIC_SEVEN_NET_REPAIR_NOT_STRICT_PHASE_RELEASE","removed_copper_blocks":n,
             "actual_kicad_version":P.GetBuildVersion(),
             "input_sha":sha(boardfile),"status":"ROUTER_NOT_STARTED"}
     before=P.LoadBoard(str(Path(source).resolve()))
@@ -119,8 +119,8 @@ def one(name,source):
     if report["pre_p1_body"]!=0:
         report["status"]="PREVIOUS_P1_AND_PROTECTED_NETS_FAILED"
         return report
-    # All P1 USB traces were preserved unchanged from the connected V6.
-    for net in ("/USB_DP","/USB_DM","/CC1","/CC2"):
+    # USB_DM, CC1, V3, VCAP remain preserved as initial P1; USB_DP/CC2 are explicitly rerouted because their connector-shell escapes were unsafe.
+    for net in ("/USB_DM","/CC1","/V3","/VCAP"):
         if net not in stats(board):
             report["status"]="MISSING_P1_NET_"+net;return report
     dsn=target/"repair.dsn"
