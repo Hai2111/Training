@@ -1,0 +1,98 @@
+name: V9 Codex staged KiCad layout (P1 body gated)
+on:
+  push:
+    branches:
+      - experiments/v9-codex-2026-11-17
+    paths:
+      - ".github/workflows/v9-codex-layout.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  route-and-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Install KiCad10 with matching pcbnew
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y software-properties-common librsvg2-bin
+          sudo add-apt-repository --yes ppa:kicad/kicad-10.0-releases
+          sudo apt-get update -qq
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends kicad
+          kicad-cli version
+          /usr/bin/python3 -c 'import pcbnew; print(pcbnew.GetBuildVersion())'
+      - name: Java25 for verified Freerouting 2.5.0
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Pinned verified Freerouting jar
+        run: |
+          curl -fL --retry 3 -o /tmp/freerouting-2.5.0.jar https://github.com/freerouting/freerouting/releases/download/v2.5.0/freerouting-2.5.0.jar
+          echo 'f6f51bb02245e8e717f9359bd260cc9c5c0b1bc0acc8b7cb2cd5b8ffeb5de3c7  /tmp/freerouting-2.5.0.jar' | sha256sum -c -
+      - name: Compile V9 routing/check scripts
+        run: |
+          /usr/bin/python3 -m py_compile tools/drc_body_keepout.py reviews/candidates/v9_codex/v9_driver.py
+          /usr/bin/python3 -m json.tool reviews/candidates/v9_codex/layout_intent.json >/dev/null
+      - name: Run placement then P1 body gate then P2 and P3 (DO NOT SKIP)
+        id: route
+        run: |
+          set +e
+          FREEROUTING_JAR=/tmp/freerouting-2.5.0.jar /usr/bin/python3 reviews/candidates/v9_codex/v9_driver.py 2>&1 | tee /tmp/v9_pipeline.log
+          CODE=${PIPESTATUS[0]}
+          echo "route_exit=${CODE}" >> "$GITHUB_OUTPUT"
+          echo "V9 ROUTER exit=${CODE}" | tee reviews/candidates/v9_codex/pipeline_exit.txt
+          cp /tmp/v9_pipeline.log reviews/candidates/v9_codex/pipeline.log
+          exit 0
+      - name: Independent final hard body check on saved PCB
+        if: always()
+        run: |
+          if [ -f reviews/candidates/v9_codex/stm8_rgb_usb_c_v2.kicad_pcb ]; then
+            /usr/bin/python3 tools/drc_body_keepout.py reviews/candidates/v9_codex/stm8_rgb_usb_c_v2.kicad_pcb --exempt J1,/USB_DM --json-out reviews/candidates/v9_codex/body_cli_check.json || true
+          else
+            echo "BLOCKED: no routed V9 board passed P1 yet."
+          fi
+      - name: Export actual KiCad copper images when output exists
+        if: always()
+        run: |
+          cd reviews/candidates/v9_codex
+          if [ -f stm8_rgb_usb_c_v2.kicad_pcb ]; then
+            kicad-cli pcb export svg stm8_rgb_usb_c_v2.kicad_pcb --mode-single --layers F.Cu,F.Silkscreen,Edge.Cuts --fit-page-to-board --exclude-drawing-sheet --output v9_front.svg
+            kicad-cli pcb export svg stm8_rgb_usb_c_v2.kicad_pcb --mode-single --layers B.Cu,B.Silkscreen,Edge.Cuts --fit-page-to-board --exclude-drawing-sheet --output v9_back.svg
+            rsvg-convert -w 1700 -h 1700 -o v9_front.png v9_front.svg
+            rsvg-convert -w 1700 -h 1700 -o v9_back.png v9_back.svg
+          fi
+      - name: Commit V9 evidence to dedicated experiment branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f reviews/candidates/v9_codex/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Record V9 placement iterations, staged routing attempts, body gates, native KiCad checks and images"
+          git push origin HEAD:experiments/v9-codex-2026-11-17
+      - name: Upload V9 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v9-codex-routing-evidence
+          path: reviews/candidates/v9_codex/
+          if-no-files-found: warn
+      - name: Final CI result is NOT a fake layout PASS
+        if: always()
+        run: |
+          /usr/bin/python3 - <<'PY'
+          import json
+          from pathlib import Path
+          f=Path('reviews/candidates/v9_codex/results.json')
+          if not f.exists(): raise SystemExit('No result manifest; failed')
+          result=json.loads(f.read_text())
+          print('V9 status:',result.get('status'))
+          if result.get('status') not in ('NATIVE_DRC_REVIEW_REQUIRED','CANDIDATE_ACCEPTABLE_NOT_RELEASED'):
+              raise SystemExit('V9 did not pass mandatory stage gates')
+          print('Actual PCB produced. Independent/manual/native DRC review still required.')
+          PY
