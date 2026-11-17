@@ -1,13 +1,15 @@
-$ java -jar /tmp/freerouting-2.5.0.jar -de /__w/Training/Training/reviews/candidates/v9_codex/runs/round_1/P3.dsn -do /__w/Training/Training/reviews/candidates/v9_codex/runs/round_1/P3.ses --router.autorouter.ignore_net_classes=V9_GND --gui.enabled=false --router.layers.routable=true,true --router.autorouter.max_passes=12 --router.neck_width_um=200
-2026-11-17 15:00:24.414 INFO   Freerouting v2.5.0 (build-date: 2026-10-05)
-2026-11-17 15:00:24.757 INFO   Hardware: 2 CPU cores, 394 CPU score, 1984 MB RAM
-2026-11-17 15:00:24.762 WARN   GUI is disabled and you don't have a console available, so the only feedback from Freerouting is in the log.
-2026-11-17 15:00:25.361 WARN   Analytics tracking: first delivery failure in this window - /v1/analytics/identify - IOException: Server returned HTTP response code: 403 for URL: https://api.freerouting.app/v1/analytics/identify | Server response: <!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=Edge"><meta name="robots" content="noindex,nofollow"><meta name="…. Further failures will be aggregated and reported every 60 minutes.
-2026-11-17 15:00:26.128 INFO   [CD80F6\E9F5B4] Loading board file 'P3.dsn'...
-2026-11-17 15:00:26.330 INFO   Layer 'B.Cu' contains a power plane / large copper pour covering >=30% of the board; associated net(s) configured for plane routing.
-2026-11-17 15:00:26.403 INFO   [CD80F6\E9F5B4] Job 'CD80F6\E9F5B4' started at 2026-11-17T15:00:26.402952722Z.
-2026-11-17 15:00:26.631 WARN   Design Warning: Board has 10 pre-existing clearance violation(s) in the loaded design (before routing):
-  - 10 unfixable violation(s) (cannot be resolved by Freerouting):
+$ java -jar /tmp/freerouting-2.5.0.jar -de /__w/Training/Training/reviews/candidates/v9_codex/runs/round_1/P3.dsn -do /__w/Training/Training/reviews/candidates/v9_codex/runs/round_1/P3.ses --router.autorouter.ignore_net_classes=V9_GND --gui.enabled=false --router.layers.routable=true,true --router.fanout.enabled=false --router.autorouter.priority_net_classes=V9_P1,V9_P2_PWR,V9_P2_LED,V9_P2_GATE --router.autorouter.max_passes=25 --router.neck_width_um=200
+2026-11-17 15:07:01.055 INFO   Freerouting v2.5.0 (build-date: 2026-10-05)
+2026-11-17 15:07:01.375 INFO   Hardware: 2 CPU cores, 360 CPU score, 1984 MB RAM
+2026-11-17 15:07:01.378 WARN   Unknown settings property: router.autorouter.priority_net_classes
+2026-11-17 15:07:01.380 WARN   GUI is disabled and you don't have a console available, so the only feedback from Freerouting is in the log.
+2026-11-17 15:07:01.880 WARN   Analytics tracking: first delivery failure in this window - /v1/analytics/identify - IOException: Server returned HTTP response code: 403 for URL: https://api.freerouting.app/v1/analytics/identify | Server response: <!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=Edge"><meta name="robots" content="noindex,nofollow"><meta name="…. Further failures will be aggregated and reported every 60 minutes.
+2026-11-17 15:07:02.464 WARN   Failed to apply CLI router setting: router.autorouter.priority_net_classes: No field found with name or SerializedName: priority_net_classes
+2026-11-17 15:07:02.756 INFO   [643687\B4FFB2] Loading board file 'P3.dsn'...
+2026-11-17 15:07:02.930 INFO   Layer 'B.Cu' contains a power plane / large copper pour covering >=30% of the board; associated net(s) configured for plane routing.
+2026-11-17 15:07:02.994 INFO   [643687\B4FFB2] Job '643687\B4FFB2' started at 2026-11-17T15:07:02.975578930Z.
+2026-11-17 15:07:03.174 WARN   Design Warning: Board has 8 pre-existing clearance violation(s) in the loaded design (before routing):
+  - 8 unfixable violation(s) (cannot be resolved by Freerouting):
       * 8 pin-to-pin clearance violations (first 5 shown):
           - J1.B12 [net /GND] <-> J1.B9 [net /+5V]
           - J1.B12 [net /GND] <-> J1.A4 [net /+5V]
@@ -15,36 +17,83 @@ $ java -jar /tmp/freerouting-2.5.0.jar -de /__w/Training/Training/reviews/candid
           - J1.B4 [net /+5V] <-> J1.B1 [net /GND]
           - J1.B4 [net /+5V] <-> J1.A12 [net /GND]
           ... and 3 more
-      * 2 fixed trace/via clearance violations:
-          - FixedVia#398 [net /USB_DP] <-> ObstacleArea#6
-          - FixedVia#398 [net /USB_DP] <-> ObstacleArea#3
   - 0 potentially fixable violations
 Notice: Freerouting does not modify component placement, board outlines, or fixed items.
-Resolving these 10 unfixable violation(s) is the responsibility of the board author in their EDA tool (e.g. KiCad).
-2026-11-17 15:00:26.738 INFO   [CD80F6\E9F5B4] Pipeline thread limits: autorouter pass is single-threaded, optimizer.max_threads=1.
-2026-11-17 15:00:26.883 INFO   [CD80F6\E9F5B4] Fanout stage started on board 'e3fe894d203ea3a73661a464e168b68c' with 64 of 91 SMD pins needing fanout (6 already connected, 21 netless).
-2026-11-17 15:00:28.210 INFO   [CD80F6\E9F5B4] Fanout pass #1 on board '39c4241fc72cc14aaa69f65c155c5392' completed in 1.27 seconds with 15 SMD pins fanouted, 32 not routed, 0 insert errors, +11 extra vias (0 SMD pins still to check in pass, ripup costs=100).
-2026-11-17 15:00:28.493 INFO   [CD80F6\E9F5B4] Fanout pass #2 on board 'b68ae65a30c6225d25e5cca287f9b31d' completed in 0.25 seconds with 5 SMD pins fanouted, 2 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=200).
-2026-11-17 15:00:28.923 INFO   [CD80F6\E9F5B4] Fanout pass #3 on board '6e227d00aa3f00c8cf572d9ce9b60618' completed in 0.40 seconds with 6 SMD pins fanouted, 2 not routed, 0 insert errors, +2 extra vias (0 SMD pins still to check in pass, ripup costs=300).
-2026-11-17 15:00:29.149 INFO   [CD80F6\E9F5B4] Fanout pass #4 on board '52ab01396878b6fe790071b8476920b8' completed in 0.20 seconds with 4 SMD pins fanouted, 2 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=400).
-2026-11-17 15:00:29.324 INFO   [CD80F6\E9F5B4] Fanout pass #5 on board '09367e79e77084715cbf901e0390e8f3' completed in 0.16 seconds with 4 SMD pins fanouted, 2 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=500).
-2026-11-17 15:00:29.412 INFO   [CD80F6\E9F5B4] Fanout pass #6 on board '09367e79e77084715cbf901e0390e8f3' completed in 0.07 seconds with 1 SMD pin fanouted, 2 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=600).
-2026-11-17 15:00:29.426 INFO   [CD80F6\E9F5B4] Fanout stage completed: started with 70 total SMD pins, completed in 2.51 seconds, escaped pins: 38/70 (54.3%), using 1.92 total CPU seconds, 0.41 GB total allocated, and 103.5 MB peak heap usage.
-2026-11-17 15:00:29.495 INFO   [CD80F6\E9F5B4] Auto-routing stage started on board '09367e79e77084715cbf901e0390e8f3' with baseline score 306.44 for 35 unrouted items.
-2026-11-17 15:00:37.511 INFO   [CD80F6\E9F5B4] Auto-routing pass #1 on board '09367e79e77084715cbf901e0390e8f3' was completed in 7.96 seconds with score 362.85 (31 unrouted and 10 violations), using 9.58 CPU seconds and the job allocated 3.83 GB of memory so far.
-2026-11-17 15:00:43.312 INFO   [CD80F6\E9F5B4] Auto-routing pass #2 on board '85ded7bdb24c034e547dda45ea43aca7' was completed in 5.76 seconds with score 362.85 (31 unrouted and 10 violations), using 14.41 CPU seconds and the job allocated 6.48 GB of memory so far.
-2026-11-17 15:00:48.828 INFO   [CD80F6\E9F5B4] Auto-routing pass #3 on board '18db0c6854ed95a7e8005941a48330de' was completed in 5.48 seconds with score 362.85 (31 unrouted and 10 violations), using 20.21 CPU seconds and the job allocated 9.63 GB of memory so far.
-2026-11-17 15:00:53.708 INFO   [CD80F6\E9F5B4] Auto-routing pass #4 on board '5b8eb6f924882fa6fa0b58481342a0d1' was completed in 4.85 seconds with score 362.85 (31 unrouted and 10 violations), using 25.03 CPU seconds and the job allocated 12.54 GB of memory so far.
-2026-11-17 15:00:58.314 INFO   [CD80F6\E9F5B4] Auto-routing pass #5 on board '068b573a785fd10948307e2889641f3e' was completed in 4.57 seconds with score 342.34 (32 unrouted and 10 violations), using 28.87 CPU seconds and the job allocated 14.97 GB of memory so far.
-2026-11-17 15:01:01.884 INFO   [CD80F6\E9F5B4] Auto-routing pass #6 on board 'e23318acade24d24c1e52f53fcc486aa' was completed in 3.55 seconds with score 342.34 (32 unrouted and 10 violations), using 32.76 CPU seconds and the job allocated 17.88 GB of memory so far.
-2026-11-17 15:01:04.945 INFO   [CD80F6\E9F5B4] Auto-routing pass #7 on board 'e23318acade24d24c1e52f53fcc486aa' was completed in 3.05 seconds with score 362.85 (31 unrouted and 10 violations), using 35.69 CPU seconds and the job allocated 20.55 GB of memory so far.
-2026-11-17 15:01:07.919 INFO   [CD80F6\E9F5B4] Auto-routing pass #8 on board '1bbd34028f156f5f36ab8ffedc379f5e' was completed in 2.95 seconds with score 362.85 (31 unrouted and 10 violations), using 38.61 CPU seconds and the job allocated 23.46 GB of memory so far.
-2026-11-17 15:01:10.863 INFO   [CD80F6\E9F5B4] Auto-routing pass #9 on board '7763881ed02115aadf3b989a8819b9fc' was completed in 2.93 seconds with score 362.85 (31 unrouted and 10 violations), using 41.54 CPU seconds and the job allocated 26.25 GB of memory so far.
-2026-11-17 15:01:13.655 INFO   [CD80F6\E9F5B4] Auto-routing pass #10 on board '4b1dc8c82360481f713cec5b2d9757e1' was completed in 2.77 seconds with score 342.34 (32 unrouted and 10 violations), using 44.49 CPU seconds and the job allocated 29.19 GB of memory so far.
-2026-11-17 15:01:16.575 INFO   [CD80F6\E9F5B4] Auto-routing pass #11 on board 'e23318acade24d24c1e52f53fcc486aa' was completed in 2.91 seconds with score 362.85 (31 unrouted and 10 violations), using 47.43 CPU seconds and the job allocated 32.08 GB of memory so far.
-2026-11-17 15:01:19.312 INFO   [CD80F6\E9F5B4] Auto-routing pass #12 on board 'd4e0cc634642d8f4ea7d64fab4e9ed1c' was completed in 2.72 seconds with score 362.85 (31 unrouted and 10 violations), using 49.39 CPU seconds and the job allocated 34.16 GB of memory so far.
-2026-11-17 15:01:19.350 INFO   [CD80F6\E9F5B4] Auto-routing stage completed: started with 37 unrouted nets, completed in 52.60 seconds, final score: 362.85 (31 unrouted and 10 violations), using 49.39 total CPU seconds, 34.16 GB total allocated, and 180.8 MB peak heap usage.
-2026-11-17 15:01:19.391 INFO   [CD80F6\E9F5B4] Skipping optimization stage: the board has 31 unrouted connection(s) (optimizer only runs on completely routed boards).
-2026-11-17 15:01:19.422 INFO   [CD80F6\E9F5B4] Job 'CD80F6\E9F5B4' finished with state: COMPLETED (elapsed: 53.02 seconds, finished at UTC: 2026-11-17T15:01:19.421362202Z).
-2026-11-17 15:01:19.444 INFO   Saving output file '/__w/Training/Training/reviews/candidates/v9_codex/runs/round_1/P3.ses' (SES)...
-2026-11-17 15:01:19.458 INFO   Successfully saved output file '/__w/Training/Training/reviews/candidates/v9_codex/runs/round_1/P3.ses' (18913 bytes).
+Resolving these 8 unfixable violation(s) is the responsibility of the board author in their EDA tool (e.g. KiCad).
+2026-11-17 15:07:03.255 INFO   [643687\B4FFB2] Pipeline thread limits: autorouter pass is single-threaded, optimizer.max_threads=1.
+2026-11-17 15:07:03.347 INFO   [643687\B4FFB2] Auto-routing stage started on board '4ab1c73fb3d1f8fb82ae31de5287b02f' with baseline score 224.69 for 43 unrouted items.
+2026-11-17 15:07:10.704 INFO   [643687\B4FFB2] Auto-routing pass #1 on board '4ab1c73fb3d1f8fb82ae31de5287b02f' was completed in 7.31 seconds with score 286.22 (37 unrouted and 8 violations), using 6.08 CPU seconds and the job allocated 2.57 GB of memory so far.
+2026-11-17 15:07:15.540 INFO   [643687\B4FFB2] Auto-routing pass #2 on board 'fc13387182081359df056dfd3dc26058' was completed in 4.81 seconds with score 286.22 (37 unrouted and 8 violations), using 10.92 CPU seconds and the job allocated 5.53 GB of memory so far.
+2026-11-17 15:07:19.777 INFO   [643687\B4FFB2] Auto-routing pass #3 on board 'ac44e2cb6a8b27c5268dbaabc8b1a9c3' was completed in 4.21 seconds with score 286.22 (37 unrouted and 8 violations), using 14.80 CPU seconds and the job allocated 8.15 GB of memory so far.
+2026-11-17 15:07:23.057 INFO   [643687\B4FFB2] Auto-routing pass #4 on board '14bbd3f13e7e7bf734f7232c3ec7f526' was completed in 3.26 seconds with score 275.97 (38 unrouted and 8 violations), using 18.68 CPU seconds and the job allocated 11.36 GB of memory so far.
+2026-11-17 15:07:25.398 INFO   [643687\B4FFB2] Auto-routing pass #5 on board '2db07da360a3b07db5fc341f52a45224' was completed in 2.33 seconds with score 275.97 (38 unrouted and 8 violations), using 20.63 CPU seconds and the job allocated 13.48 GB of memory so far.
+2026-11-17 15:07:27.790 INFO   [643687\B4FFB2] Auto-routing pass #6 on board '2db07da360a3b07db5fc341f52a45224' was completed in 2.39 seconds with score 286.22 (37 unrouted and 8 violations), using 22.58 CPU seconds and the job allocated 15.65 GB of memory so far.
+2026-11-17 15:07:30.379 INFO   [643687\B4FFB2] Auto-routing pass #7 on board '6b80dc552532fcb2dcf7365730ea2e5c' was completed in 2.58 seconds with score 286.22 (37 unrouted and 8 violations), using 25.48 CPU seconds and the job allocated 18.81 GB of memory so far.
+2026-11-17 15:07:33.220 INFO   [643687\B4FFB2] Auto-routing pass #8 on board '569952920cd1ed86c1b661262276ef25' was completed in 2.83 seconds with score 286.22 (37 unrouted and 8 violations), using 28.41 CPU seconds and the job allocated 21.72 GB of memory so far.
+2026-11-17 15:07:35.383 INFO   [643687\B4FFB2] Auto-routing pass #9 on board '74dd78d3b4dbcd53303ca428024a2aeb' was completed in 2.15 seconds with score 275.97 (38 unrouted and 8 violations), using 30.37 CPU seconds and the job allocated 23.98 GB of memory so far.
+2026-11-17 15:07:37.723 INFO   [643687\B4FFB2] Auto-routing pass #10 on board '2db07da360a3b07db5fc341f52a45224' was completed in 2.34 seconds with score 275.97 (38 unrouted and 8 violations), using 32.33 CPU seconds and the job allocated 26.21 GB of memory so far.
+2026-11-17 15:07:39.969 INFO   [643687\B4FFB2] Auto-routing pass #11 on board '2db07da360a3b07db5fc341f52a45224' was completed in 2.24 seconds with score 275.97 (38 unrouted and 8 violations), using 34.30 CPU seconds and the job allocated 28.53 GB of memory so far.
+2026-11-17 15:07:42.395 INFO   [643687\B4FFB2] Auto-routing pass #12 on board 'fc13387182081359df056dfd3dc26058' was completed in 0.00 seconds with score 286.22 (37 unrouted and 8 violations), using 37.25 CPU seconds and the job allocated 31.77 GB of memory so far.
+2026-11-17 15:07:45.106 INFO   [643687\B4FFB2] Auto-routing pass #13 on board 'fc13387182081359df056dfd3dc26058' was completed in 2.71 seconds with score 286.22 (37 unrouted and 8 violations), using 40.14 CPU seconds and the job allocated 34.77 GB of memory so far.
+2026-11-17 15:07:47.746 INFO   [643687\B4FFB2] Auto-routing pass #14 on board '139527669a24e9033118634206856b7e' was completed in 2.63 seconds with score 286.22 (37 unrouted and 8 violations), using 42.10 CPU seconds and the job allocated 36.92 GB of memory so far.
+2026-11-17 15:07:50.106 INFO   [643687\B4FFB2] Auto-routing pass #15 on board '51814aa0ebb1aafeb67c778c90fedbd0' was completed in 2.35 seconds with score 286.22 (37 unrouted and 8 violations), using 45.06 CPU seconds and the job allocated 40.19 GB of memory so far.
+2026-11-17 15:07:52.442 INFO   [643687\B4FFB2] Auto-routing pass #16 on board 'a7f9e28a496324313078603b324e6f7b' was completed in 2.33 seconds with score 286.22 (37 unrouted and 8 violations), using 47.03 CPU seconds and the job allocated 42.47 GB of memory so far.
+2026-11-17 15:07:54.636 INFO   [643687\B4FFB2] Auto-routing pass #17 on board '948ed84f860177086410c39b269fa466' was completed in 2.19 seconds with score 275.97 (38 unrouted and 8 violations), using 49.01 CPU seconds and the job allocated 44.83 GB of memory so far.
+2026-11-17 15:07:56.736 INFO   [643687\B4FFB2] Auto-routing pass #18 on board '2db07da360a3b07db5fc341f52a45224' was completed in 2.10 seconds with score 286.22 (37 unrouted and 8 violations), using 50.98 CPU seconds and the job allocated 47.27 GB of memory so far.
+2026-11-17 15:07:56.741 INFO   [643687\B4FFB2] The router's best score (286.22) has not improved by more than 0.5 points since pass #8. Stopping the auto-router after 18 passes (37 items still unconnected).
+The following connections could not be routed -- please review your design (e.g. check pad clearances, trace width rules, and available routing space):
+  Net '/GND' (18 unrouted connections):
+    - J1-B1  ->  J1-SH@2
+    - J1-A1  ->  J1-SH
+    - D1-2  ->  R1-2
+    - C3-2  ->  C4-2
+    - C5-2  ->  R2-2
+    - R9-2  ->  Q3-2
+    - R8-2  ->  Q2-2
+    - U2-1  ->  C4-2
+    - D1-2  ->  J1-A1
+    - C4-2  ->  U1-7
+    - C5-2  ->  R1-2
+    - R2-2  ->  C2-2
+    - R9-2  ->  C1-2
+    - Q1-2  ->  R7-2
+    - C2-2  ->  U1-7
+    - conductionarea  ->  R7-2
+    - R9-2  ->  R8-2
+    - conductionarea  ->  R8-2
+  Net '/CC2' (1 unrouted connection):
+    - J1-B5  ->  R2-1
+  Net '/+5V' (5 unrouted connections):
+    - J1-A4  ->  D1-1
+    - C1-1  ->  U2-16
+    - C5-1  ->  J1-B4
+    - U1-9  ->  C3-1
+    - C5-1  ->  R3-1
+  Net '/NRST' (1 unrouted connection):
+    - U1-4  ->  R3-2
+  Net '/PWM_R' (1 unrouted connection):
+    - R4-1  ->  U1-10
+  Net '/GATE_R' (2 unrouted connections):
+    - R7-1  ->  Q1-1
+    - Q1-1  ->  R4-2
+  Net '/V3' (1 unrouted connection):
+    - U2-4  ->  C2-1
+  Net '/PWM_G' (1 unrouted connection):
+    - R5-1  ->  U1-20
+  Net '/GATE_G' (2 unrouted connections):
+    - R8-1  ->  R5-2
+    - R8-1  ->  Q2-1
+  Net '/CC1' (1 unrouted connection):
+    - R1-1  ->  J1-A5
+  Net '/VCAP' (1 unrouted connection):
+    - U1-8  ->  C4-1
+  Net '/GATE_B' (2 unrouted connections):
+    - R6-2  ->  Q3-1
+    - R9-1  ->  Q3-1
+  Net '/PWM_B' (1 unrouted connection):
+    - U1-1  ->  R6-1
+2026-11-17 15:07:56.765 INFO   [643687\B4FFB2] Auto-routing stage completed: started with 43 unrouted nets, completed in 53.50 seconds, final score: 286.22 (37 unrouted and 8 violations), using 50.98 total CPU seconds, 47.27 GB total allocated, and 225.9 MB peak heap usage.
+2026-11-17 15:07:56.787 INFO   [643687\B4FFB2] Skipping optimization stage: the board has 37 unrouted connection(s) (optimizer only runs on completely routed boards).
+2026-11-17 15:07:56.811 INFO   [643687\B4FFB2] Job '643687\B4FFB2' finished with state: COMPLETED (elapsed: 53.83 seconds, finished at UTC: 2026-11-17T15:07:56.809776565Z).
+2026-11-17 15:07:56.843 INFO   Saving output file '/__w/Training/Training/reviews/candidates/v9_codex/runs/round_1/P3.ses' (SES)...
+2026-11-17 15:07:56.846 INFO   Successfully saved output file '/__w/Training/Training/reviews/candidates/v9_codex/runs/round_1/P3.ses' (15587 bytes).
