@@ -1,4 +1,4 @@
-(pcb /__w/Training/Training/reviews/candidates/v9_codex/runs/round_3/P1.dsn
+(pcb /__w/Training/Training/reviews/candidates/v9_codex/runs/round_1/P2.dsn
   (parser
     (string_quote ")
     (space_in_quoted_tokens on)
@@ -34,21 +34,23 @@
   (keepout "V9_R2" (rect F.Cu 16098 -9960 16902 -11540))
   (keepout "V9_R3" (rect F.Cu 14710 -13098 16290 -13902))
   (keepout "V9_D1" (rect F.Cu 23260 -9510 23740 -10490))
-  (keepout "V9_R4" (rect F.Cu 23210 -22348 24790 -23152))
-  (keepout "V9_C2" (rect F.Cu 14710 -15610 16290 -16390))
+  (keepout "V9_R4" (rect F.Cu 22460 -22348 24040 -23152))
+  (keepout "V9_C2" (rect F.Cu 14710 -14860 16290 -15640))
   (keepout "V9_R5" (rect F.Cu 3910 -24098 5490 -24902))
   (keepout "V9_R1" (rect F.Cu 21598 -9960 22402 -11540))
-  (keepout "V9_C4" (rect F.Cu 14710 -19210 16290 -19990))
+  (keepout "V9_C4" (rect F.Cu 14710 -19360 16290 -20140))
   (keepout "V9_R9" (rect F.Cu 5047 -21210 5852 -22790))
   (keepout "V9_C3" (rect F.Cu 14710 -21360 16290 -22140))
+  (keepout "V9_U1" (rect F.Cu 18810 -14760 23190 -21240))
   (keepout "V9_C5" (rect F.Cu 17885 -10010 19115 -11990))
+  (keepout "V9_U2" (rect F.Cu 8060 -10060 11940 -19940))
   (keepout "V9_Q1" (rect F.Cu 22060 -25360 24940 -26640))
   (keepout "V9_Q2" (rect F.Cu 7360 -26060 8640 -28940))
-  (keepout "V9_R8" (rect F.Cu 3898 -26210 4703 -27790))
+  (keepout "V9_R8" (rect F.Cu 4597 -26210 5403 -27790))
   (keepout "V9_Q3" (rect F.Cu 6560 -21860 9440 -23140))
   (keepout "V9_C1" (rect F.Cu 3710 -18810 5290 -19590))
   (keepout "V9_R7" (rect F.Cu 25848 -25210 26652 -26790))
-  (keepout "V9_R6" (rect F.Cu 11010 -21098 12590 -21902))
+  (keepout "V9_R6" (rect F.Cu 10510 -21098 12090 -21902))
 )
   (placement
     (component Resistor_SMD:R_0603_1608Metric
@@ -59,19 +61,19 @@
     )
     (component Resistor_SMD:R_0603_1608Metric::1
       (place R3 15500 -13500 front 0 (PN 10k))
-      (place R4 24000 -22750 front 0 (PN 100R))
+      (place R4 23250 -22750 front 0 (PN 100R))
     )
     (component Diode_SMD:D_0402_1005Metric
       (place D1 23500 -10000 front -90 (PN TVS_5V_0402))
     )
     (component Capacitor_SMD:C_0603_1608Metric
-      (place C2 15500 -16000 front 0 (PN 1u))
+      (place C2 15500 -15250 front 0 (PN 1u))
     )
     (component Resistor_SMD:R_0603_1608Metric::2
       (place R5 4700 -24500 front 0 (PN 100R))
     )
     (component Capacitor_SMD:C_0603_1608Metric::1
-      (place C4 15500 -19600 front 180 (PN 1u))
+      (place C4 15500 -19750 front 180 (PN 1u))
       (place C3 15500 -21750 front 180 (PN 100n))
       (place C1 4500 -19200 front 180 (PN 100n))
     )
@@ -103,13 +105,13 @@
       (place Q2 8000 -27500 front 0 (PN AO3400A))
     )
     (component Resistor_SMD:R_0603_1608Metric::3
-      (place R8 4300 -27000 front -90 (PN 100k))
+      (place R8 5000 -27000 front -90 (PN 100k))
     )
     (component "Package_TO_SOT_SMD:SOT-23::2"
       (place Q3 8000 -22500 front -90 (PN AO3400A))
     )
     (component Resistor_SMD:R_0603_1608Metric::4
-      (place R6 11800 -21500 front 180 (PN 100R))
+      (place R6 11300 -21500 front 180 (PN 100R))
     )
   )
   (library
@@ -542,22 +544,30 @@
       (pins R2-2 D1-2 C2-2 R1-2 C4-2 R9-2 J3-4 C3-2 U1-7 C5-2 U2-1 Q1-2 J1-A1 J1-A12
         J1-B1 J1-B12 J1-SH J1-SH@1 J1-SH@2 J1-SH@3 J4-1 Q2-2 R8-2 Q3-2 C1-2 R7-2)
     )
+    (net /+5V
+      (pins R3-1 D1-1 J3-1 C3-1 U1-9 C5-1 U2-16 J1-A4 J1-A9 J1-B4 J1-B9 J2-1 C1-1)
+    )
     
     
-    
-    
+    (net /GATE_R
+      (pins R4-2 Q1-1 R7-1)
+    )
     (net /V3
       (pins C2-1 U2-4)
     )
     
-    
+    (net /GATE_G
+      (pins R5-2 Q2-1 R8-1)
+    )
     (net /CC1
       (pins R1-1 J1-A5)
     )
     (net /VCAP
       (pins C4-1 U1-8)
     )
-    
+    (net /GATE_B
+      (pins R9-1 Q3-1 R6-2)
+    )
     
     
     
@@ -587,16 +597,72 @@
     
     
     
+    (net /LED_R
+      (pins Q1-3 J2-2)
+    )
     
     
-    
-    
-    
+    (net /LED_G
+      (pins J2-3 Q2-3)
+    )
+    (net /LED_B
+      (pins J2-4 Q3-3)
+    )
     
   
     (class V9_P1 /USB_DP /USB_DM /CC1 /CC2 /V3 /VCAP (circuit (use_via "Via[0-1]_600:300_um")) (rule (width 200) (clearance 200)))
+    (class V9_P2_PWR /+5V (circuit (use_via "Via[0-1]_600:300_um")) (rule (width 300) (clearance 200)))
+    (class V9_P2_LED /LED_R /LED_G /LED_B (circuit (use_via "Via[0-1]_600:300_um")) (rule (width 300) (clearance 200)))
+    (class V9_P2_GATE /GATE_R /GATE_G /GATE_B (circuit (use_via "Via[0-1]_600:300_um")) (rule (width 200) (clearance 200)))
     (class V9_GND /GND (circuit (use_via "Via[0-1]_600:300_um")) (rule (width 200) (clearance 200)))
   )
   (wiring
+    (wire (path F.Cu 150  13144.2 -12425.8  12475 -13095)(net /USB_DM)(type route))
+    (wire (path F.Cu 150  13792.5 -12425.8  13144.2 -12425.8)(net /USB_DM)(type route))
+    (wire (path B.Cu 200  20281.8 -5936.5  13792.5 -12425.8)(net /USB_DM)(type route))
+    (wire (path F.Cu 200  20750 -6850.1  20750 -7695)(net /USB_DM)(type route))
+    (wire (path F.Cu 200  20972.7 -6627.4  20750 -6850.1)(net /USB_DM)(type route))
+    (wire (path F.Cu 200  21489 -6627.4  20972.7 -6627.4)(net /USB_DM)(type route))
+    (wire (path F.Cu 200  21750 -6888.4  21489 -6627.4)(net /USB_DM)(type route))
+    (wire (path F.Cu 200  21750 -7695  21750 -6888.4)(net /USB_DM)(type route))
+    (wire (path F.Cu 200  20972.7 -6627.4  20281.8 -5936.5)(net /USB_DM)(type route))
+    (wire (path F.Cu 200  21022.2 -8725.2  20497.4 -8725.2)(net /USB_DP)(type route))
+    (wire (path F.Cu 200  21250 -8497.4  21022.2 -8725.2)(net /USB_DP)(type route))
+    (wire (path F.Cu 200  21250 -7695  21250 -8497.4)(net /USB_DP)(type route))
+    (wire (path F.Cu 200  20250 -8477.8  20250 -7695)(net /USB_DP)(type route))
+    (wire (path F.Cu 200  20497.4 -8725.2  20250 -8477.8)(net /USB_DP)(type route))
+    (wire (path F.Cu 200  19964.4 -9258.2  20497.4 -8725.2)(net /USB_DP)(type route))
+    (wire (path F.Cu 200  19964.4 -9356  19964.4 -9258.2)(net /USB_DP)(type route))
+    (wire (path F.Cu 200  12480.3 -14370.3  12475 -14365)(net /USB_DP)(type route))
+    (wire (path F.Cu 200  15369.3 -14370.3  12480.3 -14370.3)(net /USB_DP)(type route))
+    (wire (path B.Cu 200  19964.4 -9775.2  15369.3 -14370.3)(net /USB_DP)(type route))
+    (wire (path B.Cu 200  19964.4 -9356  19964.4 -9775.2)(net /USB_DP)(type route))
+    (wire (path F.Cu 200  24686.7 -8131.7  24250 -7695)(net /GND)(type route))
+    (wire (path F.Cu 200  25320 -8131.7  24686.7 -8131.7)(net /GND)(type route))
+    (wire (path F.Cu 200  25320 -6780  25320 -8131.7)(net /GND)(type route))
+    (wire (path F.Cu 200  17313.3 -8131.7  17750 -7695)(net /GND)(type route))
+    (wire (path F.Cu 200  16680 -8131.7  17313.3 -8131.7)(net /GND)(type route))
+    (wire (path F.Cu 200  16680 -6780  16680 -8131.7)(net /GND)(type route))
+    (wire (path F.Cu 200  14409.8 -18739.3  14409.8 -18775.8)(net /GND)(type route))
+    (wire (path F.Cu 200  13980.2 -18775.8  14409.8 -18775.8)(net /GND)(type route))
+    (wire (path F.Cu 150  13144.2 -18775.8  12475 -19445)(net /GND)(type route))
+    (wire (path F.Cu 150  13980.2 -18775.8  13144.2 -18775.8)(net /GND)(type route))
+    (wire (path F.Cu 200  16519.7 -18775.8  16569.5 -18825.6)(net /GND)(type route))
+    (wire (path F.Cu 200  14409.8 -18775.8  16519.7 -18775.8)(net /GND)(type route))
+    (wire (path F.Cu 150  17988.1 -18825.6  18137.5 -18975)(net /GND)(type route))
+    (wire (path F.Cu 150  16569.5 -18825.6  17988.1 -18825.6)(net /GND)(type route))
+    (wire (path F.Cu 150  21733.7 -24246.2  22550 -25062.5)(net /GND)(type route))
+    (wire (path F.Cu 150  6877 -28635.5  7062.5 -28450)(net /GND)(type route))
+    (wire (path F.Cu 200  4301.8 -28635.5  6877 -28635.5)(net /GND)(type route))
+    (wire (path F.Cu 150  7050 -21064.2  7050 -21562.5)(net /GND)(type route))
+    (wire (path F.Cu 200  6459.9 -20474.1  7050 -21064.2)(net /GND)(type route))
+    (via "Via[0-1]_600:300_um"  20281.8 -5936.5 (net /USB_DM)(type route))
+    (via "Via[0-1]_600:300_um"  13792.5 -12425.8 (net /USB_DM)(type route))
+    (via "Via[0-1]_600:300_um"  19964.4 -9356 (net /USB_DP)(type route))
+    (via "Via[0-1]_600:300_um"  15369.3 -14370.3 (net /USB_DP)(type route))
+    (via "Via[0-1]_600:300_um"  14409.8 -18739.3 (net /GND)(type route))
+    (via "Via[0-1]_600:300_um"  21733.7 -24246.2 (net /GND)(type route))
+    (via "Via[0-1]_600:300_um"  4301.8 -28635.5 (net /GND)(type route))
+    (via "Via[0-1]_600:300_um"  6459.9 -20474.1 (net /GND)(type route))
   )
 )
