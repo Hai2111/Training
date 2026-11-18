@@ -1,0 +1,48 @@
+$ java -jar /tmp/freerouting-2.5.0.jar -de /__w/Training/Training/reviews/candidates/v10_coupled/C4_body_feedback/all_21_nets.dsn -do /__w/Training/Training/reviews/candidates/v10_coupled/C4_body_feedback/route.ses --gui.enabled=false --router.fanout.enabled=true --router.autorouter.max_passes=18 --router.neck_width_um=200
+2026-11-18 00:38:35.306 INFO   Freerouting v2.5.0 (build-date: 2026-10-05)
+2026-11-18 00:38:35.614 INFO   Hardware: 2 CPU cores, 451 CPU score, 1984 MB RAM
+2026-11-18 00:38:35.617 WARN   GUI is disabled and you don't have a console available, so the only feedback from Freerouting is in the log.
+2026-11-18 00:38:36.082 WARN   Analytics tracking: first delivery failure in this window - /v1/analytics/identify - IOException: Server returned HTTP response code: 403 for URL: https://api.freerouting.app/v1/analytics/identify | Server response: <!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=Edge"><meta name="robots" content="noindex,nofollow"><meta name="…. Further failures will be aggregated and reported every 60 minutes.
+2026-11-18 00:38:36.959 INFO   [FF2ED8\7959F9] Loading board file 'all_21_nets.dsn'...
+2026-11-18 00:38:37.042 INFO   Layer 'B.Cu' contains a power plane / large copper pour covering >=30% of the board; associated net(s) configured for plane routing.
+2026-11-18 00:38:37.088 INFO   [FF2ED8\7959F9] Job 'FF2ED8\7959F9' started at 2026-11-18T00:38:37.088164466Z.
+2026-11-18 00:38:37.201 WARN   Design Warning: Board has 8 pre-existing clearance violation(s) in the loaded design (before routing):
+  - 8 unfixable violation(s) (cannot be resolved by Freerouting):
+      * 8 pin-to-pin clearance violations (first 5 shown):
+          - J1.B12 [net /GND] <-> J1.B9 [net /+5V]
+          - J1.B12 [net /GND] <-> J1.A4 [net /+5V]
+          - J1.B9 [net /+5V] <-> J1.A1 [net /GND]
+          - J1.B4 [net /+5V] <-> J1.B1 [net /GND]
+          - J1.B4 [net /+5V] <-> J1.A12 [net /GND]
+          ... and 3 more
+  - 0 potentially fixable violations
+Notice: Freerouting does not modify component placement, board outlines, or fixed items.
+Resolving these 8 unfixable violation(s) is the responsibility of the board author in their EDA tool (e.g. KiCad).
+2026-11-18 00:38:37.256 INFO   [FF2ED8\7959F9] Pipeline thread limits: autorouter pass is single-threaded, optimizer.max_threads=1.
+2026-11-18 00:38:37.306 INFO   [FF2ED8\7959F9] Fanout stage started on board 'de8f1e861d950963c1a3fbe0c1bdf2a1' with 70 of 91 SMD pins needing fanout (21 already connected, 0 netless).
+2026-11-18 00:38:39.539 INFO   [FF2ED8\7959F9] Fanout pass #1 on board '78e4a3a0eaa28490bfc25435489add64' completed in 2.19 seconds with 62 SMD pins fanouted, 1 not routed, 0 insert errors, +16 extra vias (0 SMD pins still to check in pass, ripup costs=100).
+2026-11-18 00:38:40.235 INFO   [FF2ED8\7959F9] Fanout pass #2 on board 'e0a92028de623ad0e453981c8a689c7f' completed in 0.67 seconds with 17 SMD pins fanouted, 1 not routed, 0 insert errors, +5 extra vias (0 SMD pins still to check in pass, ripup costs=200).
+2026-11-18 00:38:40.399 INFO   [FF2ED8\7959F9] Fanout pass #3 on board '97435fd9f6039fce232b3e54b5e2bffa' completed in 0.14 seconds with 2 SMD pins fanouted, 0 not routed, 0 insert errors, +1 extra via (0 SMD pins still to check in pass, ripup costs=300).
+2026-11-18 00:38:40.526 INFO   [FF2ED8\7959F9] Fanout pass #4 on board '97435fd9f6039fce232b3e54b5e2bffa' completed in 0.10 seconds with 0 SMD pins fanouted, 0 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=400).
+2026-11-18 00:38:40.542 INFO   [FF2ED8\7959F9] Fanout stage completed: started with 91 total SMD pins, completed in 3.22 seconds, escaped pins: 69/91 (75.8%), using 2.50 total CPU seconds, 0.76 GB total allocated, and 95.0 MB peak heap usage.
+2026-11-18 00:38:40.610 INFO   [FF2ED8\7959F9] Auto-routing stage started on board '97435fd9f6039fce232b3e54b5e2bffa' with baseline score 650.33 for 17 unrouted items.
+2026-11-18 00:38:41.398 INFO   Necked retry routed net '/+5V' at 200.0 um trace width.
+2026-11-18 00:38:41.518 INFO   [FF2ED8\7959F9] Auto-routing pass #1 on board '97435fd9f6039fce232b3e54b5e2bffa' was completed in 0.86 seconds with score 937.51 (3 unrouted and 8 violations), using 3.09 CPU seconds and the job allocated 0.96 GB of memory so far.
+2026-11-18 00:38:41.796 INFO   [FF2ED8\7959F9] Auto-routing pass #2 on board '5cabadd7ba1a65b7706cf42dc8b39f30' was completed in 0.25 seconds with score 999.04 (0 unrouted and 8 violations), using 3.09 CPU seconds and the job allocated 0.96 GB of memory so far.
+2026-11-18 00:38:41.863 INFO   [FF2ED8\7959F9] Auto-routing pass #3 on board 'd28bfa32fb7a0efcc86619fc91bc4e5c' was completed in 0.03 seconds with score 999.04 (0 unrouted and 8 violations), using 3.09 CPU seconds and the job allocated 0.96 GB of memory so far.
+2026-11-18 00:38:41.953 INFO   [FF2ED8\7959F9] Auto-routing stage completed: started with 55 unrouted nets, completed in 4.67 seconds, final score: 999.04 (0 unrouted and 8 violations), using 3.09 total CPU seconds, 0.96 GB total allocated, and 89.0 MB peak heap usage.
+2026-11-18 00:38:42.075 INFO   [FF2ED8\7959F9] Optimization stage started on board '1deb3b2c0b19a41f480449d3e2939277'. Baseline router score: 999.04, optimizer score: 637.18, incomplete connections: 0, clearance violations: 8.
+2026-11-18 00:38:55.756 INFO   [FF2ED8\7959F9] Optimizer pass #1 on board '68227a87291eed6519955cae25d6aec5' was completed in 13.59 seconds with the score of 637.17 (0 unrouted and 8 violations).
+2026-11-18 00:38:55.774 INFO   [FF2ED8\7959F9] Optimizer pass #1 candidate rejected: OPTIMIZER_SCORE_NOT_IMPROVED. Restoring incumbent (optimizer score 637.18, incomplete connections: 0, clearance violations: 8).
+2026-11-18 00:38:55.815 INFO   [FF2ED8\7959F9] Optimizer pass #1: optimizer score 637.18 -> 637.17 (REGRESSED, -0.0007%), router score: 999.04, incomplete connections: 0, clearance violations: 8.
+2026-11-18 00:39:09.438 INFO   Necked retry routed net '/+5V' at 200.0 um trace width.
+2026-11-18 00:39:11.069 INFO   [FF2ED8\7959F9] Optimizer pass #2 on board 'aa1a340dd25bd920e0471e8ac7f466d3' was completed in 15.17 seconds with the score of 698.37 (0 unrouted and 8 violations).
+2026-11-18 00:39:11.093 INFO   [FF2ED8\7959F9] Optimizer pass #2: optimizer score 637.18 -> 698.37 (IMPROVED, 9.6035%), router score: 999.04, incomplete connections: 0, clearance violations: 8.
+2026-11-18 00:39:21.962 INFO   [FF2ED8\7959F9] Optimizer pass #3 on board '8c5f3077d404d6654236a08f0fa3c464' was completed in 10.80 seconds with the score of 669.11 (0 unrouted and 8 violations).
+2026-11-18 00:39:21.980 INFO   [FF2ED8\7959F9] Optimizer pass #3 candidate rejected: OPTIMIZER_SCORE_NOT_IMPROVED. Restoring incumbent (optimizer score 698.37, incomplete connections: 0, clearance violations: 8).
+2026-11-18 00:39:22.014 INFO   [FF2ED8\7959F9] Optimizer pass #3: optimizer score 698.37 -> 669.11 (REGRESSED, -4.1894%), router score: 999.04, incomplete connections: 0, clearance violations: 8.
+2026-11-18 00:39:22.014 INFO   [FF2ED8\7959F9] Stopping optimizer because the improvement in this pass (-4.1894%) is below the threshold (2.50%).
+2026-11-18 00:39:22.051 INFO   [FF2ED8\7959F9] Optimization stage completed:. Baseline router score: 999.04, baseline optimizer score: 637.18, final router score: 999.04, final optimizer score: 698.37, completed in 39.96 seconds, using 38.51 total CPU seconds, 21.10 GB total allocated, and 191.9 MB peak heap usage.
+2026-11-18 00:39:22.060 INFO   [FF2ED8\7959F9] Job 'FF2ED8\7959F9' finished with state: COMPLETED (elapsed: 44.97 seconds, finished at UTC: 2026-11-18T00:39:22.059579941Z).
+2026-11-18 00:39:22.075 INFO   Saving output file '/__w/Training/Training/reviews/candidates/v10_coupled/C4_body_feedback/route.ses' (SES)...
+2026-11-18 00:39:22.078 INFO   Successfully saved output file '/__w/Training/Training/reviews/candidates/v10_coupled/C4_body_feedback/route.ses' (22421 bytes).

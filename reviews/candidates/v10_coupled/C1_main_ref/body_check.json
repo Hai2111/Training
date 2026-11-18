@@ -1,6 +1,6 @@
 {
   "board": "/__w/Training/Training/reviews/candidates/v10_coupled/C1_main_ref/routed.kicad_pcb",
-  "violations_count": 5,
+  "violations_count": 7,
   "violations": [
     {
       "rule": "BODY_SOT23",
@@ -8,14 +8,30 @@
       "net": "/GND",
       "layer": "F.Cu",
       "from_mm": [
-        22.0469,
-        25.3498
+        21.7714,
+        25.5998
       ],
       "to_mm": [
-        22.2627,
-        25.3498
+        22.0127,
+        25.5998
       ],
-      "width_mm": 0.15,
+      "width_mm": 0.2,
+      "reason": "track travels through component body beyond allowable copper-to-own-pad entry"
+    },
+    {
+      "rule": "BODY_SOT23",
+      "ref": "Q1",
+      "net": "/GND",
+      "layer": "F.Cu",
+      "from_mm": [
+        21.7714,
+        27.2977
+      ],
+      "to_mm": [
+        21.7714,
+        25.5998
+      ],
+      "width_mm": 0.2,
       "reason": "track travels through component body beyond allowable copper-to-own-pad entry"
     },
     {
@@ -24,14 +40,14 @@
       "net": "/GATE_R",
       "layer": "F.Cu",
       "from_mm": [
-        26.0,
-        25.3498
+        25.75,
+        25.5998
       ],
       "to_mm": [
-        24.7373,
-        25.3498
+        24.4873,
+        25.5998
       ],
-      "width_mm": 0.15,
+      "width_mm": 0.2,
       "reason": "track travels through component body beyond allowable copper-to-own-pad entry"
     },
     {
@@ -51,19 +67,19 @@
       "reason": "track travels through component body beyond allowable copper-to-own-pad entry"
     },
     {
-      "rule": "BODY_SOT23",
-      "ref": "Q2",
-      "net": "/GND",
+      "rule": "BODY_USB_SHELL",
+      "ref": "J1",
+      "net": "/USB_DP",
       "layer": "F.Cu",
       "from_mm": [
-        12.3525,
-        28.7002
+        18.6102,
+        4.9903
       ],
       "to_mm": [
-        8.9359,
-        28.7002
+        16.2801,
+        4.9903
       ],
-      "width_mm": 0.15,
+      "width_mm": 0.2,
       "reason": "track travels through component body beyond allowable copper-to-own-pad entry"
     },
     {
@@ -72,11 +88,27 @@
       "net": "/GND",
       "layer": "F.Cu",
       "from_mm": [
-        8.3233,
+        11.8777,
+        28.7002
+      ],
+      "to_mm": [
+        8.6859,
+        28.7002
+      ],
+      "width_mm": 0.2,
+      "reason": "track travels through component body beyond allowable copper-to-own-pad entry"
+    },
+    {
+      "rule": "BODY_SOT23",
+      "ref": "Q2",
+      "net": "/GND",
+      "layer": "F.Cu",
+      "from_mm": [
+        8.0733,
         29.0461
       ],
       "to_mm": [
-        7.5625,
+        7.3125,
         28.2853
       ],
       "width_mm": 0.2,
@@ -84,7 +116,7 @@
     }
   ],
   "footprint_region_count": 19,
-  "tracks_inspected": 219,
+  "tracks_inspected": 213,
   "exemptions": [
     [
       "J1",

@@ -31,25 +31,24 @@
       (clearance 37.5 (type smd_smd))
     )
   
-(keepout "V10_R2" (rect F.Cu 16312 -10090 17187 -10910)) (keepout "V10_R3" (rect F.Cu 15090 -16562 15910 -17437)) (keepout "V10_D1" (rect F.Cu 23224 -9889 23775 -10110)) (keepout "V10_R4" (rect F.Cu 22840 -22312 23660 -23187)) (keepout "V10_C2" (rect F.Cu 15090 -13775 15910 -14625)) (keepout "V10_R5" (rect F.Cu 22590 -13062 23410 -13937)) (keepout "V10_R1" (rect F.Cu 21562 -10340 22437 -11160)) (keepout "V10_C4" (rect F.Cu 15090 -19325 15910 -20175)) (keepout "V10_R9" (rect F.Cu 27562 -25090 28437 -25910)) (keepout "V10_C3" (rect F.Cu 15090 -21325 15910 -22175)) (keepout "V10_U1" (rect F.Cu 18970 -14920 23030 -21080)) (keepout "V10_C5" (rect F.Cu 17849 -10389 19150 -11610)) (keepout "V10_U2" (rect F.Cu 8220 -9170 11780 -18730)) (keepout "V10_Q1" (rect F.Cu 22300 -25600 24700 -26400)) (keepout "V10_Q2" (rect F.Cu 7600 -26300 8399 -28700)) (keepout "V10_R8" (rect F.Cu 6562 -23590 7437 -24410)) (keepout "V10_Q3" (rect F.Cu 26600 -20800 27400 -23200)) (keepout "V10_C1" (rect F.Cu 6840 -19525 7659 -20375)) (keepout "V10_R7" (rect F.Cu 25812 -25590 26687 -26410)) (keepout "V10_R6" (rect F.Cu 25840 -11562 26660 -12437))
+(keepout "V10_R2" (rect F.Cu 16312 -10090 17187 -10910)) (keepout "V10_R3" (rect F.Cu 15090 -16562 15910 -17437)) (keepout "V10_D1" (rect F.Cu 23224 -9889 23775 -10110)) (keepout "V10_R4" (rect F.Cu 22590 -22562 23410 -23437)) (keepout "V10_C2" (rect F.Cu 14840 -13025 15660 -13875)) (keepout "V10_R5" (rect F.Cu 22590 -13062 23410 -13937)) (keepout "V10_R1" (rect F.Cu 21562 -10340 22437 -11160)) (keepout "V10_C4" (rect F.Cu 15090 -19325 15910 -20175)) (keepout "V10_R9" (rect F.Cu 4462 -24340 5337 -25160)) (keepout "V10_C3" (rect F.Cu 15090 -21325 15910 -22175)) (keepout "V10_U1" (rect F.Cu 18970 -14920 23030 -21080)) (keepout "V10_C5" (rect F.Cu 17849 -10389 19150 -11610)) (keepout "V10_U2" (rect F.Cu 8220 -8920 11780 -18480)) (keepout "V10_Q1" (rect F.Cu 22050 -25850 24450 -26650)) (keepout "V10_Q2" (rect F.Cu 7600 -26300 8399 -28700)) (keepout "V10_R8" (rect F.Cu 6562 -23590 7437 -24410)) (keepout "V10_Q3" (rect F.Cu 26600 -20800 27400 -23200)) (keepout "V10_C1" (rect F.Cu 6840 -19275 7659 -20125)) (keepout "V10_R7" (rect F.Cu 25562 -25840 26437 -26660)) (keepout "V10_R6" (rect F.Cu 26340 -11812 27160 -12687))
 )
   (placement
     (component Resistor_SMD:R_0603_1608Metric
       (place R2 16750 -10500 front -90 (PN 5.1k))
       (place R1 22000 -10750 front -90 (PN 5.1k))
-      (place R9 28000 -25500 front -90 (PN 100k))
-      (place R7 26250 -26000 front -90 (PN 100k))
+      (place R7 26000 -26250 front -90 (PN 100k))
     )
     (component Resistor_SMD:R_0603_1608Metric::1
       (place R3 15500 -17000 front 0 (PN 10k))
-      (place R4 23250 -22750 front 0 (PN 100R))
-      (place R6 26250 -12000 front 0 (PN 100R))
+      (place R4 23000 -23000 front 0 (PN 100R))
+      (place R6 26750 -12250 front 0 (PN 100R))
     )
     (component Diode_SMD:D_0402_1005Metric
       (place D1 23500 -10000 front -90 (PN TVS_5V_0402))
     )
     (component Capacitor_SMD:C_0603_1608Metric
-      (place C2 15500 -14200 front 0 (PN 1u))
+      (place C2 15250 -13450 front 0 (PN 1u))
     )
     (component Resistor_SMD:R_0603_1608Metric::2
       (place R5 23000 -13500 front 180 (PN 100R))
@@ -57,7 +56,10 @@
     (component Capacitor_SMD:C_0603_1608Metric::1
       (place C4 15500 -19750 front 180 (PN 1u))
       (place C3 15500 -21750 front 180 (PN 100n))
-      (place C1 7250 -19950 front 180 (PN 100n))
+      (place C1 7250 -19700 front 180 (PN 100n))
+    )
+    (component Resistor_SMD:R_0603_1608Metric::3
+      (place R9 4900 -24750 front 90 (PN 100k))
     )
     (component Connector_PinHeader_1.27mm:PinHeader_1x04_P1.27mm_Vertical
       (place J3 27300 -14200 front 0 (PN SWIM_DEBUG))
@@ -69,10 +71,10 @@
       (place C5 18500 -11000 front -90 (PN 10u))
     )
     (component "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm"
-      (place U2 10000 -13950 front 180 (PN CH340C))
+      (place U2 10000 -13700 front 180 (PN CH340C))
     )
     (component "Package_TO_SOT_SMD:SOT-23"
-      (place Q1 23500 -26000 front -90 (PN AO3400A))
+      (place Q1 23250 -26250 front -90 (PN AO3400A))
     )
     (component "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
       (place J1 21000 -3650 front 180 (PN "TYPE-C-31-M-12"))
@@ -86,7 +88,7 @@
     (component "Package_TO_SOT_SMD:SOT-23::1"
       (place Q2 8000 -27500 front 0 (PN AO3400A))
     )
-    (component Resistor_SMD:R_0603_1608Metric::3
+    (component Resistor_SMD:R_0603_1608Metric::4
       (place R8 7000 -24000 front 90 (PN 100k))
     )
     (component "Package_TO_SOT_SMD:SOT-23::2"
@@ -144,6 +146,14 @@
       (outline (path signal 100  -800 400  800 400  800 -400  -800 -400  -800 400))
       (pin RoundRect[T]Pad_900.000000x950.000000_225.856000_um_0.000000_0 1 -775 0)
       (pin RoundRect[T]Pad_900.000000x950.000000_225.856000_um_0.000000_0 2 775 0)
+    )
+    (image Resistor_SMD:R_0603_1608Metric::3
+      (outline (polygon signal 0  -1475 -725  -1475 725  1475 725  1475 -725))
+      (outline (path signal 120  -237.258 -522.5  237.258 -522.5))
+      (outline (path signal 120  -237.258 522.5  237.258 522.5))
+      (outline (path signal 100  -800 412.5  -800 -412.5  800 -412.5  800 412.5  -800 412.5))
+      (pin RoundRect[T]Pad_800.000000x950.000000_200.761000_um_0.000000_0 1 -825 0)
+      (pin RoundRect[T]Pad_800.000000x950.000000_200.761000_um_0.000000_0 2 825 0)
     )
     (image Connector_PinHeader_1.27mm:PinHeader_1x04_P1.27mm_Vertical
       (outline (polygon signal 0  1545 -4945  -1545 -4945  -1545 1135  1545 1135))
@@ -352,7 +362,7 @@
       (pin RoundRect[T]Pad_1475.000000x600.000000_150.571000_um_0.000000_0 2 -937.5 -950)
       (pin RoundRect[T]Pad_1475.000000x600.000000_150.571000_um_0.000000_0 3 937.5 0)
     )
-    (image Resistor_SMD:R_0603_1608Metric::3
+    (image Resistor_SMD:R_0603_1608Metric::4
       (outline (polygon signal 0  -1475 -725  -1475 725  1475 725  1475 -725))
       (outline (path signal 120  -237.258 522.5  237.258 522.5))
       (outline (path signal 120  -237.258 -522.5  237.258 -522.5))
