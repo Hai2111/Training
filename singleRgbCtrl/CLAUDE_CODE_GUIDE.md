@@ -1,6 +1,6 @@
 # Hướng dẫn cho Claude Code chạy trên bamboo (Training repo)
 
-Dành cho Claude Code chạy **trực tiếp trên máy owner** (Windows, máy `bamboo`) trong `D:\Data\hai\app\Kicad\Auto\Training`. Đọc file này cùng `CLAUDE.md` ở gốc trước khi làm bất cứ gì. Viết ngày 2026-11-18.
+Dành cho Claude Code chạy **trực tiếp trên máy owner** (Windows, máy `bamboo`) trong `D:\Data\hai\app\Kicad\Auto\Training`. File này nằm trong `singleRgbCtrl/`. Đọc nó cùng `singleRgbCtrl/CLAUDE.md` trước khi làm bất cứ gì. Viết ngày 2026-11-18.
 
 ## 0. Bối cảnh
 
@@ -36,7 +36,7 @@ Sau khi checkout, đưa các thứ **không có trong git** từ bản sao lưu 
 Rồi kiểm tra và **báo cáo**, không tự sửa:
 - So từng file trong bản sao lưu với file cùng đường dẫn trong `singleRgbCtrl/` (bỏ qua khác biệt CRLF/LF). Liệt kê file nào chỉ có trong bản sao lưu, hoặc nội dung khác.
 - Board cuối cùng của owner: SHA256 (sau khi chuẩn hoá LF) của `singleRgbCtrl\stm8_rgb_usb_c_v2\stm8_rgb_usb_c_v2.kicad_pcb` phải khớp bản đã lưu lúc 11:24 ngày 18/11 (bản có `aux_axis_origin 133.5 120` và 60 via GND).
-- Ở gốc chỉ còn: `.git`, `.github`, `.gitignore`, `README.md`, `CLAUDE.md`, `CLAUDE_CODE_GUIDE.md`, `singleRgbCtrl\`. Các thứ khác ở gốc: liệt kê, hỏi owner trước khi xoá.
+- Owner muốn ở gốc **chỉ còn 2 thư mục**: `singleRgbCtrl\` và `SyringPump\` (cộng `.git` ẩn). Mọi thứ khác ở gốc (`.github`, `.claude`, các `.md`, `reviews`, `routing`, `routing_runs`, `stm8_rgb_usb_c_v2`, file `.bat`/log) đã có bản trong `singleRgbCtrl\` hoặc trong bản sao lưu: liệt kê, rồi xoá khi owner đồng ý. Không đụng vào `SyringPump\` trừ khi owner giao việc.
 - **Không** `git stash drop`, **không** xoá bản sao lưu cho tới khi owner xác nhận.
 
 ## 2. Đóng hẳn singleRgbCtrl
@@ -60,8 +60,8 @@ kicad-cli sch erc --severity-all --format json -o "$ev\erc.json" singleRgbCtrl.k
 
 ## 3. Bắt đầu dự án mới
 
-1. Tạo `Training/<tênDựÁn>/` (camelCase như `singleRgbCtrl`). Mọi thứ của dự án nằm trong đó: KiCad files, `README.md`, `CLAUDE.md` riêng, `REVIEW.md`, `reviews/`, `routing/` nếu cần.
-2. Thêm một dòng vào bảng trong `README.md` gốc. Nếu cần CI, thêm job trong `.github/workflows/` với đường dẫn `<tênDựÁn>/**`.
+1. Mỗi dự án là một thư mục ở gốc `Training/` (ví dụ `SyringPump/`). Mọi thứ của dự án nằm trong đó: KiCad files, `README.md`, `CLAUDE.md` riêng (chép phần quy tắc chung + LayoutRule governance từ `singleRgbCtrl/CLAUDE.md`), `.gitignore` (chép từ `singleRgbCtrl/.gitignore`), `REVIEW.md`, `reviews/`. Không đặt file nào ở gốc repo.
+2. CI: GitHub chỉ chạy workflow ở `.github/workflows/` tại gốc; owner muốn gốc gọn nên CI đang tắt. Bản cũ để tham khảo: `singleRgbCtrl/ci/routing-static.yml`. Chỉ bật lại khi owner yêu cầu.
 3. Đọc luật layout từ LayoutRule, **ghim commit cụ thể** (ghi SHA vào `<tênDựÁn>/README.md`):
    - `https://github.com/Hai2111/LayoutRule` → `CODEX_ROUTING_GUIDE.md` trước, rồi `AGENT_LAYOUT_PLAYBOOK.md`, `LAYOUT_RULES.md`, `rules/layout_defaults.json`, `LESSONS_LEARNED.md`.
    - Checker: `tools/drc_body_keepout.py`, `tools/layout_audit.py`.

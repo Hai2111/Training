@@ -54,7 +54,7 @@ For USB trial, separate run `--net /USB_DP --net /USB_DM`, and compare GND refer
 - If native DRC command or JSON format differs by version, stop/adjust adapter; do not silently skip validation. Passing DRC is necessary, not sufficient for SI, EMI or power.
 
 ## Automatic static validation on push
-The [routing-static workflow](../../.github/workflows/routing-static.yml) runs Python syntax, per-net audit and `routing/static_gate.py` against the committed board. The corrected 2026-11-17 board passes this static gate. Native KiCad DRC still reports 8 clearance errors and 2 silk warnings after the scoped repair; a static pass is not a release gate.
+The [routing-static workflow](../ci/routing-static.yml) runs Python syntax, per-net audit and `routing/static_gate.py` against the committed board. The corrected 2026-11-17 board passes this static gate. Native KiCad DRC still reports 8 clearance errors and 2 silk warnings after the scoped repair; a static pass is not a release gate.
 
 ## Known limitations
 - Scoped DSN/SES import executed, but it changed the drill of protected +5V vias from 0.30 to 0.35 mm and some candidates contained underwidth segments despite the neck-width setting. The protection guard rejected those candidates. Do not promote an SES result without comparing every protected track/via and native DRC.
