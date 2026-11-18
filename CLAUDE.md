@@ -2,6 +2,8 @@
 
 Each project lives in its own folder with its own `CLAUDE.md` (for example `singleRgbCtrl/CLAUDE.md`). Read the project's `CLAUDE.md` before working on it; it takes precedence for that project.
 
+When running on the owner's PC (bamboo), also read `CLAUDE_CODE_GUIDE.md`: repo sync steps, how to close singleRgbCtrl, how to start a new project, and lessons from earlier sessions.
+
 ## Rules for every project
 1. Read the current target KiCad source, not a README as a proxy. Print its SHA256 and Git HEAD. The owner's local PCB may differ from `main`; preserve it.
 2. Never modify an original schematic/PCB or overwrite a manually edited baseline without the owner asking. Experiments and reports go into a new work directory.
