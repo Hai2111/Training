@@ -1,0 +1,30 @@
+{
+  "_comment": "Audit scenario for stm8_rgb_usb_c_v2 @ f60b1aa4. Currents are ASSUMED (owner has not given LED load): 0.5 A per LED channel, 1.5 A total on +5V.",
+  "board": {"layers": 2, "reference_layer": "B.Cu", "copper_oz": 1},
+  "assumptions": ["D-WIDTH", "D-VIA", "D-DECAP", "D-DIFF", "D-2L", "LED 0.5 A/channel (assumed)", "+5V 1.5 A (assumed)"],
+  "nets": {
+    "/GND": {"class": "gnd"},
+    "/+5V": {"class": "power", "current_a": 1.5, "rail_v": 5.0},
+    "/LED_R": {"class": "power", "current_a": 0.5},
+    "/LED_G": {"class": "power", "current_a": 0.5},
+    "/LED_B": {"class": "power", "current_a": 0.5},
+    "/V3": {"class": "power"},
+    "/VCAP": {"class": "power"}
+  },
+  "diff_pairs": [{"name": "USB", "p": "/USB_DP", "n": "/USB_DM", "type": "usb_fs_ls"}],
+  "decoupling": [
+    {"pin": "U1.9", "cap": "C3", "gnd_pin": "U1.7"},
+    {"pin": "U1.8", "cap": "C4", "gnd_pin": "U1.7"},
+    {"pin": "U2.16", "cap": "C1", "gnd_pin": "U2.1"},
+    {"pin": "U2.4", "cap": "C2", "gnd_pin": "U2.1"}
+  ],
+  "proximity": [
+    {"a": "R4.2", "b": "Q1.1", "target_mm": 3.0, "review_mm": 8.0, "rule_ids": "RE05", "why": "gate resistor near gate (R)"},
+    {"a": "R5.2", "b": "Q2.1", "target_mm": 3.0, "review_mm": 8.0, "rule_ids": "RE05", "why": "gate resistor near gate (G)"},
+    {"a": "R6.2", "b": "Q3.1", "target_mm": 3.0, "review_mm": 8.0, "rule_ids": "RE05", "why": "gate resistor near gate (B)"},
+    {"a": "D1.1", "b": "J1.A4", "target_mm": 5.0, "review_mm": 10.0, "rule_ids": "P06", "why": "TVS near VBUS pin"},
+    {"a": "Q1.3", "b": "J2.2", "target_mm": 5.0, "review_mm": 10.0, "rule_ids": "R04", "why": "load path Q1 drain to J2"},
+    {"a": "Q2.3", "b": "J2.3", "target_mm": 5.0, "review_mm": 10.0, "rule_ids": "R04", "why": "load path Q2 drain to J2"},
+    {"a": "Q3.3", "b": "J2.4", "target_mm": 5.0, "review_mm": 10.0, "rule_ids": "R04", "why": "load path Q3 drain to J2"}
+  ]
+}

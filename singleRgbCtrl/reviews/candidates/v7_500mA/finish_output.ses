@@ -1,0 +1,171 @@
+(session locked
+  (base_design locked)
+  (placement
+    (resolution um 10)
+    (component "Resistor_SMD:R_0603_1608Metric"
+      (place R2 165000 -107500 front 270)
+      (place R1 220000 -107500 front 270)
+      (place R9 54500 -220000 front 270)
+      (place R8 50000 -270000 front 270)
+      (place R7 262500 -260000 front 270)
+      (place R3 135000 -120000 front 0)
+      (place R4 232500 -227500 front 0)
+      (place R5 47000 -245000 front 0)
+      (place R6 113000 -215000 front 180)
+    )
+    (component "Diode_SMD:D_0402_1005Metric"
+      (place D1 235000 -100000 front 270)
+    )
+    (component "Capacitor_SMD:C_0603_1608Metric"
+      (place C2 135000 -152500 front 0)
+      (place C4 145000 -197500 front 180)
+      (place C3 145000 -217500 front 180)
+      (place C1 25000 -192000 front 180)
+    )
+    (component "Connector_PinHeader_1.27mm:PinHeader_1x04_P1.27mm_Vertical"
+      (place J3 273000 -142000 front 0)
+    )
+    (component "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm"
+      (place U1 200000 -180000 front 0)
+    )
+    (component "Capacitor_SMD:C_0805_2012Metric"
+      (place C5 260000 -110000 front 270)
+    )
+    (component "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm"
+      (place U2 80000 -150000 front 180)
+    )
+    (component "Package_TO_SOT_SMD:SOT-23"
+      (place Q1 235000 -260000 front 270)
+      (place Q3 80000 -225000 front 270)
+      (place Q2 80000 -275000 front 0)
+    )
+    (component "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
+      (place J1 210000 -36500 front 180)
+    )
+    (component "Connector_PinHeader_1.27mm:PinHeader_1x03_P1.27mm_Vertical"
+      (place J4 27000 -142000 front 0)
+    )
+    (component "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical"
+      (place J2 190000 -260000 front 180)
+    )
+  )
+  (was_is
+  )
+  (routes 
+    (resolution um 10)
+    (parser
+      (host_cad "KiCad's Pcbnew")
+      (host_version "10.0.4")
+    )
+    (library_out 
+      (padstack "Via[0-1]_600:300_um"
+        (shape
+          (circle F.Cu 6000 0 0)
+        )
+        (shape
+          (circle B.Cu 6000 0 0)
+        )
+        (attach off)
+      )
+      (padstack "Via[0-1]_700:350_um"
+        (shape
+          (circle F.Cu 7000 0 0)
+        )
+        (shape
+          (circle B.Cu 7000 0 0)
+        )
+        (attach off)
+      )
+    )
+    (network_out 
+      (net "/GND"
+        (wire
+          (path F.Cu 2000
+            140895 -142999
+            142750 -144854
+            142750 -152500
+          )
+        )
+        (via "Via[0-1]_600:300_um" 140895 -142999
+        )
+        (wire
+          (path F.Cu 2000
+            181644 -233029
+            198109 -249494
+            198109 -249495
+            224370 -249495
+            225500 -250625
+          )
+        )
+        (wire
+          (path F.Cu 1500
+            242736 -103502
+            236348 -103502
+            235000 -104850
+          )
+        )
+        (via "Via[0-1]_600:300_um" 242736 -103502
+        )
+        (via "Via[0-1]_600:300_um" 86662 -262507
+        )
+        (via "Via[0-1]_600:300_um" 181644 -233029
+        )
+      )
+      (net "/+5V"
+        (wire
+          (path B.Cu 5000
+            273000 -142000
+            263483 -142000
+          )
+        )
+        (wire
+          (path B.Cu 5000
+            263483 -142000
+            263483 -186517
+            190000 -260000
+          )
+        )
+      )
+      (net "/NRST"
+        (wire
+          (path B.Cu 2000
+            273000 -167400
+            281200 -159200
+            281200 -135525
+            279513 -133838
+            190838 -133838
+            180270 -144406
+          )
+        )
+        (via "Via[0-1]_600:300_um" 180270 -144406
+        )
+      )
+      (net "/PWM_B"
+        (wire
+          (path B.Cu 2000
+            115483 -223219
+            115483 -193468
+            164788 -144163
+          )
+        )
+        (wire
+          (path F.Cu 2000
+            115483 -223219
+            121250 -217452
+            121250 -215000
+          )
+        )
+        (via "Via[0-1]_600:300_um" 115483 -223219
+        )
+        (wire
+          (path F.Cu 2000
+            164788 -144163
+            171375 -150750
+          )
+        )
+        (via "Via[0-1]_600:300_um" 164788 -144163
+        )
+      )
+    )
+  )
+)
