@@ -44,12 +44,14 @@ WEIGHTS={
 }
 SEEDS=[
     {}, # main geometry for an unbiased benchmark
-    {"Q2":(6.7,26.6,0),"R5":(3.4,24.5,0),"R8":(3.3,27.2,90),
-     "Q3":(8.4,25.0,0),"R6":(6.6,22.8,0),"R9":(5.1,23.1,90)},
-    {"Q2":(7.9,27.1,0),"R5":(4.2,24.5,0),"R8":(3.6,27.5,90),
-     "Q3":(8.0,23.7,0),"R6":(4.1,22.6,0),"R9":(4.1,26.2,0)}
+    # Similar in *placement intent* to the human reference: Q/R satellite
+    # clusters around each gate, rather than R5 stuck near U1 on the far side.
+    {"Q3":(8.25,23.35,0),"R6":(5.25,22.65,0),"R9":(5.2,24.55,90),
+     "Q2":(7.0,27.15,0),"R5":(4.25,26.3,0),"R8":(3.2,28.45,90)},
+    {"Q3":(8.1,23.65,0),"R6":(5.1,22.7,0),"R9":(4.9,24.75,90),
+     "Q2":(7.3,27.1,0),"R5":(4.1,26.25,0),"R8":(3.0,28.55,90)}
 ]
-NPROPOSALS=110
+NPROPOSALS=140
 def mm(v):return pcb.ToMM(v)
 def ui(v):return pcb.FromMM(v)
 def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
@@ -132,6 +134,18 @@ def assess(board):
     nets=net_pad_graph(board)
     length_by_net={net:round(mst([p[2] for p in pins]),3) for net,pins in nets.items()}
     objective=sum(WEIGHTS[n]*length_by_net.get(n,0) for n in WEIGHTS)
+    # A series damping resistor should be near the *gate* without pushing
+    # the entire PWM path into a detour; both /PWM_* and /GATE_* remain in
+    # the global score above. Ref-specific pad role is used ONLY here.
+    for letter,q,series,pull in (("R","Q1","R4","R7"),
+                                 ("G","Q2","R5","R8"),
+                                 ("B","Q3","R6","R9")):
+        gate=next((p[2] for p in nets["/GATE_"+letter] if p[0]==q),None)
+        if gate is None:continue
+        for ref,limit,weight in ((series,2.6,2.4),(pull,2.0,1.2)):
+            dest=next((p[2] for p in nets["/GATE_"+letter] if p[0]==ref),None)
+            if dest is not None:
+                objective+=weight*max(0.0,pt_dist(gate,dest)-limit)
     body={}
     pad_obstacles=[]
     for f in board.GetFootprints():
@@ -240,6 +254,11 @@ def body_keepouts(board,dsn):
         raw.append('(keepout "V10_'+ref+'" (rect F.Cu '+
           str(int((x0+gapx)*1000))+' '+str(-int((y0+gapy)*1000))+' '+
           str(int((x1-gapx)*1000))+' '+str(-int((y1-gapy)*1000))+'))')
+    # The human reference avoids long tracks crossing the USB-C metal shell.
+    # This small, traced exclusion is active only in feedback trial C4;
+    # preserve native pad escapes adjacent to J1 and verify DRC afterwards.
+    if os.getenv("V10_SHELL_FEEDBACK","0")=="1":
+        raw.append('(keepout "V10_J1_CC2_SHELL_CORRIDOR" (rect F.Cu 16200 -5200 18800 -5630))')
     repl=s[start:end-1]+"\n"+" ".join(raw)+"\n)"
     dsn.write_text(s[:start]+repl+s[end:],encoding="utf-8")
     return len(raw)
@@ -257,11 +276,28 @@ def route(board,folder,profile):
         raise RuntimeError("Freerouting did not provide valid SES; rc="+str(rc))
     if not pcb.ImportSpecctraSES(board,str(ses.resolve())):
         raise RuntimeError("Native SES import failed")
+    # Normalize width in memory, then make native KiCad check the widened
+    # copper against every other pad/trace. Never call a width-only fix PASS.
+    widened=enforce_source_minimum_width(board)
     pth=folder/"routed.kicad_pcb"
     pcb.SaveBoard(str(pth.resolve()),board)
     return pth,{"router_exit":rc,"dsn_bytes":dsn.stat().st_size,
                 "ses_bytes":ses.stat().st_size,"keepouts":n,
+                "width_normalized_segments":len(widened),
+                "widened_by_net":dict((n,sum(x["net"]==n for x in widened))
+                    for n in sorted({x["net"] for x in widened})),
                 "routed_sha256":sha(pth)}
+def enforce_source_minimum_width(board):
+    # Freerouting 2.5 may escape at 0.15mm despite DSN (width 200).
+    # Any widening is subjected to independent native KiCad clearance DRC.
+    changed=[]
+    for seg in board.GetTracks():
+        if isinstance(seg,pcb.PCB_VIA):continue
+        if mm(seg.GetWidth())+1e-8 < 0.20:
+            changed.append({"net":seg.GetNetname(),"old_width_mm":round(mm(seg.GetWidth()),3)})
+            seg.SetWidth(ui(.20))
+    return changed
+
 def copper_metrics(board):
     v=defaultdict(lambda:{"length_mm":0.,"via_count":0,"min_width_mm":99.,"count":0})
     bynet_segments=defaultdict(list)
@@ -323,16 +359,25 @@ def plot(boardpath,folder):
 def coupled_search(board,initial,seed,trial_id):
     rng=random.Random(11819+trial_id)
     refs={f.GetReference():f for f in board.GetFootprints()}
-    for ref,s in seed.items():
-        if ref in refs and ref not in FIXED:setpose(refs[ref],s)
-    legal,errs=placements_legal(board,initial)
-    if not legal:
-        # Never force a hand-tuned reference position that violates mechanics.
-        for f in board.GetFootprints():
-            if f.GetReference() in seed:setpose(f,initial[f.GetReference()])
+    seed_trace=[]
+    # Apply the reference as an incremental admissible plan. If one owner
+    # body move collides, reject that move ONLY and keep the other legal
+    # moves. Never silently reset the whole reference to the old placement.
+    for ref,newpose in seed.items():
+        if ref not in refs or ref in FIXED:continue
+        old=pose(refs[ref])
+        setpose(refs[ref],newpose)
+        legal,errs=placements_legal(board,initial)
+        if not legal:
+            setpose(refs[ref],old)
+            seed_trace.append({"ref":ref,"accepted":False,"reason":errs})
+        else:
+            seed_trace.append({"ref":ref,"accepted":True,
+                               "from":old,"to":newpose})
     best=assess(board)
     bestpose=poses(board)
-    history=[{"it":0,"score":best["score"],"blocked":best["blocked_escape_pads"]}]
+    history=[{"it":0,"score":best["score"],"blocked":best["blocked_escape_pads"],
+              "seed_trace":seed_trace}]
     for k in range(NPROPOSALS):
         group=rng.choice(GROUPS)
         if rng.random()<.45: group=[rng.choice(group)]
@@ -371,10 +416,13 @@ def main():
         base_score=assess(original)
         result["original_placement_cost"]=base_score
         result["original_copper"]=copper_metrics(original)
-        for trial_id in range(3):
-            folder=OUT/("C"+str(trial_id+1)+"_"+["main_ref","human_ref","hybrid"][trial_id])
+        feedback_seed=None
+        for trial_id in range(4):
+            folder=OUT/("C"+str(trial_id+1)+"_"+["main_ref","human_ref","hybrid","body_feedback"][trial_id])
             board=trial_board(folder)
-            selected,history,bestpose=coupled_search(board,fixed_pose,SEEDS[trial_id],trial_id)
+            seed=SEEDS[trial_id] if trial_id<3 else (feedback_seed or SEEDS[1])
+            if trial_id==3:os.environ["V10_SHELL_FEEDBACK"]="1"
+            selected,history,bestpose=coupled_search(board,fixed_pose,seed,trial_id)
             legal,courtyard=placements_legal(board,fixed_pose)
             cand={"id":trial_id+1,"placement":selected,"placement_history":history,
                   "moved_refs":{r:pose for r,pose in bestpose.items() if pose!=fixed_pose[r]},
@@ -390,8 +438,23 @@ def main():
                 cand["actual_routing"]=copper_metrics(board)
                 cand["native"]=native_checks(path,folder)
                 cand["body"]=body_inspect(path,{("J1","/USB_DM")})["violations_count"]
+                body_result=body_inspect(path,{("J1","/USB_DM")})
                 (folder/"body_check.json").write_text(json.dumps(
-                    body_inspect(path,{("J1","/USB_DM")}),indent=2),encoding="utf-8")
+                    body_result,indent=2),encoding="utf-8")
+                if trial_id==1:
+                    # Back-propagate the native copper/body evidence to an
+                    # entire *new* joint-placement search, not fixed-net
+                    # route patching. Move the local device group away from
+                    # observed bad passages. Then reroute ALL nets together.
+                    feedback_seed={ref:val for ref,val in bestpose.items()
+                                   if ref not in FIXED and val!=fixed_pose[ref]}
+                    touched={v["ref"] for v in body_result["violations"]
+                             if v["ref"].startswith("Q")}
+                    for ref,dx,dy in (("Q1",.4,-.45),("Q2",-.35,-.65)):
+                        if ref in touched:
+                            x,y,ang=bestpose[ref]
+                            feedback_seed[ref]=(round(x+dx,3),round(y+dy,3),ang)
+                    cand["feedback_to_trial4"]=sorted(touched)
                 d=cand["native"]
                 passed=(d["unconnected_items"]==0 and d["schematic_parity"]==0
                         and cand["body"]==0 and not any(
