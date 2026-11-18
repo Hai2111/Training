@@ -1,0 +1,49 @@
+{
+  "project": "SyringePump (dual syringe pump controller), based on upstream 55d4725",
+  "board": {"w_mm": 70.05, "h_mm": 100.05, "layers": 2, "copper_oz": 1, "origin": "board outline x 73.47..143.47, y 38.85..138.85"},
+  "assumptions": [
+    "D-WIDTH: motor current not given; each TMC2209 phase assumed up to 1.5 A rms, phase nets carried by copper zones",
+    "D-VDROP: VSYS = 12 V adapter or 2S pack (6.0..8.4 V); trunk widths kept from upstream (2.0 mm)",
+    "Antenna of ESP32-S3-WROOM-1 overhangs the bottom edge by ~6 mm on purpose; keep clear of copper",
+    "XL4015 minimum input 8 V (XLSEMI datasheet) vs 2S pack 6..8.4 V is an open electrical issue"
+  ],
+  "netclasses": {
+    "Power_trunk": {"nets": ["VSYS", "Adapter_+12V", "Vbat", "USB_5V"], "current_A": 4.0, "width": 2.0, "clearance": 0.25},
+    "Power_logic": {"nets": ["+5V", "+5V_buck", "+3.3V"], "current_A": 1.0, "width": 0.5, "clearance": 0.2},
+    "Motor_phase": {"nets": ["Net-(Steper_1-Pin_*)", "Net-(Steper_2-Pin_*)"], "current_A": 1.5, "width": "zone", "clearance": 0.25},
+    "USB_pair": {"nets": ["/D+", "/D-"], "width": 0.2, "clearance": 0.2},
+    "Signal": {"nets": ["STEP_*", "DIR_*", "EN_*", "RX_TX_TMC", "/SDA", "/SCL", "/SDA2", "/SCL2", "/CS", "/DC", "/MOSI", "/MISO", "/SCK"], "width": 0.2, "clearance": 0.2}
+  },
+  "blocks": {
+    "input_protection": ["J4", "D7", "C25", "C26", "C27", "C30", "C32"],
+    "power_path": ["Q4", "Q5", "J5", "BAT1", "R20", "R24", "R25", "C38", "C39"],
+    "charger": ["U7", "L2", "D6", "RS5", "RS6", "C33", "C36", "C37", "R21", "R22", "D3", "D4"],
+    "buck_5v": ["U6", "L1", "D5", "C28", "C29", "C31", "C34", "C35", "RV1", "R1", "R23"],
+    "ldo_3v3": ["U3", "C8", "C9", "C10", "R15", "D2", "D1", "Q1", "TP7", "TP8", "TP9"],
+    "usb_uart": ["J1", "R2", "R3", "C41", "C42", "U2", "C6", "C7", "Q2", "Q3", "R13", "R14", "C2", "C3", "SW1", "SW2", "TP1", "TP2"],
+    "mcu": ["U1", "C1", "C4", "C5", "R4", "R5", "R6", "R7", "R8", "R10", "R11", "R12", "C40", "TP5", "TP6"],
+    "driver_1": ["U4", "Steper_1", "RS1", "RS2", "C11", "C12", "C13", "C14", "C15", "C16", "C17", "R16", "R17"],
+    "driver_2": ["U5", "Steper_2", "RS3", "RS4", "C18", "C19", "C20", "C21", "C22", "C23", "C24", "R18", "R19"],
+    "i2c_ui": ["J2", "J3", "J6", "U8", "screen1", "C43", "C44", "C45", "C46", "C47", "R9", "R26", "R27", "TP3", "TP4"]
+  },
+  "anchors": {
+    "J4": "top-left edge, fixed", "J1": "left edge, fixed", "U1": "bottom edge, antenna overhang, fixed",
+    "Steper_1": "top edge, fixed", "Steper_2": "top edge, fixed", "H1..H4": "mounting holes, fixed"
+  },
+  "decoupling": {
+    "U1.3V3": ["C1", "C4"], "U2.VCC": ["C6", "C7"], "U4.VS": ["C14", "C15", "C11"], "U5.VS": ["C21", "C22", "C18"],
+    "U6.VIN": ["C28", "C29"], "U7.VIN": ["C26", "C27", "C30", "C32"], "U3.VI": ["C8"], "U3.VO": ["C9", "C10"], "U8.VDD": ["C40"]
+  },
+  "hot_loops": [
+    ["U6.SW", "L1", "D5", "C34"],
+    ["U7.LX", "L2", "D6", "C36", "C37"],
+    ["U4.VS", "C14", "U4.GND"], ["U5.VS", "C21", "U5.GND"]
+  ],
+  "priority": {
+    "P1": ["/D+", "/D-", "Net-(J1-CC1)", "Net-(J1-CC2)", "decoupling", "hot_loops"],
+    "P2": ["VSYS", "Adapter_+12V", "Vbat", "USB_5V", "+5V", "+5V_buck", "motor phases", "gate nets (Q4/Q5)"],
+    "P3": ["STEP_*", "DIR_*", "EN_*", "RX_TX_TMC", "/SDA*", "/SCL*", "SPI", "/esp_EN", "/esp_boot", "/RX", "/TX", "V_bat%", "button nets"]
+  },
+  "k1_exempt": [["J1", "/D+"], ["J1", "/D-"], ["J1", "USB_5V"], ["J1", "Net-(J1-CC1)"], ["J1", "Net-(J1-CC2)"]],
+  "status": "v6 = rip-up and re-route of K1-violating and long P3 nets on top of v5; placement not changed"
+}

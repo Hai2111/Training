@@ -1,0 +1,341 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-18T17:08:00",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "key": "pth_inside_courtyard"
+        },
+        {
+            "description": "NPTH inside courtyard",
+            "key": "npth_inside_courtyard"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.4",
+    "schematic_parity": [
+        {
+            "description": "No pad found for pin S1 (GND) in schematic",
+            "items": [
+                {
+                    "description": "Footprint J1",
+                    "pos": {
+                        "x": 77.15,
+                        "y": 127.35
+                    },
+                    "uuid": "0b706cd7-3511-422b-abad-241fa534c775"
+                }
+            ],
+            "severity": "warning",
+            "type": "net_conflict"
+        }
+    ],
+    "source": "dual_syringe_pump.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 140.469335,
+                        "y": 138.847619
+                    },
+                    "uuid": "2d9c5594-cc9d-437a-901d-9507692d416c"
+                },
+                {
+                    "description": "Segment of U1 on F.Silkscreen",
+                    "pos": {
+                        "x": 112.51,
+                        "y": 145.05
+                    },
+                    "uuid": "44b56ca0-4b9c-464a-a7a9-0e3764538909"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 140.469335,
+                        "y": 138.847619
+                    },
+                    "uuid": "2d9c5594-cc9d-437a-901d-9507692d416c"
+                },
+                {
+                    "description": "Segment of U1 on F.Silkscreen",
+                    "pos": {
+                        "x": 130.91,
+                        "y": 145.05
+                    },
+                    "uuid": "70b3d489-05cb-46cf-b0da-51807968a8be"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Footprint 'USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal' does not match copy in library 'Connector_USB'",
+            "items": [
+                {
+                    "description": "Footprint J1",
+                    "pos": {
+                        "x": 77.15,
+                        "y": 127.35
+                    },
+                    "uuid": "0b706cd7-3511-422b-abad-241fa534c775"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'L_7.3x7.3_H3.5' does not match copy in library 'Inductor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint L2",
+                    "pos": {
+                        "x": 78.55,
+                        "y": 60.75
+                    },
+                    "uuid": "233b57ee-e9b9-4204-b515-57563aa603ec"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'JST_VH_B2P-VH-B_1x02_P3.96mm_Vertical' does not match copy in library 'Connector_JST'",
+            "items": [
+                {
+                    "description": "Footprint J5",
+                    "pos": {
+                        "x": 103.71,
+                        "y": 73.93
+                    },
+                    "uuid": "53cd9fb8-96db-4615-be5a-0f2ece6b13fb"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'SOIC-16W_7.5x10.3mm_P1.27mm' does not match copy in library 'Package_SO'",
+            "items": [
+                {
+                    "description": "Footprint U8",
+                    "pos": {
+                        "x": 124.915,
+                        "y": 101.75
+                    },
+                    "uuid": "60208ec1-f273-483f-bdaa-88fef06b9e39"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'JST_VH_B2P-VH-B_1x02_P3.96mm_Vertical' does not match copy in library 'Connector_JST'",
+            "items": [
+                {
+                    "description": "Footprint BAT1",
+                    "pos": {
+                        "x": 84.836472,
+                        "y": 84.448763
+                    },
+                    "uuid": "71afd8f8-bc9b-4176-b67d-1cdc2377836e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'CP_Elec_6.3x7.7' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C18",
+                    "pos": {
+                        "x": 119.63,
+                        "y": 46.78
+                    },
+                    "uuid": "72ccfe93-e29e-4949-ad50-8e247b1d4604"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'CP_Elec_6.3x7.7' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C29",
+                    "pos": {
+                        "x": 103.94,
+                        "y": 90.82
+                    },
+                    "uuid": "7c955c09-459a-48a2-b753-99d91cbd001b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'ESP32-S3-WROOM-1' does not match copy in library 'RF_Module'",
+            "items": [
+                {
+                    "description": "Footprint U1",
+                    "pos": {
+                        "x": 121.71,
+                        "y": 132.15
+                    },
+                    "uuid": "87626dd0-f2f6-4df3-8364-ea0e27a1806d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'CP_Elec_6.3x7.7' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C34",
+                    "pos": {
+                        "x": 93.23,
+                        "y": 104.37
+                    },
+                    "uuid": "93ea9ff4-9e15-41fe-b5e4-0f66c6e342ba"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'CP_Elec_6.3x7.7' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C11",
+                    "pos": {
+                        "x": 97.605,
+                        "y": 47.285
+                    },
+                    "uuid": "e49e446f-943d-402b-8e82-66f690f9d813"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'L_12x12mm_H8mm' does not match copy in library 'Inductor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint L1",
+                    "pos": {
+                        "x": 81.1,
+                        "y": 107.06
+                    },
+                    "uuid": "e55a89e5-63a9-48c4-8f2a-03908534075f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'CP_Elec_6.3x7.7' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C25",
+                    "pos": {
+                        "x": 87.25,
+                        "y": 61.5
+                    },
+                    "uuid": "f37d3bee-46be-4eb4-9654-59e6c8be5d5e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'SOIC-16_3.9x9.9mm_P1.27mm' does not match copy in library 'Package_SO'",
+            "items": [
+                {
+                    "description": "Footprint U2",
+                    "pos": {
+                        "x": 92.117499,
+                        "y": 126.197499
+                    },
+                    "uuid": "fa5f4f12-eab9-4e46-9481-2aa29b975f29"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'BarrelJack_GCT_DCJ200-10-A_Horizontal' does not match copy in library 'Connector_BarrelJack'",
+            "items": [
+                {
+                    "description": "Footprint J4",
+                    "pos": {
+                        "x": 87.425,
+                        "y": 50.275
+                    },
+                    "uuid": "fdcefb68-42a8-497d-9cb6-194ee5993329"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of D7 on F.Silkscreen",
+                    "pos": {
+                        "x": 89.29,
+                        "y": 50.28
+                    },
+                    "uuid": "0dfcc35d-533e-491e-9125-9c6fcba9b6dd"
+                },
+                {
+                    "description": "PCB text '12V adapter\n' on F.Silkscreen",
+                    "pos": {
+                        "x": 80.94,
+                        "y": 43.8
+                    },
+                    "uuid": "217911f9-5669-447b-b62e-50357161c847"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        }
+    ]
+}
