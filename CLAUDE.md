@@ -211,6 +211,31 @@ Pad → hình (rect bo góc / oval / circle) đã xoay theo footprint; segment �
 
 ---
 
+## 9A. Phân tích ảnh (bắt buộc — owner phản hồi chủ yếu bằng ảnh chụp)
+
+**Checker không thấy được thứ owner thấy.** Các lỗi owner bắt được trong dự án trước đều qua ảnh, checker tĩnh báo 0: vùng đồng F.Cu trống dưới U1 và trong vòm J1 (đảo bị KiCad xoá), via dày đặc, via sát pad, khe trống giữa linh kiện.
+
+### Tạo ảnh để tự xem
+- **Ảnh KiCad thật** (ưu tiên, có đồng đã đổ): `kicad-cli pcb export svg --layers F.Cu,B.Cu,Edge.Cuts,F.Fab --mode-single --exclude-drawing-sheet -o x.svg <board>` rồi chuyển PNG; hoặc `kicad-cli pcb render --side top|bottom -o x.png` (3D). Phải refill trước (`kicad-cli pcb drc --refill-zones --save-board` trên **bản copy**, không trên board owner).
+- **Ảnh schematic hoá** (matplotlib, mục 9.4): board, pad, trace màu theo net, via (via mới tô màu khác), zone khác GND, chú thích net, lưới mm. Dùng để so sánh trước/sau.
+- **Ảnh theo vùng**: mỗi khối (USB/nguồn, MCU/UART, driver tải) + zoom từng linh kiện quan trọng. Script mẫu: `singleRgbCtrl/routing/render_review_regions.py`. Ảnh toàn board không đủ để thấy lỗi nhỏ.
+- **Bản đồ vùng đồng GND** (raster mục 7): tô đảo không nối GND bằng màu cảnh báo; đây là cách thấy "chỗ còn trống" trước owner.
+
+### Xem gì trên ảnh (đi lần lượt, ghi kết quả vào REVIEW.md)
+1. **Vùng đồng:** đảo/khe trống, mảng đồng mảnh, GND B.Cu bị trace cắt thành nhiều mảnh, vùng dưới IC không có đồng.
+2. **Via:** mật độ (có dày quá không), via trên/sát pad, via dưới thân linh kiện, via sát mép board, via nằm trong zone khác net.
+3. **Trace:** đi dưới thân / giữa hai pad (K1), cặp USB có song song đều không, đường vòng vô lý, góc nhọn, đoạn lẻ (stub), trace sát mép.
+4. **Placement:** linh kiện lệch lưới/không thẳng hàng, khoảng trống lớn bất thường, decoupling xa chân IC, silkscreen đè pad hoặc đè nhau, ref khó đọc.
+5. **So sánh trước/sau:** đặt hai ảnh cạnh nhau, khoanh vùng thay đổi; số liệu phải khớp với thứ nhìn thấy.
+
+### Đọc ảnh owner gửi
+- Xác định: lớp nào (đỏ = F.Cu, xanh = B.Cu trong KiCad mặc định), vùng nào (dựa vào ref linh kiện, tên pad/net in trên pad), owner muốn gì ("còn trống" = đảo đồng hoặc khe cần via; "dày quá" = giảm mật độ).
+- Đổi vị trí trên ảnh → toạ độ board: dùng ref linh kiện và pad có toạ độ đã biết làm mốc; nhớ board có thể đã dời gốc (vd. +133.5, +90).
+- Trước khi sửa: kiểm file hiện tại có đúng là bản trong ảnh không (KiCad có thể đang mở bản cũ — mục 1.3). Nếu ảnh không khớp file, nói với owner.
+- Sau khi sửa: tạo lại ảnh cùng góc nhìn, xem lại chính chỗ owner chỉ, gửi ảnh mới kèm báo cáo.
+
+---
+
 ## 10. Mẫu REVIEW.md cho mỗi candidate
 
 ```markdown
@@ -244,6 +269,7 @@ Pad → hình (rect bo góc / oval / circle) đã xoay theo footprint; segment �
 - [ ] Có backup trước khi ghi đè; KiCad không mở khi ghi; đọc lại SHA sau khi ghi
 - [ ] `layout_intent.json` cập nhật; P1 → K1 = 0 → P2 → P3 đúng thứ tự
 - [ ] Không via trên pad, không trace dưới thân (trừ exempt), via GND thưa & có mục đích
+- [ ] Đã tự xem ảnh (toàn board + từng vùng + bản đồ đồng GND) theo mục 9A; chỗ owner chỉ trong ảnh đã xem lại sau khi sửa
 - [ ] Native DRC/ERC JSON đã chạy và ghi số liệu; không gọi PASS từ checker tĩnh
 - [ ] REVIEW.md + ảnh render; README dự án cập nhật việc còn mở
 - [ ] Commit + push lên nhánh làm việc; **không** merge `main` khi owner chưa nói
