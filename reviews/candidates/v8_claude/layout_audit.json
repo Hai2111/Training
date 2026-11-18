@@ -1,0 +1,263 @@
+{
+  "summary": {
+    "board": "/mnt/user-data/outputs/v8_claude/stm8_rgb_usb_c_v2.kicad_pcb",
+    "board_sha256": "d20916ca4db21a0d7bf8af5a1fb5386df8f8789503980781261bb10a3aee3c72",
+    "kicad_file_version": "20260206",
+    "intent_sha256": "f87aa1689106e518cca6a3b4ffdea4a0aa5319b690c8f40ea3feaa91c5bbe5f7",
+    "defaults_sha256": "462a183008c6202f86277c34a452911249aeb5fb8a18b0c66744854fe8d43355",
+    "counts": {
+      "PASS": 21,
+      "NEEDS_REVIEW": 5,
+      "FAIL": 1
+    },
+    "disclaimer": "Geometry audit only. Not a substitute for KiCad ERC/DRC or electrical review."
+  },
+  "results": [
+    {
+      "check": "W-POWER",
+      "rule_ids": "R04",
+      "status": "PASS",
+      "object": "/+5V",
+      "measured": 0.3,
+      "limit": 0.3,
+      "note": ""
+    },
+    {
+      "check": "W-POWER",
+      "rule_ids": "R04",
+      "status": "PASS",
+      "object": "/LED_R",
+      "measured": 0.4,
+      "limit": 0.3,
+      "note": ""
+    },
+    {
+      "check": "W-POWER",
+      "rule_ids": "R04",
+      "status": "PASS",
+      "object": "/LED_G",
+      "measured": 0.4,
+      "limit": 0.3,
+      "note": ""
+    },
+    {
+      "check": "W-POWER",
+      "rule_ids": "R04",
+      "status": "PASS",
+      "object": "/LED_B",
+      "measured": 0.4,
+      "limit": 0.3,
+      "note": ""
+    },
+    {
+      "check": "VIA-POWER",
+      "rule_ids": "R04,R08,PT12",
+      "status": "PASS",
+      "object": "/+5V @(25.43,8.90)",
+      "measured": 2,
+      "limit": 2,
+      "note": ""
+    },
+    {
+      "check": "VIA-POWER",
+      "rule_ids": "R04,R08,PT12",
+      "status": "PASS",
+      "object": "/+5V @(16.35,8.90)",
+      "measured": 2,
+      "limit": 2,
+      "note": ""
+    },
+    {
+      "check": "DECAP",
+      "rule_ids": "P04,PT03",
+      "status": "NEEDS_REVIEW",
+      "object": "U1.9<-C3",
+      "measured": 2.36,
+      "limit": 2.0,
+      "note": "supply pad to capacitor pad"
+    },
+    {
+      "check": "DECAP-GND",
+      "rule_ids": "P04,PT03",
+      "status": "PASS",
+      "object": "C3",
+      "measured": 1.0,
+      "limit": 1.5,
+      "note": "capacitor GND pad to nearest GND via / IC GND pin"
+    },
+    {
+      "check": "DECAP",
+      "rule_ids": "P04,PT03",
+      "status": "NEEDS_REVIEW",
+      "object": "U1.8<-C4",
+      "measured": 2.3,
+      "limit": 2.0,
+      "note": "supply pad to capacitor pad"
+    },
+    {
+      "check": "DECAP-GND",
+      "rule_ids": "P04,PT03",
+      "status": "PASS",
+      "object": "C4",
+      "measured": 1.0,
+      "limit": 1.5,
+      "note": "capacitor GND pad to nearest GND via / IC GND pin"
+    },
+    {
+      "check": "DECAP",
+      "rule_ids": "P04,PT03",
+      "status": "PASS",
+      "object": "U2.16<-C1",
+      "measured": 1.97,
+      "limit": 2.0,
+      "note": "supply pad to capacitor pad"
+    },
+    {
+      "check": "DECAP-GND",
+      "rule_ids": "P04,PT03",
+      "status": "PASS",
+      "object": "C1",
+      "measured": 1.0,
+      "limit": 1.5,
+      "note": "capacitor GND pad to nearest GND via / IC GND pin"
+    },
+    {
+      "check": "DECAP",
+      "rule_ids": "P04,PT03",
+      "status": "PASS",
+      "object": "U2.4<-C2",
+      "measured": 1.98,
+      "limit": 2.0,
+      "note": "supply pad to capacitor pad"
+    },
+    {
+      "check": "DECAP-GND",
+      "rule_ids": "P04,PT03",
+      "status": "PASS",
+      "object": "C2",
+      "measured": 0.94,
+      "limit": 1.5,
+      "note": "capacitor GND pad to nearest GND via / IC GND pin"
+    },
+    {
+      "check": "PROXIMITY",
+      "rule_ids": "RE05",
+      "status": "PASS",
+      "object": "R4.2~Q1.1",
+      "measured": 2.27,
+      "limit": 3.0,
+      "note": "gate resistor near gate (R)"
+    },
+    {
+      "check": "PROXIMITY",
+      "rule_ids": "RE05",
+      "status": "PASS",
+      "object": "R5.2~Q2.1",
+      "measured": 1.96,
+      "limit": 3.0,
+      "note": "gate resistor near gate (G)"
+    },
+    {
+      "check": "PROXIMITY",
+      "rule_ids": "RE05",
+      "status": "PASS",
+      "object": "R6.2~Q3.1",
+      "measured": 1.5,
+      "limit": 3.0,
+      "note": "gate resistor near gate (B)"
+    },
+    {
+      "check": "PROXIMITY",
+      "rule_ids": "P06",
+      "status": "PASS",
+      "object": "D1.1~J1.A4",
+      "measured": 3.08,
+      "limit": 5.0,
+      "note": "TVS near VBUS pin"
+    },
+    {
+      "check": "PROXIMITY",
+      "rule_ids": "R04",
+      "status": "NEEDS_REVIEW",
+      "object": "Q1.3~J2.2",
+      "measured": 5.51,
+      "limit": 5.0,
+      "note": "load path Q1 drain to J2"
+    },
+    {
+      "check": "PROXIMITY",
+      "rule_ids": "R04",
+      "status": "NEEDS_REVIEW",
+      "object": "Q2.3~J2.3",
+      "measured": 9.78,
+      "limit": 5.0,
+      "note": "load path Q2 drain to J2"
+    },
+    {
+      "check": "PROXIMITY",
+      "rule_ids": "R04",
+      "status": "PASS",
+      "object": "Q3.3~J2.4",
+      "measured": 3.51,
+      "limit": 5.0,
+      "note": "load path Q3 drain to J2"
+    },
+    {
+      "check": "DIFF-SKEW",
+      "rule_ids": "R07",
+      "status": "PASS",
+      "object": "USB",
+      "measured": 0.45,
+      "limit": 2.0,
+      "note": "lengths 22.40 / 21.95 mm"
+    },
+    {
+      "check": "DIFF-VIAS",
+      "rule_ids": "R07,R08",
+      "status": "PASS",
+      "object": "USB",
+      "measured": [
+        0,
+        0
+      ],
+      "limit": 2,
+      "note": "via count per line; both lines must match"
+    },
+    {
+      "check": "DIFF-LENGTH",
+      "rule_ids": "R07",
+      "status": "PASS",
+      "object": "USB",
+      "measured": 22.4,
+      "limit": 100,
+      "note": ""
+    },
+    {
+      "check": "REF-ZONE",
+      "rule_ids": "R06,G02",
+      "status": "PASS",
+      "object": "B.Cu",
+      "measured": 1,
+      "limit": 1,
+      "note": "separate filled GND areas on the reference layer (1 = continuous)"
+    },
+    {
+      "check": "REF-SLOT",
+      "rule_ids": "R05,R06,PT06",
+      "status": "FAIL",
+      "object": "/+5V @(23.50,8.90)",
+      "measured": 16.36,
+      "limit": 5.0,
+      "note": "track run on B.Cu cuts the GND reference"
+    },
+    {
+      "check": "REF-SLOT-TOTAL",
+      "rule_ids": "R06,PT06",
+      "status": "NEEDS_REVIEW",
+      "object": "B.Cu",
+      "measured": 25.16,
+      "limit": null,
+      "note": "total non-GND track length on B.Cu, in 5 run(s); lower is better"
+    }
+  ]
+}

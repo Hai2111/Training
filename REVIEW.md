@@ -81,3 +81,22 @@ kicad-cli pcb drc stm8_rgb_usb_c_v2.kicad_pcb --refill-zones --schematic-parity 
 Run on **a copied candidate** if zone or board saving is enabled, and retain the original PCB baseline. Exact CLI syntax documentation: https://docs.kicad.org/10.0/en/cli/cli.html.
 
 **STATUS**: `STATIC_REVIEW_COMPLETE`; `NATIVE_DRC_NOT_RUN`; `NATIVE_ERC_NOT_RUN`; `PLACEMENT_V6_PROPOSED_NOT_IMPLEMENTED`; `RELEASE_BLOCKED`.
+
+## Candidate V8 — Claude full re-place + re-route (2026-11-17, committed 2026-11-18)
+
+Location: [`reviews/candidates/v8_claude/`](reviews/candidates/v8_claude/REVIEW.md). Baseline `stm8_rgb_usb_c_v2/` untouched.
+
+| | SHA256 |
+|---|---|
+| Baseline PCB in `main` at commit time | `9bbb6469cd6b1778f51d0006be7fc783ac7739b1f45305370d9bba9667f5c016` |
+| Baseline PCB V8 was derived from (per candidate REVIEW) | `f60b1aa4d082caaa8645a32b0f96bd11d63084f78e21b558d8fe911a13bf38ad` |
+| V6 (Codex, footprint/net source) | `eb1739ebcab5500f8df73badab92e9df26c4da921cf86fabcc4588de8f8f287f` |
+| V8 candidate PCB | `d20916ca4db21a0d7bf8af5a1fb5386df8f8789503980781261bb10a3aee3c72` |
+
+Note: the `main` baseline hash differs from the one V8 was derived from — check that the schematic/netlist did not change before accepting V8.
+
+Static geometry (independent checker, not KiCad): 0 clearance, 0 open nets, 0 courtyard overlap, body-keepout hits V6 = 52 → V8 = 0 (one declared exemption: J1 D− bridge). Intentional: VBUS B.Cu U-strap behind J1 pads.
+
+Tools in `tools/` still carry sandbox `sys.path` lines; the portable checker is `tools/drc_body_keepout.py` in Hai2111/LayoutRule.
+
+**STATUS (V8)**: `CANDIDATE`; `NATIVE_DRC_NOT_RUN`; `NATIVE_ERC_NOT_RUN`. Not a release.
