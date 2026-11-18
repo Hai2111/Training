@@ -1,0 +1,48 @@
+{
+  "board": "/__w/Training/Training/reviews/candidates/v10_coupled/C3_hybrid/routed.kicad_pcb",
+  "violations_count": 2,
+  "violations": [
+    {
+      "rule": "BODY_SOT23",
+      "ref": "Q1",
+      "net": "/GND",
+      "layer": "F.Cu",
+      "from_mm": [
+        21.7858,
+        25.3498
+      ],
+      "to_mm": [
+        22.2627,
+        25.3498
+      ],
+      "width_mm": 0.15,
+      "reason": "track travels through component body beyond allowable copper-to-own-pad entry"
+    },
+    {
+      "rule": "BODY_USB_SHELL",
+      "ref": "J1",
+      "net": "/USB_DP",
+      "layer": "F.Cu",
+      "from_mm": [
+        16.4163,
+        5.3724
+      ],
+      "to_mm": [
+        19.0316,
+        5.3724
+      ],
+      "width_mm": 0.2,
+      "reason": "track travels through component body beyond allowable copper-to-own-pad entry"
+    }
+  ],
+  "footprint_region_count": 19,
+  "tracks_inspected": 255,
+  "exemptions": [
+    [
+      "J1",
+      "/USB_DM"
+    ]
+  ],
+  "scope": "Same-layer copper tracks intersecting F.Fab body boxes, J1 shell perimeter, and foreign traces through 2-pad midpoint; NOT a full 3D/manufacturing proof",
+  "pass": false
+}

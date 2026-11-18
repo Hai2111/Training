@@ -1,0 +1,1059 @@
+{
+  "source_sha256": "9bbb6469cd6b1778f51d0006be7fc783ac7739b1f45305370d9bba9667f5c016",
+  "source_file": "stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb",
+  "kicad": "10.0.4-10.0.4~ubuntu25.10.1",
+  "method": "whole-net neighborhood lookahead, move+rollback before any routing",
+  "v8_used_as_base": false,
+  "v6_used_as_base": false,
+  "candidates": [
+    {
+      "id": 1,
+      "placement": {
+        "score": 451.422,
+        "blocked_escape_pads": 0,
+        "feasible_escape_pads": 85,
+        "escape_issues": [],
+        "pad_mst_mm": {
+          "/CC2": 3.521,
+          "/GND": 84.273,
+          "/+5V": 44.363,
+          "/NRST": 10.98,
+          "/PWM_R": 4.66,
+          "/GATE_R": 3.935,
+          "/V3": 2.283,
+          "/PWM_G": 1.883,
+          "/GATE_G": 20.661,
+          "/CC1": 2.244,
+          "/VCAP": 1.867,
+          "/GATE_B": 13.009,
+          "/SWIM": 3.555,
+          "/PWM_B": 7.558,
+          "/UART_TX": 15.664,
+          "/UART_RX": 15.821,
+          "/USB_DP": 11.244,
+          "/USB_DM": 10.881,
+          "/LED_R": 6.567,
+          "/LED_G": 5.701,
+          "/LED_B": 13.661
+        },
+        "escape_deviation_cost": 0.0
+      },
+      "placement_history": [
+        {
+          "it": 0,
+          "score": 453.176,
+          "blocked": 0
+        },
+        {
+          "it": 42,
+          "score": 453.064,
+          "blocked": 0,
+          "moved": [
+            "R6"
+          ]
+        },
+        {
+          "it": 60,
+          "score": 452.981,
+          "blocked": 0,
+          "moved": [
+            "R2"
+          ]
+        },
+        {
+          "it": 61,
+          "score": 452.563,
+          "blocked": 0,
+          "moved": [
+            "R7"
+          ]
+        },
+        {
+          "it": 94,
+          "score": 452.081,
+          "blocked": 0,
+          "moved": [
+            "C1"
+          ]
+        },
+        {
+          "it": 102,
+          "score": 451.422,
+          "blocked": 0,
+          "moved": [
+            "Q2",
+            "R5",
+            "R8"
+          ]
+        }
+      ],
+      "moved_refs": {
+        "R2": [
+          16.75,
+          11.0,
+          -90.0
+        ],
+        "R5": [
+          23.5,
+          13.25,
+          180.0
+        ],
+        "Q2": [
+          8.5,
+          27.25,
+          0.0
+        ],
+        "R8": [
+          7.5,
+          23.75,
+          90.0
+        ],
+        "C1": [
+          6.5,
+          21.0,
+          180.0
+        ],
+        "R7": [
+          26.0,
+          26.25,
+          -90.0
+        ],
+        "R6": [
+          25.75,
+          11.75,
+          0.0
+        ]
+      },
+      "courtyard_errors": [],
+      "status": "ROUTED_REJECTED",
+      "placement_sha256": "712eb0a4bab185cb06c11ae951fa5ee8b7b25250dc9d50af6ffbf77042c67f0b",
+      "router": {
+        "router_exit": 0,
+        "dsn_bytes": 33147,
+        "ses_bytes": 20379,
+        "keepouts": 20,
+        "routed_sha256": "662d0f5a43f7d0f1f2e5285ff7c95bfb8f330dd82c2b953f9f857c79ac7b5210"
+      },
+      "actual_routing": {
+        "nets": {
+          "/LED_B": {
+            "length_mm": 15.406,
+            "via_count": 1,
+            "min_width_mm": 0.15,
+            "count": 10
+          },
+          "/LED_G": {
+            "length_mm": 6.08,
+            "via_count": 1,
+            "min_width_mm": 0.2,
+            "count": 3
+          },
+          "/LED_R": {
+            "length_mm": 7.889,
+            "via_count": 1,
+            "min_width_mm": 0.2,
+            "count": 6
+          },
+          "/USB_DM": {
+            "length_mm": 14.943,
+            "via_count": 2,
+            "min_width_mm": 0.2,
+            "count": 9
+          },
+          "/USB_DP": {
+            "length_mm": 15.756,
+            "via_count": 2,
+            "min_width_mm": 0.15,
+            "count": 12
+          },
+          "/UART_RX": {
+            "length_mm": 13.253,
+            "via_count": 1,
+            "min_width_mm": 0.2,
+            "count": 3
+          },
+          "/UART_TX": {
+            "length_mm": 17.534,
+            "via_count": 1,
+            "min_width_mm": 0.15,
+            "count": 9
+          },
+          "/PWM_B": {
+            "length_mm": 8.165,
+            "via_count": 1,
+            "min_width_mm": 0.2,
+            "count": 4
+          },
+          "/SWIM": {
+            "length_mm": 3.812,
+            "via_count": 0,
+            "min_width_mm": 0.15,
+            "count": 4
+          },
+          "/GATE_B": {
+            "length_mm": 14.382,
+            "via_count": 2,
+            "min_width_mm": 0.2,
+            "count": 7
+          },
+          "/VCAP": {
+            "length_mm": 1.914,
+            "via_count": 0,
+            "min_width_mm": 0.2,
+            "count": 2
+          },
+          "/CC1": {
+            "length_mm": 2.334,
+            "via_count": 0,
+            "min_width_mm": 0.15,
+            "count": 5
+          },
+          "/GATE_G": {
+            "length_mm": 21.617,
+            "via_count": 2,
+            "min_width_mm": 0.15,
+            "count": 6
+          },
+          "/PWM_G": {
+            "length_mm": 2.017,
+            "via_count": 0,
+            "min_width_mm": 0.2,
+            "count": 2
+          },
+          "/V3": {
+            "length_mm": 2.409,
+            "via_count": 0,
+            "min_width_mm": 0.2,
+            "count": 2
+          },
+          "/GATE_R": {
+            "length_mm": 4.652,
+            "via_count": 1,
+            "min_width_mm": 0.15,
+            "count": 7
+          },
+          "/PWM_R": {
+            "length_mm": 5.17,
+            "via_count": 0,
+            "min_width_mm": 0.2,
+            "count": 3
+          },
+          "/NRST": {
+            "length_mm": 27.738,
+            "via_count": 1,
+            "min_width_mm": 0.15,
+            "count": 14
+          },
+          "/+5V": {
+            "length_mm": 61.663,
+            "via_count": 1,
+            "min_width_mm": 0.2,
+            "count": 46
+          },
+          "/CC2": {
+            "length_mm": 10.467,
+            "via_count": 0,
+            "min_width_mm": 0.15,
+            "count": 9
+          },
+          "/GND": {
+            "length_mm": 61.376,
+            "via_count": 5,
+            "min_width_mm": 0.15,
+            "count": 56
+          }
+        },
+        "right_angle_elbows": 10,
+        "total_vias": 22,
+        "total_length_mm": 318.577
+      },
+      "native": {
+        "drc_process_exit": 0,
+        "erc_process_exit": 0,
+        "drc_types": {
+          "track_width": 32,
+          "lib_footprint_issues": 24,
+          "silk_edge_clearance": 2,
+          "via_dangling": 2
+        },
+        "drc_findings": 60,
+        "unconnected_items": 1,
+        "schematic_parity": 0,
+        "erc_json_exists": true
+      },
+      "body": 5
+    },
+    {
+      "id": 2,
+      "placement": {
+        "score": 438.611,
+        "blocked_escape_pads": 0,
+        "feasible_escape_pads": 85,
+        "escape_issues": [],
+        "pad_mst_mm": {
+          "/CC2": 3.189,
+          "/GND": 84.888,
+          "/+5V": 43.989,
+          "/NRST": 10.98,
+          "/PWM_R": 4.763,
+          "/GATE_R": 3.62,
+          "/V3": 2.187,
+          "/PWM_G": 1.837,
+          "/GATE_G": 20.196,
+          "/CC1": 2.241,
+          "/VCAP": 1.867,
+          "/GATE_B": 12.71,
+          "/SWIM": 3.555,
+          "/PWM_B": 7.91,
+          "/UART_TX": 15.455,
+          "/UART_RX": 15.443,
+          "/USB_DP": 10.074,
+          "/USB_DM": 9.879,
+          "/LED_R": 6.288,
+          "/LED_G": 5.945,
+          "/LED_B": 13.661
+        },
+        "escape_deviation_cost": 0.0
+      },
+      "placement_history": [
+        {
+          "it": 0,
+          "score": 453.176,
+          "blocked": 0
+        },
+        {
+          "it": 4,
+          "score": 452.62,
+          "blocked": 0,
+          "moved": [
+            "R8"
+          ]
+        },
+        {
+          "it": 8,
+          "score": 450.127,
+          "blocked": 0,
+          "moved": [
+            "C1",
+            "C2",
+            "U2"
+          ]
+        },
+        {
+          "it": 15,
+          "score": 449.696,
+          "blocked": 0,
+          "moved": [
+            "R8"
+          ]
+        },
+        {
+          "it": 43,
+          "score": 448.351,
+          "blocked": 0,
+          "moved": [
+            "Q1",
+            "R4",
+            "R7"
+          ]
+        },
+        {
+          "it": 48,
+          "score": 447.553,
+          "blocked": 0,
+          "moved": [
+            "R2"
+          ]
+        },
+        {
+          "it": 53,
+          "score": 447.35,
+          "blocked": 0,
+          "moved": [
+            "R4"
+          ]
+        },
+        {
+          "it": 74,
+          "score": 447.003,
+          "blocked": 0,
+          "moved": [
+            "C2"
+          ]
+        },
+        {
+          "it": 88,
+          "score": 438.79,
+          "blocked": 0,
+          "moved": [
+            "C1",
+            "C2",
+            "U2"
+          ]
+        },
+        {
+          "it": 96,
+          "score": 438.636,
+          "blocked": 0,
+          "moved": [
+            "Q2",
+            "R5",
+            "R8"
+          ]
+        },
+        {
+          "it": 106,
+          "score": 438.611,
+          "blocked": 0,
+          "moved": [
+            "R1"
+          ]
+        }
+      ],
+      "moved_refs": {
+        "R2": [
+          16.75,
+          10.5,
+          -90.0
+        ],
+        "R4": [
+          23.25,
+          23.0,
+          0.0
+        ],
+        "C2": [
+          15.5,
+          13.15,
+          0.0
+        ],
+        "R5": [
+          23.25,
+          13.25,
+          180.0
+        ],
+        "R1": [
+          21.2,
+          10.5,
+          -90.0
+        ],
+        "U2": [
+          10.25,
+          13.4,
+          180.0
+        ],
+        "Q1": [
+          23.25,
+          25.75,
+          -90.0
+        ],
+        "Q2": [
+          8.25,
+          27.25,
+          0.0
+        ],
+        "R8": [
+          8.0,
+          23.75,
+          90.0
+        ],
+        "C1": [
+          7.0,
+          19.65,
+          180.0
+        ],
+        "R7": [
+          26.0,
+          25.75,
+          -90.0
+        ]
+      },
+      "courtyard_errors": [],
+      "status": "ROUTED_REJECTED",
+      "placement_sha256": "b73861f5c7e793b26942934cf4875968b3bb2f2866757a21233dc7a9615ed11e",
+      "router": {
+        "router_exit": 0,
+        "dsn_bytes": 33147,
+        "ses_bytes": 21091,
+        "keepouts": 20,
+        "routed_sha256": "f982a9f2b8e766bdab55d246ec90ae36b7faaaf27dcf8d7df8dca78f111606a1"
+      },
+      "actual_routing": {
+        "nets": {
+          "/LED_B": {
+            "length_mm": 15.409,
+            "via_count": 1,
+            "min_width_mm": 0.15,
+            "count": 10
+          },
+          "/LED_G": {
+            "length_mm": 6.33,
+            "via_count": 1,
+            "min_width_mm": 0.2,
+            "count": 3
+          },
+          "/LED_R": {
+            "length_mm": 7.555,
+            "via_count": 1,
+            "min_width_mm": 0.2,
+            "count": 6
+          },
+          "/USB_DM": {
+            "length_mm": 17.044,
+            "via_count": 0,
+            "min_width_mm": 0.15,
+            "count": 13
+          },
+          "/USB_DP": {
+            "length_mm": 14.677,
+            "via_count": 2,
+            "min_width_mm": 0.15,
+            "count": 15
+          },
+          "/UART_RX": {
+            "length_mm": 17.447,
+            "via_count": 1,
+            "min_width_mm": 0.15,
+            "count": 10
+          },
+          "/UART_TX": {
+            "length_mm": 19.821,
+            "via_count": 1,
+            "min_width_mm": 0.2,
+            "count": 7
+          },
+          "/PWM_B": {
+            "length_mm": 8.561,
+            "via_count": 0,
+            "min_width_mm": 0.2,
+            "count": 2
+          },
+          "/SWIM": {
+            "length_mm": 3.812,
+            "via_count": 0,
+            "min_width_mm": 0.15,
+            "count": 4
+          },
+          "/GATE_B": {
+            "length_mm": 14.408,
+            "via_count": 0,
+            "min_width_mm": 0.15,
+            "count": 8
+          },
+          "/VCAP": {
+            "length_mm": 1.914,
+            "via_count": 0,
+            "min_width_mm": 0.2,
+            "count": 2
+          },
+          "/CC1": {
+            "length_mm": 2.415,
+            "via_count": 0,
+            "min_width_mm": 0.2,
+            "count": 3
+          },
+          "/GATE_G": {
+            "length_mm": 21.126,
+            "via_count": 2,
+            "min_width_mm": 0.15,
+            "count": 6
+          },
+          "/PWM_G": {
+            "length_mm": 1.913,
+            "via_count": 0,
+            "min_width_mm": 0.2,
+            "count": 2
+          },
+          "/V3": {
+            "length_mm": 2.464,
+            "via_count": 0,
+            "min_width_mm": 0.15,
+            "count": 3
+          },
+          "/GATE_R": {
+            "length_mm": 3.711,
+            "via_count": 0,
+            "min_width_mm": 0.2,
+            "count": 4
+          },
+          "/PWM_R": {
+            "length_mm": 5.147,
+            "via_count": 0,
+            "min_width_mm": 0.2,
+            "count": 2
+          },
+          "/NRST": {
+            "length_mm": 27.048,
+            "via_count": 1,
+            "min_width_mm": 0.2,
+            "count": 10
+          },
+          "/+5V": {
+            "length_mm": 64.885,
+            "via_count": 4,
+            "min_width_mm": 0.2,
+            "count": 51
+          },
+          "/CC2": {
+            "length_mm": 9.73,
+            "via_count": 0,
+            "min_width_mm": 0.15,
+            "count": 8
+          },
+          "/GND": {
+            "length_mm": 66.186,
+            "via_count": 3,
+            "min_width_mm": 0.15,
+            "count": 62
+          }
+        },
+        "right_angle_elbows": 17,
+        "total_vias": 17,
+        "total_length_mm": 331.603
+      },
+      "native": {
+        "drc_process_exit": 0,
+        "erc_process_exit": 0,
+        "drc_types": {
+          "track_width": 41,
+          "lib_footprint_issues": 24,
+          "silk_edge_clearance": 2
+        },
+        "drc_findings": 67,
+        "unconnected_items": 0,
+        "schematic_parity": 0,
+        "erc_json_exists": true
+      },
+      "body": 5
+    },
+    {
+      "id": 3,
+      "placement": {
+        "score": 445.937,
+        "blocked_escape_pads": 0,
+        "feasible_escape_pads": 85,
+        "escape_issues": [],
+        "pad_mst_mm": {
+          "/CC2": 3.189,
+          "/GND": 84.666,
+          "/+5V": 44.14,
+          "/NRST": 10.98,
+          "/PWM_R": 4.66,
+          "/GATE_R": 4.146,
+          "/V3": 2.283,
+          "/PWM_G": 1.575,
+          "/GATE_G": 20.661,
+          "/CC1": 2.244,
+          "/VCAP": 1.867,
+          "/GATE_B": 12.71,
+          "/SWIM": 3.555,
+          "/PWM_B": 7.91,
+          "/UART_TX": 15.447,
+          "/UART_RX": 15.495,
+          "/USB_DP": 10.593,
+          "/USB_DM": 10.349,
+          "/LED_R": 6.567,
+          "/LED_G": 6.245,
+          "/LED_B": 13.661
+        },
+        "escape_deviation_cost": 0.0
+      },
+      "placement_history": [
+        {
+          "it": 0,
+          "score": 453.176,
+          "blocked": 0
+        },
+        {
+          "it": 58,
+          "score": 450.666,
+          "blocked": 0,
+          "moved": [
+            "C1",
+            "C2",
+            "U2"
+          ]
+        },
+        {
+          "it": 83,
+          "score": 450.249,
+          "blocked": 0,
+          "moved": [
+            "C1"
+          ]
+        },
+        {
+          "it": 87,
+          "score": 449.451,
+          "blocked": 0,
+          "moved": [
+            "R2"
+          ]
+        },
+        {
+          "it": 90,
+          "score": 449.175,
+          "blocked": 0,
+          "moved": [
+            "C1",
+            "C2",
+            "U2"
+          ]
+        },
+        {
+          "it": 93,
+          "score": 445.937,
+          "blocked": 0,
+          "moved": [
+            "C1",
+            "C2",
+            "U2"
+          ]
+        }
+      ],
+      "moved_refs": {
+        "R2": [
+          16.75,
+          10.5,
+          -90.0
+        ],
+        "C2": [
+          15.5,
+          14.2,
+          0.0
+        ],
+        "U2": [
+          10.0,
+          13.95,
+          180.0
+        ],
+        "C1": [
+          7.25,
+          19.95,
+          180.0
+        ]
+      },
+      "courtyard_errors": [],
+      "status": "ROUTED_REJECTED",
+      "placement_sha256": "4d74f3cd7ba95ff28565065cb0304729da578af38a6a325be1238add8500e058",
+      "router": {
+        "router_exit": 0,
+        "dsn_bytes": 33144,
+        "ses_bytes": 22750,
+        "keepouts": 20,
+        "routed_sha256": "3c9fd8400ec302de6c3b37c3479dcc492eb99a02039bfe150291b565cb776563"
+      },
+      "actual_routing": {
+        "nets": {
+          "/LED_B": {
+            "length_mm": 17.227,
+            "via_count": 1,
+            "min_width_mm": 0.15,
+            "count": 13
+          },
+          "/LED_G": {
+            "length_mm": 6.684,
+            "via_count": 0,
+            "min_width_mm": 0.2,
+            "count": 2
+          },
+          "/LED_R": {
+            "length_mm": 7.478,
+            "via_count": 0,
+            "min_width_mm": 0.2,
+            "count": 5
+          },
+          "/USB_DM": {
+            "length_mm": 18.549,
+            "via_count": 0,
+            "min_width_mm": 0.15,
+            "count": 15
+          },
+          "/USB_DP": {
+            "length_mm": 17.0,
+            "via_count": 0,
+            "min_width_mm": 0.15,
+            "count": 15
+          },
+          "/UART_RX": {
+            "length_mm": 21.081,
+            "via_count": 1,
+            "min_width_mm": 0.15,
+            "count": 13
+          },
+          "/UART_TX": {
+            "length_mm": 18.096,
+            "via_count": 1,
+            "min_width_mm": 0.15,
+            "count": 10
+          },
+          "/PWM_B": {
+            "length_mm": 10.548,
+            "via_count": 2,
+            "min_width_mm": 0.2,
+            "count": 9
+          },
+          "/SWIM": {
+            "length_mm": 3.978,
+            "via_count": 0,
+            "min_width_mm": 0.15,
+            "count": 6
+          },
+          "/GATE_B": {
+            "length_mm": 13.891,
+            "via_count": 0,
+            "min_width_mm": 0.1,
+            "count": 12
+          },
+          "/VCAP": {
+            "length_mm": 1.914,
+            "via_count": 0,
+            "min_width_mm": 0.2,
+            "count": 2
+          },
+          "/CC1": {
+            "length_mm": 2.395,
+            "via_count": 0,
+            "min_width_mm": 0.15,
+            "count": 5
+          },
+          "/GATE_G": {
+            "length_mm": 31.309,
+            "via_count": 2,
+            "min_width_mm": 0.15,
+            "count": 13
+          },
+          "/PWM_G": {
+            "length_mm": 8.541,
+            "via_count": 2,
+            "min_width_mm": 0.15,
+            "count": 11
+          },
+          "/V3": {
+            "length_mm": 3.005,
+            "via_count": 0,
+            "min_width_mm": 0.15,
+            "count": 4
+          },
+          "/GATE_R": {
+            "length_mm": 4.415,
+            "via_count": 0,
+            "min_width_mm": 0.2,
+            "count": 5
+          },
+          "/PWM_R": {
+            "length_mm": 5.281,
+            "via_count": 0,
+            "min_width_mm": 0.15,
+            "count": 3
+          },
+          "/NRST": {
+            "length_mm": 15.176,
+            "via_count": 1,
+            "min_width_mm": 0.2,
+            "count": 6
+          },
+          "/+5V": {
+            "length_mm": 69.946,
+            "via_count": 2,
+            "min_width_mm": 0.24,
+            "count": 63
+          },
+          "/CC2": {
+            "length_mm": 6.903,
+            "via_count": 2,
+            "min_width_mm": 0.2,
+            "count": 8
+          },
+          "/GND": {
+            "length_mm": 22.722,
+            "via_count": 14,
+            "min_width_mm": 0.15,
+            "count": 35
+          }
+        },
+        "right_angle_elbows": 14,
+        "total_vias": 28,
+        "total_length_mm": 306.139
+      },
+      "native": {
+        "drc_process_exit": 0,
+        "erc_process_exit": 0,
+        "drc_types": {
+          "track_width": 40,
+          "lib_footprint_issues": 24,
+          "silk_edge_clearance": 2
+        },
+        "drc_findings": 66,
+        "unconnected_items": 1,
+        "schematic_parity": 0,
+        "erc_json_exists": true
+      },
+      "body": 2
+    }
+  ],
+  "status": "NO_CANDIDATE_PASSED",
+  "original_placement_cost": {
+    "score": 453.176,
+    "blocked_escape_pads": 0,
+    "feasible_escape_pads": 85,
+    "escape_issues": [],
+    "pad_mst_mm": {
+      "/CC2": 3.541,
+      "/GND": 84.84,
+      "/+5V": 44.593,
+      "/NRST": 10.98,
+      "/PWM_R": 4.66,
+      "/GATE_R": 4.146,
+      "/V3": 2.283,
+      "/PWM_G": 1.575,
+      "/GATE_G": 20.661,
+      "/CC1": 2.244,
+      "/VCAP": 1.867,
+      "/GATE_B": 12.71,
+      "/SWIM": 3.555,
+      "/PWM_B": 7.91,
+      "/UART_TX": 15.664,
+      "/UART_RX": 15.821,
+      "/USB_DP": 11.244,
+      "/USB_DM": 10.881,
+      "/LED_R": 6.567,
+      "/LED_G": 6.245,
+      "/LED_B": 13.661
+    },
+    "escape_deviation_cost": 0.0
+  },
+  "original_copper": {
+    "nets": {
+      "/CC2": {
+        "length_mm": 13.358,
+        "via_count": 2,
+        "min_width_mm": 0.2,
+        "count": 11
+      },
+      "/GND": {
+        "length_mm": 112.737,
+        "via_count": 0,
+        "min_width_mm": 0.2,
+        "count": 72
+      },
+      "/+5V": {
+        "length_mm": 59.983,
+        "via_count": 3,
+        "min_width_mm": 0.2,
+        "count": 32
+      },
+      "/NRST": {
+        "length_mm": 11.763,
+        "via_count": 1,
+        "min_width_mm": 0.2,
+        "count": 8
+      },
+      "/PWM_R": {
+        "length_mm": 5.043,
+        "via_count": 0,
+        "min_width_mm": 0.2,
+        "count": 2
+      },
+      "/GATE_R": {
+        "length_mm": 4.314,
+        "via_count": 0,
+        "min_width_mm": 0.2,
+        "count": 4
+      },
+      "/V3": {
+        "length_mm": 2.409,
+        "via_count": 0,
+        "min_width_mm": 0.2,
+        "count": 2
+      },
+      "/PWM_G": {
+        "length_mm": 1.591,
+        "via_count": 0,
+        "min_width_mm": 0.2,
+        "count": 2
+      },
+      "/GATE_G": {
+        "length_mm": 21.922,
+        "via_count": 2,
+        "min_width_mm": 0.2,
+        "count": 8
+      },
+      "/CC1": {
+        "length_mm": 2.334,
+        "via_count": 0,
+        "min_width_mm": 0.2,
+        "count": 2
+      },
+      "/VCAP": {
+        "length_mm": 1.914,
+        "via_count": 0,
+        "min_width_mm": 0.2,
+        "count": 2
+      },
+      "/GATE_B": {
+        "length_mm": 14.586,
+        "via_count": 0,
+        "min_width_mm": 0.2,
+        "count": 10
+      },
+      "/SWIM": {
+        "length_mm": 3.812,
+        "via_count": 0,
+        "min_width_mm": 0.2,
+        "count": 4
+      },
+      "/PWM_B": {
+        "length_mm": 12.167,
+        "via_count": 2,
+        "min_width_mm": 0.2,
+        "count": 9
+      },
+      "/UART_TX": {
+        "length_mm": 17.835,
+        "via_count": 0,
+        "min_width_mm": 0.2,
+        "count": 19
+      },
+      "/UART_RX": {
+        "length_mm": 19.167,
+        "via_count": 2,
+        "min_width_mm": 0.2,
+        "count": 8
+      },
+      "/USB_DP": {
+        "length_mm": 12.921,
+        "via_count": 2,
+        "min_width_mm": 0.2,
+        "count": 9
+      },
+      "/USB_DM": {
+        "length_mm": 14.653,
+        "via_count": 2,
+        "min_width_mm": 0.2,
+        "count": 10
+      },
+      "/LED_R": {
+        "length_mm": 8.217,
+        "via_count": 1,
+        "min_width_mm": 0.2,
+        "count": 7
+      },
+      "/LED_G": {
+        "length_mm": 6.914,
+        "via_count": 1,
+        "min_width_mm": 0.2,
+        "count": 4
+      },
+      "/LED_B": {
+        "length_mm": 16.79,
+        "via_count": 0,
+        "min_width_mm": 0.2,
+        "count": 12
+      }
+    },
+    "right_angle_elbows": 10,
+    "total_vias": 18,
+    "total_length_mm": 364.43
+  },
+  "source_unchanged": true
+}

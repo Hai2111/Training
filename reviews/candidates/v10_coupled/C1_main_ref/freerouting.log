@@ -1,0 +1,89 @@
+$ java -jar /tmp/freerouting-2.5.0.jar -de /__w/Training/Training/reviews/candidates/v10_coupled/C1_main_ref/all_21_nets.dsn -do /__w/Training/Training/reviews/candidates/v10_coupled/C1_main_ref/route.ses --gui.enabled=false --router.fanout.enabled=true --router.autorouter.max_passes=18 --router.neck_width_um=200
+2026-11-18 00:30:05.957 INFO   Freerouting v2.5.0 (build-date: 2026-10-05)
+2026-11-18 00:30:06.274 INFO   Hardware: 2 CPU cores, 452 CPU score, 1984 MB RAM
+2026-11-18 00:30:06.277 WARN   GUI is disabled and you don't have a console available, so the only feedback from Freerouting is in the log.
+2026-11-18 00:30:06.888 WARN   Analytics tracking: first delivery failure in this window - /v1/analytics/identify - IOException: Server returned HTTP response code: 403 for URL: https://api.freerouting.app/v1/analytics/identify | Server response: <!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=Edge"><meta name="robots" content="noindex,nofollow"><meta name="…. Further failures will be aggregated and reported every 60 minutes.
+2026-11-18 00:30:07.593 INFO   [C9CBDE\8A448F] Loading board file 'all_21_nets.dsn'...
+2026-11-18 00:30:07.668 INFO   Layer 'B.Cu' contains a power plane / large copper pour covering >=30% of the board; associated net(s) configured for plane routing.
+2026-11-18 00:30:07.719 INFO   [C9CBDE\8A448F] Job 'C9CBDE\8A448F' started at 2026-11-18T00:30:07.718953513Z.
+2026-11-18 00:30:07.815 WARN   Design Warning: Board has 8 pre-existing clearance violation(s) in the loaded design (before routing):
+  - 8 unfixable violation(s) (cannot be resolved by Freerouting):
+      * 8 pin-to-pin clearance violations (first 5 shown):
+          - J1.B12 [net /GND] <-> J1.B9 [net /+5V]
+          - J1.B12 [net /GND] <-> J1.A4 [net /+5V]
+          - J1.B9 [net /+5V] <-> J1.A1 [net /GND]
+          - J1.B4 [net /+5V] <-> J1.B1 [net /GND]
+          - J1.B4 [net /+5V] <-> J1.A12 [net /GND]
+          ... and 3 more
+  - 0 potentially fixable violations
+Notice: Freerouting does not modify component placement, board outlines, or fixed items.
+Resolving these 8 unfixable violation(s) is the responsibility of the board author in their EDA tool (e.g. KiCad).
+2026-11-18 00:30:07.867 INFO   [C9CBDE\8A448F] Pipeline thread limits: autorouter pass is single-threaded, optimizer.max_threads=1.
+2026-11-18 00:30:07.931 INFO   [C9CBDE\8A448F] Fanout stage started on board 'ec2e5b0064281e1a380cd4ef4a5377a1' with 70 of 91 SMD pins needing fanout (21 already connected, 0 netless).
+2026-11-18 00:30:10.016 INFO   [C9CBDE\8A448F] Fanout pass #1 on board 'd21bc7ddf399447222579fdd07e58a6d' completed in 2.04 seconds with 61 SMD pins fanouted, 1 not routed, 0 insert errors, +17 extra vias (0 SMD pins still to check in pass, ripup costs=100).
+2026-11-18 00:30:10.655 INFO   [C9CBDE\8A448F] Fanout pass #2 on board '9ae4f7648ef65ad1b3bab8e8a3d45b3c' completed in 0.62 seconds with 21 SMD pins fanouted, 0 not routed, 0 insert errors, +7 extra vias (0 SMD pins still to check in pass, ripup costs=200).
+2026-11-18 00:30:11.013 INFO   [C9CBDE\8A448F] Fanout pass #3 on board 'e2f4eb156dd0a6dd0d79436af5a84675' completed in 0.34 seconds with 8 SMD pins fanouted, 0 not routed, 0 insert errors, +2 extra vias (0 SMD pins still to check in pass, ripup costs=300).
+2026-11-18 00:30:11.327 INFO   [C9CBDE\8A448F] Fanout pass #4 on board 'f3cd8fdc26d0d6925c66f4fb75fa1922' completed in 0.29 seconds with 8 SMD pins fanouted, 2 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=400).
+2026-11-18 00:30:11.540 INFO   [C9CBDE\8A448F] Fanout pass #5 on board 'dcf6a5d126ca8f126b34ba0a8dff6402' completed in 0.20 seconds with 6 SMD pins fanouted, 0 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=500).
+2026-11-18 00:30:11.779 INFO   [C9CBDE\8A448F] Fanout pass #6 on board 'b6215b2e53ad532e36fb43e22ca4b0bf' completed in 0.23 seconds with 5 SMD pins fanouted, 2 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=600).
+2026-11-18 00:30:11.945 INFO   [C9CBDE\8A448F] Fanout pass #7 on board '617ef11b312e350e704381f905f3a1eb' completed in 0.15 seconds with 4 SMD pins fanouted, 2 not routed, 0 insert errors, +2 extra vias (0 SMD pins still to check in pass, ripup costs=700).
+2026-11-18 00:30:12.153 INFO   [C9CBDE\8A448F] Fanout pass #8 on board 'fac8f0581f238cebc9d0b32d8facd25e' completed in 0.19 seconds with 6 SMD pins fanouted, 0 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=800).
+2026-11-18 00:30:12.351 INFO   [C9CBDE\8A448F] Fanout pass #9 on board 'ffb1a3b0ccc708c9baf1b7f031309161' completed in 0.19 seconds with 7 SMD pins fanouted, 1 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=900).
+2026-11-18 00:30:12.479 INFO   [C9CBDE\8A448F] Fanout pass #10 on board '35a413a02fd48ddf540f804bd5f2c801' completed in 0.12 seconds with 4 SMD pins fanouted, 1 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=1000).
+2026-11-18 00:30:12.668 INFO   [C9CBDE\8A448F] Fanout pass #11 on board '412a0ba56581782fd0189c00e9e975e1' completed in 0.18 seconds with 8 SMD pins fanouted, 0 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=1100).
+2026-11-18 00:30:12.844 INFO   [C9CBDE\8A448F] Fanout pass #12 on board '4ce8b476e36c008b5c8847b556a88ba5' completed in 0.17 seconds with 5 SMD pins fanouted, 1 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=1200).
+2026-11-18 00:30:12.995 INFO   [C9CBDE\8A448F] Fanout pass #13 on board 'eb845c82920669bedd2b69586f76ef72' completed in 0.14 seconds with 6 SMD pins fanouted, 0 not routed, 0 insert errors, +1 extra via (0 SMD pins still to check in pass, ripup costs=1300).
+2026-11-18 00:30:13.157 INFO   [C9CBDE\8A448F] Fanout pass #14 on board '9c93881c98e084159574b4e2c1709802' completed in 0.15 seconds with 5 SMD pins fanouted, 2 not routed, 0 insert errors, +1 extra via (0 SMD pins still to check in pass, ripup costs=1400).
+2026-11-18 00:30:13.278 INFO   [C9CBDE\8A448F] Fanout pass #15 on board '2082a824ae5ac9a20e396f42afe5418b' completed in 0.11 seconds with 3 SMD pins fanouted, 2 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=1500).
+2026-11-18 00:30:13.415 INFO   [C9CBDE\8A448F] Fanout pass #16 on board '262bab18f1e14fad842324bb9027165d' completed in 0.13 seconds with 3 SMD pins fanouted, 2 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=1600).
+2026-11-18 00:30:13.540 INFO   [C9CBDE\8A448F] Fanout pass #17 on board 'b29f22f5f01fdc89cc61747508388656' completed in 0.12 seconds with 3 SMD pins fanouted, 2 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=1700).
+2026-11-18 00:30:13.657 INFO   [C9CBDE\8A448F] Fanout pass #18 on board '5eb50c052bc433c15f793c8dd71b6f7c' completed in 0.11 seconds with 3 SMD pins fanouted, 2 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=1800).
+2026-11-18 00:30:13.657 INFO   Fanout stopped after 18 passes: no progress for 3 consecutive passes.
+2026-11-18 00:30:13.669 INFO   [C9CBDE\8A448F] Fanout stage completed: started with 91 total SMD pins, completed in 5.72 seconds, escaped pins: 67/91 (73.6%), using 4.95 total CPU seconds, 2.02 GB total allocated, and 178.6 MB peak heap usage.
+2026-11-18 00:30:13.718 INFO   [C9CBDE\8A448F] Auto-routing stage started on board '5eb50c052bc433c15f793c8dd71b6f7c' with baseline score 629.81 for 18 unrouted items.
+2026-11-18 00:30:15.051 INFO   Necked retry routed net '/+5V' at 200.0 um trace width.
+2026-11-18 00:30:15.108 INFO   [C9CBDE\8A448F] Auto-routing pass #1 on board '5eb50c052bc433c15f793c8dd71b6f7c' was completed in 1.35 seconds with score 916.99 (4 unrouted and 8 violations), using 5.96 CPU seconds and the job allocated 2.52 GB of memory so far.
+2026-11-18 00:30:15.763 INFO   [C9CBDE\8A448F] Auto-routing pass #2 on board '934d0a393813e45460a07689c0e1a07c' was completed in 0.62 seconds with score 916.99 (4 unrouted and 8 violations), using 6.90 CPU seconds and the job allocated 3.06 GB of memory so far.
+2026-11-18 00:30:16.024 INFO   [C9CBDE\8A448F] Auto-routing pass #3 on board '7d6ad9b475bcc6fb431d8217712fdbbd' was completed in 0.23 seconds with score 978.53 (1 unrouted and 8 violations), using 6.90 CPU seconds and the job allocated 3.06 GB of memory so far.
+2026-11-18 00:30:16.548 INFO   [C9CBDE\8A448F] Auto-routing pass #4 on board '1b26e4358a9c598335e1be0c12c4f284' was completed in 0.50 seconds with score 958.02 (2 unrouted and 8 violations), using 6.90 CPU seconds and the job allocated 3.06 GB of memory so far.
+2026-11-18 00:30:16.729 INFO   [C9CBDE\8A448F] Auto-routing pass #5 on board '92efbdde41819f3bef0db867545d30ea' was completed in 0.15 seconds with score 978.53 (1 unrouted and 8 violations), using 7.86 CPU seconds and the job allocated 3.56 GB of memory so far.
+2026-11-18 00:30:17.224 INFO   [C9CBDE\8A448F] Auto-routing pass #6 on board 'ece7d66ec70acc65052500204129b274' was completed in 0.47 seconds with score 958.02 (2 unrouted and 8 violations), using 7.86 CPU seconds and the job allocated 3.56 GB of memory so far.
+2026-11-18 00:30:17.407 INFO   [C9CBDE\8A448F] Auto-routing pass #7 on board '949be1cd8f16e692f72c9c68353fc878' was completed in 0.15 seconds with score 978.53 (1 unrouted and 8 violations), using 7.86 CPU seconds and the job allocated 3.56 GB of memory so far.
+2026-11-18 00:30:17.998 INFO   [C9CBDE\8A448F] Auto-routing pass #8 on board '1b26e4358a9c598335e1be0c12c4f284' was completed in 0.00 seconds with score 978.53 (1 unrouted and 8 violations), using 8.82 CPU seconds and the job allocated 4.13 GB of memory so far.
+2026-11-18 00:30:18.521 INFO   [C9CBDE\8A448F] Auto-routing pass #9 on board '1b26e4358a9c598335e1be0c12c4f284' was completed in 0.52 seconds with score 958.02 (2 unrouted and 8 violations), using 8.82 CPU seconds and the job allocated 4.13 GB of memory so far.
+2026-11-18 00:30:19.229 INFO   [C9CBDE\8A448F] Auto-routing pass #10 on board 'c4b394ea0f86ff896802d89eeb16ff28' was completed in 0.68 seconds with score 978.53 (1 unrouted and 8 violations), using 9.73 CPU seconds and the job allocated 4.67 GB of memory so far.
+2026-11-18 00:30:19.739 INFO   [C9CBDE\8A448F] Auto-routing pass #11 on board '84f881ac0df92655642c45e88388b18a' was completed in 0.46 seconds with score 958.02 (2 unrouted and 8 violations), using 10.68 CPU seconds and the job allocated 5.25 GB of memory so far.
+2026-11-18 00:30:20.286 INFO   [C9CBDE\8A448F] Auto-routing pass #12 on board 'c773c8fcb5ad4dfd159804ac3d61f45a' was completed in 0.52 seconds with score 978.53 (1 unrouted and 8 violations), using 10.68 CPU seconds and the job allocated 5.25 GB of memory so far.
+2026-11-18 00:30:20.715 INFO   [C9CBDE\8A448F] Auto-routing pass #13 on board '5531c322fcd5a4523c9fd1fd105b8bff' was completed in 0.40 seconds with score 978.53 (1 unrouted and 8 violations), using 10.68 CPU seconds and the job allocated 5.25 GB of memory so far.
+2026-11-18 00:30:20.737 INFO   [C9CBDE\8A448F] Last-mile rip-up removed 19 blocking trace(s) or via(s) around 1 remaining connection(s).
+2026-11-18 00:30:21.747 INFO   [C9CBDE\8A448F] Auto-routing pass #14 on board '149f2a5f75fe9b4086b6fb02b196e20c' was completed in 0.99 seconds with score 937.51 (3 unrouted and 8 violations), using 12.60 CPU seconds and the job allocated 6.50 GB of memory so far.
+2026-11-18 00:30:22.527 INFO   [C9CBDE\8A448F] Auto-routing pass #15 on board 'b11fde6af43b134970efde74c9f3fe6f' was completed in 0.76 seconds with score 958.02 (2 unrouted and 8 violations), using 12.60 CPU seconds and the job allocated 6.50 GB of memory so far.
+2026-11-18 00:30:23.374 INFO   [C9CBDE\8A448F] Auto-routing pass #16 on board '1b26e4358a9c598335e1be0c12c4f284' was completed in 0.00 seconds with score 978.53 (1 unrouted and 8 violations), using 13.57 CPU seconds and the job allocated 7.10 GB of memory so far.
+2026-11-18 00:30:23.800 INFO   [C9CBDE\8A448F] Auto-routing pass #17 on board '1b26e4358a9c598335e1be0c12c4f284' was completed in 0.42 seconds with score 958.02 (2 unrouted and 8 violations), using 14.52 CPU seconds and the job allocated 7.79 GB of memory so far.
+2026-11-18 00:30:24.486 INFO   [C9CBDE\8A448F] Auto-routing pass #18 on board 'f6be21df79cf5acae36e49956f4d48ff' was completed in 0.66 seconds with score 978.53 (1 unrouted and 8 violations), using 14.52 CPU seconds and the job allocated 7.79 GB of memory so far.
+2026-11-18 00:30:24.506 INFO   [C9CBDE\8A448F] Last-mile rip-up removed 19 blocking trace(s) or via(s) around 1 remaining connection(s).
+2026-11-18 00:30:24.512 INFO   [C9CBDE\8A448F] The router's best score (978.53) has not improved by more than 0.5 points since pass #8. Stopping the auto-router after 18 passes (1 item still unconnected).
+The following connections could not be routed -- please review your design (e.g. check pad clearances, trace width rules, and available routing space):
+  Net '/GND' (3 unrouted connections):
+    - C4-2  ->  C3-2
+    - R2-2  ->  C2-2
+    - U1-7  ->  C4-2
+  Net '/+5V' (1 unrouted connection):
+    - R3-1  ->  U1-9
+  Net '/NRST' (2 unrouted connections):
+    - U1-4  ->  R3-2
+    - U1-4  ->  J3-3
+  Net '/V3' (1 unrouted connection):
+    - U2-4  ->  C2-1
+  Net '/GATE_G' (1 unrouted connection):
+    - R5-2  ->  R8-1
+  Net '/UART_TX' (2 unrouted connections):
+    - U1-2  ->  U2-3
+    - U2-3  ->  J4-2
+  Net '/UART_RX' (1 unrouted connection):
+    - via  ->  U1-3
+2026-11-18 00:30:24.623 INFO   [C9CBDE\8A448F] Auto-routing stage completed: started with 55 unrouted nets, completed in 16.73 seconds, final score: 978.53 (1 unrouted and 8 violations), using 14.52 total CPU seconds, 7.79 GB total allocated, and 196.8 MB peak heap usage.
+2026-11-18 00:30:24.680 INFO   [C9CBDE\8A448F] Skipping optimization stage: the board has 1 unrouted connection(s) (optimizer only runs on completely routed boards).
+2026-11-18 00:30:24.697 INFO   [C9CBDE\8A448F] Job 'C9CBDE\8A448F' finished with state: COMPLETED (elapsed: 16.98 seconds, finished at UTC: 2026-11-18T00:30:24.696348084Z).
+2026-11-18 00:30:24.718 INFO   Saving output file '/__w/Training/Training/reviews/candidates/v10_coupled/C1_main_ref/route.ses' (SES)...
+2026-11-18 00:30:24.720 INFO   Successfully saved output file '/__w/Training/Training/reviews/candidates/v10_coupled/C1_main_ref/route.ses' (20379 bytes).
