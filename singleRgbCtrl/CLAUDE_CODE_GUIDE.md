@@ -1,6 +1,6 @@
 # Hướng dẫn cho Claude Code chạy trên bamboo (Training repo)
 
-Dành cho Claude Code chạy **trực tiếp trên máy owner** (Windows, máy `bamboo`) trong `D:\Data\hai\app\Kicad\Auto\Training`. File này nằm trong `singleRgbCtrl/`. Đọc nó cùng `singleRgbCtrl/CLAUDE.md` trước khi làm bất cứ gì. Viết ngày 2026-11-18.
+Dành cho Claude Code chạy **trực tiếp trên máy owner** (Windows, máy `bamboo`) trong `D:\Data\hai\app\Kicad\Auto\Training`. File này nằm trong `singleRgbCtrl/`. Đọc nó cùng `../CLAUDE.md` (hướng dẫn layout chung) và `CLAUDE.md` của dự án. Viết ngày 2026-11-18.
 
 ## 0. Bối cảnh
 
@@ -58,22 +58,6 @@ kicad-cli sch erc --severity-all --format json -o "$ev\erc.json" singleRgbCtrl.k
   ```
 - Các mục còn mở chỉ owner quyết được: D1 MPN + chiều chân, dòng LED tối đa, xác nhận firmware `PWM_R` = PA3.
 
-## 3. Bắt đầu dự án mới
+## 3. Dự án mới, quy trình layout, bài học
 
-1. Mỗi dự án là một thư mục ở gốc `Training/` (ví dụ `SyringPump/`). Mọi thứ của dự án nằm trong đó: KiCad files, `README.md`, `CLAUDE.md` riêng (chép phần quy tắc chung + LayoutRule governance từ `singleRgbCtrl/CLAUDE.md`), `.gitignore` (chép từ `singleRgbCtrl/.gitignore`), `REVIEW.md`, `reviews/`. Không đặt file nào ở gốc repo.
-2. CI: GitHub chỉ chạy workflow ở `.github/workflows/` tại gốc; owner muốn gốc gọn nên CI đang tắt. Bản cũ để tham khảo: `singleRgbCtrl/ci/routing-static.yml`. Chỉ bật lại khi owner yêu cầu.
-3. Đọc luật layout từ LayoutRule, **ghim commit cụ thể** (ghi SHA vào `<tênDựÁn>/README.md`):
-   - `https://github.com/Hai2111/LayoutRule` → `CODEX_ROUTING_GUIDE.md` trước, rồi `AGENT_LAYOUT_PLAYBOOK.md`, `LAYOUT_RULES.md`, `rules/layout_defaults.json`, `LESSONS_LEARNED.md`.
-   - Checker: `tools/drc_body_keepout.py`, `tools/layout_audit.py`.
-4. Quy trình bắt buộc (K3): viết `layout_intent.json` từ schematic → placement → route P1 → `drc_body_keepout.py` = 0 → route P2 → route P3 → refill → DRC/ERC native. Placement sai thì đặt lại, không vá routing.
-5. Mỗi phiên bản là một candidate trong `reviews/candidates/vN_*/` với `REVIEW.md` (SHA, số liệu, lỗi có chủ ý, trạng thái). Chỉ đổi board chính khi owner nói.
-
-## 4. Bài học từ session 2026-11-17/18 (đừng lặp lại)
-
-- **KiCad đang mở sẽ lưu đè file bạn vừa ghi.** Trước khi ghi `.kicad_pcb`: kiểm tra file khoá `~*.lck`; nếu có, bảo owner đóng KiCad (không lưu) hoặc File → Revert. Ghi xong, đọc lại SHA để xác nhận.
-- **Luôn sao lưu trước khi ghi đè** board của owner (thư mục `backup_*` hoặc candidate), và so sánh (cmp) board owner vừa lưu với bản trước để biết owner đã sửa gì trước khi làm tiếp.
-- **Board owner sửa tay là nguồn thật.** Ghi lại thay đổi của owner thành commit riêng trước commit của bạn.
-- **Via GND:** không đặt trên pad; tránh thân linh kiện; cứu đảo đồng (island) bằng 1 via; phủ thưa (~3.5 mm), bọc `+5V`/USB ~2.5 mm. Owner không thích dày đặc.
-- **Dời cả board** (ví dụ ra giữa tờ A4): chỉ dịch toạ độ tuyệt đối (footprint `at`, segment, via, zone, gr_*); toạ độ bên trong footprint là tương đối. Kiểm bằng dịch ngược = file gốc.
-- **Hỏi owner chỉ khi** là ràng buộc điện thật (dòng tải, MPN, firmware) hoặc thao tác không thể hoàn tác. Còn lại tự quyết, ghi lý do vào `REVIEW.md`.
-- Commit message kết thúc bằng dòng attribution theo hướng dẫn của phiên.
+Tất cả nằm trong **`../CLAUDE.md`** (file duy nhất cho layout ở gốc repo).

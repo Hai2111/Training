@@ -1,6 +1,6 @@
 # Claude Code instructions — Training STM8 RGB KiCad
 
-When running on the owner's PC (bamboo), also read `CLAUDE_CODE_GUIDE.md` in this folder.
+> **singleRgbCtrl is closed (rev 1.0, 2026-11-18).** The layout process, rules and lessons for every project are in `../CLAUDE.md`; it supersedes the routing tasks below (kept for history). For repo sync / DRC-ERC / tagging of this project see `CLAUDE_CODE_GUIDE.md`.
 
 ## Start / trust
 1. Read `README.md`, `TRAINING_README.md`, `reviews/REVIEW_2026-11-17-layout.md`, `ROUTING_RULES.md`, `routing/README.md`, `REVIEW.md`, `PLACEMENT_V6_PLAN.md`, `LAYOUT_RULES.md`.
