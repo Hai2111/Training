@@ -99,4 +99,6 @@ Static geometry (independent checker, not KiCad): 0 clearance, 0 open nets, 0 co
 
 Tools in `tools/` still carry sandbox `sys.path` lines; the portable checker is `tools/drc_body_keepout.py` in Hai2111/LayoutRule.
 
-**STATUS (V8)**: `CANDIDATE`; `NATIVE_DRC_NOT_RUN`; `NATIVE_ERC_NOT_RUN`. Not a release.
+**2026-11-18 — owner accepted V8 and applied it to the main project** (`stm8_rgb_usb_c_v2/`). Previous board backed up on the owner's PC at `stm8_rgb_usb_c_v2/backup_before_v8_2026-11-18/` (SHA `f60b1aa4…`). Schematic unchanged.
+
+**STATUS (V8)**: `ACCEPTED_BY_OWNER`; `NATIVE_DRC_NOT_RUN`; `NATIVE_ERC_NOT_RUN`. Not a release until KiCad 10 DRC/ERC are clean.
