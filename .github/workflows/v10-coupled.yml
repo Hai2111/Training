@@ -1,0 +1,75 @@
+name: V10 coupled neighborhood placement and joint routing
+on:
+  push:
+    branches: [experiments/v10-coupled-placement-escape-2026-11-18]
+    paths:
+      - .github/workflows/v10-coupled.yml
+      - routing/v10_coupled.py
+      - tools/drc_body_keepout.py
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  coupled-layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: ghcr.io/inti-cmnb/kicad10_auto:1.9.0
+      options: --user 0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify KiCad native PCB and Python
+        run: |
+          kicad-cli version
+          python3 -c 'import pcbnew; print(pcbnew.GetBuildVersion())'
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends curl librsvg2-bin
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Verify Freerouting binary
+        run: |
+          curl -fL --retry 3 -o /tmp/freerouting-2.5.0.jar https://github.com/freerouting/freerouting/releases/download/v2.5.0/freerouting-2.5.0.jar
+          echo 'f6f51bb02245e8e717f9359bd260cc9c5c0b1bc0acc8b7cb2cd5b8ffeb5de3c7  /tmp/freerouting-2.5.0.jar' | sha256sum -c -
+      - name: Syntax check
+        run: python3 -m py_compile routing/v10_coupled.py tools/drc_body_keepout.py
+      - name: Coupled placement, pad lookahead, all-net route and DRC
+        run: |
+          set +e
+          python3 routing/v10_coupled.py 2>&1 | tee /tmp/v10_exec.log
+          echo "EXIT=${PIPESTATUS[0]}" > /tmp/v10_exit.txt
+          if [ ! -d reviews/candidates/v10_coupled ]; then mkdir -p reviews/candidates/v10_coupled; fi
+          cp /tmp/v10_exec.log reviews/candidates/v10_coupled/console.log
+          cp /tmp/v10_exit.txt reviews/candidates/v10_coupled/exit.txt
+          exit 0
+      - name: Preserve failed trials as evidence, never overwrite main
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f reviews/candidates/v10_coupled
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Capture V10 whole-graph local placement and routed candidate evidence"
+          git push origin HEAD:experiments/v10-coupled-placement-escape-2026-11-18
+      - name: Upload evidence even when board fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: V10-coupled-placement-routing-evidence
+          path: reviews/candidates/v10_coupled
+          if-no-files-found: warn
+      - name: Enforce truthfully reported result
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("reviews/candidates/v10_coupled/results.json")
+          if not p.exists(): raise SystemExit("NO_RESULT_FILE")
+          d=json.loads(p.read_text(encoding="utf-8"))
+          print("SOURCE",d.get("source_sha256"),"UNCHANGED",d.get("source_unchanged"))
+          for c in d["candidates"]:
+              print("TRIAL",c["id"],c["status"],"BODY",c.get("body"),"OPEN",c.get("native",{}).get("unconnected_items"))
+          if d["status"]!="REVIEW_GATE_PASS":raise SystemExit("NO_CANDIDATE_YET_PASSED_NATIVE_GATE")
+          PY
