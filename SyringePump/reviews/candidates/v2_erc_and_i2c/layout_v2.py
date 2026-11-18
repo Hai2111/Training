@@ -6,7 +6,11 @@ Run    : <venv python> layout_v2.py <in.kicad_pcb> <out.kicad_pcb>
 A* is only a helper here (priority P3: slow I2C); check/DRC decide, never this script.
 """
 import sys, os
-sys.path.insert(0, r'D:\Data\hai\app\Kicad\Auto\Training')
+import os
+_d = os.path.dirname(os.path.abspath(__file__))
+while _d and not os.path.exists(os.path.join(_d, 'pcbkit.py')) and os.path.dirname(_d) != _d:
+    _d = os.path.dirname(_d)
+sys.path.insert(0, _d)   # Training root, where pcbkit.py lives
 from pcbkit import Board, F, B, Router, write, check, render
 
 import pcbkit

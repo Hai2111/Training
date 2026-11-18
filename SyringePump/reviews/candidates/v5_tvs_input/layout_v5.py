@@ -3,7 +3,11 @@ Input: board after the pcbnew step (D7 placed at 91.44,45.32, nets assigned, no 
 Run: <venv python> layout_v5.py <in.kicad_pcb> <out.kicad_pcb>
 """
 import sys
-sys.path.insert(0, r'D:\Data\hai\app\Kicad\Auto\Training')
+import os
+_d = os.path.dirname(os.path.abspath(__file__))
+while _d and not os.path.exists(os.path.join(_d, 'pcbkit.py')) and os.path.dirname(_d) != _d:
+    _d = os.path.dirname(_d)
+sys.path.insert(0, _d)   # Training root, where pcbkit.py lives
 import numpy as np, cv2, pcbkit
 from pcbkit import Board, F, B, Router, write
 

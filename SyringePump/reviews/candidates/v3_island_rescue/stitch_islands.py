@@ -10,7 +10,11 @@
 Run: <venv python> stitch_islands.py <in.kicad_pcb> <islands.json> <out.kicad_pcb>
 """
 import sys, json, math, re
-sys.path.insert(0, r'D:\Data\hai\app\Kicad\Auto\Training')
+import os
+_d = os.path.dirname(os.path.abspath(__file__))
+while _d and not os.path.exists(os.path.join(_d, 'pcbkit.py')) and os.path.dirname(_d) != _d:
+    _d = os.path.dirname(_d)
+sys.path.insert(0, _d)   # Training root, where pcbkit.py lives
 import numpy as np, cv2
 import pcbkit
 from pcbkit import Board, write

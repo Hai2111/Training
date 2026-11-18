@@ -16,7 +16,9 @@ Bộ điều khiển hai bơm tiêm: ESP32-S3-WROOM-1, 2× TMC2209, 2× AS5600 (
 | Candidate v2 | [reviews/candidates/v2_erc_and_i2c/](reviews/candidates/v2_erc_and_i2c/REVIEW.md) — CANDIDATE (dọn ERC + bus I2C thứ hai) |
 | Candidate v3 | [reviews/candidates/v3_island_rescue/](reviews/candidates/v3_island_rescue/REVIEW.md) — CANDIDATE (đảo đồng GND: 11 via cứu đảo + xoá phần còn lại) |
 | Candidate v4 | [reviews/candidates/v4_j1_pad_trim/](reviews/candidates/v4_j1_pad_trim/REVIEW.md) — CANDIDATE (cắt 4 pad GND góc của J1 0.10 mm để đạt hole clearance 0.25 mm) |
-| Candidate v5 (mới nhất) | [reviews/candidates/v5_tvs_input/](reviews/candidates/v5_tvs_input/REVIEW.md) — CANDIDATE (TVS SMBJ13A ở cổng adapter J4); gồm mọi thay đổi v1–v5 |
+| Candidate v5 (bản ổn định mới nhất) | [reviews/candidates/v5_tvs_input/](reviews/candidates/v5_tvs_input/REVIEW.md) — CANDIDATE (TVS SMBJ13A ở cổng adapter J4); gồm mọi thay đổi v1–v5 |
+| Candidate v6 (thử nghiệm) | [reviews/candidates/v6_reroute/](reviews/candidates/v6_reroute/REVIEW.md) — chỉ thử 6 net, không có board hoàn chỉnh |
+| Candidate v7 (DỞ DANG) | [reviews/candidates/v7_replace/](reviews/candidates/v7_replace/REVIEW.md) — schematic xong, ERC sạch; board chưa chạy xong/chưa DRC |
 | ERC native | upstream 5 lỗi → v5 0 lỗi chưa loại trừ (15 cảnh báo thư viện) |
 | DRC native | upstream 28 → v5 17 (0 lỗi; còn 3 cảnh báo silk, 14 lệch footprint), 0 unconnected, 0 đảo đồng |
 

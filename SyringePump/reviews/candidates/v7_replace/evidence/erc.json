@@ -1,0 +1,294 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-18T17:53:30",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.4",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/ee5c52c4-f8da-4392-ab5f-47f422475151",
+            "violations": [
+                {
+                    "description": "Symbol 'USB_C_Receptacle_USB2.0_16P' doesn't match copy in library 'Connector'",
+                    "items": [
+                        {
+                            "description": "Symbol J1 [USB_C_Receptacle_USB2.0_16P]",
+                            "pos": {
+                                "x": 0.2794,
+                                "y": 1.3716
+                            },
+                            "uuid": "1f4bc6e0-cd85-4ad2-8be9-f6e871766b1b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Pins of type Bidirectional and Power output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U1 Pin 39 [IO1, Bidirectional, Line]",
+                            "pos": {
+                                "x": 0.2921,
+                                "y": 0.3937
+                            },
+                            "uuid": "9d479cc8-bc73-474b-8cd9-b595a0a5ee5d"
+                        },
+                        {
+                            "description": "Symbol #FLG05 Pin 1 [Power output, Line]",
+                            "pos": {
+                                "x": 2.286,
+                                "y": 0.381
+                            },
+                            "uuid": "51ed3d25-57c0-420d-a67b-9d690743c495"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Symbol 'SS8050' doesn't match copy in library 'Transistor_BJT'",
+                    "items": [
+                        {
+                            "description": "Symbol Q2 [SS8050]",
+                            "pos": {
+                                "x": 1.4097,
+                                "y": 1.8161
+                            },
+                            "uuid": "b204f22e-dcae-440c-b1d4-4a6fddb9d6e3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'SS8050' doesn't match copy in library 'Transistor_BJT'",
+                    "items": [
+                        {
+                            "description": "Symbol Q3 [SS8050]",
+                            "pos": {
+                                "x": 1.5494,
+                                "y": 1.7272
+                            },
+                            "uuid": "dc717717-e381-4536-82d2-a04c700948f6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'Conn_01x05_Pin' doesn't match copy in library 'Connector'",
+                    "items": [
+                        {
+                            "description": "Symbol J2 [Conn_01x05_Pin]",
+                            "pos": {
+                                "x": 1.6002,
+                                "y": 0.3302
+                            },
+                            "uuid": "9316e5c9-35bf-4908-9db8-2bcafef3a012"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'Conn_01x05_Pin' doesn't match copy in library 'Connector'",
+                    "items": [
+                        {
+                            "description": "Symbol J3 [Conn_01x05_Pin]",
+                            "pos": {
+                                "x": 1.6002,
+                                "y": 0.5207
+                            },
+                            "uuid": "b84bec92-d9a1-4ed7-a6c4-549b861a04e2"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'Conn_01x09_Pin' doesn't match copy in library 'Connector'",
+                    "items": [
+                        {
+                            "description": "Symbol screen1 [Conn_01x09_Pin]",
+                            "pos": {
+                                "x": 2.0193,
+                                "y": 0.8255
+                            },
+                            "uuid": "0964066c-e163-4317-8057-602539eb3ff5"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library '0_my_lib'",
+                    "items": [
+                        {
+                            "description": "Symbol Q4 [AO4485]",
+                            "pos": {
+                                "x": 0.4064,
+                                "y": 0.8382
+                            },
+                            "uuid": "4072fc2f-1355-461d-9b80-6e7cf3a5798b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library '0_my_lib'",
+                    "items": [
+                        {
+                            "description": "Symbol Q5 [AO4485]",
+                            "pos": {
+                                "x": 0.4064,
+                                "y": 1.1049
+                            },
+                            "uuid": "c82e7da9-48b4-47ee-99a0-34090a2a3ed6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'PCM_4ms_Connector'",
+                    "items": [
+                        {
+                            "description": "Symbol J5 [Conn_01x02]",
+                            "pos": {
+                                "x": 0.5842,
+                                "y": 0.9525
+                            },
+                            "uuid": "6e20bb41-df7a-49c5-be77-ff3fa6387b6a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'TP5100'",
+                    "items": [
+                        {
+                            "description": "Symbol U7 [TP5100]",
+                            "pos": {
+                                "x": 1.3335,
+                                "y": 0.381
+                            },
+                            "uuid": "5e50a0d4-efcf-4a3d-9755-daad232029de"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Symbol 'R_Potentiometer_Small' doesn't match copy in library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol RV1 [R_Potentiometer_Small]",
+                            "pos": {
+                                "x": 1.7526,
+                                "y": 0.9398
+                            },
+                            "uuid": "04b4bab8-5e96-4dd9-b278-b2a4eb479108"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol 'Battery' doesn't match copy in library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol BAT1 [Battery]",
+                            "pos": {
+                                "x": 2.8067,
+                                "y": 0.3937
+                            },
+                            "uuid": "ee73ba85-b1af-4438-b564-e56294480220"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'PCM_4ms_Connector'",
+                    "items": [
+                        {
+                            "description": "Symbol Steper_1 [Conn_01x04]",
+                            "pos": {
+                                "x": 0.9779,
+                                "y": 1.0795
+                            },
+                            "uuid": "d261524b-9633-4ca6-8e9d-9b7c5d9b4fea"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'PCM_4ms_Connector'",
+                    "items": [
+                        {
+                            "description": "Symbol Steper_2 [Conn_01x04]",
+                            "pos": {
+                                "x": 2.4638,
+                                "y": 1.0922
+                            },
+                            "uuid": "bb9d6d8b-ecd4-4a81-a7ab-b7c3e133282a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "comment": "this is an ADC reading thing, its OK, not a violation",
+                    "description": "Input pin not driven by any Output pins",
+                    "excluded": true,
+                    "items": [],
+                    "severity": "error",
+                    "type": "pin_not_driven"
+                }
+            ]
+        },
+        {
+            "path": "/Stepper motor drivers/",
+            "uuid_path": "/ee5c52c4-f8da-4392-ab5f-47f422475151/f6ff8bef-d1e7-486e-9407-0d9ee3482ae3",
+            "violations": []
+        },
+        {
+            "path": "/Battery charger/",
+            "uuid_path": "/ee5c52c4-f8da-4392-ab5f-47f422475151/fc1da21c-517f-440a-b5ed-f955a8afc017",
+            "violations": []
+        },
+        {
+            "path": "/IO expander/",
+            "uuid_path": "/ee5c52c4-f8da-4392-ab5f-47f422475151/138ed9b1-d1dd-47f5-ae53-d43fc69447d2",
+            "violations": []
+        }
+    ],
+    "source": "dual_syringe_pump.kicad_sch"
+}
