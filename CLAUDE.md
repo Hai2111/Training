@@ -13,7 +13,7 @@
 | Máy owner | Windows, tên `bamboo`. Repo: `D:\Data\hai\app\Kicad\Auto\Training` |
 | Công cụ | KiCad **10.0.4** (`kicad-cli`, Python của KiCad có `pcbnew`), Git for Windows, Python 3. Freerouting 2.5.0 JAR (tuỳ chọn, cần Java) |
 | GitHub | `Hai2111/Training` (dự án), `Hai2111/LayoutRule` (luật gốc) |
-| Cấu trúc | Gốc repo **chỉ có thư mục dự án** (`singleRgbCtrl/`, `SyringPump/`, …) + file này. Không đặt thứ gì khác ở gốc. |
+| Cấu trúc | Gốc repo chỉ có: thư mục dự án (`singleRgbCtrl/`, `SyringePump/`, …), `pcbkit/` (thư viện Python dùng chung, mục 9B) và file này. Không đặt thứ gì khác ở gốc. |
 
 Mỗi dự án tự chứa:
 ```
@@ -81,7 +81,7 @@ Thứ tự: IC chính → decoupling **sát chân nguồn** → TVS/ESD sát con
 
 ### Pha 3 — Routing theo rủi ro (G3)
 ```
-route_P1()  →  drc_body_keepout == 0 ?  ── không ──► ghi lý do, adjust_placement(), quay lại P1
+route_P1()  →  pcbkit check: K1 == 0 ?  ── không ──► ghi lý do, adjust_placement(), quay lại P1
                        │ có
                        ▼
 route_P2()  →  route_P3()  →  GND pour + stitching (mục 7)  →  refill  →  final_check()
@@ -89,7 +89,7 @@ route_P2()  →  route_P3()  →  GND pour + stitching (mục 7)  →  refill  �
 Chi tiết P1/P2/P3 ở mục 4.
 
 ### Pha 4 — Kiểm tra (G4)
-`drc_body_keepout` = 0 (trừ exempt có lý do) · `layout_audit` · native DRC/ERC JSON (mục 8). Mỗi lỗi: vị trí, net, nguyên nhân, hành động.
+`python -m pcbkit check` K1 = 0 (trừ exempt có lý do) · `layout_audit` · native DRC/ERC JSON (mục 8). Mỗi lỗi: vị trí, net, nguyên nhân, hành động.
 
 ### Pha 5 — Bàn giao (G5)
 REVIEW.md theo mẫu mục 10, ảnh render, SHA. Trạng thái `CANDIDATE` cho tới khi owner xem và DRC/ERC native sạch. Release cần thêm: polarity/pin-1, silkscreen, mask, 3D, Gerber + drill (G05).
@@ -107,7 +107,7 @@ REVIEW.md theo mẫu mục 10, ảnh render, SHA. Trạng thái `CANDIDATE` cho 
 
 - Vùng xám: trace trong *kênh giữa hai hàng chân* SOIC/TSSOP không coi là dưới thân, nhưng ghi vào REVIEW.md.
 - Ngoại lệ do topology bắt buộc (vd. cầu D+/D− của USB-C 16 chân) → `--exempt REF,NET` + giải thích.
-- Kiểm: `python tools/drc_body_keepout.py board.kicad_pcb --exempt J1,/USB_DM` (từ LayoutRule).
+- Kiểm: `python -m pcbkit check board.kicad_pcb --exempt J1,/USB_DM` (mục 9B; tương đương `tools/drc_body_keepout.py` của LayoutRule).
 
 ### K2 — Cấm route tuần tự theo net-ID rồi tuyên bố xong.
 ### K3 — Thứ tự bắt buộc: place → P1 → K1 check → (đặt lại nếu fail) → P2 → P3.
@@ -176,7 +176,7 @@ kicad-cli pcb export gerbers -o fab\ <board>.kicad_pcb
 kicad-cli pcb export drill   -o fab\ <board>.kicad_pcb
 kicad-cli pcb render --side top -o render_top.png <board>.kicad_pcb
 ```
-Checker tĩnh (LayoutRule, ghim commit): `tools/drc_body_keepout.py` (K1, courtyard, clearance, open nets — **bỏ qua zone**, nên net nối qua zone sẽ báo "split": kiểm lại bằng DRC native), `tools/layout_audit.py board layout_intent.json`.
+Checker tĩnh: `python -m pcbkit check board.kicad_pcb [--exempt REF,NET]` (clearance theo netclass trong `.kicad_pro`, lỗ khoan, mép board, net hở, đầu trace lơ lửng, K1, courtyard — **bỏ qua zone**, nên net nối qua zone sẽ báo hở: kiểm lại bằng DRC native). Phải có `.kicad_pro` cạnh board, nếu không pcbkit cảnh báo và dùng clearance 0.2. LayoutRule còn có `tools/layout_audit.py board layout_intent.json`.
 
 Đọc DRC JSON: đếm theo `type` và `severity`; mỗi lỗi ghi vị trí + item. `unconnected_items` phải = 0; `schematic_parity` phải = 0.
 
@@ -195,18 +195,18 @@ Checker tĩnh (LayoutRule, ghim commit): `tools/drc_body_keepout.py` (K1, courty
 - `.kicad_pro` là JSON: netclass trong `net_settings.classes`, pattern gán net trong `net_settings.netclass_patterns`, rule chung trong `board.design_settings.rules`.
 
 ### 9.2 Đọc/so sánh board
-Parser s-expr tối giản (tokenize `( ) "…" atom`) → cây list. Hàm cần có: `kids(node, tag)`, `kid(node, tag)`. Trích: footprint (ref, at, layer), segment (net, layer, width, start, end), via, zone (net, layer, priority, polygon).
-**Diff hai board:** footprint đổi vị trí/góc; segment thêm/bớt (chuẩn hoá đầu-cuối, gom theo net+layer, tổng chiều dài); via thêm/bớt; zone. Dùng mỗi khi owner vừa sửa.
+Dùng `pcbkit.Board` / `pcbkit.sexpr` (mục 9B) thay vì viết lại. Bên trong: parser s-expr tối giản → cây list, `kids(node, tag)`, `kid(node, tag)`. Trích: footprint (ref, at, layer), segment (net, layer, width, start, end), via, zone (net, layer, priority, polygon).
+**Diff hai board** (`python -m pcbkit diff old new [--offset dx,dy]`): footprint đổi vị trí/góc; segment thêm/bớt (chuẩn hoá đầu-cuối, gom theo net+layer, tổng chiều dài); via thêm/bớt; zone. Dùng mỗi khi owner vừa sửa.
 
 ### 9.3 Ghi board
-- **Sửa bằng chèn/thay văn bản** (giữ nguyên mọi thứ khác), không serialize lại cả file.
+- **Sửa bằng chèn/thay văn bản** (giữ nguyên mọi thứ khác), không serialize lại cả file — `pcbkit.writer` làm đúng như vậy.
 - Thêm via: `(via (at x y) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net "/GND") (uuid "<uuid4>"))` chèn trước `(zone` đầu tiên.
 - Thêm zone: copy khối zone có sẵn, đổi `layer`/`name`/`priority`/`uuid`, **bỏ `filled_polygon`** để KiCad tự đổ.
 - **Dời cả board** (vd. ra giữa A4 297×210, tâm 148.5,105): cộng (dx,dy) cho mọi cặp số của tag tuyệt đối ở 9.1 **trừ** bên trong footprint (giữ `at` cấp đầu của footprint). Đặt `(aux_axis_origin X Y)` và `(grid_origin X Y)` trong `(setup …)` trước `(pcbplotparams`. Origin mặc định: **góc dưới-trái board**. Kiểm: dời ngược phải ra file giống hệt.
 - **Đổi tên dự án:** thay tên trong `.kicad_pro` (meta filename, top_level_sheets, sheets), `.kicad_prl`, `.kicad_sch` (`(project "…")` trong instances), `.kicad_pcb` (`sheetfile`); đổi tên file; thêm `title_block` (title/date/rev/comment) sau `(paper …)`.
 - Sau mỗi lần ghi: parse lại được, đếm footprint/segment/via/zone khớp kỳ vọng, chạy checker, render ảnh để tự nhìn.
 
-### 9.4 Hình học kiểm tra (tự viết khi không có KiCad)
+### 9.4 Hình học kiểm tra (đã có trong `pcbkit.check`)
 Pad → hình (rect bo góc / oval / circle) đã xoay theo footprint; segment → capsule bán kính w/2; khoảng cách shape–shape cho clearance; bbox F.Fab đã xoay cho K1; courtyard bbox cho overlap. Render matplotlib: board, pad, trace theo màu net, via, zone khác GND, chú thích — luôn xem ảnh trước khi báo cáo.
 
 ---
@@ -217,7 +217,7 @@ Pad → hình (rect bo góc / oval / circle) đã xoay theo footprint; segment �
 
 ### Tạo ảnh để tự xem
 - **Ảnh KiCad thật** (ưu tiên, có đồng đã đổ): `kicad-cli pcb export svg --layers F.Cu,B.Cu,Edge.Cuts,F.Fab --mode-single --exclude-drawing-sheet -o x.svg <board>` rồi chuyển PNG; hoặc `kicad-cli pcb render --side top|bottom -o x.png` (3D). Phải refill trước (`kicad-cli pcb drc --refill-zones --save-board` trên **bản copy**, không trên board owner).
-- **Ảnh schematic hoá** (matplotlib, mục 9.4): board, pad, trace màu theo net, via (via mới tô màu khác), zone khác GND, chú thích net, lưới mm. Dùng để so sánh trước/sau.
+- **Ảnh schematic hoá** (`python -m pcbkit render`, mục 9B): board, pad, trace màu theo net, via (via mới tô màu khác), zone khác GND, chú thích net, lưới mm. Dùng để so sánh trước/sau.
 - **Ảnh theo vùng**: mỗi khối (USB/nguồn, MCU/UART, driver tải) + zoom từng linh kiện quan trọng. Script mẫu: `singleRgbCtrl/routing/render_review_regions.py`. Ảnh toàn board không đủ để thấy lỗi nhỏ.
 - **Bản đồ vùng đồng GND** (raster mục 7): tô đảo không nối GND bằng màu cảnh báo; đây là cách thấy "chỗ còn trống" trước owner.
 
@@ -233,6 +233,44 @@ Pad → hình (rect bo góc / oval / circle) đã xoay theo footprint; segment �
 - Đổi vị trí trên ảnh → toạ độ board: dùng ref linh kiện và pad có toạ độ đã biết làm mốc; nhớ board có thể đã dời gốc (vd. +133.5, +90).
 - Trước khi sửa: kiểm file hiện tại có đúng là bản trong ảnh không (KiCad có thể đang mở bản cũ — mục 1.3). Nếu ảnh không khớp file, nói với owner.
 - Sau khi sửa: tạo lại ảnh cùng góc nhìn, xem lại chính chỗ owner chỉ, gửi ảnh mới kèm báo cáo.
+
+---
+
+## 9B. pcbkit — thư viện Python để định hình placement + routing bằng script
+
+**Đây là cách V8 của singleRgbCtrl được làm ra** (0 lỗi clearance, 0 trace dưới thân linh kiện): placement là một dict toạ độ, mọi track P1/P2 được vẽ tay bằng polyline qua tâm pad và điểm gấp do mình chọn, theo đúng thứ tự ưu tiên; A* chỉ dùng để *hỗ trợ* net P3; mỗi vòng lặp: viết file → check → render → nhìn ảnh → sửa placement. Kiểm chứng: `pcbkit/examples/singleRgbCtrl_v8.py` dựng lại đúng V8 (181 track, 30 via, 24 vị trí linh kiện trùng khớp).
+
+Vị trí: `Training/pcbkit/` (bản dùng ngay) và `Hai2111/LayoutRule` `tools/pcbkit/` (bản gốc, nhánh `proposal/pcbkit`, chờ owner merge). Cài: `pip install -r pcbkit/requirements.txt` (numpy, opencv-python, matplotlib). Chạy lệnh từ thư mục chứa `pcbkit/` (gốc Training) hoặc đặt `PYTHONPATH` tới đó.
+
+| Module | Việc | Dùng |
+|---|---|---|
+| `board.py` | Đọc board: footprint (pad tuyệt đối, thân F.Fab, courtyard), track/via/zone có sẵn, outline, netclass từ `.kicad_pro` | `b = Board(path)`; `b.place(ref,x,y,rot)`; `b.P('U1.3')`; `b.poly(pts,w,net,layer)`; `b.via(c,net)`; `b.keep_existing_copper()`; `b.place_check()` |
+| `router.py` | A* lưới 0.05 mm, 8 hướng, 2 lớp; tôn trọng clearance netclass, lỗ, mép, vùng K1, zone khác net; phạt B.Cu ×3, via 10, trong IC ×4, rẽ | `Router(b).route(net, 'U1.2', 'U2.3', 0.2, layers=(F,B), allow_via=True)`; `src='tree'` = nối từ đồng có sẵn của net |
+| `writer.py` | Ghi lại file bằng sửa văn bản: dời footprint (xoay cả góc pad/property), thay hoặc thêm track/via, bỏ fill để KiCad đổ lại; `zone_text()` tạo zone | `write(b, out)`; `write(b, out, copper='append')` |
+| `check.py` | Kiểm hình học độc lập (mục 8) + vùng K1 tự sinh: khe giữa 2 pad linh kiện thụ động, thân SOT/Q, khe giữa chân connector, vỏ connector có shell; `extra_keepouts` cho riêng dự án | `python -m pcbkit check board --exempt J1,/USB_DM` |
+| `stitch.py` | GND_TOP + via GND theo mục 7 (fence / island / coverage) | `python -m pcbkit stitch in out --fence /+5V,/USB_DP,/USB_DM` |
+| `transform.py` | Dời board ra giữa tờ giấy + origin (tự kiểm dời ngược), đặt origin, đổi tên dự án an toàn + title block | `python -m pcbkit center in out`; `origin in out X Y`; `rename folder old new --title …` |
+| `diff.py` | So sánh hai board (mục 9.2) | `python -m pcbkit diff old new` |
+| `render.py` | Ảnh matplotlib để tự xem (mục 9A); `region=` để zoom, `highlight=` tô via mới | `python -m pcbkit render board out.png --region x0,y0,x1,y1` |
+
+**Mẫu script layout cho dự án mới** (`<dự án>/layout/plan_vN.py`, chép khung từ `pcbkit/examples/singleRgbCtrl_v8.py`):
+```python
+from pcbkit import Board, F, B, Router, write, check, render
+b = Board('../<dự án>.kicad_pcb')              # footprint lấy từ board đã update từ schematic
+PL = dict(U1=(21.9, 17.2, 0), C3=(16.75, 20.81, -90))   # placement (x, y, rot)
+for r, p in PL.items(): b.place(r, *p)
+print(b.place_check())                         # courtyard chồng / ra ngoài mép
+P, S, V = b.P, b.poly, b.via
+# P1 — vẽ tay: cặp USB song song, decoupling (nguồn → pad tụ → chân IC), via GND riêng mỗi tụ
+S([P('J1.B6'), (20.25, 8.85), (21.25, 8.85), P('J1.A6')], 0.2, '/USB_DP')
+S([P('C3.2'), (15.75, 21.635)], 0.4, '/GND'); V((15.75, 21.635), '/GND')
+# P2 — trunk nguồn, tải, gate  ·  P3 — vẽ tay hoặc A* hỗ trợ:
+Router(b).route('/UART_TX', 'U1.2', 'U2.3', 0.2, layers=(F, B), allow_via=True)
+write(b, 'candidate.kicad_pcb')                # cần .kicad_pro cùng tên bên cạnh
+check('candidate.kicad_pcb', exempt=[('J1', '/USB_DM')])
+render(b, 'candidate.png', 'vN')               # rồi XEM ảnh (mục 9A)
+```
+Quy tắc khi dùng: toạ độ theo hệ của board hiện tại (board đã dời ra giữa A4 thì cộng offset, vd. +133.5, +90); placement sai thì sửa `PL` và chạy lại cả script, không vá trace; mỗi vòng lặp lưu thành candidate riêng kèm script; A* không thay cho suy nghĩ — P1/P2 luôn vẽ tay. Giới hạn: pad góc lẻ (không phải bội 90°) chỉ xấp xỉ bằng bbox; checker không xét zone; footprint mặt dưới chưa được thử.
 
 ---
 
@@ -267,7 +305,7 @@ Pad → hình (rect bo góc / oval / circle) đã xoay theo footprint; segment �
 
 - [ ] Đọc board hiện tại, SHA + git HEAD; diff với lần trước; commit riêng thay đổi của owner
 - [ ] Có backup trước khi ghi đè; KiCad không mở khi ghi; đọc lại SHA sau khi ghi
-- [ ] `layout_intent.json` cập nhật; P1 → K1 = 0 → P2 → P3 đúng thứ tự
+- [ ] `layout_intent.json` cập nhật; P1 → K1 = 0 → P2 → P3 đúng thứ tự; script layout (pcbkit) lưu cùng candidate để chạy lại được
 - [ ] Không via trên pad, không trace dưới thân (trừ exempt), via GND thưa & có mục đích
 - [ ] Đã tự xem ảnh (toàn board + từng vùng + bản đồ đồng GND) theo mục 9A; chỗ owner chỉ trong ảnh đã xem lại sau khi sửa
 - [ ] Native DRC/ERC JSON đã chạy và ghi số liệu; không gọi PASS từ checker tĩnh

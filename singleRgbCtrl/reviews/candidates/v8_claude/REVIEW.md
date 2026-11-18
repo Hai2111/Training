@@ -82,3 +82,5 @@ Sinh lại được hoàn toàn bằng `tools/build_v8.py` (toạ độ đặt v
 1. Trong KiCad 10.0.4: mở project, refill zone (phím B), chạy DRC và ERC, lưu `drc.json`, `erc.json` vào đây. Kỳ vọng 0 error, 0 unconnected, 0 parity. Có thể có warning silkscreen vì linh kiện đã dời. Nếu có error thì candidate này bị loại.
 2. Kiểm bằng mắt: cụm quanh J1, vùng giữa U2 và U1, ba lỗ nhảy PWM dưới U1.
 3. Chủ board trả lời 5 mục ở trên.
+
+> Superseded: these sandbox scripts (hard-coded paths) are kept for history. The portable version is `pcbkit/` at the repo root; `pcbkit/examples/singleRgbCtrl_v8.py` reproduces this candidate exactly.
