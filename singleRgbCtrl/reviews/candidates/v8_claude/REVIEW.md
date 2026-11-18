@@ -83,4 +83,4 @@ Sinh lại được hoàn toàn bằng `tools/build_v8.py` (toạ độ đặt v
 2. Kiểm bằng mắt: cụm quanh J1, vùng giữa U2 và U1, ba lỗ nhảy PWM dưới U1.
 3. Chủ board trả lời 5 mục ở trên.
 
-> Superseded: these sandbox scripts (hard-coded paths) are kept for history. The portable version is `pcbkit/` at the repo root; `pcbkit/examples/singleRgbCtrl_v8.py` reproduces this candidate exactly.
+> Superseded: these sandbox scripts (hard-coded paths) are kept for history. The portable version is `pcbkit.py` at the repo root; `singleRgbCtrl/layout_v8.py` reproduces this candidate exactly.

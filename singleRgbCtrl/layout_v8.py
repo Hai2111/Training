@@ -3,12 +3,12 @@
 This is how V8 (0 body-keepout hits, 0 clearance errors) was produced: every P1/P2 track is drawn by hand
 as a polyline through pad centres and chosen bend points, in priority order; nothing is routed in net order.
 Run (from any folder):
-    python pcbkit/examples/singleRgbCtrl_v8.py <source.kicad_pcb (V6 footprints)> <out.kicad_pcb>
-then:  python -m pcbkit check out.kicad_pcb --exempt J1,/USB_DM   and   kicad-cli pcb drc ...
+    python singleRgbCtrl/layout_v8.py <source.kicad_pcb (V6 footprints)> <out.kicad_pcb>
+then:  python pcbkit.py check out.kicad_pcb --exempt J1,/USB_DM   and   kicad-cli pcb drc ...
 Coordinates are for the original 0..30 mm board (before the board was centred on the A4 sheet).
 """
 import sys, os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))  # folder containing pcbkit/
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # Training root, where pcbkit.py lives
 from pcbkit import Board, F, B, write, check, render
 
 def placed(src):
