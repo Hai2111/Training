@@ -30,4 +30,4 @@ Archived from `Training/stm8_rgb_usb_c_v2/` (that folder is left untouched). Onl
 3. Maximum LED current / load type and USB source limit (sizes `/+5V`, GND and driver copper).
 4. Firmware pin map: `PWM_R` on PA3 (pin 10, TIM2_CH3).
 
-History and reviews: `../REVIEW.md`, `../reviews/candidates/v8_claude/`, `../reviews/candidates/v9_gnd_stitch/`.
+History and reviews: `REVIEW.md`, `reviews/candidates/v8_claude/`, `reviews/candidates/v9_gnd_stitch/`. Earlier Training notes: `TRAINING_README.md`. Source project with owner backups: `stm8_rgb_usb_c_v2/` (`backups/`).
