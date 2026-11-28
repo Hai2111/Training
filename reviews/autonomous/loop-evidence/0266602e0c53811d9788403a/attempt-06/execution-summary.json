@@ -1,0 +1,428 @@
+{
+  "job": {
+    "id": "0266602e0c53811d9788403a",
+    "commit_sha": "996f27c2e69baa854a0cb07edb842d7d45062ec8",
+    "board": "reviews/autonomous/smoke-20261129/stm8_rgb_usb_c_v2.kicad_pcb",
+    "board_hash": "1c27b25b8b94dfce9cf15e8d0b2bdbb9176b2b9748711fc4659ee86f20bdaf67",
+    "status": "analysis_incomplete",
+    "generation": 0,
+    "output_commit": null,
+    "detail": "Cross-examined review reference preflight failed: Agent reference study incomplete",
+    "attempts": 6
+  },
+  "attempt": 6,
+  "runner_mode": "local Codex CLI with workspace-write sandbox; registered-core selector removed from child env",
+  "actual_kicad_version": "10.0.2",
+  "source_board_native_validation": {
+    "drc_severity_counts": {
+      "warning": 1
+    },
+    "unconnected_items": 0,
+    "schematic_parity": 0,
+    "erc_violations": 0,
+    "actual_images": [
+      "native-source-validation/top.png",
+      "native-source-validation/bottom.png"
+    ]
+  },
+  "pinned_reference_hashes": {
+    "soldered-ch340c-usbc": {
+      "revision": "c50925abc7d2966ed093f87f6a86e5648d47d844",
+      "board_sha256": "62c98abb25ccd4408f5575a8ae2d32d629c10f54667484857e03b4c469c30989"
+    },
+    "stm8s003-board": {
+      "revision": "33a9de7cc0fe1a4f574199d9b88009358b950683",
+      "board_sha256": "8016b73dfdef46106759578a61a4924071baec5d3d64a888d855e13ea29ea63f"
+    },
+    "j9brown-rgbw-mosfet-driver": {
+      "revision": "1e8da8da5e80d0645931fdb2b7ad9791fca25044",
+      "board_sha256": "060fe08e43c2f295e5dbdb422d77987e15c4a70005d08078b364c6cb11d1fd75"
+    }
+  },
+  "events": [
+    {
+      "kind": "queued",
+      "data": {
+        "commit": "996f27c2e69baa854a0cb07edb842d7d45062ec8",
+        "board": "reviews/autonomous/smoke-20261129/stm8_rgb_usb_c_v2.kicad_pcb",
+        "board_sha256": "1c27b25b8b94dfce9cf15e8d0b2bdbb9176b2b9748711fc4659ee86f20bdaf67"
+      },
+      "time_epoch": 1795885853.1197064
+    },
+    {
+      "kind": "analyzing",
+      "data": {
+        "detail": "Independent initial sessions started",
+        "output_commit": null
+      },
+      "time_epoch": 1795885886.2524784
+    },
+    {
+      "kind": "independent_analyses_recorded",
+      "data": {
+        "review": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\review-initial.json",
+        "layout": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\layout-initial.json"
+      },
+      "time_epoch": 1795885919.375825
+    },
+    {
+      "kind": "task_created",
+      "data": {
+        "path": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\AGENT_NEXT_TASK.md",
+        "sha256": "b5e67dc644eb5fc0e68b151e2ce0faf26f0a30995e78c6156c77dbf0647daff5"
+      },
+      "time_epoch": 1795885919.3859134
+    },
+    {
+      "kind": "blocked",
+      "data": {
+        "detail": "Reference preflight incomplete",
+        "output_commit": null
+      },
+      "time_epoch": 1795885919.3878093
+    },
+    {
+      "kind": "retryable_failure",
+      "data": {
+        "detail": "Legacy blocked job reclassified from preserved runtime failure evidence",
+        "output_commit": null
+      },
+      "time_epoch": 1795888551.00015
+    },
+    {
+      "kind": "retry_queued",
+      "data": {
+        "next_attempt": 1,
+        "max_attempts": 3,
+        "resume": "reanalyze_same_pcb"
+      },
+      "time_epoch": 1795888553.8143735
+    },
+    {
+      "kind": "attempt_started",
+      "data": {
+        "attempt": 1,
+        "max_attempts": 3
+      },
+      "time_epoch": 1795888553.8163328
+    },
+    {
+      "kind": "independent_analyses_recorded",
+      "data": {
+        "review": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\review-initial.json",
+        "layout": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\layout-initial.json"
+      },
+      "time_epoch": 1795888723.759963
+    },
+    {
+      "kind": "task_created",
+      "data": {
+        "path": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\AGENT_NEXT_TASK.md",
+        "sha256": "24bf32793b7d608e078e1320316f8491140c7f836479730f490b7f930b6a2513"
+      },
+      "time_epoch": 1795888723.975461
+    },
+    {
+      "kind": "blocked",
+      "data": {
+        "detail": "Independent review reference preflight failed: Reference preflight incomplete",
+        "output_commit": null
+      },
+      "time_epoch": 1795888723.977738
+    },
+    {
+      "kind": "retryable_failure",
+      "data": {
+        "detail": "Legacy agent hash-contract failure proven to be Windows CRLF normalization",
+        "output_commit": null
+      },
+      "time_epoch": 1795888856.953673
+    },
+    {
+      "kind": "retry_queued",
+      "data": {
+        "next_attempt": 2,
+        "max_attempts": 3,
+        "resume": "reanalyze_same_pcb"
+      },
+      "time_epoch": 1795888861.3489177
+    },
+    {
+      "kind": "attempt_started",
+      "data": {
+        "attempt": 2,
+        "max_attempts": 3
+      },
+      "time_epoch": 1795888861.3511863
+    },
+    {
+      "kind": "independent_analyses_recorded",
+      "data": {
+        "review": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\review-initial.json",
+        "layout": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\layout-initial.json"
+      },
+      "time_epoch": 1795888989.2136793
+    },
+    {
+      "kind": "task_created",
+      "data": {
+        "path": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\AGENT_NEXT_TASK.md",
+        "sha256": "1c1172a9cd02b4dfd9d8c966ecfa64cb6edd67452ed8e181752ddbbb932746cb"
+      },
+      "time_epoch": 1795888989.8175306
+    },
+    {
+      "kind": "blocked",
+      "data": {
+        "detail": "Independent review reference preflight failed: Reference preflight incomplete",
+        "output_commit": null
+      },
+      "time_epoch": 1795888989.8195405
+    },
+    {
+      "kind": "analysis_incomplete",
+      "data": {
+        "detail": "Both agents cited verified pinned references but did not complete the required measurable comparison",
+        "output_commit": null
+      },
+      "time_epoch": 1795889662.3729742
+    },
+    {
+      "kind": "retry_queued",
+      "data": {
+        "next_attempt": 3,
+        "max_attempts": 3,
+        "resume": "reanalyze_same_pcb"
+      },
+      "time_epoch": 1795889664.0875404
+    },
+    {
+      "kind": "attempt_started",
+      "data": {
+        "attempt": 3,
+        "max_attempts": 3
+      },
+      "time_epoch": 1795889664.08854
+    },
+    {
+      "kind": "independent_analyses_recorded",
+      "data": {
+        "review": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\review-initial.json",
+        "layout": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\layout-initial.json"
+      },
+      "time_epoch": 1795889855.7101688
+    },
+    {
+      "kind": "retryable_failure",
+      "data": {
+        "detail": "Initial analysis reports Codex runtime/auth/quota infrastructure failure",
+        "output_commit": null
+      },
+      "time_epoch": 1795889855.9735022
+    },
+    {
+      "kind": "retry_queued",
+      "data": {
+        "next_attempt": 4,
+        "max_attempts": 5,
+        "resume": "reanalyze_same_pcb"
+      },
+      "time_epoch": 1795890508.6440983
+    },
+    {
+      "kind": "attempt_started",
+      "data": {
+        "attempt": 4,
+        "max_attempts": 5
+      },
+      "time_epoch": 1795890508.645098
+    },
+    {
+      "kind": "independent_analyses_recorded",
+      "data": {
+        "review": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\review-initial.json",
+        "layout": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\layout-initial.json"
+      },
+      "time_epoch": 1795890881.5953226
+    },
+    {
+      "kind": "task_created",
+      "data": {
+        "path": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\AGENT_NEXT_TASK.md",
+        "sha256": "20d537e640145ff4d1c414203ea807fa87998d399577f748487da45069bd2a2a"
+      },
+      "time_epoch": 1795890881.725287
+    },
+    {
+      "kind": "claims_cross_examined",
+      "data": {
+        "review": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\review-revision.json",
+        "layout": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\layout-revision.json"
+      },
+      "time_epoch": 1795891183.3184323
+    },
+    {
+      "kind": "blocked",
+      "data": {
+        "detail": "Cross-examined review reference preflight failed: Reference CAD hash mismatch",
+        "output_commit": null
+      },
+      "time_epoch": 1795891183.4773674
+    },
+    {
+      "kind": "analysis_incomplete",
+      "data": {
+        "detail": "Agent reference metadata mismatch; pinned CAD/DRC/image/geometry independently verified",
+        "output_commit": null
+      },
+      "time_epoch": 1795891321.854373
+    },
+    {
+      "kind": "retry_queued",
+      "data": {
+        "next_attempt": 5,
+        "max_attempts": 5,
+        "resume": "reanalyze_same_pcb"
+      },
+      "time_epoch": 1795891322.9738212
+    },
+    {
+      "kind": "attempt_started",
+      "data": {
+        "attempt": 5,
+        "max_attempts": 5
+      },
+      "time_epoch": 1795891322.9836388
+    },
+    {
+      "kind": "independent_analyses_recorded",
+      "data": {
+        "review": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\review-initial.json",
+        "layout": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\layout-initial.json"
+      },
+      "time_epoch": 1795891538.5870237
+    },
+    {
+      "kind": "task_created",
+      "data": {
+        "path": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\AGENT_NEXT_TASK.md",
+        "sha256": "88b95a8acca502117be06b689be5593964d381459ecb904e0a070863f94e504f"
+      },
+      "time_epoch": 1795891538.8780603
+    },
+    {
+      "kind": "claims_cross_examined",
+      "data": {
+        "review": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\review-revision.json",
+        "layout": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\layout-revision.json"
+      },
+      "time_epoch": 1795891817.890558
+    },
+    {
+      "kind": "blocked",
+      "data": {
+        "detail": "Cross-examined review reference preflight failed: Reference CAD hash mismatch",
+        "output_commit": null
+      },
+      "time_epoch": 1795891818.0037642
+    },
+    {
+      "kind": "analysis_incomplete",
+      "data": {
+        "detail": "Agent reference metadata mismatch; pinned CAD/DRC/image/geometry independently verified",
+        "output_commit": null
+      },
+      "time_epoch": 1795891902.7647874
+    },
+    {
+      "kind": "retry_queued",
+      "data": {
+        "next_attempt": 6,
+        "max_attempts": 6,
+        "resume": "reanalyze_same_pcb"
+      },
+      "time_epoch": 1795891903.5723543
+    },
+    {
+      "kind": "attempt_started",
+      "data": {
+        "attempt": 6,
+        "max_attempts": 6
+      },
+      "time_epoch": 1795891903.5743554
+    },
+    {
+      "kind": "independent_analyses_recorded",
+      "data": {
+        "review": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\review-initial.json",
+        "layout": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\layout-initial.json"
+      },
+      "time_epoch": 1795892088.0846622
+    },
+    {
+      "kind": "task_created",
+      "data": {
+        "path": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\AGENT_NEXT_TASK.md",
+        "sha256": "5174c548ba34e93d48dcf52744ff22a2cc56de1dd89d839c5a5bdf5a4e1a7025"
+      },
+      "time_epoch": 1795892088.2197158
+    },
+    {
+      "kind": "claims_cross_examined",
+      "data": {
+        "review": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\review-revision.json",
+        "layout": "D:\\codex\\Training-loop-state\\jobs\\0266602e0c53811d9788403a\\layout-revision.json"
+      },
+      "time_epoch": 1795892339.1416323
+    },
+    {
+      "kind": "analysis_incomplete",
+      "data": {
+        "detail": "Cross-examined review reference preflight failed: Agent reference study incomplete",
+        "output_commit": null
+      },
+      "time_epoch": 1795892339.3599255
+    }
+  ],
+  "outcome": "analysis_incomplete: both independent agents completed initial and cross-exam reports; no layout task execution, candidate validation, successor push, or automatic successor review.",
+  "reason": "Cross-examined review reference preflight failed: Agent reference study incomplete. Review revision kept reference_ready=false due incomplete USB differential return comparison, unresolved STM8 capacitor net correspondence, unspecified Training load current/RGB power-return criteria. Layout revision also kept reference_ready=false and raised electrical scope/applicability gaps.",
+  "preservation": "Candidate E f82546d7bdd79f788bc4c187ab5efe52a5e9a66c unchanged; source smoke board was read-only and hash-verified.",
+  "files": {
+    "AGENT_NEXT_TASK.md": {
+      "size_bytes": 15070,
+      "sha256": "5174c548ba34e93d48dcf52744ff22a2cc56de1dd89d839c5a5bdf5a4e1a7025"
+    },
+    "layout-initial.json": {
+      "size_bytes": 14212,
+      "sha256": "9fc194e24895712467239eb6dd3c0ffc26550243ecf1c24ee586bc4655e09978"
+    },
+    "layout-initial.jsonl": {
+      "size_bytes": 342162,
+      "sha256": "27ac2dbabfe7c17ae17f912a855cd755c048d71eb5de5000b8c2ea575f3b603b"
+    },
+    "layout-revision.json": {
+      "size_bytes": 16869,
+      "sha256": "222f211366f6c15aa293032588533bfbe29343a5e04ab0a5eef8ada24c56582f"
+    },
+    "layout-revision.jsonl": {
+      "size_bytes": 968093,
+      "sha256": "7d1e9fb44ba7fbfecf211f1a74218b0436cf39ae1b13db38628cad74698faa56"
+    },
+    "review-initial.json": {
+      "size_bytes": 15626,
+      "sha256": "a5f2690c851ea3a5dfaa5d2c0345a29578ac00cbac47b3da58fa03c29ae71827"
+    },
+    "review-initial.jsonl": {
+      "size_bytes": 1658185,
+      "sha256": "719dbd24feb6a1c2225eecc48df8c54a321c2f37770ec38b6f3f25b45b1d799c"
+    },
+    "review-revision.json": {
+      "size_bytes": 15294,
+      "sha256": "56be52bbe2a2972a2b3a828881358e592960f6db7febf6b3d4f7a066ca26c93a"
+    },
+    "review-revision.jsonl": {
+      "size_bytes": 967830,
+      "sha256": "5c23c82d30bcb4b02ed9d0a414dc31b002dc57e3b98156fd68b19c21d07292db"
+    }
+  }
+}

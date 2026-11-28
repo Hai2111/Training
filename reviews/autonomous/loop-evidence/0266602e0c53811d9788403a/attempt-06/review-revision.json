@@ -1,0 +1,128 @@
+{
+  "findings": [
+    {
+      "finding": "Revised: the pinned Training PCB and native CLI evidence are available locally. The geometry JSON SHA (`1c27b25b8b94dfce9cf15e8d0b2bdbb9176b2b9748711fc4659ee86f20bdaf67`) matches the requested normalized digest. Training is a 30.05 × 30.05 mm, two-layer board; `cli-audit/stm8_rgb_usb_c_v2.kicad_pcb.drc.json` reports 26 DRC violations, zero unconnected items, and zero schematic parity issues. No project files were edited. The 26 violations do not establish electrical quality.",
+      "evidence": "reviews/reference-audit/training-board-geometry.json; reviews/autonomous/smoke-20261129/stm8_rgb_usb_c_v2.kicad_pcb; reviews/autonomous/smoke-20261129/stm8_rgb_usb_c_v2.kicad_sch; cli-audit/stm8_rgb_usb_c_v2.kicad_pcb.drc.json"
+    },
+    {
+      "finding": "Retained and completed USB comparison: the Soldered reference geometry supports a specific D+/D− routing comparison. Reference K1 A6/B6 D+ pads at (102.275,113.563)/(102.275,114.563) and A7/B7 D− at (102.275,114.063)/(102.275,113.063) route to U1 pads 5/6 at (113.165,110.85)/(111.895,110.85). Both nets use 0.254 mm copper, two F.Cu↔B.Cu transitions per net, and B.Cu segments including D+ (100.8,114.3)–(111.1,114.3) and D− (103.8,113.3)–(110.6,113.3). Training J1 A6/B6 /USB_DP and A7/B7 /USB_DM at y=7.695 route to U2 pads 5/6 at (12.475,14.365)/(12.475,13.095), using 0.2 mm tracks and two vias per net; the B.Cu spans include DP (14.6575,13.4466)–(19.1501,8.954) and DM (13.79,12.4247)–(19.7824,6.4323). Both boards have GND zones on F.Cu/B.Cu. Schematic topology and geometry agree on USB-C-to-CH340C data routing, but the reference is larger and its native DRC/ERC and parity issues limit transfer. This comparison does not establish controlled impedance, matched-pair quality, or continuous return at transitions.",
+      "evidence": "Reference and Training geometry JSON, native front copper SVGs and top/bottom rendered images; reference catalog and DRC/ERC JSON."
+    },
+    {
+      "finding": "Retained with narrower scope: both boards use STM8S003 TSSOP-20, and the reference provides a measured SWIM route example. Reference U4 pad 18 /SWIM (100.8625,66.775) routes to J3 pad 2 (80.235,74.33) on F.Cu at 0.4 mm with no vias; segments include (80.93,75.025)–(98.60711,75.025) and (102.2,71.43211)–(102.2,67.21789). Training U1 pad 18 /SWIM (23.8625,16.375) routes to J3 pad 2 (27.3,15.47) on F.Cu at 0.2 mm with no vias. Reference J2 is 2.00 mm pitch, while Training debug J3/J4 are 1.27 mm. The reference C3 pad 1 `Net-(C3-Pad1)` at (92.8,72.625) connects by 0.4 mm F.Cu segments to U4 pad 8 at (95.1375,70.025), but it does not match Training `/VCAP`: U1 pad 8 (18.1375,19.625) connects to C4 pad 1 (16.275,19.75) on two 0.2 mm F.Cu segments; C4 pad 2 `/GND` is at (14.725,19.75). Withdraw any implication that the reference validates Training VCAP decoupling. Reference parity/ERC issues also prevent treating its capacitor route as electrically verified.",
+      "evidence": "Reference and Training geometry JSON, schematic/net topology, native SVGs/images, catalog and native DRC/ERC JSON."
+    },
+    {
+      "finding": "Retained as topology-only evidence: J9Brown uses dual MOSFET packages, separate LIGHT_GND and LIGHT_12V distribution, and a stated 12 V nominal, 3 A total RGBW design. For example, J201 pad 5 LIGHT_12V is at (120.25,116.75); its B.Cu 1.6 mm route starts toward (120.25,114.025) and continues via (121.025,113.25)–(137.75,113.25). F101 pad 2 LIGHT_12V is at (160.975,92.42), with a 1.6 mm F.Cu segment to (160.975,100.0). Training J2 pin 1 `/+5V` is at (19,26), pins 2–4 `/LED_R`, `/LED_G`, `/LED_B` are at (17,26), (15,26), (13,26); this is a 2.00 mm JST PH header. Its AO3400A Q1–Q3 pad 3 channel routes are 0.2 mm and each has one layer transition. GND zones cover both copper layers, unlike the reference’s distinct LIGHT_GND and GND nets. Withdraw the other analysis’s 3.96 mm power-connector comparison: the measured RGB outputs J201/J202 are 2.50 mm XH, and J103 power input is 3.96 mm. Neither connector corresponds to Training J2. The reference’s wider supply routing cannot validate Training ampacity or thermal behavior without Training load current, copper and temperature requirements.",
+      "evidence": "Reference and Training geometry JSON, schematic/net topology, native SVGs/images and catalog DRC/ERC data."
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesis": "Training USB transitions could affect the local return environment; geometry and rendered copper alone do not establish a discontinuity or signal-integrity defect.",
+      "falsification_test": "On a separate copy, inspect filled copper around each via and establish USB speed, stackup and impedance/return requirements; use suitable field or signal-integrity analysis before proposing routing changes."
+    },
+    {
+      "hypothesis": "The STM8 reference may inform direct same-layer SWIM escape, but its wider trace and different debug connector geometry do not establish a preferred Training width or route.",
+      "falsification_test": "Compare the reference schematic and pin/net mapping with Training’s, then evaluate any candidate against the actual debug electrical constraints and return geometry on a separate copy."
+    },
+    {
+      "hypothesis": "Training LED trace suitability is unknown because intended channel current and thermal limits are unspecified; the RGBW reference only supplies a contrasting distribution example.",
+      "falsification_test": "Obtain load current/duty cycle, copper thickness, connector rating and thermal target; calculate or measure voltage drop and temperature for the Training geometry."
+    }
+  ],
+  "counterexamples": [
+    {
+      "counterexample": "Both USB references show two data-net transitions, but similarity in via count and two-layer GND zones does not prove impedance control or return continuity; the Training image and geometry show routing, not electrical performance."
+    },
+    {
+      "counterexample": "The STM8 reference shares the MCU package and a 2.00 mm UART header, but Training’s SWIM/debug headers are 1.27 mm, the supplies differ, and the reference VCAP-associated net is not parity-consistent."
+    },
+    {
+      "counterexample": "The RGBW board is a 12 V, 3 A, four-channel design using dual MOSFET packages and different connector pitches/networks; its 1.6 mm routes cannot establish the requirements for Training’s +5 V, three-channel AO3400A board."
+    },
+    {
+      "counterexample": "Training DRC’s 26 violations and the references’ cataloged violations/parity/ERC issues are constraint evidence, not proof of electrical failure or success."
+    }
+  ],
+  "reference_ready": false,
+  "reference_evidence": [
+    {
+      "reference_id": "soldered-ch340c-usbc",
+      "revision": "c50925abc7d2966ed093f87f6a86e5648d47d844",
+      "areas": [
+        "usb_type_c_ch340c_uart"
+      ],
+      "cad": "reviews/reference-audit/soldered-ch340c-usbc/cad/USB-UART_converter.kicad_pcb",
+      "cad_sha256": "62c98abb25ccd4408f5575a8ae2d32d629c10f54667484857e03b4c469c30989",
+      "drc": "reviews/reference-audit/soldered-ch340c-usbc/evidence/drc.json",
+      "image": "reviews/reference-audit/soldered-ch340c-usbc/evidence/top.png",
+      "applicability": "Measured USB-C-to-CH340C D+/D− routing and dual-layer zone comparison is available for this functional mechanism.",
+      "limitations": "Catalog records 61 DRC violations including 13 errors, 19 schematic parity issues and 177 ERC violations. Board is 38.1 × 22.1 mm versus Training’s 30.05 × 30.05 mm. Copper images and geometry do not verify controlled impedance or return continuity. Never characterize reference DRC as passing.",
+      "comparisons": [
+        {
+          "feature": "USB-C D+/D− route from connector to CH340C",
+          "reference_measurement": "K1 A6/B6 D+ at (102.275,113.563)/(102.275,114.563), A7/B7 D− at (102.275,114.063)/(102.275,113.063); U1 pads 5/6 at (113.165,110.85)/(111.895,110.85). 0.254 mm tracks and two transitions per net. B.Cu examples: D+ (100.8,114.3)–(111.1,114.3); D− (103.8,113.3)–(110.6,113.3). GND zones span (94.8,102.8)–(132.8,124.8) on F.Cu/B.Cu.",
+          "training_correspondence": "J1 A6/B6 /USB_DP at (21.25,7.695)/(20.25,7.695), A7/B7 /USB_DM at (20.75,7.695)/(21.75,7.695); U2 pads 5/6 at (12.475,14.365)/(12.475,13.095). 0.2 mm tracks, two transitions per net. B.Cu examples: DP (14.6575,13.4466)–(19.1501,8.954); DM (13.79,12.4247)–(19.7824,6.4323). F.Cu/B.Cu GND zone outlines are (0.275,0.275)–(29.725,29.725).",
+          "electrical_mechanism": "Layer changes and reference-plane geometry influence USB signal and return-current paths.",
+          "limitation": "Different board dimensions, placement and trace width; stackup, speed and impedance targets are unknown. Reference has documented DRC, ERC and parity findings; similarity is not validation."
+        }
+      ]
+    },
+    {
+      "reference_id": "stm8s003-board",
+      "revision": "33a9de7cc0fe1a4f574199d9b88009358b950683",
+      "areas": [
+        "stm8s003_power_decoupling_swim_uart"
+      ],
+      "cad": "reviews/reference-audit/stm8s003-board/cad/putkiranta.kicad_pcb",
+      "cad_sha256": "8016b73dfdef46106759578a61a4924071baec5d3d64a888d855e13ea29ea63f",
+      "drc": "reviews/reference-audit/stm8s003-board/evidence/drc.json",
+      "image": "reviews/reference-audit/stm8s003-board/evidence/top.png",
+      "applicability": "Same STM8S003 TSSOP-20; measured SWIM path illustrates one direct same-layer routing example only.",
+      "limitations": "Catalog records 13 DRC violations, 24 parity issues and 74 ERC violations. Reference U4 pad 8/C3 pad 1 net `Net-(C3-Pad1)` does not validate Training `/VCAP`. Reference 2.00 mm UART header and Training 1.27 mm debug/UART connectors differ. Never characterize reference DRC as passing.",
+      "comparisons": [
+        {
+          "feature": "SWIM escape to debug connector",
+          "reference_measurement": "U4 pad 18 /SWIM at (100.8625,66.775) to J3 pad 2 at (80.235,74.33), F.Cu 0.4 mm, zero vias; segments include (80.93,75.025)–(98.60711,75.025), (102.2,71.43211)–(102.2,67.21789), and (101.75711,66.775)–(100.8625,66.775).",
+          "training_correspondence": "U1 pad 18 /SWIM at (23.8625,16.375) to J3 pad 2 at (27.3,15.47), F.Cu 0.2 mm, zero vias; segments include (24.0119,16.2256)–(26.4998,16.2256) and (26.4998,16.2256)–(27.2554,15.47). Training J3/J4 pitch is 1.27 mm, unlike reference UART J2 at 2.00 mm.",
+          "electrical_mechanism": "A direct same-layer signal path avoids a layer transition in the debug net.",
+          "limitation": "Different width, board placement and connector pitch; the reference’s native parity/ERC problems limit electrical conclusions."
+        },
+        {
+          "feature": "VCAP capacitor path correspondence",
+          "reference_measurement": "U4 pad 8 `Net-(C3-Pad1)` at (95.1375,70.025) connects to C3 pad 1 with the same PCB net at (92.8,72.625) through 0.4 mm F.Cu segments; C3 pad 2 GND at (92.8,74.175).",
+          "training_correspondence": "U1 pad 8 `/VCAP` at (18.1375,19.625) connects to C4 pad 1 `/VCAP` at (16.275,19.75) using 0.2 mm F.Cu segments; C4 pad 2 `/GND` is at (14.725,19.75).",
+          "electrical_mechanism": "A correctly assigned local capacitor may support the MCU pin’s electrical requirement and return loop.",
+          "limitation": "Reference PCB net is parity-inconsistent and not proven equivalent to Training `/VCAP`; visual route similarity is insufficient."
+        }
+      ]
+    },
+    {
+      "reference_id": "j9brown-rgbw-mosfet-driver",
+      "revision": "1e8da8da5e80d0645931fdb2b7ad9791fca25044",
+      "areas": [
+        "rgb_common_anode_low_side_mosfet_power"
+      ],
+      "cad": "reviews/reference-audit/j9brown-rgbw-mosfet-driver/cad/led-driver.kicad_pcb",
+      "cad_sha256": "060fe08e43c2f295e5dbdb422d77987e15c4a70005d08078b364c6cb11d1fd75",
+      "drc": "reviews/reference-audit/j9brown-rgbw-mosfet-driver/evidence/drc.json",
+      "image": "reviews/reference-audit/j9brown-rgbw-mosfet-driver/evidence/top.png",
+      "applicability": "Topology-level comparison for shared-supply, low-side MOSFET LED switching and power distribution; no direct route prescription.",
+      "limitations": "Catalog records 22 DRC violations and 12 ERC violations. Reference has four RGBW channels, nominal 12 V and stated 3 A total, dual MOSFET packages, and separate LIGHT_GND. Training is +5 V, three AO3400A channels and shared /GND. Training RGB connector J2 is 2.00 mm pitch; reference outputs J201/J202 are 2.50 mm pitch and input J103 is 3.96 mm. Never characterize reference DRC as passing or infer Training ampacity/thermal performance.",
+      "comparisons": [
+        {
+          "feature": "Common supply routing and low-side MOSFET return topology",
+          "reference_measurement": "J201 pad 5 LIGHT_12V at (120.25,116.75); 1.6 mm B.Cu segments include (120.25,116.75)–(120.25,114.025) and (121.025,113.25)–(137.75,113.25). F101 pad 2 LIGHT_12V at (160.975,92.42), with 1.6 mm F.Cu segment (160.975,92.42)–(160.975,100.0). Q201 pads 1/3 LIGHT_GND at (131.52,104.5)/(128.98,104.5). B.Cu GND zone outline (98,48)–(204,122); LIGHT_GND is distinct.",
+          "training_correspondence": "J2 pin 1 /+5V at (19,26), pins 2–4 /LED_R, /LED_G, /LED_B at (17,26),(15,26),(13,26), pitch 2.00 mm. Q1–Q3 AO3400A pad 2 /GND at (22.55,25.0625),(7.0625,28.45),(27.9375,21.05); pad 3 channel nets at (23.5,26.9375),(8.9375,27.5),(26.0625,22). Channel tracks are 0.2 mm and each net has one transition. F.Cu/B.Cu GND zones outline (0.275,0.275)–(29.725,29.725).",
+          "electrical_mechanism": "Supply and return distribution contribute to voltage drop, loop behavior and dissipation under load.",
+          "limitation": "Connector pitch/topology differs; reference currents, MOSFET packages and ground network do not match. Training current, copper thickness and thermal target are unspecified; these measurements do not determine adequacy."
+        }
+      ]
+    }
+  ],
+  "next_task": "Keep the Training PCB unchanged. Reference geometry and artifacts are locally available and the prior infrastructure blocker is withdrawn. Before any routing, establish the intended Training USB mode/stackup/impedance and inspect copper return continuity at both data-net transitions; resolve actual Training LED current, copper and connector/thermal constraints; and validate the STM8 VCAP electrical requirements against authoritative device documentation and Training topology. If a candidate route is later proposed, first record the exact reference-vs-Training comparison and proof test for that route, then test on a separate copy. Do not use Freerouting.",
+  "status": "needs_work",
+  "reason": "Reference files, native SVG/images, geometry JSON, catalog checks and local Training CLI evidence are available, but unresolved USB signal/return constraints, unspecified LED current/thermal inputs, and unvalidated VCAP applicability mean no routing change is cleared. No edits were made.",
+  "blocker_class": "electrical"
+}
