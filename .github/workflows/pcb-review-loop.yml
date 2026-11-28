@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       base_sha:
-        description: 'Full ancestor commit SHA; review PCB changes between this SHA and the selected ref. May publish a successor candidate.'
+        description: 'Full ancestor commit SHA; review PCB changes up to selected ref. May publish a successor candidate.'
         required: true
         type: string
 permissions:
@@ -32,18 +32,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $eventPath = $env:GITHUB_EVENT_PATH
           if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
-            if ($env:MANUAL_BASE_SHA -notmatch '^[0-9a-f]{40}          & 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe' automation/pcb_loop.py run --repo "$env:GITHUB_WORKSPACE" --event "$eventPath" --state-dir D:/codex/Training-loop-state --codex C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --push
-          exit $LASTEXITCODE
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: pcb-event-evidence
-          path: |
-            D:/codex/Training-loop-state/jobs/**/evidence/
-            D:/codex/Training-loop-state/jobs/*.json
-            D:/codex/Training-loop-state/jobs/**/*.jsonl
-            D:/codex/Training-loop-state/jobs/**/AGENT_NEXT_TASK.md
-) { throw 'base_sha must be a full Git SHA' }
+            if ($env:MANUAL_BASE_SHA -notmatch '^[0-9a-f]{40}$') { throw 'base_sha must be a full Git SHA' }
             git merge-base --is-ancestor $env:MANUAL_BASE_SHA $env:GITHUB_SHA
             if ($LASTEXITCODE -ne 0) { throw 'base_sha must be an ancestor of the selected ref' }
             $changed = @(git diff --name-only --diff-filter=AMR $env:MANUAL_BASE_SHA $env:GITHUB_SHA)
@@ -52,7 +41,7 @@ jobs:
             $eventPath = Join-Path $env:RUNNER_TEMP ('pcb-event-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT + '.json')
             @{ repository = @{ full_name = $env:GITHUB_REPOSITORY }; before = $env:MANUAL_BASE_SHA; after = $env:GITHUB_SHA; deleted = $false } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $eventPath -Encoding UTF8
           }
-          & 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe' automation/pcb_loop.py run --repo "$env:GITHUB_WORKSPACE" --event "$env:GITHUB_EVENT_PATH" --state-dir D:/codex/Training-loop-state --codex C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --push
+          & 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe' automation/pcb_loop.py run --repo "$env:GITHUB_WORKSPACE" --event "$eventPath" --state-dir D:/codex/Training-loop-state --codex C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --push
           exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
         if: always()
