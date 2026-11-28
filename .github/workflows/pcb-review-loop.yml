@@ -1,0 +1,34 @@
+name: PCB event review
+on:
+  push:
+    branches: ['agent/event-driven-layout', 'pcb-loop/**']
+    paths: ['**/*.kicad_pcb']
+permissions:
+  contents: read
+concurrency:
+  group: training-pcb-local
+  cancel-in-progress: false
+jobs:
+  review:
+    if: github.repository == 'Hai2111/Training' && github.actor == 'Hai2111'
+    runs-on: [self-hosted, Windows, training-pcb]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Process immutable push event
+        shell: powershell
+        run: |
+          & 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe' automation/pcb_loop.py run --repo "$env:GITHUB_WORKSPACE" --event "$env:GITHUB_EVENT_PATH" --state-dir D:/codex/Training-loop-state --codex C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --push
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pcb-event-evidence
+          path: |
+            D:/codex/Training-loop-state/jobs/**/evidence/
+            D:/codex/Training-loop-state/jobs/*.json
+            D:/codex/Training-loop-state/jobs/**/*.jsonl
+            D:/codex/Training-loop-state/jobs/**/AGENT_NEXT_TASK.md
