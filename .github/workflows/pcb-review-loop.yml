@@ -25,7 +25,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Process immutable PCB event
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass {0}
         env:
           MANUAL_BASE_SHA: ${{ inputs.base_sha }}
         run: |
