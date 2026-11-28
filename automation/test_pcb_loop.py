@@ -113,6 +113,26 @@ class ControllerTests(unittest.TestCase):
             self.assertEqual(state.db.execute("SELECT status FROM jobs WHERE id=?", (job,)).fetchone()[0], "queued")
             state.db.close()
 
+    def test_retry_preflight_recovers_only_proven_crlf_hash_contract_mismatch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            board_rel = "board.kicad_pcb"
+            source_bytes = b"(kicad_pcb\r\n  (version 1)\r\n)\r\n"
+            normalized = source_bytes.replace(b"\r\n", b"\n")
+            expected_hash = __import__("hashlib").sha256(normalized).hexdigest()
+            raw_hash = __import__("hashlib").sha256(source_bytes).hexdigest()
+            state = loop.State(directory)
+            job, _ = state.enqueue("a" * 40, board_rel, expected_hash, 0)
+            state.status(job, "blocked", "Reference preflight incomplete")
+            base = Path(directory) / "jobs" / job
+            (base / "source").mkdir(parents=True)
+            (base / "source" / board_rel).write_bytes(source_bytes)
+            (base / "review-initial.json").write_text(
+                json.dumps({"blocker_class": "reference", "reason": f"Hash mismatch: raw {raw_hash}; pinned {expected_hash}"}),
+                encoding="utf-8")
+            self.assertEqual(state.prepare_retry(job, 3), 0)
+            self.assertEqual(state.db.execute("SELECT status FROM jobs WHERE id=?", (job,)).fetchone()[0], loop.INFRA_RETRYABLE)
+            state.db.close()
+
     def test_reference_only_legacy_block_remains_non_retryable(self):
         with tempfile.TemporaryDirectory() as directory:
             state = loop.State(directory)

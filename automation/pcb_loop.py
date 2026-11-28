@@ -191,7 +191,7 @@ class State:
 
     def prepare_retry(self, job, max_attempts):
         """Validate/reclassify before archiving the evidence used for that decision."""
-        row = self.db.execute("SELECT status,attempts FROM jobs WHERE id=?", (job,)).fetchone()
+        row = self.db.execute("SELECT status,attempts,board,board_hash FROM jobs WHERE id=?", (job,)).fetchone()
         if not row:
             raise ValueError(f"Unknown job: {job}")
         if row["status"] == "blocked":
@@ -205,6 +205,21 @@ class State:
                 self.status(job, INFRA_RETRYABLE,
                             "Legacy blocked job reclassified from preserved runtime failure evidence")
                 row = self.db.execute("SELECT status,attempts FROM jobs WHERE id=?", (job,)).fetchone()
+            elif cached:
+                source_board = self.root / "jobs" / job / "source" / row["board"]
+                raw_hash = hashlib.sha256(source_board.read_bytes()).hexdigest() if source_board.is_file() else None
+                normalized_hash = sha(source_board) if source_board.is_file() else None
+                report_text = "\n".join(cached).lower()
+                # A narrow migration for legacy Codex sessions that hashed the
+                # Windows CRLF checkout while the controller pins normalized LF.
+                # This recognizes only the exact raw+normalized pair for this
+                # immutable file; real missing/untrusted refs stay blocked.
+                if (raw_hash and raw_hash != normalized_hash == row["board_hash"]
+                        and raw_hash in report_text and row["board_hash"] in report_text
+                        and ("hash" in report_text or "sha256" in report_text)):
+                    self.status(job, INFRA_RETRYABLE,
+                                "Legacy agent hash-contract failure proven to be Windows CRLF normalization")
+                    row = self.db.execute("SELECT status,attempts FROM jobs WHERE id=?", (job,)).fetchone()
         if row["status"] != INFRA_RETRYABLE:
             raise ValueError(f"Job is not an infrastructure failure ({row['status']})")
         if row["attempts"] >= max_attempts:
@@ -480,11 +495,12 @@ def process_job(args, state, job):
         images.append(ref_root / ref["directory"] / "evidence" / "top.png")
     context = (f"Read AGENTS.md and {args.rulebook}/ELECTRICAL_REASONING_PIPELINE.md. "
                f"Pinned PCB {row['board']} SHA256 {row['board_hash']}. Evidence {evidence}. "
+               "For KiCad PCB hashes on Windows, normalize CRLF to LF before SHA-256; the pinned source digest is normalized. "
                f"Pinned reference catalog {ref_root / 'catalog.json'}; full native reference CAD, DRC/ERC, images and source.json are under {ref_root}. "
                "For every required domain, inspect reference source/revision, schematic/net topology, CAD geometry, native DRC and actual board image. "
                "Required areas: usb_type_c_ch340c_uart, stm8s003_power_decoupling_swim_uart, rgb_common_anode_low_side_mosfet_power. "
                "Report reference_evidence entries with reference_id, revision, areas (catalog area IDs), cad (path under reference-audit), "
-               "cad_sha256, drc (path under reference-audit), image (actual KiCad top.png), applicability and limitations. "
+               "cad_sha256 (also normalize CRLF to LF before hashing PCB), drc (path under reference-audit), image (actual KiCad top.png), applicability and limitations. "
                "Do not claim reference DRC passes: catalog explicitly records known violations and scope limits. "
                "Inspect native KiCad copper SVGs and rendered images, schematic, pin/net topology. "
                "Freerouting prohibited. Preserve original PCB. No git push/commit. No rulebook writes. "
