@@ -234,8 +234,8 @@ class State:
                     break
                 # Validate real pinned CAD/DRC/image coverage independently of
                 # whether the agent has completed the required geometry study.
-                ok, _ = reference_gate({**report, "reference_ready": True}, root,
-                                       require_comparisons=False)
+                retry_report = rebase_reference_paths({**report, "reference_ready": True}, root)
+                ok, _ = reference_gate(retry_report, root, require_comparisons=False)
                 if not ok:
                     reports = []
                     break
@@ -303,6 +303,26 @@ def archive_agent_worktree(repo, worktree_path, archive_path):
     if archive_path.exists():
         shutil.rmtree(archive_path)
     shutil.copytree(worktree_path, archive_path, ignore=shutil.ignore_patterns(".git"))
+
+
+def rebase_reference_paths(report, root):
+    """Normalize copied-agent evidence paths to this isolated worktree only."""
+    result = json.loads(json.dumps(report))
+    root = Path(root)
+    marker = "reference-audit"
+    for item in result.get("reference_evidence", []):
+        if not isinstance(item, dict):
+            continue
+        for key in ("cad", "drc", "image"):
+            value = item.get(key)
+            if not value:
+                continue
+            parts = list(Path(value).parts)
+            matches = [index for index, part in enumerate(parts) if part.lower() == marker]
+            if matches:
+                suffix = parts[matches[-1] + 1:]
+                item[key] = str(root / "reviews" / marker / Path(*suffix))
+    return result
 
 
 def validate_sha(value):
@@ -529,12 +549,14 @@ def process_job(args, state, job):
     if not (evidence / "provenance.json").exists():
         artifacts(args.kicad_cli, board, evidence)
     images = [evidence / "top.png", evidence / "bottom.png"]
-    for ref in reference_catalog["references"]:
-        images.append(ref_root / ref["directory"] / "evidence" / "top.png")
+    def images_for(root):
+        return images + [root / "reviews" / "reference-audit" / ref["directory"] / "evidence" / "top.png"
+                         for ref in reference_catalog["references"]]
+
     context = (f"Read AGENTS.md and {args.rulebook}/ELECTRICAL_REASONING_PIPELINE.md. "
                f"Pinned PCB {row['board']} SHA256 {row['board_hash']}. Evidence {evidence}. "
                "For KiCad PCB hashes on Windows, normalize CRLF to LF before SHA-256; the pinned source digest is normalized. "
-               f"Pinned reference catalog {ref_root / 'catalog.json'}; full native reference CAD, DRC/ERC, images and source.json are under {ref_root}. "
+               "Pinned catalog and full native reference CAD, DRC/ERC, images and source.json live under each role's own reviews/reference-audit directory. "
                "For every required domain, inspect reference source/revision, schematic/net topology, CAD geometry, native DRC and actual board image. "
                "Before declaring reference_ready, measure concrete geometry in both the reference and Training CAD: reference/Training footprint and pad IDs, pad numbers and net names, coordinates in mm, relevant track widths and segment endpoints, via count/location, zones and return path. "
                "For each reference_evidence entry include comparisons=[{feature,reference_measurement,training_correspondence,electrical_mechanism,limitation}]. "
@@ -566,8 +588,9 @@ def process_job(args, state, job):
                 jobs.append(json.loads(output.read_text(encoding="utf-8")))
             else:
                 jobs.append(pool.submit(agent, args.codex, root, context +
+                                        f"Your role-specific catalog and reference files are under {root / 'reviews' / 'reference-audit'}. "
                                         f"Your role is independent {role} engineer. " + initial_contract,
-                                        output, images, args.agent_timeout))
+                                        output, images_for(root), args.agent_timeout))
         initial = [v.result() if hasattr(v, "result") else v for v in jobs]
     review, design = initial
     write_json(base / "review-initial.json", review)
@@ -593,6 +616,8 @@ def process_job(args, state, job):
             revised = json.loads(revised_path.read_text(encoding="utf-8"))
         else:
             revised = agent(args.codex, root, context +
+                            f"Your role-specific catalog and reference files are under {root / 'reviews' / 'reference-audit'}. "
+                            "The other agent may cite its own worktree's absolute paths; re-resolve references under your own reviews/reference-audit and return your local paths. "
                             f"Your role remains independent {role} engineer. Cross-examine your own initial analysis "
                             f"against the other agent's initial analysis. Own initial: {json.dumps(own, ensure_ascii=False)} "
                             f"Other initial: {json.dumps(other, ensure_ascii=False)}. Cite evidence and explicitly "
@@ -600,7 +625,7 @@ def process_job(args, state, job):
                             "with findings, hypotheses, counterexamples, reference_ready, reference_evidence including measurable comparisons "
                             "per required area (pads/nets/coordinates/width/vias/return path), "
                             "next_task, status, reason, and blocker_class (none|infrastructure|reference|electrical|unknown).",
-                            revised_path, images, args.agent_timeout)
+                            revised_path, images_for(root), args.agent_timeout)
             write_json(revised_path, revised)
         revisions.append(revised)
     review, design = revisions
@@ -634,6 +659,7 @@ def process_job(args, state, job):
         result = json.loads(result_file.read_text(encoding="utf-8"))
     else:
         result = agent(args.codex, layout_root, context +
+                       f"Your role-specific catalog and reference files are under {layout_root / 'reviews' / 'reference-audit'}. "
                        f"Read task {task}. Challenge reviewer conclusions using your recorded initial analysis. "
                        f"Reference evidence: {json.dumps(review['reference_evidence'])}, rooted at {review_root}. "
                        f"Write candidates only under reviews/autonomous/{job}/. Copy complete project first. "
@@ -641,7 +667,7 @@ def process_job(args, state, job):
                        "Return JSON only {\"status\":\"candidate|blocked\",\"candidate\":\"relative PCB path\","
                        "\"reason\":\"text\",\"experiments\":[],\"knowledge\":[]}. "
                        "A blocker must be reported honestly, never fabricate a changed candidate.",
-                       result_file, images, args.agent_timeout)
+                       result_file, images_for(layout_root), args.agent_timeout)
         write_json(result_file, result)
     state.event(job, "layout_received_task", {"result": str(result_file)})
     if result.get("status") != "candidate":

@@ -295,6 +295,12 @@ class ControllerTests(unittest.TestCase):
                         "cad": (prefix / item["board"]).as_posix(), "cad_sha256": item["board_sha256"],
                         "drc": (prefix / "evidence/drc.json").as_posix(), "image": (prefix / "evidence/top.png").as_posix(),
                         "applicability": "scope", "limitations": "issues"})
+                if role == "layout":
+                    for item, entry in zip(evidence, catalog["references"]):
+                        other_root = base / "review" / "reviews" / "reference-audit" / entry["directory"]
+                        item["cad"] = str(other_root / entry["board"])
+                        item["drc"] = str(other_root / "evidence/drc.json")
+                        item["image"] = str(other_root / "evidence/top.png")
                 report = {"reference_ready": False, "reference_evidence": evidence, "blocker_class": "reference"}
                 (base / f"{role}-initial.json").write_text(json.dumps(report), encoding="utf-8")
             state.status(job, "blocked", "Reference geometry study incomplete")
