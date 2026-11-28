@@ -189,7 +189,7 @@ class ControllerTests(unittest.TestCase):
             "infrastructure_evidence": ["subprocess timed out after 240 seconds"]}))
 
     def test_default_attempt_budget_is_bounded_but_allows_recovery(self):
-        self.assertEqual(loop.DEFAULT_MAX_ATTEMPTS, 5)
+        self.assertEqual(loop.DEFAULT_MAX_ATTEMPTS, 6)
 
     def test_geometry_audit_checks_board_sha(self):
         with tempfile.TemporaryDirectory() as directory:

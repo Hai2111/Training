@@ -47,7 +47,7 @@ jobs:
           Write-Output "Inherited registered-Core selector present: $registeredCorePresent"
           if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -and $env:MANUAL_OPERATION -eq 'retry') {
             if ($env:RETRY_JOB -notmatch '^[0-9a-f]{24}$') { throw 'retry_job must be a 24-character controller job ID' }
-            & 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe' automation/pcb_loop.py retry --repo "$env:GITHUB_WORKSPACE" --job $env:RETRY_JOB --max-attempts 5 --state-dir D:/codex/Training-loop-state --codex C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --kicad-python D:/Setup/kicad/bin/python.exe --push
+            & 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe' automation/pcb_loop.py retry --repo "$env:GITHUB_WORKSPACE" --job $env:RETRY_JOB --max-attempts 6 --state-dir D:/codex/Training-loop-state --codex C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --kicad-python D:/Setup/kicad/bin/python.exe --push
             exit $LASTEXITCODE
           }
           $eventPath = $env:GITHUB_EVENT_PATH

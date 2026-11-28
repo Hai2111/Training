@@ -24,7 +24,7 @@ TERMINAL = {"published", "converged", "blocked", "controller_error", "duplicate"
             "infrastructure_exhausted"}
 INFRA_RETRYABLE = "retryable_failure"
 ANALYSIS_RETRYABLE = "analysis_incomplete"
-DEFAULT_MAX_ATTEMPTS = 5
+DEFAULT_MAX_ATTEMPTS = 6
 REQUIRED_REFERENCE_AREAS = {
     "usb_type_c_ch340c_uart",
     "stm8s003_power_decoupling_swim_uart",
@@ -724,7 +724,8 @@ def process_job(args, state, job):
                             f"Other initial: {json.dumps(other, ensure_ascii=False)}. Cite evidence and explicitly "
                             "revise, retain, or withdraw each material claim. Do not edit project files. Return JSON only "
                             "with findings, hypotheses, counterexamples, reference_ready, reference_evidence including measurable comparisons "
-                            "per required area (pads/nets/coordinates/width/vias/return path), "
+                            "per required area (pads/nets/coordinates/width/vias/return path). Preserve or improve your own valid initial measurements; do not drop them during cross-examination. "
+                            "Copy each CAD SHA exactly from the pinned catalog and verify against geometry.json; do not retype hashes. Normalize CRLF to LF for PCB hashes. "
                             "next_task, status, reason, and blocker_class (none|infrastructure|reference|electrical|unknown).",
                             revised_path, images_for(root), args.agent_timeout)
             write_json(revised_path, revised)
