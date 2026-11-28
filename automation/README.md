@@ -16,7 +16,7 @@ Candidate publication uses the account's Git credential helper. The default GITH
 
 Push a changed .kicad_pcb on an allowed branch. Workflow passes the actual GitHub event file into pcb_loop.py. Logs/report changes do not trigger it.
 
-SQLite WAL database and immutable event worktrees are stored in D:/codex/Training-loop-state. OS file locks prevent concurrent controllers. Fresh review/layout initial sessions receive the same source and privately record conclusions before task handoff. Reference evidence files, hashes and applicability are required before layout execution.
+SQLite WAL database and immutable event worktrees are stored in D:/codex/Training-loop-state. OS file locks prevent concurrent controllers. Fresh review/layout initial sessions receive the same source and privately record conclusions before task handoff. Reference evidence files, hashes and applicability are required before layout execution. Recovery archives each analysis attempt; cleanup removes only Git-registered worktrees and leaves standalone runner checkouts intact for exact-commit reuse.
 
 After restarting the runner, inspect/recover interrupted work. Recovery marks an unclassified in-flight process loss retryable but does not automatically loop; an operator must explicitly request a bounded retry:
 

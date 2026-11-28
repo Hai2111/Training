@@ -309,6 +309,20 @@ def archive_agent_worktree(repo, worktree_path, archive_path):
     shutil.copytree(worktree_path, archive_path, ignore=shutil.ignore_patterns(".git"))
 
 
+def remove_registered_worktree(repo, worktree_path):
+    """Remove only a path Git confirms belongs to this checkout's worktree set."""
+    target = Path(worktree_path).resolve()
+    entries = run(["git", "worktree", "list", "--porcelain"], repo).splitlines()
+    registered = {Path(line.removeprefix("worktree ")).resolve()
+                  for line in entries if line.startswith("worktree ")}
+    if target not in registered:
+        # Some runner restarts leave a standalone checkout at the controller's
+        # deterministic path. Keep it; worktree() will validate its exact HEAD.
+        return False
+    run(["git", "worktree", "remove", "--force", str(target)], repo)
+    return True
+
+
 def rebase_reference_paths(report, root):
     """Normalize copied-agent evidence paths to this isolated worktree only."""
     result = json.loads(json.dumps(report))
@@ -793,7 +807,7 @@ def main():
                 if path.exists():
                     archive_agent_worktree(args.repo, path,
                                            base / "attempts" / f"attempt-{row['attempts']:02d}" / "worktrees" / name)
-                    run(["git", "worktree", "remove", "--force", str(path)], args.repo)
+                    remove_registered_worktree(args.repo, path)
             state.retry(args.job, args.max_attempts)
         if args.action == "run":
             if not args.event:

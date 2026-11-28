@@ -201,6 +201,22 @@ class ControllerTests(unittest.TestCase):
             with self.assertRaises(loop.InfrastructureError):
                 loop.geometry_audit("python", "audit.py", board, output, base)
 
+    def test_retry_cleanup_leaves_unregistered_runner_checkout_intact(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory) / "repo"
+            repo.mkdir()
+            loop.run(["git", "init"], repo)
+            loop.run(["git", "config", "user.email", "test@example.invalid"], repo)
+            loop.run(["git", "config", "user.name", "test"], repo)
+            (repo / "tracked.txt").write_text("root", encoding="utf-8")
+            loop.run(["git", "add", "tracked.txt"], repo)
+            loop.run(["git", "commit", "-m", "init"], repo)
+            detached_clone = Path(directory) / "detached-clone"
+            loop.run(["git", "clone", str(repo), str(detached_clone)], directory)
+            (detached_clone / "tracked.txt").write_text("preserve", encoding="utf-8")
+            self.assertFalse(loop.remove_registered_worktree(repo, detached_clone))
+            self.assertEqual((detached_clone / "tracked.txt").read_text(encoding="utf-8"), "preserve")
+
     def test_retry_rejects_electrical_blocker(self):
         with tempfile.TemporaryDirectory() as directory:
             state = loop.State(directory)
