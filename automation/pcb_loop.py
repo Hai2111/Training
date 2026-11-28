@@ -223,27 +223,41 @@ class State:
                     row = self.db.execute("SELECT status,attempts FROM jobs WHERE id=?", (job,)).fetchone()
         if row["status"] == "blocked":
             base = self.root / "jobs" / job
-            reports = []
-            for role in ("review", "layout"):
-                path = base / f"{role}-initial.json"
-                root = base / role
-                try:
-                    report = json.loads(path.read_text(encoding="utf-8"))
-                except (OSError, json.JSONDecodeError):
-                    reports = []
-                    break
-                # Validate real pinned CAD/DRC/image coverage independently of
-                # whether the agent has completed the required geometry study.
-                retry_report = rebase_reference_paths({**report, "reference_ready": True}, root)
-                ok, _ = reference_gate(retry_report, root, require_comparisons=False)
-                if not ok:
-                    reports = []
-                    break
-                reports.append(report)
-            if len(reports) == 2:
-                self.status(job, ANALYSIS_RETRYABLE,
-                            "Both agents cited verified pinned references but did not complete the required measurable comparison")
-                row = self.db.execute("SELECT status,attempts FROM jobs WHERE id=?", (job,)).fetchone()
+            # An agent can cite a valid, locally pinned CAD with a mistyped
+            # digest. Preserve the report and allow one bounded re-analysis only
+            # when the controller independently verifies every cached input.
+            detail = str(self.db.execute("SELECT detail FROM jobs WHERE id=?", (job,)).fetchone()["detail"] or "")
+            if detail.startswith("Cross-examined") and "CAD hash mismatch" in detail:
+                inventory_ok = True
+                for role in ("review", "layout"):
+                    ok, _ = verify_pinned_reference_inventory(base / role)
+                    inventory_ok = inventory_ok and ok
+                if inventory_ok:
+                    self.status(job, ANALYSIS_RETRYABLE,
+                                "Agent reference metadata mismatch; pinned CAD/DRC/image/geometry independently verified")
+                    row = self.db.execute("SELECT status,attempts FROM jobs WHERE id=?", (job,)).fetchone()
+            if row["status"] == "blocked":
+                reports = []
+                for role in ("review", "layout"):
+                    path = base / f"{role}-initial.json"
+                    root = base / role
+                    try:
+                        report = json.loads(path.read_text(encoding="utf-8"))
+                    except (OSError, json.JSONDecodeError):
+                        reports = []
+                        break
+                    # Validate real pinned CAD/DRC/image coverage independently
+                    # of whether geometry comparison has been completed.
+                    retry_report = rebase_reference_paths({**report, "reference_ready": True}, root)
+                    ok, _ = reference_gate(retry_report, root, require_comparisons=False)
+                    if not ok:
+                        reports = []
+                        break
+                    reports.append(report)
+                if len(reports) == 2:
+                    self.status(job, ANALYSIS_RETRYABLE,
+                                "Both agents cited verified pinned references but did not complete the required measurable comparison")
+                    row = self.db.execute("SELECT status,attempts FROM jobs WHERE id=?", (job,)).fetchone()
         if row["status"] not in {INFRA_RETRYABLE, ANALYSIS_RETRYABLE}:
             raise ValueError(f"Job is not an explicitly retryable infrastructure/analysis failure ({row['status']})")
         if row["attempts"] >= max_attempts:
@@ -559,6 +573,42 @@ def reference_gate(review, root, require_comparisons=True):
     if require_comparisons and review.get("reference_ready") is not True:
         return False, "Agent reference study incomplete"
     return True, "Pinned CAD hashes, revisions, native DRC, images, applicability and all required areas verified"
+
+
+def verify_pinned_reference_inventory(root):
+    """Verify cached reference inputs independent of an agent's JSON claims."""
+    root = Path(root)
+    audit_root = root / "reviews" / "reference-audit"
+    catalog_path = audit_root / "catalog.json"
+    if not catalog_path.is_file():
+        return False, "Pinned catalog missing"
+    try:
+        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+        entries = catalog["references"]
+        covered = set()
+        for entry in entries:
+            base = audit_root / entry["directory"]
+            cad = base / entry["board"]
+            drc = base / "evidence" / "drc.json"
+            image = base / "evidence" / "top.png"
+            geometry = base / "evidence" / "geometry.json"
+            if not all(path.is_file() for path in (cad, drc, image, geometry)):
+                return False, f"Pinned reference input missing: {entry.get('id')}"
+            expected = entry["board_sha256"]
+            if sha(cad) != expected:
+                return False, f"Cached reference CAD hash mismatch: {entry.get('id')}"
+            native = json.loads(drc.read_text(encoding="utf-8"))
+            measured = json.loads(geometry.read_text(encoding="utf-8"))
+            if "violations" not in native or measured.get("sha256_normalized_lf") != expected:
+                return False, f"Pinned native/geometry evidence mismatch: {entry.get('id')}"
+            if image.stat().st_size == 0:
+                return False, f"Pinned image empty: {entry.get('id')}"
+            covered.update(entry.get("areas", []))
+        if REQUIRED_REFERENCE_AREAS - covered:
+            return False, f"Pinned inventory lacks required areas: {sorted(REQUIRED_REFERENCE_AREAS - covered)}"
+    except (KeyError, OSError, ValueError, json.JSONDecodeError) as exc:
+        return False, f"Pinned inventory cannot be verified: {exc}"
+    return True, "All pinned CAD, source hashes, native DRC, KiCad images and pcbnew geometry verified"
 
 
 def process_job(args, state, job):

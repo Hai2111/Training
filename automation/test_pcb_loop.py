@@ -217,6 +217,38 @@ class ControllerTests(unittest.TestCase):
             self.assertFalse(loop.remove_registered_worktree(repo, detached_clone))
             self.assertEqual((detached_clone / "tracked.txt").read_text(encoding="utf-8"), "preserve")
 
+    def test_reported_reference_hash_typo_is_analysis_retryable_only_if_inventory_is_valid(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = loop.State(directory)
+            job, _ = state.enqueue("a" * 40, "board.kicad_pcb", "hash", 0)
+            base = Path(directory) / "jobs" / job
+            library, catalog = self.make_reference_library(directory)
+            for role in ("review", "layout"):
+                root = base / role
+                root.mkdir(parents=True)
+                loop.install_reference_library(library, root)
+                evidence = []
+                for item in catalog["references"]:
+                    prefix = Path("reviews/reference-audit") / item["directory"]
+                    geometry = root / prefix / "evidence/geometry.json"
+                    geometry.write_text(json.dumps({"sha256_normalized_lf": item["board_sha256"]}), encoding="utf-8")
+                    evidence.append({"reference_id": item["id"], "revision": item["revision"],
+                        "areas": item["areas"], "cad": (prefix / item["board"]).as_posix(),
+                        "cad_sha256": "agent-typo", "drc": (prefix / "evidence/drc.json").as_posix(),
+                        "image": (prefix / "evidence/top.png").as_posix(),
+                        "applicability": "scoped", "limitations": "known DRC issues",
+                        "comparisons": [{"feature": "measured route", "reference_measurement": "0.2 mm",
+                            "training_correspondence": "matching topology", "electrical_mechanism": "escape",
+                            "limitation": "different connector"}]})
+                (base / f"{role}-initial.json").write_text(json.dumps({"reference_ready": True,
+                    "reference_evidence": evidence}), encoding="utf-8")
+            self.assertTrue(loop.verify_pinned_reference_inventory(base / "review")[0])
+            state.status(job, "blocked", "Cross-examined review reference preflight failed: Reference CAD hash mismatch")
+            self.assertEqual(state.prepare_retry(job, 2), 0)
+            self.assertEqual(state.db.execute("SELECT status FROM jobs WHERE id=?", (job,)).fetchone()[0],
+                             loop.ANALYSIS_RETRYABLE)
+            state.db.close()
+
     def test_retry_rejects_electrical_blocker(self):
         with tempfile.TemporaryDirectory() as directory:
             state = loop.State(directory)
