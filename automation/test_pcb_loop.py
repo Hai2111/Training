@@ -222,7 +222,10 @@ class ControllerTests(unittest.TestCase):
                     "cad_sha256": item["board_sha256"],
                     "drc": (Path("reviews/reference-audit") / item["directory"] / "evidence/drc.json").as_posix(),
                     "image": (Path("reviews/reference-audit") / item["directory"] / "evidence/top.png").as_posix(),
-                    "applicability": "relevant geometry inspected", "limitations": "not a clean reference"})
+                    "applicability": "relevant geometry inspected", "limitations": "not a clean reference",
+                    "comparisons": [{"feature": "route", "reference_measurement": "pad A1 to U1.1, 0.20 mm",
+                        "training_correspondence": "J1.1 to U2.1, 0.18 mm", "electrical_mechanism": "local escape",
+                        "limitation": "different connector family"}]})
             review = {"reference_ready": True, "reference_evidence": evidence}
             self.assertTrue(loop.reference_gate(review, root)[0])
             review["reference_evidence"] = evidence[:-1]
@@ -242,7 +245,10 @@ class ControllerTests(unittest.TestCase):
                 evidence.append({"reference_id": item["id"], "revision": item["revision"],
                     "areas": item["areas"], "cad": (prefix / item["board"]).as_posix(),
                     "cad_sha256": item["board_sha256"], "drc": (prefix / "evidence/drc.json").as_posix(),
-                    "image": (prefix / "evidence/top.png").as_posix(), "applicability": "scope", "limitations": "issues"})
+                    "image": (prefix / "evidence/top.png").as_posix(), "applicability": "scope", "limitations": "issues",
+                    "comparisons": [{"feature": "route", "reference_measurement": "0.20 mm",
+                        "training_correspondence": "0.18 mm", "electrical_mechanism": "local escape",
+                        "limitation": "different context"}]})
             review = {"reference_ready": True, "reference_evidence": evidence}
             evidence[0]["revision"] = "untrusted-revision"
             ok, reason = loop.reference_gate(review, root)
@@ -253,6 +259,49 @@ class ControllerTests(unittest.TestCase):
             ok, reason = loop.reference_gate(review, root)
             self.assertFalse(ok)
             self.assertIn("Invalid native DRC", reason)
+
+    def test_reference_gate_requires_measured_geometry_comparison(self):
+        with tempfile.TemporaryDirectory() as directory:
+            library, catalog = self.make_reference_library(directory)
+            root = Path(directory) / "agent"
+            root.mkdir()
+            loop.install_reference_library(library, root)
+            evidence = []
+            for item in catalog["references"]:
+                prefix = Path("reviews/reference-audit") / item["directory"]
+                evidence.append({"reference_id": item["id"], "revision": item["revision"],
+                    "areas": item["areas"], "cad": (prefix / item["board"]).as_posix(),
+                    "cad_sha256": item["board_sha256"], "drc": (prefix / "evidence/drc.json").as_posix(),
+                    "image": (prefix / "evidence/top.png").as_posix(), "applicability": "scope", "limitations": "issues"})
+            ok, reason = loop.reference_gate({"reference_ready": True, "reference_evidence": evidence}, root)
+            self.assertFalse(ok)
+            self.assertIn("geometry comparison incomplete", reason)
+
+    def test_analysis_retry_requires_both_agents_verified_pinned_assets(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = loop.State(directory)
+            job, _ = state.enqueue("a" * 40, "board.kicad_pcb", "hash", 0)
+            base = Path(directory) / "jobs" / job
+            base.mkdir(parents=True)
+            library, catalog = self.make_reference_library(directory)
+            for role in ("review", "layout"):
+                root = base / role
+                root.mkdir()
+                loop.install_reference_library(library, root)
+                evidence = []
+                for item in catalog["references"]:
+                    prefix = Path("reviews/reference-audit") / item["directory"]
+                    evidence.append({"reference_id": item["id"], "revision": item["revision"], "areas": item["areas"],
+                        "cad": (prefix / item["board"]).as_posix(), "cad_sha256": item["board_sha256"],
+                        "drc": (prefix / "evidence/drc.json").as_posix(), "image": (prefix / "evidence/top.png").as_posix(),
+                        "applicability": "scope", "limitations": "issues"})
+                report = {"reference_ready": False, "reference_evidence": evidence, "blocker_class": "reference"}
+                (base / f"{role}-initial.json").write_text(json.dumps(report), encoding="utf-8")
+            state.status(job, "blocked", "Reference geometry study incomplete")
+            self.assertEqual(state.prepare_retry(job, 3), 0)
+            row = state.db.execute("SELECT status FROM jobs WHERE id=?", (job,)).fetchone()
+            self.assertEqual(row["status"], loop.ANALYSIS_RETRYABLE)
+            state.db.close()
 
     def test_sha_rejects_command_input(self):
         with self.assertRaises(ValueError):

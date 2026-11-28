@@ -23,6 +23,7 @@ import time
 TERMINAL = {"published", "converged", "blocked", "controller_error", "duplicate", "budget_exhausted",
             "infrastructure_exhausted"}
 INFRA_RETRYABLE = "retryable_failure"
+ANALYSIS_RETRYABLE = "analysis_incomplete"
 DEFAULT_MAX_ATTEMPTS = 3
 REQUIRED_REFERENCE_AREAS = {
     "usb_type_c_ch340c_uart",
@@ -175,7 +176,7 @@ class State:
                 self.status(job, INFRA_RETRYABLE,
                             "Legacy blocked job reclassified from preserved runtime failure evidence")
                 status = INFRA_RETRYABLE
-        if status != INFRA_RETRYABLE:
+        if status not in {INFRA_RETRYABLE, ANALYSIS_RETRYABLE}:
             raise ValueError(f"Job is not an infrastructure failure ({row['status']})")
         if row["attempts"] >= max_attempts:
             raise ValueError("Bounded retry budget exhausted; refusing retry")
@@ -220,8 +221,31 @@ class State:
                     self.status(job, INFRA_RETRYABLE,
                                 "Legacy agent hash-contract failure proven to be Windows CRLF normalization")
                     row = self.db.execute("SELECT status,attempts FROM jobs WHERE id=?", (job,)).fetchone()
-        if row["status"] != INFRA_RETRYABLE:
-            raise ValueError(f"Job is not an infrastructure failure ({row['status']})")
+        if row["status"] == "blocked":
+            base = self.root / "jobs" / job
+            reports = []
+            for role in ("review", "layout"):
+                path = base / f"{role}-initial.json"
+                root = base / role
+                try:
+                    report = json.loads(path.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError):
+                    reports = []
+                    break
+                # Validate real pinned CAD/DRC/image coverage independently of
+                # whether the agent has completed the required geometry study.
+                ok, _ = reference_gate({**report, "reference_ready": True}, root,
+                                       require_comparisons=False)
+                if not ok:
+                    reports = []
+                    break
+                reports.append(report)
+            if len(reports) == 2:
+                self.status(job, ANALYSIS_RETRYABLE,
+                            "Both agents cited verified pinned references but did not complete the required measurable comparison")
+                row = self.db.execute("SELECT status,attempts FROM jobs WHERE id=?", (job,)).fetchone()
+        if row["status"] not in {INFRA_RETRYABLE, ANALYSIS_RETRYABLE}:
+            raise ValueError(f"Job is not an explicitly retryable infrastructure/analysis failure ({row['status']})")
         if row["attempts"] >= max_attempts:
             raise ValueError("Bounded retry budget exhausted; refusing retry")
         return row["attempts"]
@@ -399,10 +423,10 @@ def install_reference_library(library, root):
     return destination, catalog
 
 
-def reference_gate(review, root):
+def reference_gate(review, root, require_comparisons=True):
     evidence = review.get("reference_evidence", [])
-    if not evidence or review.get("reference_ready") is not True:
-        return False, "Reference preflight incomplete"
+    if not isinstance(evidence, list) or not evidence:
+        return False, "Reference evidence missing"
     catalog_path = Path(root) / "reviews" / "reference-audit" / "catalog.json"
     if not catalog_path.is_file():
         return False, "Pinned reference catalog not staged"
@@ -410,6 +434,8 @@ def reference_gate(review, root):
     catalog_entries = {item["id"]: item for item in catalog.get("references", [])}
     covered = set()
     for item in evidence:
+        if not isinstance(item, dict):
+            return False, "Malformed reference evidence entry"
         reference_id = item.get("reference_id")
         entry = catalog_entries.get(reference_id)
         if not entry:
@@ -454,9 +480,21 @@ def reference_gate(review, root):
             return False, "Reference CAD hash mismatch"
         if not item.get("applicability") or not item.get("limitations"):
             return False, "Reference applicability/limitations missing"
+        if require_comparisons:
+            comparisons = item.get("comparisons", [])
+            required_fields = ("feature", "reference_measurement", "training_correspondence",
+                               "electrical_mechanism", "limitation")
+            invalid_comparisons = (not isinstance(comparisons, list) or not comparisons
+                                   or any(not isinstance(comp, dict) for comp in comparisons)
+                                   or any(any(not str(comp.get(field, "")).strip() for field in required_fields)
+                                          for comp in comparisons))
+            if invalid_comparisons:
+                return False, f"Reference geometry comparison incomplete: {reference_id}"
     missing_areas = REQUIRED_REFERENCE_AREAS - covered
     if missing_areas:
         return False, f"Reference GLOBAL STOP: evidence does not cover {sorted(missing_areas)}"
+    if require_comparisons and review.get("reference_ready") is not True:
+        return False, "Agent reference study incomplete"
     return True, "Pinned CAD hashes, revisions, native DRC, images, applicability and all required areas verified"
 
 
@@ -498,6 +536,9 @@ def process_job(args, state, job):
                "For KiCad PCB hashes on Windows, normalize CRLF to LF before SHA-256; the pinned source digest is normalized. "
                f"Pinned reference catalog {ref_root / 'catalog.json'}; full native reference CAD, DRC/ERC, images and source.json are under {ref_root}. "
                "For every required domain, inspect reference source/revision, schematic/net topology, CAD geometry, native DRC and actual board image. "
+               "Before declaring reference_ready, measure concrete geometry in both the reference and Training CAD: reference/Training footprint and pad IDs, pad numbers and net names, coordinates in mm, relevant track widths and segment endpoints, via count/location, zones and return path. "
+               "For each reference_evidence entry include comparisons=[{feature,reference_measurement,training_correspondence,electrical_mechanism,limitation}]. "
+               "A reference is usable only for a measured, matching functional mechanism; explicitly say when connector pitch or topology differs (including 2.00 mm RGB header) and limit applicability accordingly. "
                "Required areas: usb_type_c_ch340c_uart, stm8s003_power_decoupling_swim_uart, rgb_common_anode_low_side_mosfet_power. "
                "Report reference_evidence entries with reference_id, revision, areas (catalog area IDs), cad (path under reference-audit), "
                "cad_sha256 (also normalize CRLF to LF before hashing PCB), drc (path under reference-audit), image (actual KiCad top.png), applicability and limitations. "
@@ -508,7 +549,11 @@ def process_job(args, state, job):
                "Research vendor/reference CAD, validate relevant geometry, native DRC and images before any edits. ")
     initial_contract = ('Return JSON only: {"findings":[],"hypotheses":[],"counterexamples":[], '
                         '"reference_ready":false,"reference_evidence":[{"cad":"path","cad_sha256":"hash",'
-                        '"drc":"path","image":"path","applicability":"text","limitations":"text"}],'
+                        '"reference_id":"catalog id","revision":"pinned SHA","areas":["catalog area"],'
+                        '"drc":"path","image":"path","applicability":"text","limitations":"text",'
+                        '"comparisons":[{"feature":"exact route or path","reference_measurement":"pad/net/coords/width/vias/return path",'
+                        '"training_correspondence":"exact footprint/pad/net/coords/width/vias/return path or absence",'
+                        '"electrical_mechanism":"why comparable","limitation":"counterexample/uncertainty"}]}],'
                         '"next_task":"detailed scoped instructions","status":"needs_work|converged|blocked",'
                         '"reason":"evidence","blocker_class":"none|infrastructure|reference|electrical|unknown"}. '
                         'Do not modify the project board in this phase.')
@@ -540,11 +585,6 @@ def process_job(args, state, job):
                     + review.get("next_task", "") + "\n\n## Independent layout analysis\n"
                     + json.dumps(design, indent=2, ensure_ascii=False), encoding="utf-8")
     state.event(job, "task_created", {"path": str(task), "sha256": sha(task)})
-    for role, report, root in (("review", review, review_root), ("layout", design, layout_root)):
-        ready, reason = reference_gate(report, root)
-        if not ready:
-            state.status(job, "blocked", f"Independent {role} reference preflight failed: {reason}")
-            return
     revisions = []
     for role, root, own, other in (("review", review_root, review, design),
                                    ("layout", layout_root, design, review)):
@@ -557,7 +597,8 @@ def process_job(args, state, job):
                             f"against the other agent's initial analysis. Own initial: {json.dumps(own, ensure_ascii=False)} "
                             f"Other initial: {json.dumps(other, ensure_ascii=False)}. Cite evidence and explicitly "
                             "revise, retain, or withdraw each material claim. Do not edit project files. Return JSON only "
-                            "with findings, hypotheses, counterexamples, reference_ready, reference_evidence, "
+                            "with findings, hypotheses, counterexamples, reference_ready, reference_evidence including measurable comparisons "
+                            "per required area (pads/nets/coordinates/width/vias/return path), "
                             "next_task, status, reason, and blocker_class (none|infrastructure|reference|electrical|unknown).",
                             revised_path, images, args.agent_timeout)
             write_json(revised_path, revised)
@@ -574,7 +615,8 @@ def process_job(args, state, job):
     for role, report, root in (("review", review, review_root), ("layout", design, layout_root)):
         ready, reason = reference_gate(report, root)
         if not ready:
-            state.status(job, "blocked", f"Cross-examined {role} invalidated reference evidence: {reason}")
+            status = ANALYSIS_RETRYABLE if reason in {"Agent reference study incomplete"} or reason.startswith("Reference geometry comparison incomplete") else "blocked"
+            state.status(job, status, f"Cross-examined {role} reference preflight failed: {reason}")
             return
     if sha(review_root / row["board"]) != row["board_hash"] or sha(layout_root / row["board"]) != row["board_hash"]:
         state.status(job, "blocked", "An analysis agent modified the pinned source PCB; candidate execution refused")
