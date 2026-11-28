@@ -182,6 +182,24 @@ class ControllerTests(unittest.TestCase):
         self.assertFalse(loop.classify_infrastructure("Reference preflight incomplete; no applicable CAD tested"))
         self.assertFalse(loop.agent_reports_infrastructure({
             "blocker_class": "electrical", "reason": "Power-on sequence timed out in a bench test"}))
+        self.assertFalse(loop.agent_reports_infrastructure({
+            "blocker_class": "infrastructure", "reason": "KiCad CLI appears unavailable"}))
+        self.assertTrue(loop.agent_reports_infrastructure({
+            "blocker_class": "infrastructure", "reason": "KiCad CLI failed",
+            "infrastructure_evidence": ["subprocess timed out after 240 seconds"]}))
+
+    def test_default_attempt_budget_is_bounded_but_allows_recovery(self):
+        self.assertEqual(loop.DEFAULT_MAX_ATTEMPTS, 5)
+
+    def test_geometry_audit_checks_board_sha(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            board = base / "board.kicad_pcb"
+            board.write_text("pcb", encoding="utf-8")
+            output = base / "geometry.json"
+            output.write_text('{"sha256_normalized_lf":"wrong"}', encoding="utf-8")
+            with self.assertRaises(loop.InfrastructureError):
+                loop.geometry_audit("python", "audit.py", board, output, base)
 
     def test_retry_rejects_electrical_blocker(self):
         with tempfile.TemporaryDirectory() as directory:

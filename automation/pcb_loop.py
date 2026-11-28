@@ -24,7 +24,7 @@ TERMINAL = {"published", "converged", "blocked", "controller_error", "duplicate"
             "infrastructure_exhausted"}
 INFRA_RETRYABLE = "retryable_failure"
 ANALYSIS_RETRYABLE = "analysis_incomplete"
-DEFAULT_MAX_ATTEMPTS = 3
+DEFAULT_MAX_ATTEMPTS = 5
 REQUIRED_REFERENCE_AREAS = {
     "usb_type_c_ch340c_uart",
     "stm8s003_power_decoupling_swim_uart",
@@ -276,9 +276,13 @@ def classify_infrastructure(text):
 def agent_reports_infrastructure(payload):
     if not isinstance(payload, dict):
         return False
-    # Structured reports must classify their own blocker explicitly. Scan raw
-    # process logs separately so electrical prose cannot be mistaken for infra.
-    return payload.get("blocker_class") == "infrastructure"
+    # A model-selected label is not evidence. Require concrete runtime markers
+    # in its evidence/reason; process JSONL logs are independently scanned too.
+    evidence = payload.get("infrastructure_evidence", [])
+    if isinstance(evidence, str):
+        evidence = [evidence]
+    concrete = "\n".join(str(item) for item in evidence) + "\n" + str(payload.get("reason", ""))
+    return payload.get("blocker_class") == "infrastructure" and classify_infrastructure(concrete)
 
 
 def archive_failed_analysis(base, attempt):
@@ -373,6 +377,31 @@ def artifacts(cli, board, output):
         run([cli, "sch", "erc", "--format", "json", "-o", str(output / "erc.json"), str(schematic)], timeout=240)
     write_json(output / "provenance.json", {"board": str(board), "sha256": sha(board),
                                             "kicad": run([cli, "version"]), "time": time.time()})
+
+
+def geometry_audit(python, script, board, output, cwd):
+    """Use KiCad's bundled pcbnew Python to measure immutable board geometry."""
+    output = Path(output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    command_log = output.with_suffix(".command.log")
+    run([python, str(script), "--board", str(board), "--output", str(output)],
+        cwd=cwd, timeout=180, log=command_log)
+    data = json.loads(output.read_text(encoding="utf-8"))
+    if data.get("sha256_normalized_lf") != sha(board):
+        raise InfrastructureError(f"KiCad geometry audit hash mismatch: {board}")
+    return output
+
+
+def prepare_geometry_audits(python, script, source_board, catalog, root, cwd):
+    audit_root = Path(root) / "reviews" / "reference-audit"
+    outputs = {"training_board": geometry_audit(
+        python, script, source_board, audit_root / "training-board-geometry.json", cwd)}
+    for reference in catalog["references"]:
+        board = audit_root / reference["directory"] / reference["board"]
+        outputs[reference["id"]] = geometry_audit(
+            python, script, board,
+            audit_root / reference["directory"] / "evidence" / "geometry.json", cwd)
+    return outputs
 
 
 def codex_agent_environment(source=None):
@@ -545,6 +574,11 @@ def process_job(args, state, job):
     board = source / row["board"]
     if sha(board) != row["board_hash"]:
         raise RuntimeError("Immutable source board hash changed")
+    geometry_script = args.repo / "automation" / "kicad_geometry_audit.py"
+    review_geometry = prepare_geometry_audits(args.kicad_python, geometry_script, board,
+                                              reference_catalog, review_root, args.repo)
+    layout_geometry = prepare_geometry_audits(args.kicad_python, geometry_script, board,
+                                              reference_catalog, layout_root, args.repo)
     evidence = base / "evidence"
     if not (evidence / "provenance.json").exists():
         artifacts(args.kicad_cli, board, evidence)
@@ -568,6 +602,9 @@ def process_job(args, state, job):
                "Inspect native KiCad copper SVGs and rendered images, schematic, pin/net topology. "
                "Freerouting prohibited. Preserve original PCB. No git push/commit. No rulebook writes. "
                "Never infer electrical quality solely from DRC, trace length, via count or copper area. "
+               "Machine-measured pcbnew geometry JSON for the Training board and every reference is staged beside each CAD file as evidence/geometry.json (Training file: training-board-geometry.json). Read it; cite exact ref/pad/net coordinates, trace widths/endpoints, via locations, zone outlines and edge dimensions. "
+               f"Audits were generated with KiCad Python {args.kicad_python}; native CLI is {args.kicad_cli}. If a fresh check fails, return blocker_class=infrastructure only with infrastructure_evidence containing the exact command and stderr/error marker; inability inferred from PATH or unsupported tools is not enough. "
+               "Run native CLI using its absolute path if needed; if checks are not possible, report the exact failure rather than claim unavailable. "
                "Research vendor/reference CAD, validate relevant geometry, native DRC and images before any edits. ")
     initial_contract = ('Return JSON only: {"findings":[],"hypotheses":[],"counterexamples":[], '
                         '"reference_ready":false,"reference_evidence":[{"cad":"path","cad_sha256":"hash",'
@@ -588,7 +625,7 @@ def process_job(args, state, job):
                 jobs.append(json.loads(output.read_text(encoding="utf-8")))
             else:
                 jobs.append(pool.submit(agent, args.codex, root, context +
-                                        f"Your role-specific catalog and reference files are under {root / 'reviews' / 'reference-audit'}. "
+                        f"Your role-specific catalog, reference files and machine-measured pcbnew geometry are under {root / 'reviews' / 'reference-audit'}. "
                                         f"Your role is independent {role} engineer. " + initial_contract,
                                         output, images_for(root), args.agent_timeout))
         initial = [v.result() if hasattr(v, "result") else v for v in jobs]
@@ -616,7 +653,7 @@ def process_job(args, state, job):
             revised = json.loads(revised_path.read_text(encoding="utf-8"))
         else:
             revised = agent(args.codex, root, context +
-                            f"Your role-specific catalog and reference files are under {root / 'reviews' / 'reference-audit'}. "
+                            f"Your role-specific catalog, reference files and machine-measured pcbnew geometry are under {root / 'reviews' / 'reference-audit'}. "
                             "The other agent may cite its own worktree's absolute paths; re-resolve references under your own reviews/reference-audit and return your local paths. "
                             f"Your role remains independent {role} engineer. Cross-examine your own initial analysis "
                             f"against the other agent's initial analysis. Own initial: {json.dumps(own, ensure_ascii=False)} "
@@ -722,6 +759,7 @@ def main():
     parser.add_argument("--rulebook", type=Path, default=Path("D:/codex/LayoutRule"))
     parser.add_argument("--reference-library", type=Path, default=Path("D:/codex/Training-reference-library"))
     parser.add_argument("--kicad-cli", default="D:/Setup/kicad/bin/kicad-cli.exe")
+    parser.add_argument("--kicad-python", default="D:/Setup/kicad/bin/python.exe")
     parser.add_argument("--codex", default="codex")
     parser.add_argument("--agent-timeout", type=int, default=1800)
     parser.add_argument("--max-generations", type=int, default=4)
