@@ -1,8 +1,14 @@
 name: PCB event review
 on:
   push:
-    branches: ['agent/event-driven-layout', 'pcb-loop/**']
+    branches: ['main', 'agent/event-driven-layout', 'pcb-loop/**']
     paths: ['**/*.kicad_pcb']
+  workflow_dispatch:
+    inputs:
+      base_sha:
+        description: 'Full ancestor commit SHA; review PCB changes between this SHA and the selected ref. May publish a successor candidate.'
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -10,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   review:
-    if: github.repository == 'Hai2111/Training' && github.actor == 'Hai2111'
+    if: github.repository == 'Hai2111/Training' && github.actor == 'Hai2111' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/agent/event-driven-layout' || startsWith(github.ref, 'refs/heads/pcb-loop/'))
     runs-on: [self-hosted, Windows, training-pcb]
     timeout-minutes: 90
     steps:
@@ -18,9 +24,34 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Process immutable push event
+      - name: Process immutable PCB event
         shell: powershell
+        env:
+          MANUAL_BASE_SHA: ${{ inputs.base_sha }}
         run: |
+          $ErrorActionPreference = 'Stop'
+          $eventPath = $env:GITHUB_EVENT_PATH
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
+            if ($env:MANUAL_BASE_SHA -notmatch '^[0-9a-f]{40}          & 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe' automation/pcb_loop.py run --repo "$env:GITHUB_WORKSPACE" --event "$eventPath" --state-dir D:/codex/Training-loop-state --codex C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --push
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pcb-event-evidence
+          path: |
+            D:/codex/Training-loop-state/jobs/**/evidence/
+            D:/codex/Training-loop-state/jobs/*.json
+            D:/codex/Training-loop-state/jobs/**/*.jsonl
+            D:/codex/Training-loop-state/jobs/**/AGENT_NEXT_TASK.md
+) { throw 'base_sha must be a full Git SHA' }
+            git merge-base --is-ancestor $env:MANUAL_BASE_SHA $env:GITHUB_SHA
+            if ($LASTEXITCODE -ne 0) { throw 'base_sha must be an ancestor of the selected ref' }
+            $changed = @(git diff --name-only --diff-filter=AMR $env:MANUAL_BASE_SHA $env:GITHUB_SHA)
+            if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect selected commit range' }
+            if (-not ($changed | Where-Object { $_ -like '*.kicad_pcb' })) { throw 'Selected range contains no PCB change' }
+            $eventPath = Join-Path $env:RUNNER_TEMP ('pcb-event-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT + '.json')
+            @{ repository = @{ full_name = $env:GITHUB_REPOSITORY }; before = $env:MANUAL_BASE_SHA; after = $env:GITHUB_SHA; deleted = $false } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $eventPath -Encoding UTF8
+          }
           & 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe' automation/pcb_loop.py run --repo "$env:GITHUB_WORKSPACE" --event "$env:GITHUB_EVENT_PATH" --state-dir D:/codex/Training-loop-state --codex C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --push
           exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
