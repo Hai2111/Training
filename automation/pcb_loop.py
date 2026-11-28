@@ -20,7 +20,23 @@ import sys
 import time
 
 
-TERMINAL = {"published", "converged", "blocked", "duplicate", "budget_exhausted"}
+TERMINAL = {"published", "converged", "blocked", "controller_error", "duplicate", "budget_exhausted",
+            "infrastructure_exhausted"}
+INFRA_RETRYABLE = "retryable_failure"
+DEFAULT_MAX_ATTEMPTS = 3
+REQUIRED_REFERENCE_AREAS = {
+    "usb_type_c_ch340c_uart",
+    "stm8s003_power_decoupling_swim_uart",
+    "rgb_common_anode_low_side_mosfet_power",
+}
+
+
+class InfrastructureError(RuntimeError):
+    """A tool/runtime/transport failure that says nothing about PCB quality."""
+
+
+class ReferenceBlocker(RuntimeError):
+    """A missing/unmet mandatory reference gate; never auto-retry as infrastructure."""
 
 
 def sha(path):
@@ -44,8 +60,8 @@ def run(command, cwd=None, timeout=180, log=None):
     if log:
         Path(log).write_text(result.stdout + result.stderr, encoding="utf-8")
     if result.returncode:
-        raise RuntimeError(f"Command failed ({result.returncode}): {command[0:3]} "
-                           f"{result.stderr[-1000:]}")
+        raise InfrastructureError(f"Command failed ({result.returncode}): {command[0:3]} "
+                                   f"{result.stderr[-1000:]}")
     return result.stdout.strip()
 
 
@@ -87,10 +103,15 @@ class State:
             CREATE TABLE IF NOT EXISTS jobs (
               id TEXT PRIMARY KEY, commit_sha TEXT NOT NULL, board TEXT NOT NULL,
               board_hash TEXT NOT NULL, status TEXT NOT NULL, generation INTEGER NOT NULL,
-              output_commit TEXT, detail TEXT, updated REAL NOT NULL);
+              output_commit TEXT, detail TEXT, updated REAL NOT NULL,
+              attempts INTEGER NOT NULL DEFAULT 0);
             CREATE TABLE IF NOT EXISTS events (
               id INTEGER PRIMARY KEY, job TEXT, kind TEXT, data TEXT, time REAL);
         """)
+        columns = {r[1] for r in self.db.execute("PRAGMA table_info(jobs)")}
+        if "attempts" not in columns:
+            self.db.execute("ALTER TABLE jobs ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0")
+            self.db.commit()
 
     def event(self, job, kind, data):
         self.db.execute("INSERT INTO events(job,kind,data,time) VALUES(?,?,?,?)",
@@ -109,14 +130,140 @@ class State:
         existing = self.db.execute("SELECT * FROM jobs WHERE id=?", (job,)).fetchone()
         if existing:
             return job, existing["status"]
-        repeated = self.db.execute("SELECT id FROM jobs WHERE board_hash=? AND status IN ('published','converged','blocked')", (digest,)).fetchone()
+        # Only completed successful work deduplicates by PCB content. A blocked or
+        # infrastructure-failed job must remain explicitly retryable.
+        repeated = self.db.execute("SELECT id FROM jobs WHERE board_hash=? AND status IN ('published','converged')", (digest,)).fetchone()
         status = "duplicate" if repeated else "queued"
-        self.db.execute("INSERT INTO jobs VALUES(?,?,?,?,?,?,NULL,?,?)",
+        self.db.execute("INSERT INTO jobs(id,commit_sha,board,board_hash,status,generation,output_commit,detail,updated,attempts) VALUES(?,?,?,?,?,?,NULL,?,?,0)",
                         (job, commit, board, digest, status, generation,
                          f"same PCB as {repeated['id']}" if repeated else "", time.time()))
         self.db.commit()
         self.event(job, status, {"commit": commit, "board": board, "board_sha256": digest})
         return job, status
+
+    def start_attempt(self, job, max_attempts):
+        row = self.db.execute("SELECT attempts,status FROM jobs WHERE id=?", (job,)).fetchone()
+        if not row or row["status"] not in {"queued", "retryable_failure", "interrupted"}:
+            raise ValueError("Only queued/retryable jobs can start an attempt")
+        if row["attempts"] >= max_attempts:
+            self.status(job, "infrastructure_exhausted", "Bounded retry budget exhausted")
+            return False
+        self.db.execute("UPDATE jobs SET attempts=attempts+1,status='analyzing',updated=? WHERE id=?",
+                        (time.time(), job))
+        self.db.commit()
+        self.event(job, "attempt_started", {"attempt": row["attempts"] + 1,
+                                             "max_attempts": max_attempts})
+        return True
+
+    def retry(self, job, max_attempts):
+        row = self.db.execute("SELECT status,attempts,output_commit FROM jobs WHERE id=?", (job,)).fetchone()
+        if not row:
+            raise ValueError(f"Unknown job: {job}")
+        status = row["status"]
+        if status == "blocked":
+            base = self.root / "jobs" / job
+            cached = []
+            for name in ("review-initial.json", "layout-initial.json"):
+                path = base / name
+                if path.exists():
+                    cached.append(path.read_text(encoding="utf-8", errors="replace"))
+            for name in ("review-initial.jsonl", "layout-initial.jsonl"):
+                path = base / name
+                if path.exists():
+                    cached.append(path.read_text(encoding="utf-8", errors="replace"))
+            if cached and classify_infrastructure("\n".join(cached)):
+                self.status(job, INFRA_RETRYABLE,
+                            "Legacy blocked job reclassified from preserved runtime failure evidence")
+                status = INFRA_RETRYABLE
+        if status != INFRA_RETRYABLE:
+            raise ValueError(f"Job is not an infrastructure failure ({row['status']})")
+        if row["attempts"] >= max_attempts:
+            raise ValueError("Bounded retry budget exhausted; refusing retry")
+        next_status = "candidate_committed" if row["output_commit"] else "queued"
+        detail = ("Retry publication of already validated candidate commit" if row["output_commit"]
+                  else "Explicit retry requested")
+        self.db.execute("UPDATE jobs SET status=?,detail=?,updated=? WHERE id=?",
+                        (next_status, detail, time.time(), job))
+        self.db.commit()
+        self.event(job, "retry_queued", {"next_attempt": row["attempts"] + 1,
+                                          "max_attempts": max_attempts,
+                                          "resume": "publish_existing_candidate" if row["output_commit"] else "reanalyze_same_pcb"})
+
+    def prepare_retry(self, job, max_attempts):
+        """Validate/reclassify before archiving the evidence used for that decision."""
+        row = self.db.execute("SELECT status,attempts FROM jobs WHERE id=?", (job,)).fetchone()
+        if not row:
+            raise ValueError(f"Unknown job: {job}")
+        if row["status"] == "blocked":
+            base = self.root / "jobs" / job
+            cached = []
+            for name in ("review-initial.json", "layout-initial.json", "review-initial.jsonl", "layout-initial.jsonl"):
+                path = base / name
+                if path.exists():
+                    cached.append(path.read_text(encoding="utf-8", errors="replace"))
+            if cached and classify_infrastructure("\n".join(cached)):
+                self.status(job, INFRA_RETRYABLE,
+                            "Legacy blocked job reclassified from preserved runtime failure evidence")
+                row = self.db.execute("SELECT status,attempts FROM jobs WHERE id=?", (job,)).fetchone()
+        if row["status"] != INFRA_RETRYABLE:
+            raise ValueError(f"Job is not an infrastructure failure ({row['status']})")
+        if row["attempts"] >= max_attempts:
+            raise ValueError("Bounded retry budget exhausted; refusing retry")
+        return row["attempts"]
+
+    def mark_interrupted_retryable(self):
+        # In-flight phase states mean the process disappeared before it could
+        # classify the outcome. Explicit controller errors and genuine blockers
+        # remain non-retryable.
+        stale = self.db.execute("SELECT id,status FROM jobs WHERE status IN ('analyzing','executing','validating')").fetchall()
+        for row in stale:
+            self.status(row["id"], INFRA_RETRYABLE,
+                        f"Recovered interrupted phase {row['status']}; explicit bounded retry required")
+
+
+def classify_infrastructure(text):
+    text = str(text).lower()
+    markers = ("registered core launch requires an installed app",
+               "app runtime provisioning service is unavailable",
+               "failed to create unified exec process", "exec_command failed",
+               "cua runtime provisioning", "shell runner is unavailable",
+               "workspace shell launch failed", "usage limit", "rate limit",
+               "quota exceeded", "authentication required", "not authenticated",
+               "network is unreachable", "connection reset", "subprocess timed out",
+               "operation timed out", "codex request timed out")
+    return any(marker in text for marker in markers)
+
+
+def agent_reports_infrastructure(payload):
+    if not isinstance(payload, dict):
+        return False
+    # Structured reports must classify their own blocker explicitly. Scan raw
+    # process logs separately so electrical prose cannot be mistaken for infra.
+    return payload.get("blocker_class") == "infrastructure"
+
+
+def archive_failed_analysis(base, attempt):
+    """Keep failed attempt logs while forcing fresh analysis on explicit retry."""
+    archive = Path(base) / "attempts" / f"attempt-{attempt:02d}"
+    archive.mkdir(parents=True, exist_ok=True)
+    names = ("review-initial.json", "layout-initial.json", "review-initial.jsonl",
+             "layout-initial.jsonl", "review-initial.prompt.txt", "layout-initial.prompt.txt",
+             "review-revision.json", "layout-revision.json", "AGENT_NEXT_TASK.md",
+             "layout-result.json", "layout-result.jsonl", "layout-result.prompt.txt")
+    for name in names:
+        source = Path(base) / name
+        if source.exists():
+            shutil.move(str(source), str(archive / name))
+
+
+def archive_agent_worktree(repo, worktree_path, archive_path):
+    worktree_path, archive_path = Path(worktree_path), Path(archive_path)
+    if not worktree_path.exists():
+        return
+    archive_path.parent.mkdir(parents=True, exist_ok=True)
+    if archive_path.exists():
+        shutil.rmtree(archive_path)
+    shutil.copytree(worktree_path, archive_path, ignore=shutil.ignore_patterns(".git"))
 
 
 def validate_sha(value):
@@ -169,6 +316,24 @@ def artifacts(cli, board, output):
                                             "kicad": run([cli, "version"]), "time": time.time()})
 
 
+def codex_agent_environment(source=None):
+    environment = dict(os.environ if source is None else source)
+    for key in list(environment):
+        if any(word in key.upper() for word in ("TOKEN", "SECRET", "PASSWORD", "API_KEY",
+                                                 "PRIVATE_KEY", "CREDENTIAL", "AUTHORIZATION")):
+            environment.pop(key)
+    # A child process launched from Codex Desktop has no AppX package identity.
+    # Carrying the registered-Core selector into the standalone CLI makes its
+    # Windows sandbox launcher choose an impossible packaged-app path. Removing
+    # this selector only restores standalone CLI sandbox selection; it does not
+    # change --sandbox workspace-write or any filesystem/network permissions.
+    environment.pop("CODEX_WINDOWS_REGISTERED_CORE", None)
+    # Never inherit a desktop permission override into automation; the CLI is
+    # explicitly invoked with --sandbox workspace-write below.
+    environment.pop("CODEX_PERMISSION_PROFILE", None)
+    return environment
+
+
 def agent(codex, directory, prompt, output, images, timeout):
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -178,42 +343,113 @@ def agent(codex, directory, prompt, output, images, timeout):
                "-C", str(directory), "--sandbox", "workspace-write", "-o", str(output), "-"]
     for image in images:
         command[2:2] = ["--image", str(image)]
-    environment = dict(os.environ)
-    for key in list(environment):
-        if any(word in key.upper() for word in ("TOKEN", "SECRET", "PASSWORD")):
-            environment.pop(key)
+    environment = codex_agent_environment()
     with output.with_suffix(".jsonl").open("w", encoding="utf-8") as log:
         result = subprocess.run(command, input=prompt, text=True, encoding="utf-8",
                                 stdout=log, stderr=subprocess.STDOUT, timeout=timeout, env=environment)
     if result.returncode or not output.exists():
-        raise RuntimeError(f"Agent failed; inspect {output.with_suffix('.jsonl')}")
+        raise InfrastructureError(f"Agent failed; inspect {output.with_suffix('.jsonl')}")
     text = output.read_text(encoding="utf-8").strip()
     if text.startswith("```"):
         text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
-    return json.loads(text)
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise InfrastructureError(f"Agent returned invalid JSON; inspect {output.with_suffix('.jsonl')}") from exc
+
+
+def install_reference_library(library, root):
+    """Stage pinned, locally cached reference CAD/evidence into an isolated agent tree."""
+    library, root = Path(library), Path(root)
+    catalog_path = library / "catalog.json"
+    if not catalog_path.is_file():
+        raise InfrastructureError(f"Pinned reference catalog unavailable: {catalog_path}")
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    entries = {item["id"]: item for item in catalog.get("references", [])}
+    covered = set().union(*(set(item.get("areas", [])) for item in entries.values())) if entries else set()
+    missing = REQUIRED_REFERENCE_AREAS - covered
+    if missing:
+        raise ReferenceBlocker(f"Reference GLOBAL STOP: catalog lacks required areas {sorted(missing)}")
+    destination = root / "reviews" / "reference-audit"
+    destination.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(catalog_path, destination / "catalog.json")
+    for reference_id, item in entries.items():
+        source = library / item["directory"]
+        if not source.is_dir():
+            raise InfrastructureError(f"Reference cache missing: {reference_id} at {source}")
+        target = destination / item["directory"]
+        if target.exists():
+            shutil.rmtree(target)
+        shutil.copytree(source, target)
+    return destination, catalog
 
 
 def reference_gate(review, root):
     evidence = review.get("reference_evidence", [])
     if not evidence or review.get("reference_ready") is not True:
         return False, "Reference preflight incomplete"
+    catalog_path = Path(root) / "reviews" / "reference-audit" / "catalog.json"
+    if not catalog_path.is_file():
+        return False, "Pinned reference catalog not staged"
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    catalog_entries = {item["id"]: item for item in catalog.get("references", [])}
+    covered = set()
     for item in evidence:
+        reference_id = item.get("reference_id")
+        entry = catalog_entries.get(reference_id)
+        if not entry:
+            return False, f"Reference is not in pinned catalog: {reference_id}"
+        if item.get("revision") != entry.get("revision"):
+            return False, f"Reference revision mismatch: {reference_id}"
+        stated_areas = set(item.get("areas", []))
+        if not stated_areas or not stated_areas.issubset(set(entry.get("areas", []))):
+            return False, f"Reference applicability is not catalog-backed: {reference_id}"
+        covered.update(stated_areas)
         for key in ("cad", "drc", "image"):
             path = Path(item.get(key, ""))
             if not path.is_absolute():
                 path = Path(root) / path
             if not path.is_file():
                 return False, f"Missing reference {key} evidence"
-        if sha(Path(root) / item["cad"]) != item.get("cad_sha256"):
+        cad_path = Path(item["cad"])
+        if not cad_path.is_absolute():
+            cad_path = Path(root) / cad_path
+        drc_path = Path(item["drc"])
+        if not drc_path.is_absolute():
+            drc_path = Path(root) / drc_path
+        image_path = Path(item["image"])
+        if not image_path.is_absolute():
+            image_path = Path(root) / image_path
+        try:
+            drc = json.loads(drc_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return False, f"Invalid native DRC evidence: {reference_id}"
+        if "violations" not in drc:
+            return False, f"Reference DRC evidence has no violations field: {reference_id}"
+        expected_cad = Path(root) / "reviews" / "reference-audit" / entry["directory"] / entry["board"]
+        expected_drc = Path(root) / "reviews" / "reference-audit" / entry["directory"] / "evidence" / "drc.json"
+        expected_image = Path(root) / "reviews" / "reference-audit" / entry["directory"] / "evidence" / "top.png"
+        if cad_path.resolve() != expected_cad.resolve():
+            return False, f"CAD path does not match pinned reference: {reference_id}"
+        if drc_path.resolve() != expected_drc.resolve() or image_path.resolve() != expected_image.resolve():
+            return False, f"Native DRC/image paths do not match pinned reference: {reference_id}"
+        if image_path.stat().st_size == 0:
+            return False, f"Empty rendered image: {reference_id}"
+        if sha(cad_path) != entry.get("board_sha256") or item.get("cad_sha256") != entry.get("board_sha256"):
             return False, "Reference CAD hash mismatch"
         if not item.get("applicability") or not item.get("limitations"):
             return False, "Reference applicability/limitations missing"
-    return True, "Reference evidence files and hashes verified"
+    missing_areas = REQUIRED_REFERENCE_AREAS - covered
+    if missing_areas:
+        return False, f"Reference GLOBAL STOP: evidence does not cover {sorted(missing_areas)}"
+    return True, "Pinned CAD hashes, revisions, native DRC, images, applicability and all required areas verified"
 
 
 def process_job(args, state, job):
     row = state.db.execute("SELECT * FROM jobs WHERE id=?", (job,)).fetchone()
     if row["status"] in TERMINAL:
+        return
+    if row["status"] == INFRA_RETRYABLE:
         return
     if row["status"] == "candidate_committed":
         if args.push:
@@ -223,11 +459,16 @@ def process_job(args, state, job):
     if row["generation"] >= args.max_generations:
         state.status(job, "budget_exhausted", "Generation budget reached; electrical convergence unproven")
         return
+    if row["status"] == "queued":
+        if not state.start_attempt(job, args.max_attempts):
+            return
     base = state.root / "jobs" / job
     base.mkdir(parents=True, exist_ok=True)
     source = worktree(args.repo, base / "source", row["commit_sha"])
     review_root = worktree(args.repo, base / "review", row["commit_sha"])
     layout_root = worktree(args.repo, base / "layout", row["commit_sha"])
+    ref_root, reference_catalog = install_reference_library(args.reference_library, review_root)
+    install_reference_library(args.reference_library, layout_root)
     board = source / row["board"]
     if sha(board) != row["board_hash"]:
         raise RuntimeError("Immutable source board hash changed")
@@ -235,8 +476,16 @@ def process_job(args, state, job):
     if not (evidence / "provenance.json").exists():
         artifacts(args.kicad_cli, board, evidence)
     images = [evidence / "top.png", evidence / "bottom.png"]
+    for ref in reference_catalog["references"]:
+        images.append(ref_root / ref["directory"] / "evidence" / "top.png")
     context = (f"Read AGENTS.md and {args.rulebook}/ELECTRICAL_REASONING_PIPELINE.md. "
                f"Pinned PCB {row['board']} SHA256 {row['board_hash']}. Evidence {evidence}. "
+               f"Pinned reference catalog {ref_root / 'catalog.json'}; full native reference CAD, DRC/ERC, images and source.json are under {ref_root}. "
+               "For every required domain, inspect reference source/revision, schematic/net topology, CAD geometry, native DRC and actual board image. "
+               "Required areas: usb_type_c_ch340c_uart, stm8s003_power_decoupling_swim_uart, rgb_common_anode_low_side_mosfet_power. "
+               "Report reference_evidence entries with reference_id, revision, areas (catalog area IDs), cad (path under reference-audit), "
+               "cad_sha256, drc (path under reference-audit), image (actual KiCad top.png), applicability and limitations. "
+               "Do not claim reference DRC passes: catalog explicitly records known violations and scope limits. "
                "Inspect native KiCad copper SVGs and rendered images, schematic, pin/net topology. "
                "Freerouting prohibited. Preserve original PCB. No git push/commit. No rulebook writes. "
                "Never infer electrical quality solely from DRC, trace length, via count or copper area. "
@@ -245,8 +494,8 @@ def process_job(args, state, job):
                         '"reference_ready":false,"reference_evidence":[{"cad":"path","cad_sha256":"hash",'
                         '"drc":"path","image":"path","applicability":"text","limitations":"text"}],'
                         '"next_task":"detailed scoped instructions","status":"needs_work|converged|blocked",'
-                        '"reason":"electrical evidence"}. Do not modify the project board in this phase.')
-    state.status(job, "analyzing", "Independent initial sessions started")
+                        '"reason":"evidence","blocker_class":"none|infrastructure|reference|electrical|unknown"}. '
+                        'Do not modify the project board in this phase.')
     # Separate worktrees and fresh sessions. Neither sees the other's initial conclusion.
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         jobs = []
@@ -264,15 +513,60 @@ def process_job(args, state, job):
     write_json(base / "layout-initial.json", design)
     state.event(job, "independent_analyses_recorded", {"review": str(base / "review-initial.json"),
                                                       "layout": str(base / "layout-initial.json")})
+    initial_logs = "\n".join((base / f"{role}-initial.jsonl").read_text(encoding="utf-8", errors="replace")
+                              for role in ("review", "layout") if (base / f"{role}-initial.jsonl").exists())
+    if any(agent_reports_infrastructure(item) for item in (review, design)) or classify_infrastructure(initial_logs):
+        state.status(job, INFRA_RETRYABLE,
+                     "Initial analysis reports Codex runtime/auth/quota infrastructure failure")
+        return
     task = base / "AGENT_NEXT_TASK.md"
     task.write_text(f"# Layout task for {job}\n\nSource {row['commit_sha']}\nPCB {row['board_hash']}\n\n"
                     + review.get("next_task", "") + "\n\n## Independent layout analysis\n"
                     + json.dumps(design, indent=2, ensure_ascii=False), encoding="utf-8")
     state.event(job, "task_created", {"path": str(task), "sha256": sha(task)})
-    ready, reason = reference_gate(review, review_root)
-    if not ready:
-        state.status(job, "blocked", reason)
+    for role, report, root in (("review", review, review_root), ("layout", design, layout_root)):
+        ready, reason = reference_gate(report, root)
+        if not ready:
+            state.status(job, "blocked", f"Independent {role} reference preflight failed: {reason}")
+            return
+    revisions = []
+    for role, root, own, other in (("review", review_root, review, design),
+                                   ("layout", layout_root, design, review)):
+        revised_path = base / f"{role}-revision.json"
+        if revised_path.exists():
+            revised = json.loads(revised_path.read_text(encoding="utf-8"))
+        else:
+            revised = agent(args.codex, root, context +
+                            f"Your role remains independent {role} engineer. Cross-examine your own initial analysis "
+                            f"against the other agent's initial analysis. Own initial: {json.dumps(own, ensure_ascii=False)} "
+                            f"Other initial: {json.dumps(other, ensure_ascii=False)}. Cite evidence and explicitly "
+                            "revise, retain, or withdraw each material claim. Do not edit project files. Return JSON only "
+                            "with findings, hypotheses, counterexamples, reference_ready, reference_evidence, "
+                            "next_task, status, reason, and blocker_class (none|infrastructure|reference|electrical|unknown).",
+                            revised_path, images, args.agent_timeout)
+            write_json(revised_path, revised)
+        revisions.append(revised)
+    review, design = revisions
+    state.event(job, "claims_cross_examined", {"review": str(base / "review-revision.json"),
+                                                "layout": str(base / "layout-revision.json")})
+    revision_logs = "\n".join((base / f"{role}-revision.jsonl").read_text(encoding="utf-8", errors="replace")
+                                for role in ("review", "layout") if (base / f"{role}-revision.jsonl").exists())
+    if any(agent_reports_infrastructure(item) for item in revisions) or classify_infrastructure(revision_logs):
+        state.status(job, INFRA_RETRYABLE,
+                     "Cross-examination reports Codex runtime/auth/quota infrastructure failure")
         return
+    for role, report, root in (("review", review, review_root), ("layout", design, layout_root)):
+        ready, reason = reference_gate(report, root)
+        if not ready:
+            state.status(job, "blocked", f"Cross-examined {role} invalidated reference evidence: {reason}")
+            return
+    if sha(review_root / row["board"]) != row["board_hash"] or sha(layout_root / row["board"]) != row["board_hash"]:
+        state.status(job, "blocked", "An analysis agent modified the pinned source PCB; candidate execution refused")
+        return
+    task.write_text(f"# Layout task for {job}\n\nSource {row['commit_sha']}\nPCB {row['board_hash']}\n\n"
+                    + review.get("next_task", "") + "\n\n## Independent layout cross-examination\n"
+                    + json.dumps(design, indent=2, ensure_ascii=False), encoding="utf-8")
+    state.event(job, "task_updated_after_cross_exam", {"path": str(task), "sha256": sha(task)})
     if review.get("status") == "converged" and design.get("status") == "converged":
         state.status(job, "converged", review.get("reason", ""))
         return
@@ -307,7 +601,12 @@ def process_job(args, state, job):
     output = candidate.parent / "validation"
     artifacts(args.kicad_cli, candidate, output)
     drc = json.loads((output / "drc.json").read_text(encoding="utf-8"))
-    if any(v.get("severity") == "error" for v in drc.get("violations", [])) or drc.get("unconnected_items") or drc.get("schematic_parity"):
+    erc_path = output / "erc.json"
+    erc = json.loads(erc_path.read_text(encoding="utf-8")) if erc_path.exists() else {}
+    erc_errors = [v for sheet in erc.get("sheets", []) for v in sheet.get("violations", [])
+                  if v.get("severity") == "error"]
+    if (any(v.get("severity") == "error" for v in drc.get("violations", []))
+            or drc.get("unconnected_items") or drc.get("schematic_parity") or erc_errors):
         state.status(job, "blocked", "Candidate native verification failed; source retained")
         return
     write_json(candidate.parent / "generation.json", {"generation": row["generation"] + 1,
@@ -332,15 +631,18 @@ def process_job(args, state, job):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["run", "recover", "status"])
+    parser.add_argument("action", choices=["run", "recover", "retry", "status"])
     parser.add_argument("--repo", required=True, type=Path)
     parser.add_argument("--state-dir", required=True, type=Path)
     parser.add_argument("--event", type=Path)
     parser.add_argument("--rulebook", type=Path, default=Path("D:/codex/LayoutRule"))
+    parser.add_argument("--reference-library", type=Path, default=Path("D:/codex/Training-reference-library"))
     parser.add_argument("--kicad-cli", default="D:/Setup/kicad/bin/kicad-cli.exe")
     parser.add_argument("--codex", default="codex")
     parser.add_argument("--agent-timeout", type=int, default=1800)
     parser.add_argument("--max-generations", type=int, default=4)
+    parser.add_argument("--max-attempts", type=int, default=DEFAULT_MAX_ATTEMPTS)
+    parser.add_argument("--job")
     parser.add_argument("--push", action="store_true")
     args = parser.parse_args()
     args.repo = args.repo.resolve()
@@ -353,6 +655,24 @@ def main():
         return
     with machine_lock(state.root / "controller.lock"):
         run(["git", "fetch", "origin"], args.repo)
+        if args.action == "retry":
+            if not args.job:
+                parser.error("retry requires --job")
+            row = state.db.execute("SELECT * FROM jobs WHERE id=?", (args.job,)).fetchone()
+            if not row:
+                parser.error("unknown job")
+            base = state.root / "jobs" / args.job
+            # Preserve the exact old failure evidence, while ensuring no layout
+            # or electrical blocker is made retryable by operator convenience.
+            state.prepare_retry(args.job, args.max_attempts)
+            archive_failed_analysis(base, row["attempts"])
+            for name in ("review", "layout"):
+                path = base / name
+                if path.exists():
+                    archive_agent_worktree(args.repo, path,
+                                           base / "attempts" / f"attempt-{row['attempts']:02d}" / "worktrees" / name)
+                    run(["git", "worktree", "remove", "--force", str(path)], args.repo)
+            state.retry(args.job, args.max_attempts)
         if args.action == "run":
             if not args.event:
                 parser.error("run requires --event")
@@ -369,12 +689,21 @@ def main():
                 except RuntimeError:
                     pass
                 state.enqueue(event["after"], board, hashlib.sha256(payload.replace(b"\r\n", b"\n")).hexdigest(), generation)
-        pending = state.db.execute("SELECT id FROM jobs WHERE status NOT IN ('published','converged','blocked','duplicate','budget_exhausted') ORDER BY updated").fetchall()
+        if args.action == "recover":
+            state.mark_interrupted_retryable()
+        pending = state.db.execute("SELECT id FROM jobs WHERE status IN ('queued','candidate_committed') ORDER BY updated").fetchall()
         for row in pending:
             try:
                 process_job(args, state, row["id"])
+            except (InfrastructureError, subprocess.TimeoutExpired, OSError) as exc:
+                attempt = state.db.execute("SELECT attempts FROM jobs WHERE id=?", (row["id"],)).fetchone()["attempts"]
+                status = INFRA_RETRYABLE if attempt < args.max_attempts else "infrastructure_exhausted"
+                state.status(row["id"], status, f"{type(exc).__name__}: {exc}")
+                raise
+            except ReferenceBlocker as exc:
+                state.status(row["id"], "blocked", f"Reference blocker: {exc}")
             except Exception as exc:
-                state.status(row["id"], "interrupted", str(exc))
+                state.status(row["id"], "controller_error", f"Unclassified controller failure: {exc}")
                 raise
 
 

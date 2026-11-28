@@ -5,9 +5,19 @@ on:
     paths: ['**/*.kicad_pcb']
   workflow_dispatch:
     inputs:
+      operation:
+        description: 'Process a real PCB range or explicitly retry a recorded infrastructure failure'
+        required: true
+        type: choice
+        options: ['process', 'retry']
+        default: 'process'
       base_sha:
         description: 'Full ancestor commit SHA; review PCB changes up to selected ref. May publish a successor candidate.'
-        required: true
+        required: false
+        type: string
+      retry_job:
+        description: 'Existing retryable infrastructure job ID (required for retry)'
+        required: false
         type: string
 permissions:
   contents: read
@@ -28,10 +38,21 @@ jobs:
         shell: powershell -ExecutionPolicy Bypass {0}
         env:
           MANUAL_BASE_SHA: ${{ inputs.base_sha }}
+          MANUAL_OPERATION: ${{ inputs.operation }}
+          RETRY_JOB: ${{ inputs.retry_job }}
         run: |
           $ErrorActionPreference = 'Stop'
+          $registeredCorePresent = -not [string]::IsNullOrEmpty($env:CODEX_WINDOWS_REGISTERED_CORE)
+          Write-Output "Codex standalone CLI: $(& 'C:\Users\ADMIN\AppData\Local\Programs\OpenAI\Codex\bin\codex.exe' --version)"
+          Write-Output "Inherited registered-Core selector present: $registeredCorePresent"
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -and $env:MANUAL_OPERATION -eq 'retry') {
+            if ($env:RETRY_JOB -notmatch '^[0-9a-f]{24}$') { throw 'retry_job must be a 24-character controller job ID' }
+            & 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe' automation/pcb_loop.py retry --repo "$env:GITHUB_WORKSPACE" --job $env:RETRY_JOB --max-attempts 3 --state-dir D:/codex/Training-loop-state --codex C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --push
+            exit $LASTEXITCODE
+          }
           $eventPath = $env:GITHUB_EVENT_PATH
           if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
+            if ($env:MANUAL_OPERATION -ne 'process') { throw 'Unknown workflow_dispatch operation' }
             if ($env:MANUAL_BASE_SHA -notmatch '^[0-9a-f]{40}$') { throw 'base_sha must be a full Git SHA' }
             git merge-base --is-ancestor $env:MANUAL_BASE_SHA $env:GITHUB_SHA
             if ($LASTEXITCODE -ne 0) { throw 'base_sha must be an ancestor of the selected ref' }
