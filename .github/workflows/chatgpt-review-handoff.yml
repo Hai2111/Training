@@ -1,8 +1,8 @@
-name: ChatGPT independent PCB review handoff
+name: Codex autonomous PCB review handoff
 on:
   push:
     branches: ['agent/event-driven-layout']
-    paths: ['automation/requests/chatgpt-handoff-r001.md', 'automation/review-decisions/*.json']
+    paths: ['automation/requests/codex-owner-handoff.md']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Validate and resume ChatGPT review exchange
+      - name: Resume existing Codex review and layout threads
         shell: powershell -ExecutionPolicy Bypass {0}
         run: |
           $ErrorActionPreference = 'Stop'

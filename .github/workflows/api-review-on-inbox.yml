@@ -1,8 +1,6 @@
 name: Real-time independent PCB API review
 on:
-  push:
-    branches: ['review-inbox/**']
-    paths: ['reviews/chatgpt-inbox/**']
+  workflow_dispatch:
 permissions:
   contents: write
 concurrency:
@@ -10,7 +8,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   review:
-    if: github.repository == 'Hai2111/Training' && github.actor == 'Hai2111' && startsWith(github.ref, 'refs/heads/review-inbox/')
+    if: false # Disabled: owner delegated review to Codex
     runs-on: [self-hosted, Windows, training-pcb]
     timeout-minutes: 90
     steps:

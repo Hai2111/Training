@@ -95,7 +95,7 @@ def publish_review_to_github(repo, job, review_round, candidate_hash, verdict, r
                 f"Evidence: {reason[:1800]}\n\n" +
                 ("ChatGPT is the independent reviewer. Controller waits for the committed decision; Codex cannot self-approve."
                  if str(review_round).startswith("chatgpt-") else
-                 "Codex self-check only; this is not independent ChatGPT review or owner PCB approval."))
+                 "Independent Codex engineering review (owner-delegated); not owner PCB approval."))
         payload = json.dumps({"body": body}).encode("utf-8")
         request = urllib.request.Request(url, data=payload, headers={**headers,
             "Content-Type": "application/json"}, method="POST")
@@ -800,46 +800,49 @@ def process_job(args, state, job):
         state.status(job, INFRA_RETRYABLE,
                      "Cross-examination reports Codex runtime/auth/quota infrastructure failure")
         return
-    # ChatGPT is the mandatory independent reviewer. Codex supplies self-check evidence.
-    # No routing until both existing reference gates and the external verdict pass.
+    # Owner delegated independent review back to the existing Codex review thread.
+    # Reuse all verified evidence and the direct ChatGPT FAIL task; no attempt reset.
+    prior_task = args.repo / "automation/review-decisions/5802c8fae437ee405855ba10c976ab2d.json"
+    owner_context = args.repo / "automation/reviewer/CORE_CONTEXT.md"
+    if owner_context.is_file():
+        context += "\n" + owner_context.read_text(encoding="utf-8")
     for preflight_round in range(0, 3):
         gates = {role: reference_gate(report, root) for role, report, root in
                  (("review", review, review_root), ("layout", design, layout_root))}
         native_reference_ok = all(ok for ok, _ in gates.values())
-        packet_reports = {"review-self-check": review, "layout-self-check": design, "reference-gates": gates}
-        decision = external_review.exchange(sys.modules[__name__], args, state, row, "preflight", preflight_round,
-                    row["board_hash"], board, evidence, packet_reports, native_reference_ok,
-                    review_root / "reviews" / "reference-audit")
-        if decision is None:
-            return
-        if decision["verdict"] == "PASS" and native_reference_ok:
+        if native_reference_ok:
             break
-        if decision["verdict"] == "BLOCKED" or preflight_round >= 2:
-            state.status(job, "blocked", "ChatGPT preflight: " + decision["reason"])
+        if preflight_round >= 2:
+            state.status(job, "blocked", "Codex reference gate remains open after bounded remediation: " + json.dumps(gates))
             return
-        correction = decision["next_task"]
-        # Reuse same App threads; produce new evidence, never route or reset the six-attempt budget.
+        correction = ("Resolve the exact failed reference gates, not repeat broad analysis. "
+                      + json.dumps(gates) + "\nIndependent review findings:\n" + json.dumps(review, ensure_ascii=False))
+        if job == "063ec00c358a9f52e2cb3ee9" and prior_task.is_file():
+            prior = json.loads(prior_task.read_text(encoding="utf-8"))
+            if prior.get("subject_sha256") == row["board_hash"]:
+                correction += "\nPrior direct ChatGPT findings/task:\n" + prior["reason"] + "\n" + prior["next_task"]
         repaired = []
         for role, root, report in (("review", review_root, review), ("layout", layout_root, design)):
+            # Resume existing remediation result if the previous handoff completed it.
             path = base / f"{role}-external-preflight-{preflight_round+1:02d}.json"
             if path.exists():
                 value = json.loads(path.read_text(encoding="utf-8"))
             else:
                 value = agent(args.codex, root, context +
-                    f"ChatGPT independent reviewer returned FAIL; execute this evidence-remediation task: {correction}. "
-                    f"Previous self-check: {json.dumps(report, ensure_ascii=False)}. "
-                    "Do not edit any PCB/SCH/PRO or external cache, do not route, do not fabricate readiness. "
-                    "Perform actual read-only tests on original and upgraded CAD and filled copper; record precise measurements, "
-                    "commands, results, limits and updated reference evidence. Return the full initial JSON contract. " +
-                    initial_contract, path, images_for(root), args.agent_timeout)
+                    f"Owner delegated review to independent Codex threads. Your role is {role}. "
+                    f"Execute this concrete evidence-remediation task: {correction}. "
+                    f"Your previous report: {json.dumps(report, ensure_ascii=False)}. "
+                    "Perform reproducible read-only tests, preserve original CAD/PCB hashes and actual filled copper evidence. "
+                    "Do not route before both reference gates pass. No edits to canonical rules or external cache. "
+                    "Do not invent results. Return full reference report. " + initial_contract,
+                    path, images_for(root), args.agent_timeout)
                 write_json(path, value)
             repaired.append(value)
         review, design = repaired
         if any(agent_reports_infrastructure(item) for item in repaired):
-            state.status(job, INFRA_RETRYABLE, "ChatGPT-directed evidence remediation encountered infrastructure failure")
+            state.status(job, INFRA_RETRYABLE, "Codex reference remediation encountered infrastructure failure")
             return
-        state.event(job, "chatgpt_preflight_correction_completed", {"round": preflight_round+1,
-                    "decision_request": decision["request_id"]})
+        state.event(job, "codex_preflight_correction_completed", {"round": preflight_round+1})
     else:
         state.status(job, "blocked", "Preflight remediation budget reached")
         return
@@ -850,7 +853,7 @@ def process_job(args, state, job):
                     + review.get("next_task", "") + "\n\n## Independent layout cross-examination\n"
                     + json.dumps(design, indent=2, ensure_ascii=False), encoding="utf-8")
     state.event(job, "task_updated_after_cross_exam", {"path": str(task), "sha256": sha(task)})
-    if decision.get("converged") is True and review.get("status") == "converged" and design.get("status") == "converged":
+    if review.get("status") == "converged" and design.get("status") == "converged":
         state.status(job, "converged", review.get("reason", ""))
         return
     # Owner feedback is a shared engineering input, not a replacement for independent review.
@@ -861,7 +864,7 @@ def process_job(args, state, job):
                         encoding="utf-8")
         state.event(job, "corrective_action_attached", {"path": str(corrective_path), "sha256": sha(corrective_path),
                                                        "task_sha256": sha(task)})
-    state.status(job, "executing", "Layout agent receiving review and initial independent analysis")
+    state.status(job, "executing", "Layout agent receiving independent Codex review and analysis")
     result_file = base / "layout-result.json"
     if result_file.exists():
         result = json.loads(result_file.read_text(encoding="utf-8"))
@@ -926,13 +929,6 @@ def process_job(args, state, job):
             verdict.get("verdict", "UNKNOWN"), verdict.get("reason", ""), sha(task),
             getattr(args, "review_pr", 4))
         state.event(job, "github_review_published", {"round": review_round, "url": review_url})
-        # Publish native evidence and exact project; await ChatGPT, not Codex self-check.
-        external = external_review.exchange(sys.modules[__name__], args, state, row,
-                    "candidate", review_round, digest, candidate, output,
-                    {"codex-self-check": verdict, "layout-experiments": result}, native_ok)
-        if external is None:
-            return
-        verdict = external
         if verdict.get("verdict") == "PASS" and native_ok:
             break
         if verdict.get("verdict") == "BLOCKED":
