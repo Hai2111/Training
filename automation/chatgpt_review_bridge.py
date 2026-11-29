@@ -66,7 +66,9 @@ def publish_packet(loop, args, state, request, reports, board, native, audit_roo
     work = state.root / "review-inbox" / rid
     if not work.exists():
         work.parent.mkdir(parents=True, exist_ok=True)
-        loop.run(["git", "worktree", "add", "--detach", str(work), request["source_commit"]], args.repo)
+        # Base the inbox branch on trusted controller code so its push has the
+        # event workflow; the immutable source commit stays pinned in request.json.
+        loop.run(["git", "worktree", "add", "--detach", str(work), "origin/" + CONTROL], args.repo)
     packet = work / packet_rel
     existing_request = packet / "request.json"
     if existing_request.exists() and json.loads(existing_request.read_text(encoding="utf-8")) != request:
@@ -104,7 +106,9 @@ def publish_packet(loop, args, state, request, reports, board, native, audit_roo
     if staged:
         if any(not p.startswith(packet_rel.as_posix() + "/") for p in staged):
             raise RuntimeError("Unexpected review packet staging")
-        loop.run(["git", "commit", "-m", "Review inbox " + rid], work)
+        loop.run(["git", "-c", "user.name=Training PCB Controller", "-c",
+                  "user.email=training-pcb-controller@users.noreply.github.com",
+                  "commit", "-m", "Review inbox " + rid], work)
     commit = loop.run(["git", "rev-parse", "HEAD"], work)
     # Verify commit contains the request before publishing.
     committed = json.loads(loop.run(["git", "show", commit + ":" + (packet_rel / "request.json").as_posix()], work))

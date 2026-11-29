@@ -1,0 +1,41 @@
+name: Real-time independent PCB API review
+on:
+  push:
+    branches: ['review-inbox/**']
+    paths: ['reviews/chatgpt-inbox/**']
+permissions:
+  contents: write
+concurrency:
+  group: training-pcb-local
+  cancel-in-progress: false
+jobs:
+  review:
+    if: github.repository == 'Hai2111/Training' && startsWith(github.ref, 'refs/heads/review-inbox/')
+    runs-on: [self-hosted, Windows, training-pcb]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/event-driven-layout
+          path: control
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: packet
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hai2111/LayoutRule
+          path: rulebook
+          persist-credentials: false
+      - name: Review exact packet and publish bound decision
+        shell: powershell -ExecutionPolicy Bypass {0}
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $py = 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe'
+          & $py control/automation/api_reviewer.py --repo "$env:GITHUB_WORKSPACE/control" --packet-checkout "$env:GITHUB_WORKSPACE/packet" --packet-commit "$env:GITHUB_SHA" --rulebook "$env:GITHUB_WORKSPACE/rulebook"
+          exit $LASTEXITCODE
