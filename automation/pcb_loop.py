@@ -755,6 +755,14 @@ def process_job(args, state, job):
     if review.get("status") == "converged" and design.get("status") == "converged":
         state.status(job, "converged", review.get("reason", ""))
         return
+    # Owner feedback is a shared engineering input, not a replacement for independent review.
+    corrective_path = args.repo / "automation" / "requests" / "candidate-e-geometry-corrective.md"
+    if corrective_path.is_file():
+        corrective = corrective_path.read_text(encoding="utf-8")
+        task.write_text(task.read_text(encoding="utf-8") + "\n\n## Baseline corrective-action requirements\n" + corrective,
+                        encoding="utf-8")
+        state.event(job, "corrective_action_attached", {"path": str(corrective_path), "sha256": sha(corrective_path),
+                                                       "task_sha256": sha(task)})
     state.status(job, "executing", "Layout agent receiving review and initial independent analysis")
     result_file = base / "layout-result.json"
     if result_file.exists():
