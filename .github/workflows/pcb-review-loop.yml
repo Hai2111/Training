@@ -1,0 +1,59 @@
+name: PCB event review
+# RETIRED: owner moved to one agent in LayoutRule on 2026-11-29.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: training-pcb-local
+  cancel-in-progress: false
+jobs:
+  review:
+    if: false # retired, preserve implementation for historical evidence
+    runs-on: [self-hosted, Windows, training-pcb]
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Process immutable PCB event
+        shell: powershell -ExecutionPolicy Bypass {0}
+        env:
+          MANUAL_BASE_SHA: ${{ inputs.base_sha }}
+          MANUAL_OPERATION: ${{ inputs.operation }}
+          RETRY_JOB: ${{ inputs.retry_job }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $registeredCorePresent = -not [string]::IsNullOrEmpty($env:CODEX_WINDOWS_REGISTERED_CORE)
+          Write-Output "Codex standalone CLI: $(& 'C:\Users\ADMIN\AppData\Local\Programs\OpenAI\Codex\bin\codex.exe' --version)"
+          Write-Output "Inherited registered-Core selector present: $registeredCorePresent"
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -and $env:MANUAL_OPERATION -eq 'retry') {
+            if ($env:RETRY_JOB -notmatch '^[0-9a-f]{24}$') { throw 'retry_job must be a 24-character controller job ID' }
+            & 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe' automation/pcb_loop.py retry --repo "$env:GITHUB_WORKSPACE" --job $env:RETRY_JOB --max-attempts 6 --state-dir D:/codex/Training-loop-state --codex C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --kicad-python D:/Setup/kicad/bin/python.exe --reference-library D:/codex/Training-loop-state/reference-library-r001 --push
+            exit $LASTEXITCODE
+          }
+          $eventPath = $env:GITHUB_EVENT_PATH
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
+            if ($env:MANUAL_OPERATION -ne 'process') { throw 'Unknown workflow_dispatch operation' }
+            if ($env:MANUAL_BASE_SHA -notmatch '^[0-9a-f]{40}$') { throw 'base_sha must be a full Git SHA' }
+            git merge-base --is-ancestor $env:MANUAL_BASE_SHA $env:GITHUB_SHA
+            if ($LASTEXITCODE -ne 0) { throw 'base_sha must be an ancestor of the selected ref' }
+            $changed = @(git diff --name-only --diff-filter=AMR $env:MANUAL_BASE_SHA $env:GITHUB_SHA)
+            if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect selected commit range' }
+            if (-not ($changed | Where-Object { $_ -like '*.kicad_pcb' })) { throw 'Selected range contains no PCB change' }
+            $eventPath = Join-Path $env:RUNNER_TEMP ('pcb-event-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT + '.json')
+            @{ repository = @{ full_name = $env:GITHUB_REPOSITORY }; before = $env:MANUAL_BASE_SHA; after = $env:GITHUB_SHA; deleted = $false } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $eventPath -Encoding UTF8
+          }
+          & 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe' automation/pcb_loop.py run --repo "$env:GITHUB_WORKSPACE" --event "$eventPath" --state-dir D:/codex/Training-loop-state --codex C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --kicad-python D:/Setup/kicad/bin/python.exe --reference-library D:/codex/Training-loop-state/reference-library-r001 --push
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pcb-event-evidence
+          path: |
+            D:/codex/Training-loop-state/jobs/**/evidence/
+            D:/codex/Training-loop-state/jobs/*.json
+            D:/codex/Training-loop-state/jobs/**/*.jsonl
+            D:/codex/Training-loop-state/jobs/**/AGENT_NEXT_TASK.md
+

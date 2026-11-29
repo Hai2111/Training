@@ -1,0 +1,44 @@
+name: PCB one-step startup
+# RETIRED: owner moved to one agent in LayoutRule on 2026-11-29.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: training-pcb-local
+  cancel-in-progress: false
+jobs:
+  start:
+    if: false # retired, preserve implementation for historical evidence
+    runs-on: [self-hosted, Windows, training-pcb]
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify and start actual PCB App Server loop
+        shell: powershell -ExecutionPolicy Bypass {0}
+        env:
+          REMEDIATION_CODEX: C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $py = 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe'
+          & $py -m py_compile automation/run_one_step.py automation/pcb_loop.py automation/app_server_bridge.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py -m unittest discover -s automation -p 'test_*.py'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py automation/run_one_step.py
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pcb-one-step-evidence
+          path: |
+            D:/codex/Training-loop-state/startup-r001.json
+            D:/codex/Training-loop-state/startup-r001-diagnostics/**/*.json
+            D:/codex/Training-loop-state/startup-r001-diagnostics/**/*.jsonl
+            D:/codex/Training-loop-state/reference-r001-*/**/*.log
+            D:/codex/Training-loop-state/jobs/**/evidence/
+            D:/codex/Training-loop-state/jobs/**/AGENT_NEXT_TASK.md
+          if-no-files-found: warn

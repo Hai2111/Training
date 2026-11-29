@@ -1,0 +1,42 @@
+name: Grid router deterministic A-B benchmark
+on:
+  push:
+    branches: ['agent/event-driven-layout']
+    paths: ['benchmarks/grid-router/request.json']
+permissions:
+  contents: read
+concurrency:
+  group: training-pcb-local
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    if: github.repository == 'Hai2111/Training' && github.actor == 'Hai2111'
+    runs-on: [self-hosted, Windows, training-pcb]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: fixture
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Hai2111/LayoutRule
+          ref: 940b1073c0e702e0e1b27d00947aae5defbf453a
+          path: rulebook
+          persist-credentials: false
+      - name: Run both exact router revisions with KiCad
+        shell: powershell -ExecutionPolicy Bypass {0}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $py = 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe'
+          & $py rulebook/tools/routing_experiments/grid_router/test_revision.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $out = Join-Path $env:RUNNER_TEMP ("grid-router-ab-" + $env:GITHUB_RUN_ID + "-" + $env:GITHUB_RUN_ATTEMPT)
+          & $py rulebook/tools/routing_experiments/grid_router/benchmark.py --fixture fixture/benchmarks/grid-router/ota_fixture_stage02.zip --out "$out" --kicad-python D:/Setup/kicad/bin/python.exe --kicad-cli D:/Setup/kicad/bin/kicad-cli.exe
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grid-router-ab-evidence
+          path: ${{ runner.temp }}/grid-router-ab-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: warn

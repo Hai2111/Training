@@ -1,0 +1,39 @@
+{
+  "status": "passed",
+  "kind": "orchestration_only_no_pcb_edit",
+  "time_epoch": 1795912265.9297152,
+  "sessions": {
+    "layout": "01a224b6-2aa9-7013-835e-1940541d7e37",
+    "review": "01a224b6-3d74-7723-8f30-aee505208028"
+  },
+  "events": [
+    {
+      "phase": "layout_task_completed",
+      "result": {
+        "candidate": 1,
+        "status": "done"
+      }
+    },
+    {
+      "phase": "review_callback",
+      "result": {
+        "verdict": "FAIL",
+        "next_task": "Return candidate 2"
+      }
+    },
+    {
+      "phase": "repair_task_completed",
+      "result": {
+        "candidate": 2,
+        "status": "done"
+      }
+    },
+    {
+      "phase": "review_callback",
+      "result": {
+        "verdict": "PASS",
+        "reason": "candidate 2 received"
+      }
+    }
+  ]
+}

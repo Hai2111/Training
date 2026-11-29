@@ -40,3 +40,4 @@ The routing adapter completed scoped KiCad 10.0.4 → Freerouting 2.5.0 → KiCa
 5. Promote a candidate to the baseline **only after** comparing current vs candidate DRC, power/return path, current paths, routes and explicit owner changes.
 
 **Project integrity:** The first 2026-11-17 edit corrected 32 segment widths; the subsequent layout repair moved connected route vertices on five nets and reduced clearance errors from 19 to 8. Schematic, project settings, netlist, connectors and component positions were not changed. This is an intermediate training revision, not a release candidate.
+Push-event smoke probe 2026-11-29. Documentation-only change to confirm the self-hosted PCB event workflow starts. No PCB was routed.
