@@ -3,6 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 import json
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location("pcb_loop", Path(__file__).with_name("pcb_loop.py"))
 loop = importlib.util.module_from_spec(spec)
@@ -10,6 +11,21 @@ spec.loader.exec_module(loop)
 
 
 class ControllerTests(unittest.TestCase):
+    def test_incomplete_codex_reference_report_is_retryable_after_inventory_check(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = loop.State(directory)
+            job, _ = state.enqueue("a" * 40, "board.kicad_pcb", "hash", 0)
+            state.start_attempt(job, 3)
+            detail = ('Codex reference gate remains open after bounded remediation: '
+                      '{"review": [false, "Reference GLOBAL STOP: evidence does not cover rgb"], '
+                      '"layout": [false, "Agent reference study incomplete"]}')
+            state.status(job, "blocked", detail)
+            with patch.object(loop, "verify_pinned_reference_inventory", return_value=(True, "")):
+                self.assertEqual(state.prepare_retry(job, 3), 1)
+            self.assertEqual(state.db.execute("SELECT status FROM jobs WHERE id=?", (job,)).fetchone()[0],
+                             loop.ANALYSIS_RETRYABLE)
+            state.db.close()
+
     def test_geometry_audit_reuses_only_matching_staged_evidence(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -237,6 +237,23 @@ class State:
             raise ValueError(f"Unknown job: {job}")
         if row["status"] == "blocked":
             base = self.root / "jobs" / job
+            detail = str(self.db.execute("SELECT detail FROM jobs WHERE id=?", (job,)).fetchone()["detail"] or "")
+            if detail.startswith("Codex reference gate remains open after bounded remediation: "):
+                try:
+                    gates = json.loads(detail.split(": ", 1)[1])
+                    reasons = [value[1].lower() for value in gates.values() if not value[0]]
+                    incomplete = reasons and all("incomplete" in reason or "does not cover" in reason
+                                                 or "evidence missing" in reason for reason in reasons)
+                    inventory_ok = all(verify_pinned_reference_inventory(base / role)[0]
+                                       for role in ("review", "layout"))
+                    if incomplete and inventory_ok:
+                        self.status(job, ANALYSIS_RETRYABLE,
+                                    "Reference study incomplete; pinned source inventory independently verified")
+                        row = self.db.execute("SELECT status,attempts FROM jobs WHERE id=?", (job,)).fetchone()
+                except (ValueError, TypeError, KeyError, IndexError):
+                    pass
+        if row["status"] == "blocked":
+            base = self.root / "jobs" / job
             cached = []
             for name in ("review-initial.json", "layout-initial.json", "review-initial.jsonl", "layout-initial.jsonl"):
                 path = base / name
@@ -356,6 +373,9 @@ def archive_failed_analysis(base, attempt, preserve_sessions=False):
         if source.exists():
             shutil.move(str(source), str(archive / name))
     for source in Path(base).glob("*round-*"):
+        if source.is_file():
+            shutil.move(str(source), str(archive / source.name))
+    for source in Path(base).glob("*external-preflight-*"):
         if source.is_file():
             shutil.move(str(source), str(archive / source.name))
 
@@ -807,14 +827,21 @@ def process_job(args, state, job):
     owner_context = args.repo / "automation/reviewer/CORE_CONTEXT.md"
     if owner_context.is_file():
         context += "\n" + owner_context.read_text(encoding="utf-8")
-    for preflight_round in range(0, 3):
+    provenance_followup = args.repo / "automation/requests/reference-provenance-followup.md"
+    if provenance_followup.is_file():
+        context += "\nIndependent host observation to reproduce, not an automatic gate PASS:\n" + provenance_followup.read_text(encoding="utf-8")
+    for preflight_round in range(0, 4):
         gates = {role: reference_gate(report, root) for role, report, root in
                  (("review", review, review_root), ("layout", design, layout_root))}
         native_reference_ok = all(ok for ok, _ in gates.values())
         if native_reference_ok:
             break
-        if preflight_round >= 2:
-            state.status(job, "blocked", "Codex reference gate remains open after bounded remediation: " + json.dumps(gates))
+        if preflight_round >= 3:
+            reasons = [reason for ok, reason in gates.values() if not ok]
+            status = (ANALYSIS_RETRYABLE if all("incomplete" in reason.lower() or
+                      "does not cover" in reason.lower() or "evidence missing" in reason.lower()
+                      for reason in reasons) else "blocked")
+            state.status(job, status, "Codex reference gate remains open after bounded remediation: " + json.dumps(gates))
             return
         correction = ("Resolve the exact failed reference gates, not repeat broad analysis. "
                       + json.dumps(gates) + "\nIndependent review findings:\n" + json.dumps(review, ensure_ascii=False))
