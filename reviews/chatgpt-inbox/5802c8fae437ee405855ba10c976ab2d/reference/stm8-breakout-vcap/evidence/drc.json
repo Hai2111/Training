@@ -1,0 +1,912 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-29T07:56:00",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.2",
+    "schematic_parity": [],
+    "source": "STM8S003F3.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Courtyards overlap",
+            "items": [
+                {
+                    "description": "Footprint D1",
+                    "pos": {
+                        "x": 142.9936,
+                        "y": 95.7561
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3dc7fe"
+                },
+                {
+                    "description": "Footprint U2",
+                    "pos": {
+                        "x": 139.6916,
+                        "y": 99.8201
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3e116d"
+                }
+            ],
+            "severity": "error",
+            "type": "courtyards_overlap"
+        },
+        {
+            "description": "Courtyards overlap",
+            "items": [
+                {
+                    "description": "Footprint R2",
+                    "pos": {
+                        "x": 142.9936,
+                        "y": 102.8681
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3dc883"
+                },
+                {
+                    "description": "Footprint U2",
+                    "pos": {
+                        "x": 139.6916,
+                        "y": 99.8201
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3e116d"
+                }
+            ],
+            "severity": "error",
+            "type": "courtyards_overlap"
+        },
+        {
+            "description": "Thermal relief connection to zone incomplete (layer F.Cu; zone min spoke count 2; actual 1)",
+            "items": [
+                {
+                    "description": "Zone [GND] on F.Cu, priority 0",
+                    "pos": {
+                        "x": 163.83,
+                        "y": 90.17
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3eebfa"
+                },
+                {
+                    "description": "Pad 2 [GND] of C2 on F.Cu",
+                    "pos": {
+                        "x": 137.7231,
+                        "y": 104.9641
+                    },
+                    "uuid": "605db5e1-ed0d-49ad-aa45-d1916283e32d"
+                }
+            ],
+            "severity": "error",
+            "type": "starved_thermal"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 1 [PD4] of U1 on F.Cu",
+                    "pos": {
+                        "x": 149.2126,
+                        "y": 102.7701
+                    },
+                    "uuid": "a7132758-77a0-4ebe-a538-c36d578bffd7"
+                },
+                {
+                    "description": "Pad 2 [PD5\\TX] of U1 on F.Cu",
+                    "pos": {
+                        "x": 149.8626,
+                        "y": 102.7701
+                    },
+                    "uuid": "4c31befe-7a08-463f-9e07-bf89cccd14ae"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 2 [PD5\\TX] of U1 on F.Cu",
+                    "pos": {
+                        "x": 149.8626,
+                        "y": 102.7701
+                    },
+                    "uuid": "4c31befe-7a08-463f-9e07-bf89cccd14ae"
+                },
+                {
+                    "description": "Pad 3 [PD6\\RX] of U1 on F.Cu",
+                    "pos": {
+                        "x": 150.5126,
+                        "y": 102.7701
+                    },
+                    "uuid": "98b197a8-0d58-4cad-a2e8-25081dfd6d9f"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 3 [PD6\\RX] of U1 on F.Cu",
+                    "pos": {
+                        "x": 150.5126,
+                        "y": 102.7701
+                    },
+                    "uuid": "98b197a8-0d58-4cad-a2e8-25081dfd6d9f"
+                },
+                {
+                    "description": "Pad 4 [~{RST}] of U1 on F.Cu",
+                    "pos": {
+                        "x": 151.1626,
+                        "y": 102.7701
+                    },
+                    "uuid": "364fcb54-25d0-438f-8538-ebcac83c5b7f"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 4 [~{RST}] of U1 on F.Cu",
+                    "pos": {
+                        "x": 151.1626,
+                        "y": 102.7701
+                    },
+                    "uuid": "364fcb54-25d0-438f-8538-ebcac83c5b7f"
+                },
+                {
+                    "description": "Pad 5 [PA1] of U1 on F.Cu",
+                    "pos": {
+                        "x": 151.8126,
+                        "y": 102.7701
+                    },
+                    "uuid": "0e674166-e965-4366-b9b0-9d105dc3087e"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 5 [PA1] of U1 on F.Cu",
+                    "pos": {
+                        "x": 151.8126,
+                        "y": 102.7701
+                    },
+                    "uuid": "0e674166-e965-4366-b9b0-9d105dc3087e"
+                },
+                {
+                    "description": "Pad 6 [PA2] of U1 on F.Cu",
+                    "pos": {
+                        "x": 152.4626,
+                        "y": 102.7701
+                    },
+                    "uuid": "6337e8a9-64fc-4386-8c07-17a2a5eaf758"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 6 [PA2] of U1 on F.Cu",
+                    "pos": {
+                        "x": 152.4626,
+                        "y": 102.7701
+                    },
+                    "uuid": "6337e8a9-64fc-4386-8c07-17a2a5eaf758"
+                },
+                {
+                    "description": "Pad 7 [GND] of U1 on F.Cu",
+                    "pos": {
+                        "x": 153.1126,
+                        "y": 102.7701
+                    },
+                    "uuid": "ae756c25-8fb9-46db-8ef0-540c1577b14b"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 7 [GND] of U1 on F.Cu",
+                    "pos": {
+                        "x": 153.1126,
+                        "y": 102.7701
+                    },
+                    "uuid": "ae756c25-8fb9-46db-8ef0-540c1577b14b"
+                },
+                {
+                    "description": "Pad 8 [VCAP] of U1 on F.Cu",
+                    "pos": {
+                        "x": 153.7626,
+                        "y": 102.7701
+                    },
+                    "uuid": "ddace8d8-0cfa-4aea-8367-33902410f64a"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 8 [VCAP] of U1 on F.Cu",
+                    "pos": {
+                        "x": 153.7626,
+                        "y": 102.7701
+                    },
+                    "uuid": "ddace8d8-0cfa-4aea-8367-33902410f64a"
+                },
+                {
+                    "description": "Pad 9 [+3V3] of U1 on F.Cu",
+                    "pos": {
+                        "x": 154.4126,
+                        "y": 102.7701
+                    },
+                    "uuid": "a7e094c5-345a-426f-9573-b018688e7347"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 9 [+3V3] of U1 on F.Cu",
+                    "pos": {
+                        "x": 154.4126,
+                        "y": 102.7701
+                    },
+                    "uuid": "a7e094c5-345a-426f-9573-b018688e7347"
+                },
+                {
+                    "description": "Pad 10 [PA3] of U1 on F.Cu",
+                    "pos": {
+                        "x": 155.0626,
+                        "y": 102.7701
+                    },
+                    "uuid": "e6bb39aa-3fce-4601-9173-3d2ef871b353"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 11 [PB5] of U1 on F.Cu",
+                    "pos": {
+                        "x": 155.0626,
+                        "y": 96.8701
+                    },
+                    "uuid": "c0702860-0d3d-4d11-939d-994214947ed5"
+                },
+                {
+                    "description": "Pad 12 [PB4] of U1 on F.Cu",
+                    "pos": {
+                        "x": 154.4126,
+                        "y": 96.8701
+                    },
+                    "uuid": "45492d30-1b01-44ae-8c0b-0a86a801a8ad"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 12 [PB4] of U1 on F.Cu",
+                    "pos": {
+                        "x": 154.4126,
+                        "y": 96.8701
+                    },
+                    "uuid": "45492d30-1b01-44ae-8c0b-0a86a801a8ad"
+                },
+                {
+                    "description": "Pad 13 [PC3] of U1 on F.Cu",
+                    "pos": {
+                        "x": 153.7626,
+                        "y": 96.8701
+                    },
+                    "uuid": "3fea8d80-66de-4de7-be5f-93f6e38d7745"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 13 [PC3] of U1 on F.Cu",
+                    "pos": {
+                        "x": 153.7626,
+                        "y": 96.8701
+                    },
+                    "uuid": "3fea8d80-66de-4de7-be5f-93f6e38d7745"
+                },
+                {
+                    "description": "Pad 14 [PC4] of U1 on F.Cu",
+                    "pos": {
+                        "x": 153.1126,
+                        "y": 96.8701
+                    },
+                    "uuid": "e49e23ab-46ff-43a4-9693-10438f785ffc"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 14 [PC4] of U1 on F.Cu",
+                    "pos": {
+                        "x": 153.1126,
+                        "y": 96.8701
+                    },
+                    "uuid": "e49e23ab-46ff-43a4-9693-10438f785ffc"
+                },
+                {
+                    "description": "Pad 15 [PC5] of U1 on F.Cu",
+                    "pos": {
+                        "x": 152.4626,
+                        "y": 96.8701
+                    },
+                    "uuid": "14156500-c4e7-4554-8471-f9de0c693325"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 15 [PC5] of U1 on F.Cu",
+                    "pos": {
+                        "x": 152.4626,
+                        "y": 96.8701
+                    },
+                    "uuid": "14156500-c4e7-4554-8471-f9de0c693325"
+                },
+                {
+                    "description": "Pad 16 [PC6] of U1 on F.Cu",
+                    "pos": {
+                        "x": 151.8126,
+                        "y": 96.8701
+                    },
+                    "uuid": "e8351d7d-b23c-40a1-b548-f61995b45761"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 16 [PC6] of U1 on F.Cu",
+                    "pos": {
+                        "x": 151.8126,
+                        "y": 96.8701
+                    },
+                    "uuid": "e8351d7d-b23c-40a1-b548-f61995b45761"
+                },
+                {
+                    "description": "Pad 17 [PC7] of U1 on F.Cu",
+                    "pos": {
+                        "x": 151.1626,
+                        "y": 96.8701
+                    },
+                    "uuid": "128713ec-8dfa-46bf-a6e3-4e66fc99ec50"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 17 [PC7] of U1 on F.Cu",
+                    "pos": {
+                        "x": 151.1626,
+                        "y": 96.8701
+                    },
+                    "uuid": "128713ec-8dfa-46bf-a6e3-4e66fc99ec50"
+                },
+                {
+                    "description": "Pad 18 [PD1\\SWIM] of U1 on F.Cu",
+                    "pos": {
+                        "x": 150.5126,
+                        "y": 96.8701
+                    },
+                    "uuid": "285ba1f1-3e23-488f-8979-6f0d2bb6aeff"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 18 [PD1\\SWIM] of U1 on F.Cu",
+                    "pos": {
+                        "x": 150.5126,
+                        "y": 96.8701
+                    },
+                    "uuid": "285ba1f1-3e23-488f-8979-6f0d2bb6aeff"
+                },
+                {
+                    "description": "Pad 19 [PD2] of U1 on F.Cu",
+                    "pos": {
+                        "x": 149.8626,
+                        "y": 96.8701
+                    },
+                    "uuid": "66c8b546-d4ed-4db7-82e6-5611be5be78d"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 19 [PD2] of U1 on F.Cu",
+                    "pos": {
+                        "x": 149.8626,
+                        "y": 96.8701
+                    },
+                    "uuid": "66c8b546-d4ed-4db7-82e6-5611be5be78d"
+                },
+                {
+                    "description": "Pad 20 [PD3] of U1 on F.Cu",
+                    "pos": {
+                        "x": 149.2126,
+                        "y": 96.8701
+                    },
+                    "uuid": "ce8705ea-ad77-4a0b-a8fd-0583f19ebef2"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Footprint 'C_0603_1608Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C2",
+                    "pos": {
+                        "x": 136.9356,
+                        "y": 104.9641
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3dc7be"
+                },
+                {
+                    "description": "Rule Area on F.Cu and B.Cu",
+                    "pos": {
+                        "x": 135.89,
+                        "y": 104.14
+                    },
+                    "uuid": "00000000-0000-0000-0000-000000000000"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0402_1005Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C3",
+                    "pos": {
+                        "x": 154.2966,
+                        "y": 105.1541
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3dc7dc"
+                },
+                {
+                    "description": "Rule Area on F.Cu and B.Cu",
+                    "pos": {
+                        "x": 135.89,
+                        "y": 104.14
+                    },
+                    "uuid": "00000000-0000-0000-0000-000000000000"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'LED_0603_1608Metric' does not match copy in library 'LED_SMD'",
+            "items": [
+                {
+                    "description": "Footprint D1",
+                    "pos": {
+                        "x": 142.9936,
+                        "y": 95.7561
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3dc7fe"
+                },
+                {
+                    "description": "Rule Area on F.Cu and B.Cu",
+                    "pos": {
+                        "x": 135.89,
+                        "y": 104.14
+                    },
+                    "uuid": "00000000-0000-0000-0000-000000000000"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'LED_0603_1608Metric' does not match copy in library 'LED_SMD'",
+            "items": [
+                {
+                    "description": "Footprint D2",
+                    "pos": {
+                        "x": 142.5955,
+                        "y": 104.902
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3dc811"
+                },
+                {
+                    "description": "Rule Area on F.Cu and B.Cu",
+                    "pos": {
+                        "x": 135.89,
+                        "y": 104.14
+                    },
+                    "uuid": "00000000-0000-0000-0000-000000000000"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x04_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J3",
+                    "pos": {
+                        "x": 159.004,
+                        "y": 103.632
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3dc865"
+                },
+                {
+                    "description": "Rule Area on F.Cu and B.Cu",
+                    "pos": {
+                        "x": 135.89,
+                        "y": 104.14
+                    },
+                    "uuid": "00000000-0000-0000-0000-000000000000"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'R_0402_1005Metric' does not match copy in library 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint R2",
+                    "pos": {
+                        "x": 142.9936,
+                        "y": 102.8681
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3dc883"
+                },
+                {
+                    "description": "Rule Area on F.Cu and B.Cu",
+                    "pos": {
+                        "x": 135.89,
+                        "y": 104.14
+                    },
+                    "uuid": "00000000-0000-0000-0000-000000000000"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'R_0402_1005Metric' does not match copy in library 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint R3",
+                    "pos": {
+                        "x": 156.718,
+                        "y": 102.362
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3dc892"
+                },
+                {
+                    "description": "Rule Area on F.Cu and B.Cu",
+                    "pos": {
+                        "x": 135.89,
+                        "y": 104.14
+                    },
+                    "uuid": "00000000-0000-0000-0000-000000000000"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'TSSOP-20_4.4x6.5mm_P0.65mm' does not match copy in library 'Package_SO'",
+            "items": [
+                {
+                    "description": "Footprint U1",
+                    "pos": {
+                        "x": 152.1376,
+                        "y": 99.8201
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3dc8cc"
+                },
+                {
+                    "description": "Rule Area on F.Cu and B.Cu",
+                    "pos": {
+                        "x": 135.89,
+                        "y": 104.14
+                    },
+                    "uuid": "00000000-0000-0000-0000-000000000000"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'R_0402_1005Metric' does not match copy in library 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint R1",
+                    "pos": {
+                        "x": 140.4536,
+                        "y": 94.9941
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3e1102"
+                },
+                {
+                    "description": "Rule Area on F.Cu and B.Cu",
+                    "pos": {
+                        "x": 135.89,
+                        "y": 104.14
+                    },
+                    "uuid": "00000000-0000-0000-0000-000000000000"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'SOT-223-3_TabPin2' does not match copy in library 'Package_TO_SOT_SMD'",
+            "items": [
+                {
+                    "description": "Footprint U2",
+                    "pos": {
+                        "x": 139.6916,
+                        "y": 99.8201
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3e116d"
+                },
+                {
+                    "description": "Rule Area on F.Cu and B.Cu",
+                    "pos": {
+                        "x": 135.89,
+                        "y": 104.14
+                    },
+                    "uuid": "00000000-0000-0000-0000-000000000000"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0402_1005Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C5",
+                    "pos": {
+                        "x": 156.7096,
+                        "y": 97.7881
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3e13fb"
+                },
+                {
+                    "description": "Rule Area on F.Cu and B.Cu",
+                    "pos": {
+                        "x": 135.89,
+                        "y": 104.14
+                    },
+                    "uuid": "00000000-0000-0000-0000-000000000000"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0402_1005Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C4",
+                    "pos": {
+                        "x": 156.7096,
+                        "y": 100.0741
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3e14bd"
+                },
+                {
+                    "description": "Rule Area on F.Cu and B.Cu",
+                    "pos": {
+                        "x": 135.89,
+                        "y": 104.14
+                    },
+                    "uuid": "00000000-0000-0000-0000-000000000000"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0402_1005Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C1",
+                    "pos": {
+                        "x": 138.1676,
+                        "y": 94.9941
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3e24a8"
+                },
+                {
+                    "description": "Rule Area on F.Cu and B.Cu",
+                    "pos": {
+                        "x": 135.89,
+                        "y": 104.14
+                    },
+                    "uuid": "00000000-0000-0000-0000-000000000000"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x10_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J2",
+                    "pos": {
+                        "x": 136.398,
+                        "y": 92.202
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3e18ef"
+                },
+                {
+                    "description": "Rule Area on F.Cu and B.Cu",
+                    "pos": {
+                        "x": 135.89,
+                        "y": 104.14
+                    },
+                    "uuid": "00000000-0000-0000-0000-000000000000"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x10_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J1",
+                    "pos": {
+                        "x": 136.398,
+                        "y": 107.442
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005f3e199f"
+                },
+                {
+                    "description": "Rule Area on F.Cu and B.Cu",
+                    "pos": {
+                        "x": 135.89,
+                        "y": 104.14
+                    },
+                    "uuid": "00000000-0000-0000-0000-000000000000"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Segment of SW1 on F.Silkscreen",
+                    "pos": {
+                        "x": 144.4456,
+                        "y": 96.7601
+                    },
+                    "uuid": "730b6f81-d54e-4ea9-bae2-27cfaa8920f7"
+                },
+                {
+                    "description": "Rule Area on F.Cu and B.Cu",
+                    "pos": {
+                        "x": 135.89,
+                        "y": 104.14
+                    },
+                    "uuid": "00000000-0000-0000-0000-000000000000"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "items": [
+                {
+                    "description": "Segment of SW1 on F.Silkscreen",
+                    "pos": {
+                        "x": 148.1456,
+                        "y": 102.8801
+                    },
+                    "uuid": "a838ea22-d366-46ba-8400-077fd5412fd8"
+                },
+                {
+                    "description": "Rule Area on F.Cu and B.Cu",
+                    "pos": {
+                        "x": 135.89,
+                        "y": 104.14
+                    },
+                    "uuid": "00000000-0000-0000-0000-000000000000"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_over_copper"
+        }
+    ]
+}
