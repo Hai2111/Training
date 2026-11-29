@@ -10,6 +10,20 @@ spec.loader.exec_module(loop)
 
 
 class ControllerTests(unittest.TestCase):
+    def test_geometry_audit_reuses_only_matching_staged_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            board = root / "board.kicad_pcb"
+            output = root / "geometry.json"
+            board.write_text("board", encoding="utf-8")
+            evidence = {"sha256_normalized_lf": loop.sha(board),
+                        "counts": {"footprints": 1, "pads": 2}}
+            output.write_text(json.dumps(evidence), encoding="utf-8")
+            self.assertEqual(loop.geometry_audit("missing-python", "missing-script", board, output, root), output)
+            board.write_text("changed", encoding="utf-8")
+            with self.assertRaises(loop.InfrastructureError):
+                loop.geometry_audit("missing-python", "missing-script", board, output, root)
+
     def make_reference_library(self, root):
         library = Path(root) / "library"
         catalog = {"references": []}

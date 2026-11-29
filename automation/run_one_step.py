@@ -183,6 +183,18 @@ def main():
         row = state.db.execute("SELECT * FROM jobs WHERE id=?", (job,)).fetchone()
         if not row or row["board_hash"] != digest:
             raise RuntimeError("Startup job provenance mismatch")
+        if row["status"] == loop.INFRA_RETRYABLE:
+            base = STATE / "jobs" / job
+            state.prepare_retry(job, 6)
+            loop.archive_failed_analysis(base, row["attempts"])
+            for name in ("review", "layout"):
+                path = base / name
+                if path.exists():
+                    loop.archive_agent_worktree(ROOT, path,
+                        base / "attempts" / f"attempt-{row['attempts']:02d}" / "worktrees" / name)
+                    loop.remove_registered_worktree(ROOT, path)
+            state.retry(job, 6)
+            row = state.db.execute("SELECT * FROM jobs WHERE id=?", (job,)).fetchone()
         if row["status"] not in {"queued", "candidate_committed"}:
             print(json.dumps({"job": job, "status": row["status"], "detail": row["detail"]}), flush=True)
             return 0 if row["status"] in {"published", "converged", "duplicate"} else 2

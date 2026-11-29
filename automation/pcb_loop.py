@@ -454,6 +454,13 @@ def geometry_audit(python, script, board, output, cwd):
     """Use KiCad's bundled pcbnew Python to measure immutable board geometry."""
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
+    if output.is_file():
+        cached = json.loads(output.read_text(encoding="utf-8"))
+        if (cached.get("sha256_normalized_lf") == sha(board)
+                and cached.get("counts", {}).get("footprints", 0) > 0
+                and cached.get("counts", {}).get("pads", 0) > 0):
+            return output
+        raise InfrastructureError(f"Staged KiCad geometry evidence does not match CAD: {board}")
     command_log = output.with_suffix(".command.log")
     run([python, str(script), "--board", str(board), "--output", str(output)],
         cwd=cwd, timeout=180, log=command_log)
