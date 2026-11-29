@@ -92,7 +92,7 @@ def publish_review_to_github(repo, job, review_round, candidate_hash, verdict, r
                 return item["html_url"]
         body = (f"{marker}\nPCB loop `{job}` review round {review_round}: **{verdict}**.\n\n"
                 f"Candidate SHA-256: `{candidate_hash}`. Task SHA-256: `{task_hash}`.\n\n"
-                f"Evidence: {reason[:1800]}\n\n"
+                f"Evidence: {reason[:1800]}\n\n" +
                 ("ChatGPT is the independent reviewer. Controller waits for the committed decision; Codex cannot self-approve."
                  if str(review_round).startswith("chatgpt-") else
                  "Codex self-check only; this is not independent ChatGPT review or owner PCB approval."))
