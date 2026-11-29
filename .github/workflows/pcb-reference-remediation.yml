@@ -1,0 +1,40 @@
+name: PCB reference remediation
+on:
+  push:
+    branches: ['agent/event-driven-layout']
+    paths: ['automation/requests/reference-remediation-001.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: training-pcb-local
+  cancel-in-progress: false
+jobs:
+  remediation:
+    if: github.repository == 'Hai2111/Training' && github.actor == 'Hai2111' && github.ref == 'refs/heads/agent/event-driven-layout'
+    runs-on: [self-hosted, Windows, training-pcb]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Call bounded Codex remediation agent
+        shell: powershell -ExecutionPolicy Bypass {0}
+        env:
+          REMEDIATION_CODEX: C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe' -m py_compile automation/run_reference_remediation.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe' automation/run_reference_remediation.py
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reference-remediation-proposal
+          path: |
+            remediation-evidence/report.json
+            remediation-evidence/reference-fetch.json
+            remediation-evidence/proposal.diff
+          if-no-files-found: warn
