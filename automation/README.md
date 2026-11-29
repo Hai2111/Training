@@ -73,3 +73,10 @@ python automation/app_server_smoke.py --repo D:/codex/Training-event --codex C:/
 
 ## One-step actual layout startup R001
 The owner-authorized request `automation/requests/start-layout-r001.md` triggers `PCB one-step startup` on this branch. Regression tests, pinned MIT CAD materialization, native reference evidence, immutable new-evidence job and actual App Server controller run occur in one workflow. Old reference cache and exhausted job are preserved. Candidate E is unchanged. Subsequent PCB pushes on this branch and its successors use the staged R001 cache. The startup ledger deduplicates identical source/evidence and refuses to reset a blocked job. Legacy reference parity/ERC status is explicit, never assumed clean. Native reference gate and independent candidate review still apply. This is a bounded startup, not proof of successful routing; verify actual thread events, candidate SHA and successor run. No main merge.
+
+
+## Local R001 native recovery and GitHub review channel
+
+The 2026-11-29 self-hosted run created and resumed a real App Server reviewer thread, but KiCad Python exited `0xC0000005` while loading the upgraded legacy STM8 development board beside its old companion project files. The same upgraded PCB bytes loaded and passed `pcbnew` geometry audit from an isolated directory (16 footprints, 66 pads, 168 segments, 7 vias, 2 zones). `run_one_step.py` now hashes and audits a byte-identical isolated copy while retaining the original legacy bytes, upgraded staged CAD, native DRC, ERC/parity logs and KiCad renders. Both pinned STM8 reference boards completed local staged-library construction after this change. No reference gate is waived.
+
+For each candidate review round, the controller posts the reviewer verdict, candidate/task hashes and evidence to PR #4 using the local Git credential helper. A stable marker prevents duplicate comments if the same round is retried. The reviewer runs in a separate App Server thread; FAIL becomes the next layout task automatically. GitHub communication requires the configured credential to permit issue comments and remains an internal engineering review, not owner PCB approval.

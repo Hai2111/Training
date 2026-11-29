@@ -18,6 +18,7 @@ import sqlite3
 import subprocess
 import sys
 import time
+import urllib.request
 
 sys.path.insert(0, str(Path(__file__).parent))
 from app_server_bridge import BridgeError, run_turn
@@ -67,6 +68,38 @@ def run(command, cwd=None, timeout=180, log=None):
         raise InfrastructureError(f"Command failed ({result.returncode}): {command[0:3]} "
                                    f"{result.stderr[-1000:]}")
     return result.stdout.strip()
+
+
+def publish_review_to_github(repo, job, review_round, candidate_hash, verdict, reason, task_hash, pr=4):
+    """Post an idempotent internal review callback without exposing credentials."""
+    marker = f"<!-- pcb-loop:{job}:review:{review_round}:{candidate_hash} -->"
+    credential = subprocess.run(["git", "-c", "credential.interactive=never", "credential", "fill"],
+        cwd=repo, input="protocol=https\nhost=github.com\n\n", capture_output=True,
+        text=True, encoding="utf-8", errors="replace", timeout=20)
+    fields = dict(line.split("=", 1) for line in credential.stdout.splitlines() if "=" in line)
+    token = fields.get("password")
+    if credential.returncode or not token:
+        raise InfrastructureError("GitHub review callback credential unavailable")
+    url = f"https://api.github.com/repos/Hai2111/Training/issues/{pr}/comments"
+    headers = {"Accept": "application/vnd.github+json", "Authorization": f"Bearer {token}",
+               "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "training-pcb-controller"}
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url + "?per_page=100", headers=headers), timeout=20) as response:
+            existing = json.load(response)
+        for item in existing:
+            if marker in item.get("body", ""):
+                return item["html_url"]
+        body = (f"{marker}\nPCB loop `{job}` review round {review_round}: **{verdict}**.\n\n"
+                f"Candidate SHA-256: `{candidate_hash}`. Task SHA-256: `{task_hash}`.\n\n"
+                f"Evidence: {reason[:1800]}\n\n"
+                "The controller continues automatically on FAIL; this is an internal review, not owner PCB approval.")
+        payload = json.dumps({"body": body}).encode("utf-8")
+        request = urllib.request.Request(url, data=payload, headers={**headers,
+            "Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(request, timeout=20) as response:
+            return json.load(response)["html_url"]
+    except Exception as exc:
+        raise InfrastructureError(f"GitHub review callback failed: {type(exc).__name__}: {exc}") from exc
 
 
 @contextlib.contextmanager
@@ -842,6 +875,10 @@ def process_job(args, state, job):
             write_json(review_file, verdict)
         state.event(job, "review_callback", {"round": review_round, "verdict": verdict.get("verdict"),
                                                "candidate_sha256": digest, "native_ok": native_ok})
+        review_url = publish_review_to_github(args.repo, job, review_round, digest,
+            verdict.get("verdict", "UNKNOWN"), verdict.get("reason", ""), sha(task),
+            getattr(args, "review_pr", 4))
+        state.event(job, "github_review_published", {"round": review_round, "url": review_url})
         if verdict.get("verdict") == "PASS" and native_ok:
             break
         if verdict.get("verdict") == "BLOCKED":

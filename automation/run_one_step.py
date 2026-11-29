@@ -91,8 +91,16 @@ def build_library(manifest, request_hash):
                 loop.run([CLI, "pcb", "export", "svg", "--fit-page-to-board", "--exclude-drawing-sheet",
                           "--mode-single", "--layers", layers, "-o", str(evidence / (side + ".svg")), str(board)],
                          timeout=240)
+            # pcbnew 10.0.2 crashes while opening this upgraded legacy board
+            # beside its old .pro/.sch files. An identical, isolated PCB copy
+            # loads and audits successfully; retain both hashes as proof.
+            audit_input = evidence / "isolated-audit-input" / board.name
+            audit_input.parent.mkdir()
+            shutil.copy2(board, audit_input)
+            if loop.sha(audit_input) != original_hash:
+                raise RuntimeError("Isolated geometry input differs from staged CAD")
             loop.geometry_audit(PYTHON, ROOT / "automation/kicad_geometry_audit.py",
-                                board, evidence / "geometry.json", ROOT)
+                                audit_input, evidence / "geometry.json", ROOT)
             if loop.sha(board) != original_hash:
                 raise RuntimeError("Native check modified immutable CAD")
             drc = json.loads((evidence / "drc.json").read_text(encoding="utf-8"))
