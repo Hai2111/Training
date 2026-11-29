@@ -801,7 +801,12 @@ def process_job(args, state, job):
         ready, reason = reference_gate(report, root)
         if not ready:
             status = ANALYSIS_RETRYABLE if reason in {"Agent reference study incomplete"} or reason.startswith("Reference geometry comparison incomplete") else "blocked"
-            state.status(job, status, f"Cross-examined {role} reference preflight failed: {reason}")
+            detail = f"Cross-examined {role} reference preflight failed: {reason}"
+            callback = publish_review_to_github(args.repo, job, "preflight", row["board_hash"],
+                "INCOMPLETE" if status == ANALYSIS_RETRYABLE else "BLOCKED",
+                detail, sha(task), getattr(args, "review_pr", 4))
+            state.event(job, "github_review_published", {"phase": "preflight", "url": callback})
+            state.status(job, status, detail)
             return
     if sha(review_root / row["board"]) != row["board_hash"] or sha(layout_root / row["board"]) != row["board_hash"]:
         state.status(job, "blocked", "An analysis agent modified the pinned source PCB; candidate execution refused")
