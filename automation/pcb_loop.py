@@ -30,7 +30,7 @@ TERMINAL = {"published", "converged", "blocked", "controller_error", "duplicate"
             "infrastructure_exhausted"}
 INFRA_RETRYABLE = "retryable_failure"
 ANALYSIS_RETRYABLE = "analysis_incomplete"
-DEFAULT_MAX_ATTEMPTS = 6
+DEFAULT_MAX_ATTEMPTS = 8
 REQUIRED_REFERENCE_AREAS = {
     "usb_type_c_ch340c_uart",
     "stm8s003_power_decoupling_swim_uart",
@@ -750,8 +750,11 @@ def process_job(args, state, job):
                     "Read the pinned new STM8 VCAP reference CAD, matching legacy schematic/netlist and source.json. "
                     "Native DRC or legacy parity limitations must be scoped; inspect actual filled return copper, "
                     "do not rely on zone outline. Never declare reference_ready without the required evidence. "
-                    "Observe both copper layers first and assess applicability independently. " +
-                    startup_request.read_text(encoding="utf-8") + " ")
+                    "Observe both copper layers first and assess applicability independently. "
+                    "The R001 App Server startup diagnostic already ran in a separate controller phase; "
+                    "the role-specific thread executing this task proves App Server availability. "
+                    "Do not launch a nested App Server or treat a nested home-directory failure as a PCB reference blocker. "
+                    "The reference and electrical gates still require their own measured evidence. ")
     initial_contract = ('Return JSON only: {"findings":[],"hypotheses":[],"counterexamples":[], '
                         '"reference_ready":false,"reference_evidence":[{"cad":"path","cad_sha256":"hash",'
                         '"reference_id":"catalog id","revision":"pinned SHA","areas":["catalog area"],'
