@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   review:
-    if: github.repository == 'Hai2111/Training' && startsWith(github.ref, 'refs/heads/review-inbox/')
+    if: github.repository == 'Hai2111/Training' && github.actor == 'Hai2111' && startsWith(github.ref, 'refs/heads/review-inbox/')
     runs-on: [self-hosted, Windows, training-pcb]
     timeout-minutes: 90
     steps:
@@ -19,6 +19,7 @@ jobs:
           ref: agent/event-driven-layout
           path: control
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}

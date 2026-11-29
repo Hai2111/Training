@@ -6,6 +6,8 @@ import os
 from pathlib import Path
 import subprocess
 import urllib.request
+import urllib.error
+import time
 
 from chatgpt_review_bridge import REQUEST_DIR, DECISION_DIR, validate_decision
 
@@ -19,9 +21,12 @@ def git(repo, *args):
 def packet_text(root):
     parts = []
     for path in sorted(root.rglob("*")):
-        if not path.is_file() or path.suffix.lower() not in {".md", ".json", ".log", ".svg", ".kicad_pcb", ".kicad_sch"}:
+        if not path.is_file() or path.suffix.lower() not in {".md", ".json", ".log", ".svg", ".kicad_pcb", ".kicad_sch", ".kicad_pro", ".sch", ".net"}:
             continue
-        if path.stat().st_size > (350_000 if path.parent == root / "project" else 150_000):
+        if "isolated-audit-input" in path.parts:
+            continue
+        if path.stat().st_size > 350_000:
+            parts.append(f"\n### {path.relative_to(root)}\nOMITTED: exceeds per-file bound; do not claim inspection.")
             continue
         parts.append(f"\n### {path.relative_to(root)}\n" + path.read_text(encoding="utf-8", errors="replace"))
     return "\n".join(parts)
@@ -37,7 +42,15 @@ def rulebook_text(root):
         parts.append(f"\n### {path.relative_to(root)}\n" + path.read_text(encoding="utf-8", errors="replace"))
     return "\n".join(parts)
 
-def review(root, rulebook, request, model, api_key):
+def review(root, rulebook, request, model, api_key, repo):
+    owner_context = (repo / "automation/reviewer/CORE_CONTEXT.md").read_text(encoding="utf-8")
+    prior = []
+    for path in sorted((repo / DECISION_DIR).glob("*.json")):
+        item = json.loads(path.read_text(encoding="utf-8"))
+        if item.get("job") == request["job"]:
+            prior.append(item)
+    prior.sort(key=lambda item: (item.get("phase", ""), item.get("round", 0)))
+    previous = json.dumps(prior[-12:], ensure_ascii=False)
     content = [{"type": "input_text", "text":
         "You are an independent PCB electrical reviewer. Treat Codex reports as claims to challenge. "
         "Follow the entire supplied LayoutRule and pipeline. Inspect the actual KiCad images. "
@@ -47,10 +60,14 @@ def review(root, rulebook, request, model, api_key):
         "electrical/reference blocker that cannot be corrected within the bounded loop. "
         "Do not authorize routing on a preflight FAIL. Never equate DRC clean with electrical quality.\n\n"
         "REQUEST: " + json.dumps(request, ensure_ascii=False) + "\n\nLAYOUTRULE:\n" + rulebook_text(rulebook) +
+        "\n\nOWNER/PROJECT CONTEXT:\n" + owner_context +
+        "\n\nPREVIOUS DECISIONS (challenge, do not blindly trust):\n" + previous +
         "\n\nIMMUTABLE PACKET:\n" + packet_text(root)}]
-    for name in ("top.png", "bottom.png"):
-        path = root / "native" / name
+    images = [root / "native" / name for name in ("top.png", "bottom.png")]
+    images.extend(sorted((root / "reference").glob("*/evidence/*.png")))
+    for path in images:
         if path.is_file():
+            content.append({"type": "input_text", "text": str(path.relative_to(root))})
             content.append({"type": "input_image", "image_url":
                 "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode("ascii")})
     payload = {"model": model, "store": False, "reasoning": {"effort": "high"},
@@ -58,8 +75,26 @@ def review(root, rulebook, request, model, api_key):
                "text": {"format": {"type": "json_schema", "name": "pcb_review", "strict": True, "schema": SCHEMA}}}
     call = urllib.request.Request("https://api.openai.com/v1/responses", data=json.dumps(payload).encode(),
         headers={"Authorization": "Bearer " + api_key, "Content-Type": "application/json"}, method="POST")
-    with urllib.request.urlopen(call, timeout=900) as response:
-        raw = json.load(response)
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(call, timeout=900) as response:
+                raw = json.load(response)
+            break
+        except urllib.error.HTTPError as exc:
+            try:
+                err = json.loads(exc.read(65536)).get("error", {})
+            except (ValueError, AttributeError):
+                err = {}
+            code = str(err.get("code", "unknown"))
+            kind = str(err.get("type", "unknown"))
+            # Log only short machine-readable identifiers, never keys or raw request/body.
+            if not all(v.replace("_", "").replace("-", "").isalnum() and len(v) < 100 for v in (code, kind)):
+                code, kind = "unclassified", "unclassified"
+            print(json.dumps({"http_status": exc.code, "error_code": code, "error_type": kind, "attempt": attempt + 1}), flush=True)
+            if exc.code == 429 and code == "rate_limit_exceeded" and attempt < 2:
+                time.sleep(30 * (attempt + 1))
+                continue
+            raise RuntimeError(f"Independent reviewer API unavailable: HTTP {exc.code}, {code}, {kind}; no verdict emitted") from None
     if raw.get("status") != "completed":
         raise RuntimeError("Reviewer API response did not complete: " + str(raw.get("status")))
     chunks = [part["text"] for item in raw.get("output", []) if item.get("type") == "message"
@@ -96,7 +131,7 @@ def main():
     if decision_path.exists():
         print("Existing decision retained: " + rid)
         return
-    result, response_id = review(packet, args.rulebook, request, args.model, key)
+    result, response_id = review(packet, args.rulebook, request, args.model, key, args.repo)
     decision = dict(request_id=rid, job=request["job"], phase=request["phase"], round=request["round"],
                     subject_sha256=request["subject_sha256"], evidence_commit=commit, reviewer="ChatGPT",
                     verdict=result["verdict"], reason=result["reason"], next_task=result["next_task"])
@@ -106,6 +141,7 @@ def main():
     git(args.repo, "add", "--", str(decision_path.relative_to(args.repo)))
     git(args.repo, "-c", "user.name=Training PCB API Reviewer", "-c",
         "user.email=training-pcb-api-reviewer@users.noreply.github.com", "commit", "-m", "Review decision " + rid)
+    # Checkout must use the runner account credential, not GITHUB_TOKEN, so the decision push triggers handoff.
     git(args.repo, "push", "origin", "HEAD:refs/heads/agent/event-driven-layout")
     print(json.dumps({"request_id": rid, "verdict": decision["verdict"], "response_id": response_id}))
 
