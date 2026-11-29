@@ -1,5 +1,8 @@
 # Quy trình routing của Training
 
+**2026-11-29 — RETIRED EXPERIMENT:** Owner has switched to one continuous agent. This branch's multi-agent controller, external API and handoff workflows are archived, not an active execution path. Use [LayoutRule single-agent pipeline, pinned revision](https://github.com/Hai2111/LayoutRule/blob/03520549e655257f47c38867122fa7e7c6517cbd/SINGLE_AGENT_PIPELINE.md) as the canonical process. Preserve historical artifacts, PCB baseline and user feedback. Do not start legacy reviewer sessions or API jobs. No new benchmark is assigned.
+
+
 ## Điều kiện bắt buộc trước routing
 
 - Tuyệt đối không sửa, thêm hoặc đi lại bất kỳ tuyến nào trên PCB Training trước khi kiểm thử reference design phù hợp. Áp dụng cả cho candidate thử nghiệm, chỉnh via và thay đổi vùng đồng phục vụ đường hồi.

@@ -1,24 +1,7 @@
 name: PCB event review
+# RETIRED: owner moved to one agent in LayoutRule on 2026-11-29.
 on:
-  push:
-    branches: ['main', 'agent/event-driven-layout', 'pcb-loop/**']
-    paths: ['**/*.kicad_pcb']
   workflow_dispatch:
-    inputs:
-      operation:
-        description: 'Process a real PCB range or explicitly retry a recorded infrastructure failure'
-        required: true
-        type: choice
-        options: ['process', 'retry']
-        default: 'process'
-      base_sha:
-        description: 'Full ancestor commit SHA; review PCB changes up to selected ref. May publish a successor candidate.'
-        required: false
-        type: string
-      retry_job:
-        description: 'Existing retryable infrastructure job ID (required for retry)'
-        required: false
-        type: string
 permissions:
   contents: read
 concurrency:
@@ -26,7 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   review:
-    if: github.repository == 'Hai2111/Training' && github.actor == 'Hai2111' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/agent/event-driven-layout' || startsWith(github.ref, 'refs/heads/pcb-loop/'))
+    if: false # retired, preserve implementation for historical evidence
     runs-on: [self-hosted, Windows, training-pcb]
     timeout-minutes: 240
     steps:

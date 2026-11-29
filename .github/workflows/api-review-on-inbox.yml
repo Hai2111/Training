@@ -1,4 +1,5 @@
 name: Real-time independent PCB API review
+# RETIRED: owner moved to one agent in LayoutRule on 2026-11-29.
 on:
   workflow_dispatch:
 permissions:
@@ -8,7 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   review:
-    if: false # Disabled: owner delegated review to Codex
+    if: false # retired, preserve implementation for historical evidence
     runs-on: [self-hosted, Windows, training-pcb]
     timeout-minutes: 90
     steps:

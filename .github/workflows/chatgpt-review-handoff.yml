@@ -1,8 +1,6 @@
 name: Codex autonomous PCB review handoff
+# RETIRED: owner moved to one agent in LayoutRule on 2026-11-29.
 on:
-  push:
-    branches: ['agent/event-driven-layout']
-    paths: ['automation/requests/codex-owner-handoff.md']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,7 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   handoff:
-    if: github.repository == 'Hai2111/Training' && github.actor == 'Hai2111' && github.ref == 'refs/heads/agent/event-driven-layout'
+    if: false # retired, preserve implementation for historical evidence
     runs-on: [self-hosted, Windows, training-pcb]
     timeout-minutes: 240
     steps:
