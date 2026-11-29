@@ -23,6 +23,7 @@ import urllib.request
 sys.path.insert(0, str(Path(__file__).parent))
 from app_server_bridge import BridgeError, run_turn
 import chatgpt_review_bridge as external_review
+import experiment_batch
 
 
 TERMINAL = {"published", "converged", "blocked", "controller_error", "duplicate", "budget_exhausted",
@@ -853,9 +854,8 @@ def process_job(args, state, job):
                     + review.get("next_task", "") + "\n\n## Independent layout cross-examination\n"
                     + json.dumps(design, indent=2, ensure_ascii=False), encoding="utf-8")
     state.event(job, "task_updated_after_cross_exam", {"path": str(task), "sha256": sha(task)})
-    if review.get("status") == "converged" and design.get("status") == "converged":
-        state.status(job, "converged", review.get("reason", ""))
-        return
+    # Owner requires a measured 20-start exploration even if both agents believe
+    # the baseline has converged. A genuine reference blocker still stops above.
     # Owner feedback is a shared engineering input, not a replacement for independent review.
     corrective_path = args.repo / "automation" / "requests" / "candidate-e-geometry-corrective.md"
     if corrective_path.is_file():
@@ -874,7 +874,9 @@ def process_job(args, state, job):
                        f"Read task {task}. Challenge reviewer conclusions using your recorded initial analysis. "
                        f"Reference evidence: {json.dumps(review['reference_evidence'])}, rooted at {review_root}. "
                        f"Write candidates only under reviews/autonomous/{job}/. Copy complete project first. "
-                       "Explore multiple meaningful permutations; preserve prediction/action/electrical comparison ledger. "
+                       "Explore at least 20 causally justified, meaningfully different placement starts, each preserved as a separate start PCB and final PCB. "
+                       "For every experiment record id, start_board, board, hypothesis, predicted_effect, placement_rationale, observed_effect, tradeoff. "
+                       "Preserve actual native KiCad images and electrical comparison for every final PCB. Reject random/no-op proposals and continue exploration. "
                        "Return JSON only {\"status\":\"candidate|blocked\",\"candidate\":\"relative PCB path\","
                        "\"reason\":\"text\",\"experiments\":[],\"knowledge\":[]}. "
                        "A blocker must be reported honestly, never fabricate a changed candidate.",
@@ -885,6 +887,106 @@ def process_job(args, state, job):
         state.status(job, "blocked", result.get("reason", "Layout agent blocked"))
         return
     allowed = (layout_root / "reviews" / "autonomous" / job).resolve()
+    for batch_round in range(1, 7):
+        try:
+            experiment_batch.validate_manifest(result, layout_root, allowed, row["board_hash"], sha)
+            starts = []
+            baseline = json.loads(review_geometry.read_text(encoding="utf-8"))
+            for item in result["experiments"]:
+                source_start = (layout_root / item["start_board"]).resolve()
+                source_final = (layout_root / item["board"]).resolve()
+                start_json = geometry_audit(args.kicad_python, geometry_script, source_start,
+                    source_start.parent / (source_start.stem + ".geometry.json"), args.repo)
+                final_json = geometry_audit(args.kicad_python, geometry_script, source_final,
+                    source_final.parent / (source_final.stem + ".geometry.json"), args.repo)
+                starts.append((item["id"], json.loads(start_json.read_text(encoding="utf-8")),
+                               json.loads(final_json.read_text(encoding="utf-8"))))
+            experiment_batch.validate_geometry(starts, baseline)
+            break
+        except ValueError as exc:
+            state.event(job, "experiment_batch_rejected", {"round": batch_round, "reason": str(exc)})
+            if batch_round == 6:
+                state.status(job, "budget_exhausted", "Six non-causal or duplicate batch submissions; evidence preserved")
+                return
+            correction_path = base / f"layout-batch-correction-{batch_round:02d}.json"
+            if correction_path.exists():
+                result = json.loads(correction_path.read_text(encoding="utf-8"))
+            else:
+                result = agent(args.codex, layout_root, context +
+                    f"Experiment batch rejected: {exc}. Continue in the same isolated job. "
+                    "Produce at least 20 unique starting placements with causal hypothesis, prediction, actual "
+                    "observation and tradeoff for every design; preserve distinct start and final KiCad boards. "
+                    "Do not make random or no-op changes, and do not modify Candidate E. Return the full layout "
+                    "result JSON contract with experiments and selected candidate.",
+                    correction_path, images_for(layout_root), args.agent_timeout)
+                write_json(correction_path, result)
+            if result.get("status") != "candidate":
+                state.status(job, "blocked", result.get("reason", "Layout agent found a real blocker"))
+                return
+    try:
+        experiments = experiment_batch.validate_manifest(result, layout_root, allowed, row["board_hash"], sha)
+        geometry_records, batch_results = [], []
+        baseline_geometry = json.loads(review_geometry.read_text(encoding="utf-8"))
+        for item in experiments:
+            start_board = (layout_root / item["start_board"]).resolve()
+            final_board = (layout_root / item["board"]).resolve()
+            start_audit = geometry_audit(args.kicad_python, geometry_script, start_board,
+                                         start_board.parent / (start_board.stem + ".geometry.json"), args.repo)
+            final_audit = geometry_audit(args.kicad_python, geometry_script, final_board,
+                                         final_board.parent / (final_board.stem + ".geometry.json"), args.repo)
+            geometry_records.append((item["id"], json.loads(start_audit.read_text(encoding="utf-8")),
+                                     json.loads(final_audit.read_text(encoding="utf-8"))))
+            native = final_board.parent / (final_board.stem + "-validation")
+            artifacts(args.kicad_cli, final_board, native)
+            drc = json.loads((native / "drc.json").read_text(encoding="utf-8"))
+            erc_file = native / "erc.json"
+            erc = json.loads(erc_file.read_text(encoding="utf-8")) if erc_file.exists() else {}
+            hard = (any(v.get("severity") == "error" for v in drc.get("violations", []))
+                    or bool(drc.get("unconnected_items")) or bool(drc.get("schematic_parity"))
+                    or any(v.get("severity") == "error" for sheet in erc.get("sheets", [])
+                           for v in sheet.get("violations", [])))
+            batch_results.append({"id": item["id"], "board": item["board"], "sha256": sha(final_board),
+                                  "start_sha256": sha(start_board), "native_ok": not hard,
+                                  "top_image": str(native / "top.png"), "bottom_image": str(native / "bottom.png"),
+                                  "hypothesis": item["hypothesis"], "prediction": item["predicted_effect"],
+                                  "observation": item["observed_effect"], "tradeoff": item["tradeoff"]})
+        experiment_batch.validate_geometry(geometry_records, baseline_geometry)
+        if sha(layout_root / row["board"]) != row["board_hash"]:
+            raise ValueError("Layout batch modified the original PCB")
+        write_json(base / "experiment-batch.json", batch_results)
+        state.event(job, "experiment_batch_validated", {"count": len(batch_results),
+                    "report": str(base / "experiment-batch.json")})
+    except ValueError as exc:
+        state.status(job, "analysis_incomplete", "Experiment batch rejected: " + str(exc))
+        return
+    batch_review_file = base / "review-experiment-batch.json"
+    if batch_review_file.exists():
+        batch_review = json.loads(batch_review_file.read_text(encoding="utf-8"))
+    else:
+        batch_review = agent(args.codex, review_root, context +
+            "Independently review every one of these 20+ distinct placement/routing experiments. "
+            "Inspect each actual KiCad top/bottom image, DRC/ERC/parity and geometry; challenge predictions, "
+            "identify random or non-causal changes, and compare power/return, USB, VCAP, RGB, thermal and assembly. "
+            "Do not choose by via/trace counts alone. Return JSON only with evaluations "
+            "[{id,verdict:PASS|FAIL,reason}], selected_id and reason. "
+            "All experiment evidence: " + json.dumps(batch_results, ensure_ascii=False),
+            batch_review_file, [], args.agent_timeout)
+        write_json(batch_review_file, batch_review)
+    evaluations = batch_review.get("evaluations", [])
+    ids = {entry["id"] for entry in batch_results}
+    if (not isinstance(evaluations, list) or len(evaluations) != len(ids)
+            or {entry.get("id") for entry in evaluations} != ids):
+        state.status(job, "analysis_incomplete", "Reviewer did not evaluate every experiment")
+        return
+    selected_id = batch_review.get("selected_id")
+    selected_record = next((entry for entry in batch_results if entry["id"] == selected_id), None)
+    if (selected_record is None or not selected_record["native_ok"]
+            or next(entry for entry in evaluations if entry["id"] == selected_id).get("verdict") != "PASS"):
+        state.status(job, "analysis_incomplete", "No independently approved, native-clean batch selection")
+        return
+    result["candidate"] = selected_record["board"]
+    state.event(job, "experiment_batch_reviewed", {"count": len(evaluations), "selected_id": selected_id,
+                 "selected_sha256": selected_record["sha256"]})
     seen_candidates = {row["board_hash"]}
     for review_round in range(1, args.max_review_rounds + 1):
         candidate = (layout_root / result["candidate"]).resolve()
