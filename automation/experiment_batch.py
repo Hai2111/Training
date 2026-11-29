@@ -6,8 +6,9 @@ REQUIRED_TEXT = ("hypothesis", "predicted_effect", "placement_rationale", "obser
 
 def placement_signature(geometry):
     return tuple(sorted((footprint["reference"],
-                         footprint["position"]["x_mm"], footprint["position"]["y_mm"],
-                         footprint["rotation_deg"])
+                         round(footprint["position"]["x_mm"] * 2) / 2,
+                         round(footprint["position"]["y_mm"] * 2) / 2,
+                         round(footprint["rotation_deg"] / 45) * 45)
                         for footprint in geometry["footprints"]))
 
 def validate_manifest(result, root, allowed, baseline_hash, sha):
