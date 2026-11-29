@@ -22,6 +22,7 @@ import urllib.request
 
 sys.path.insert(0, str(Path(__file__).parent))
 from app_server_bridge import BridgeError, run_turn
+import chatgpt_review_bridge as external_review
 
 
 TERMINAL = {"published", "converged", "blocked", "controller_error", "duplicate", "budget_exhausted",
@@ -92,7 +93,9 @@ def publish_review_to_github(repo, job, review_round, candidate_hash, verdict, r
         body = (f"{marker}\nPCB loop `{job}` review round {review_round}: **{verdict}**.\n\n"
                 f"Candidate SHA-256: `{candidate_hash}`. Task SHA-256: `{task_hash}`.\n\n"
                 f"Evidence: {reason[:1800]}\n\n"
-                "The controller continues automatically on FAIL; this is an internal review, not owner PCB approval.")
+                ("ChatGPT is the independent reviewer. Controller waits for the committed decision; Codex cannot self-approve."
+                 if str(review_round).startswith("chatgpt-") else
+                 "Codex self-check only; this is not independent ChatGPT review or owner PCB approval."))
         payload = json.dumps({"body": body}).encode("utf-8")
         request = urllib.request.Request(url, data=payload, headers={**headers,
             "Content-Type": "application/json"}, method="POST")
@@ -797,17 +800,49 @@ def process_job(args, state, job):
         state.status(job, INFRA_RETRYABLE,
                      "Cross-examination reports Codex runtime/auth/quota infrastructure failure")
         return
-    for role, report, root in (("review", review, review_root), ("layout", design, layout_root)):
-        ready, reason = reference_gate(report, root)
-        if not ready:
-            status = ANALYSIS_RETRYABLE if reason in {"Agent reference study incomplete"} or reason.startswith("Reference geometry comparison incomplete") else "blocked"
-            detail = f"Cross-examined {role} reference preflight failed: {reason}"
-            callback = publish_review_to_github(args.repo, job, "preflight", row["board_hash"],
-                "INCOMPLETE" if status == ANALYSIS_RETRYABLE else "BLOCKED",
-                detail, sha(task), getattr(args, "review_pr", 4))
-            state.event(job, "github_review_published", {"phase": "preflight", "url": callback})
-            state.status(job, status, detail)
+    # ChatGPT is the mandatory independent reviewer. Codex supplies self-check evidence.
+    # No routing until both existing reference gates and the external verdict pass.
+    for preflight_round in range(0, 3):
+        gates = {role: reference_gate(report, root) for role, report, root in
+                 (("review", review, review_root), ("layout", design, layout_root))}
+        native_reference_ok = all(ok for ok, _ in gates.values())
+        packet_reports = {"review-self-check": review, "layout-self-check": design, "reference-gates": gates}
+        decision = external_review.exchange(sys.modules[__name__], args, state, row, "preflight", preflight_round,
+                    row["board_hash"], board, evidence, packet_reports, native_reference_ok,
+                    review_root / "reviews" / "reference-audit")
+        if decision is None:
             return
+        if decision["verdict"] == "PASS" and native_reference_ok:
+            break
+        if decision["verdict"] == "BLOCKED" or preflight_round >= 2:
+            state.status(job, "blocked", "ChatGPT preflight: " + decision["reason"])
+            return
+        correction = decision["next_task"]
+        # Reuse same App threads; produce new evidence, never route or reset the six-attempt budget.
+        repaired = []
+        for role, root, report in (("review", review_root, review), ("layout", layout_root, design)):
+            path = base / f"{role}-external-preflight-{preflight_round+1:02d}.json"
+            if path.exists():
+                value = json.loads(path.read_text(encoding="utf-8"))
+            else:
+                value = agent(args.codex, root, context +
+                    f"ChatGPT independent reviewer returned FAIL; execute this evidence-remediation task: {correction}. "
+                    f"Previous self-check: {json.dumps(report, ensure_ascii=False)}. "
+                    "Do not edit any PCB/SCH/PRO or external cache, do not route, do not fabricate readiness. "
+                    "Perform actual read-only tests on original and upgraded CAD and filled copper; record precise measurements, "
+                    "commands, results, limits and updated reference evidence. Return the full initial JSON contract. " +
+                    initial_contract, path, images_for(root), args.agent_timeout)
+                write_json(path, value)
+            repaired.append(value)
+        review, design = repaired
+        if any(agent_reports_infrastructure(item) for item in repaired):
+            state.status(job, INFRA_RETRYABLE, "ChatGPT-directed evidence remediation encountered infrastructure failure")
+            return
+        state.event(job, "chatgpt_preflight_correction_completed", {"round": preflight_round+1,
+                    "decision_request": decision["request_id"]})
+    else:
+        state.status(job, "blocked", "Preflight remediation budget reached")
+        return
     if sha(review_root / row["board"]) != row["board_hash"] or sha(layout_root / row["board"]) != row["board_hash"]:
         state.status(job, "blocked", "An analysis agent modified the pinned source PCB; candidate execution refused")
         return
@@ -815,7 +850,7 @@ def process_job(args, state, job):
                     + review.get("next_task", "") + "\n\n## Independent layout cross-examination\n"
                     + json.dumps(design, indent=2, ensure_ascii=False), encoding="utf-8")
     state.event(job, "task_updated_after_cross_exam", {"path": str(task), "sha256": sha(task)})
-    if review.get("status") == "converged" and design.get("status") == "converged":
+    if decision.get("converged") is True and review.get("status") == "converged" and design.get("status") == "converged":
         state.status(job, "converged", review.get("reason", ""))
         return
     # Owner feedback is a shared engineering input, not a replacement for independent review.
@@ -891,6 +926,13 @@ def process_job(args, state, job):
             verdict.get("verdict", "UNKNOWN"), verdict.get("reason", ""), sha(task),
             getattr(args, "review_pr", 4))
         state.event(job, "github_review_published", {"round": review_round, "url": review_url})
+        # Publish native evidence and exact project; await ChatGPT, not Codex self-check.
+        external = external_review.exchange(sys.modules[__name__], args, state, row,
+                    "candidate", review_round, digest, candidate, output,
+                    {"codex-self-check": verdict, "layout-experiments": result}, native_ok)
+        if external is None:
+            return
+        verdict = external
         if verdict.get("verdict") == "PASS" and native_ok:
             break
         if verdict.get("verdict") == "BLOCKED":
@@ -944,7 +986,7 @@ def process_job(args, state, job):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["run", "recover", "retry", "status"])
+    parser.add_argument("action", choices=["run", "recover", "retry", "status", "external-review"])
     parser.add_argument("--repo", required=True, type=Path)
     parser.add_argument("--state-dir", required=True, type=Path)
     parser.add_argument("--event", type=Path)
@@ -958,6 +1000,7 @@ def main():
     parser.add_argument("--max-review-rounds", type=int, default=3)
     parser.add_argument("--max-attempts", type=int, default=DEFAULT_MAX_ATTEMPTS)
     parser.add_argument("--job")
+    parser.add_argument("--adopt-review-job")
     parser.add_argument("--push", action="store_true")
     args = parser.parse_args()
     args.repo = args.repo.resolve()
@@ -1007,7 +1050,18 @@ def main():
                 state.enqueue(event["after"], board, hashlib.sha256(payload.replace(b"\r\n", b"\n")).hexdigest(), generation)
         if args.action == "recover":
             state.mark_interrupted_retryable()
-        pending = state.db.execute("SELECT id FROM jobs WHERE status IN ('queued','candidate_committed') ORDER BY updated").fetchall()
+        if args.action == "external-review":
+            if args.adopt_review_job:
+                old = state.db.execute("SELECT * FROM jobs WHERE id=?", (args.adopt_review_job,)).fetchone()
+                if old and old["status"] == ANALYSIS_RETRYABLE and "reference preflight" in str(old["detail"]).lower():
+                    base = state.root / "jobs" / old["id"]
+                    if not all((base / name).is_file() for name in ("review-revision.json", "layout-revision.json")):
+                        raise ValueError("Cannot adopt job without exact cached independent evidence")
+                    state.status(old["id"], external_review.WAITING, "Adopt existing preflight evidence; no retry reset")
+            pending = state.db.execute("SELECT id FROM jobs WHERE status=? ORDER BY updated",
+                                       (external_review.WAITING,)).fetchall()
+        else:
+            pending = state.db.execute("SELECT id FROM jobs WHERE status IN ('queued','candidate_committed') ORDER BY updated").fetchall()
         for row in pending:
             try:
                 process_job(args, state, row["id"])

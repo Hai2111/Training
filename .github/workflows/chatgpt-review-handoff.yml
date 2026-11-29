@@ -1,0 +1,40 @@
+name: ChatGPT independent PCB review handoff
+on:
+  push:
+    branches: ['agent/event-driven-layout']
+    paths: ['automation/requests/chatgpt-handoff-r001.md', 'automation/review-decisions/*.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: training-pcb-local
+  cancel-in-progress: false
+jobs:
+  handoff:
+    if: github.repository == 'Hai2111/Training' && github.actor == 'Hai2111' && github.ref == 'refs/heads/agent/event-driven-layout'
+    runs-on: [self-hosted, Windows, training-pcb]
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate and resume ChatGPT review exchange
+        shell: powershell -ExecutionPolicy Bypass {0}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $py = 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe'
+          & $py -m py_compile automation/chatgpt_review_bridge.py automation/pcb_loop.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py -m unittest discover -s automation -p 'test_*.py'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py automation/pcb_loop.py external-review --repo "$env:GITHUB_WORKSPACE" --adopt-review-job 063ec00c358a9f52e2cb3ee9 --state-dir D:/codex/Training-loop-state --codex C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --kicad-python D:/Setup/kicad/bin/python.exe --reference-library D:/codex/Training-loop-state/reference-library-r001 --push
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chatgpt-review-handoff
+          path: |
+            D:/codex/Training-loop-state/jobs/**/chatgpt-review/*.json
+            D:/codex/Training-loop-state/jobs/**/AGENT_NEXT_TASK.md
+          if-no-files-found: warn
