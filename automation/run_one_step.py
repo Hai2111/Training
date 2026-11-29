@@ -65,6 +65,13 @@ def build_library(manifest, request_hash):
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(source_bytes(item))
             board = base / spec["board"]
+            upstream_hash = loop.sha(board)
+            # Preserve the exact legacy bytes; native KiCad upgrades only the staged copy.
+            upstream = base / "upstream" / board.name
+            upstream.parent.mkdir()
+            shutil.copy2(board, upstream)
+            loop.run([CLI, "pcb", "upgrade", str(board)], timeout=240,
+                     log=evidence / "upgrade-command.log")
             original_hash = loop.sha(board)
             stem = spec["stem"]
             # DRC without parity always retained. Legacy .sch parity/erc separately attempted.
@@ -97,8 +104,10 @@ def build_library(manifest, request_hash):
                      "source": "https://github.com/" + spec["repository"],
                      "license": "MIT", "drc_violations": len(drc["violations"]),
                      "applicability": "Same STM8S003 TSSOP-20 VCAP/VSS 1uF topology candidate; independent qualification required",
-                     "limitations": "Legacy CAD. Parity/ERC return codes are in source.json. Check actual JSON and logs; never infer a pass from exit code. Native DRC is not electrical proof."}
-            loop.write_json(base / "source.json", dict(entry, parity_rc=parity_rc, erc_rc=erc_rc, upstream=spec))
+                     "limitations": "Legacy CAD upgraded by native KiCad on a staging copy. Verify original-to-upgraded geometry and connectivity before relying on it. Parity/ERC return codes are in source.json. Check actual JSON and logs; never infer a pass from exit code. Native DRC is not electrical proof."}
+            loop.write_json(base / "source.json", dict(entry, parity_rc=parity_rc, erc_rc=erc_rc, upstream=spec,
+                         upstream_sha256=upstream_hash, upstream_board=str(upstream.relative_to(base)),
+                         derived_sha256=original_hash))
             catalog["references"].append(entry)
         loop.write_json(catalog_path, catalog)
         loop.write_json(stage / "startup-provenance.json", {"request_sha256": request_hash, "sources": manifest})
@@ -118,7 +127,38 @@ def main():
         if loop.run(["git", "rev-parse", "HEAD:" + BOARD], ROOT) != BOARD_BLOB:
             raise RuntimeError("Candidate E blob changed; refuse automatic startup")
         digest = loop.sha(ROOT / BOARD)
-        build_library(manifest, request_hash)
+        # Start a genuine App Server engineering turn before any fragile native audit.
+        # Keep this startup role separate from the later independent reviewer/layout roles.
+        diagnostic = STATE / "startup-r001-diagnostics" / head[:12]
+        diagnostic.mkdir(parents=True, exist_ok=True)
+        initial = diagnostic / "review-startup.json"
+        if not initial.exists():
+            report = loop.agent(os.environ["REMEDIATION_CODEX"], ROOT,
+                REQUEST.read_text(encoding="utf-8") +
+                "\nStartup task: inspect Candidate E and its native saved evidence, historical 500 mA intent, "
+                "and both original legacy STM8 reference sources in automation/reference-inputs. "
+                "Diagnose the previous KiCad pcbnew 0xC0000005 crash during legacy reference geometry audit "
+                "and identify how to verify the staged native upgrade without changing original CAD. "
+                "Read-only research: do not modify files or route before reference gate. "
+                "Identify specific geometric hypotheses and verification steps for G01-G08. "
+                "Return JSON only with findings, proposed_checks, limitations, and status.", initial, [], 600)
+            loop.write_json(initial, report)
+        if loop.run(["git", "status", "--porcelain", "--untracked-files=no"], ROOT):
+            raise RuntimeError("Startup agent modified tracked source; refuse execution")
+        try:
+            build_library(manifest, request_hash)
+        except Exception as exc:
+            # A failed native tool must produce a real App-thread diagnostic, not a silent stop.
+            loop.write_json(diagnostic / "native-failure.json", {"error": str(exc), "type": type(exc).__name__})
+            report = loop.agent(os.environ["REMEDIATION_CODEX"], ROOT,
+                "Native staging failed: " + str(exc) +
+                ". Inspect retained reference-r001-* staging command logs under D:/codex/Training-loop-state "
+                "if readable. Diagnose exact cause and propose a tested, bounded repair; "
+                "do not alter source, cached CAD, external state, permissions or bypass reference gate. "
+                "Return JSON only with cause, evidence, proposed_fix, remaining_blocker.",
+                diagnostic / "review-native-failure.json", [], 600)
+            loop.write_json(diagnostic / "review-native-failure.json", report)
+            raise
         catalog = json.loads((LIBRARY / "catalog.json").read_text(encoding="utf-8"))
         refs = sorted((x["id"], x["revision"], x["board_sha256"]) for x in catalog["references"])
         evidence_revision = hashlib.sha256(json.dumps([digest, refs, request_hash], sort_keys=True).encode()).hexdigest()
