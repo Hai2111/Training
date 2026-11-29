@@ -83,6 +83,19 @@ class ControllerTests(unittest.TestCase):
                 state.retry(job, 2)
             state.db.close()
 
+    def test_interrupted_app_server_session_survives_recovery_archive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            session = base / "layout-app-server-session.json"
+            session.write_text('{"thread_id":"durable"}', encoding="utf-8")
+            (base / "layout-initial.jsonl").write_text("event evidence", encoding="utf-8")
+            loop.archive_failed_analysis(base, 1, preserve_sessions=True)
+            self.assertTrue(session.exists())
+            self.assertTrue((base / "attempts/attempt-01/layout-initial.jsonl").exists())
+            loop.archive_failed_analysis(base, 2, preserve_sessions=False)
+            self.assertFalse(session.exists())
+            self.assertTrue((base / "attempts/attempt-02/layout-app-server-session.json").exists())
+
     def test_legacy_blocked_job_retries_only_with_runtime_failure_evidence(self):
         with tempfile.TemporaryDirectory() as directory:
             state = loop.State(directory)

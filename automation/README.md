@@ -6,7 +6,7 @@ Branch agent/event-driven-layout. Baseline Candidate E f82546d.
 
 Requires Windows, Python 3.11+, Git, authenticated Codex CLI, KiCad 10, and a repository-scoped GitHub Actions self-hosted runner with labels Windows and training-pcb. Run under the Windows account whose Codex and Git credentials are configured. Local probes found Codex 0.169.0 and KiCad at D:/Setup/kicad/bin/kicad-cli.exe.
 
-The desktop MCP offers thread tools during an interactive App session. A supported unattended desktop endpoint was not established. The controller starts fresh codex exec processes, using the local CLI login. It does not depend on desktop thread creation.
+The controller now uses `codex app-server --stdio` with the same local CLI login. It starts separate durable Codex threads for review and layout, resumes each thread across phases, listens for `turn/completed`, records event logs and heartbeat files, and stores thread IDs under the external state directory. The local connection probe confirmed that bridge-created threads appear in Codex App. This UI observation is specific to the tested account/host. OpenAI documents the thread/turn/event protocol at https://developers.openai.com/blog/codex-as-a-platform .
 
 Register the runner from GitHub Settings > Actions > Runners > New self-hosted runner. Extracted runner binaries are currently in D:/codex/Training-runner. Use GitHub's displayed registration command, append --labels training-pcb, then run run.cmd. For restart recovery, configure the runner as a Windows service under the same authorized account using GitHub runner installation instructions.
 
@@ -16,7 +16,7 @@ Candidate publication uses the account's Git credential helper. The default GITH
 
 Push a changed .kicad_pcb on an allowed branch. Workflow passes the actual GitHub event file into pcb_loop.py. Logs/report changes do not trigger it.
 
-SQLite WAL database and immutable event worktrees are stored in D:/codex/Training-loop-state. OS file locks prevent concurrent controllers. Fresh review/layout initial sessions receive the same source and privately record conclusions before task handoff. Reference evidence files, hashes and applicability are required before layout execution. Recovery archives each analysis attempt; cleanup removes only Git-registered worktrees and leaves standalone runner checkouts intact for exact-commit reuse.
+SQLite WAL database and immutable event worktrees are stored in D:/codex/Training-loop-state. OS file locks prevent concurrent controllers. Independent review/layout threads receive the same source and privately record conclusions before task handoff. Each role retains its own thread across cross-examination and later task or review callbacks. Reference evidence files, hashes and applicability are required before layout execution. Recovery archives each analysis attempt; cleanup removes only Git-registered worktrees and leaves standalone runner checkouts intact for exact-commit reuse.
 
 After restarting the runner, inspect/recover interrupted work. Recovery marks an unclassified in-flight process loss retryable but does not automatically loop; an operator must explicitly request a bounded retry:
 
@@ -55,3 +55,18 @@ The latest independent ChatGPT review comment (#7242885408) was read before exec
 KiCad 10.0.2 `pcbnew` audited the smoke board and all three pinned reference PCBs; each measured hash matched the catalog. The independent reports and cross-examinations ran in separate Codex CLI sessions with `--sandbox workspace-write`. On attempt 6, native KiCad validation of the unchanged smoke board recorded one footprint-library warning, 0 unconnected items, 0 schematic-parity items and 0 ERC violations. Actual top/bottom images, SVGs, JSON reports, provenance, both agents' initial/revised JSON and raw JSONL logs, and the generated task are retained under `reviews/autonomous/loop-evidence/0266602e0c53811d9788403a/attempt-06/`. The full six-attempt SQLite event history remains in the external state directory `D:/codex/Training-loop-state`.
 
 The controller ended the same-hash job at bounded attempt 6 with `analysis_incomplete`, not success. Cross-examination did not clear the reference preflight: the reviewer left the USB differential return comparison and STM8 capacitor net correspondence unresolved, and required RGB current/power-return criteria were unspecified; the layout agent likewise left reference scope/applicability unresolved. Thus no execution task was delivered after the gate, no board candidate was changed, no successor was published, and no automatic successor review occurred. Do not interpret Actions success or the locally completed agent sessions as a completed layout loop. The minimum owner input to resume is the intended maximum RGB LED/load current and thermal ambient/duty assumptions plus board stackup/USB impedance target, and either a directly comparable reference with measured return/VCAP topology or authorization to stop that domain as unverified.
+
+
+## Codex App Server bridge and live orchestration probe (2026-11-29)
+
+`automation/app_server_bridge.py` manages `initialize` → `thread/start` or `thread/resume` → `turn/start` → `turn/completed`. It writes role-specific session IDs, all protocol events, stderr and five-second heartbeat observations to the external job state. The Codex child does not inherit the desktop registered-Core selector or permission override; App Server threads use `workspace-write` and explicit `approvalPolicy=never`. Approval requests cause a bridge error rather than automatic privilege escalation. On an interrupted process, recovery retains the role thread IDs for resume; a failed analysis retry archives them and starts fresh independent threads.
+
+The existing SQLite job queue and machine lock serialize immutable PCB jobs. After a candidate is created and native KiCad validation runs, the controller copies that candidate and validation images into the review agent's private worktree, sends a review callback, and records `PASS`, `FAIL` or `BLOCKED`. A `FAIL` appends reviewer instructions to `AGENT_NEXT_TASK.md` and immediately resumes the layout thread for a new candidate. Three review/correction rounds are the default bound; a repeated candidate or unresolved blocker stops the loop. Passing native checks and reviewer approval precede publication.
+
+The live connection probe created thread `01a224b2-5d63-7221-8d6e-d5fad6123a98`, received `PONG` on `turn/completed`, and the thread appeared in the local Codex App thread list. A second start/resume probe used the same thread ID for two turns, including a KiCad PNG `localImage` input. `automation/app_server_smoke.py` then completed a real App Server handoff: layout candidate 1 → reviewer FAIL/task → same layout thread candidate 2 → same reviewer thread PASS. Actual protocol event logs, session IDs and result are in `reviews/autonomous/app-server-bridge-smoke/`. This probe verifies the agent connection and callback architecture; it does not claim a new PCB layout or successor push.
+
+Reproduce the live bridge probe with:
+
+```powershell
+python automation/app_server_smoke.py --repo D:/codex/Training-event --codex C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --output D:/codex/Training-loop-state/app-server-handoff-smoke
+```

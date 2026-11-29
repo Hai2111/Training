@@ -19,6 +19,9 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, str(Path(__file__).parent))
+from app_server_bridge import BridgeError, run_turn
+
 
 TERMINAL = {"published", "converged", "blocked", "controller_error", "duplicate", "budget_exhausted",
             "infrastructure_exhausted"}
@@ -299,18 +302,25 @@ def agent_reports_infrastructure(payload):
     return payload.get("blocker_class") == "infrastructure" and classify_infrastructure(concrete)
 
 
-def archive_failed_analysis(base, attempt):
+def archive_failed_analysis(base, attempt, preserve_sessions=False):
     """Keep failed attempt logs while forcing fresh analysis on explicit retry."""
     archive = Path(base) / "attempts" / f"attempt-{attempt:02d}"
     archive.mkdir(parents=True, exist_ok=True)
     names = ("review-initial.json", "layout-initial.json", "review-initial.jsonl",
              "layout-initial.jsonl", "review-initial.prompt.txt", "layout-initial.prompt.txt",
              "review-revision.json", "layout-revision.json", "AGENT_NEXT_TASK.md",
-             "layout-result.json", "layout-result.jsonl", "layout-result.prompt.txt")
+             "layout-result.json", "layout-result.jsonl", "layout-result.prompt.txt",
+             "review-app-server-session.json", "layout-app-server-session.json",
+             "review-heartbeat.json", "layout-heartbeat.json")
     for name in names:
+        if preserve_sessions and (name.endswith("-app-server-session.json") or name.endswith("-heartbeat.json")):
+            continue
         source = Path(base) / name
         if source.exists():
             shutil.move(str(source), str(archive / name))
+    for source in Path(base).glob("*round-*"):
+        if source.is_file():
+            shutil.move(str(source), str(archive / source.name))
 
 
 def archive_agent_worktree(repo, worktree_path, archive_path):
@@ -455,16 +465,11 @@ def agent(codex, directory, prompt, output, images, timeout):
     output.parent.mkdir(parents=True, exist_ok=True)
     prompt_path = output.with_suffix(".prompt.txt")
     prompt_path.write_text(prompt, encoding="utf-8")
-    command = [codex, "exec", "--ephemeral", "--json", "--color", "never",
-               "-C", str(directory), "--sandbox", "workspace-write", "-o", str(output), "-"]
-    for image in images:
-        command[2:2] = ["--image", str(image)]
     environment = codex_agent_environment()
-    with output.with_suffix(".jsonl").open("w", encoding="utf-8") as log:
-        result = subprocess.run(command, input=prompt, text=True, encoding="utf-8",
-                                stdout=log, stderr=subprocess.STDOUT, timeout=timeout, env=environment)
-    if result.returncode or not output.exists():
-        raise InfrastructureError(f"Agent failed; inspect {output.with_suffix('.jsonl')}")
+    try:
+        run_turn(codex, directory, prompt, output, images, timeout, environment)
+    except BridgeError as exc:
+        raise InfrastructureError(str(exc)) from exc
     text = output.read_text(encoding="utf-8").strip()
     if text.startswith("```"):
         text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
@@ -646,13 +651,16 @@ def process_job(args, state, job):
     evidence = base / "evidence"
     if not (evidence / "provenance.json").exists():
         artifacts(args.kicad_cli, board, evidence)
-    images = [evidence / "top.png", evidence / "bottom.png"]
+    for root in (review_root, layout_root):
+        shutil.copytree(evidence, root / "reviews" / "reference-audit" / "training-native",
+                        dirs_exist_ok=True)
     def images_for(root):
-        return images + [root / "reviews" / "reference-audit" / ref["directory"] / "evidence" / "top.png"
+        native = root / "reviews" / "reference-audit" / "training-native"
+        return [native / "top.png", native / "bottom.png"] + [root / "reviews" / "reference-audit" / ref["directory"] / "evidence" / "top.png"
                          for ref in reference_catalog["references"]]
 
     context = (f"Read AGENTS.md and {args.rulebook}/ELECTRICAL_REASONING_PIPELINE.md. "
-               f"Pinned PCB {row['board']} SHA256 {row['board_hash']}. Evidence {evidence}. "
+               f"Pinned PCB {row['board']} SHA256 {row['board_hash']}. Open this exact PCB and its schematic under your own worktree. Native DRC/ERC, images, SVGs and provenance are under your own reviews/reference-audit/training-native. "
                "For KiCad PCB hashes on Windows, normalize CRLF to LF before SHA-256; the pinned source digest is normalized. "
                "Pinned catalog and full native reference CAD, DRC/ERC, images and source.json live under each role's own reviews/reference-audit directory. "
                "For every required domain, inspect reference source/revision, schematic/net topology, CAD geometry, native DRC and actual board image. "
@@ -783,25 +791,77 @@ def process_job(args, state, job):
     if result.get("status") != "candidate":
         state.status(job, "blocked", result.get("reason", "Layout agent blocked"))
         return
-    candidate = (layout_root / result["candidate"]).resolve()
     allowed = (layout_root / "reviews" / "autonomous" / job).resolve()
-    if not candidate.is_relative_to(allowed) or candidate.suffix != ".kicad_pcb":
-        raise RuntimeError("Candidate outside isolated output directory")
-    if sha(candidate) == row["board_hash"]:
-        state.status(job, "blocked", "No-op candidate; cannot claim a completed routing iteration")
-        return
-    if sha(layout_root / row["board"]) != row["board_hash"]:
-        raise RuntimeError("Layout agent modified original board")
-    output = candidate.parent / "validation"
-    artifacts(args.kicad_cli, candidate, output)
-    drc = json.loads((output / "drc.json").read_text(encoding="utf-8"))
-    erc_path = output / "erc.json"
-    erc = json.loads(erc_path.read_text(encoding="utf-8")) if erc_path.exists() else {}
-    erc_errors = [v for sheet in erc.get("sheets", []) for v in sheet.get("violations", [])
-                  if v.get("severity") == "error"]
-    if (any(v.get("severity") == "error" for v in drc.get("violations", []))
-            or drc.get("unconnected_items") or drc.get("schematic_parity") or erc_errors):
-        state.status(job, "blocked", "Candidate native verification failed; source retained")
+    seen_candidates = {row["board_hash"]}
+    for review_round in range(1, args.max_review_rounds + 1):
+        candidate = (layout_root / result["candidate"]).resolve()
+        if not candidate.is_relative_to(allowed) or candidate.suffix != ".kicad_pcb":
+            raise RuntimeError("Candidate outside isolated output directory")
+        digest = sha(candidate)
+        if digest in seen_candidates:
+            state.status(job, "blocked", "No-op or repeated candidate; source retained")
+            return
+        seen_candidates.add(digest)
+        if sha(layout_root / row["board"]) != row["board_hash"]:
+            raise RuntimeError("Layout agent modified original board")
+        output = candidate.parent / "validation"
+        artifacts(args.kicad_cli, candidate, output)
+        drc = json.loads((output / "drc.json").read_text(encoding="utf-8"))
+        erc_path = output / "erc.json"
+        erc = json.loads(erc_path.read_text(encoding="utf-8")) if erc_path.exists() else {}
+        erc_errors = [v for sheet in erc.get("sheets", []) for v in sheet.get("violations", [])
+                      if v.get("severity") == "error"]
+        native_ok = not (any(v.get("severity") == "error" for v in drc.get("violations", []))
+                         or drc.get("unconnected_items") or drc.get("schematic_parity") or erc_errors)
+        # A reviewer sees a private copy, never the layout agent's writable tree.
+        feedback_dir = review_root / "reviews" / "autonomous" / job / f"review-round-{review_round:02d}"
+        shutil.copytree(candidate.parent, feedback_dir, dirs_exist_ok=True)
+        review_file = base / f"review-candidate-round-{review_round:02d}.json"
+        if review_file.exists():
+            verdict = json.loads(review_file.read_text(encoding="utf-8"))
+        else:
+            verdict = agent(args.codex, review_root, context +
+                f"Independent candidate review round {review_round}. Read candidate {feedback_dir / candidate.name}, "
+                f"its matching schematic, validation JSON and native KiCad images under {feedback_dir / 'validation'}. "
+                f"Source PCB SHA {row['board_hash']}; candidate SHA {digest}. Native checks pass: {native_ok}. "
+                "Challenge electrical mechanisms and predicted effects; do not edit files. "
+                'Return JSON only {"verdict":"PASS|FAIL|BLOCKED","reason":"evidence",'
+                '"next_task":"specific scoped correction", "unresolved":[]}.',
+                review_file, [feedback_dir / "validation" / "top.png",
+                              feedback_dir / "validation" / "bottom.png"], args.agent_timeout)
+            write_json(review_file, verdict)
+        state.event(job, "review_callback", {"round": review_round, "verdict": verdict.get("verdict"),
+                                               "candidate_sha256": digest, "native_ok": native_ok})
+        if verdict.get("verdict") == "PASS" and native_ok:
+            break
+        if verdict.get("verdict") == "BLOCKED":
+            state.status(job, "blocked", verdict.get("reason", "Reviewer found a real blocker"))
+            return
+        if review_round >= args.max_review_rounds:
+            state.status(job, "budget_exhausted", "Review/correction round budget reached; no eligible candidate")
+            return
+        correction = (verdict.get("next_task") or verdict.get("reason") or "Repair candidate")
+        if not native_ok:
+            correction += "\nNative KiCad DRC/ERC/parity failed; inspect validation reports and repair."
+        task.write_text(task.read_text(encoding="utf-8") +
+                        f"\n\n## Review FAIL, round {review_round}\n{correction}\n", encoding="utf-8")
+        state.event(job, "review_task_delivered", {"round": review_round, "task_sha256": sha(task)})
+        next_file = base / f"layout-result-round-{review_round + 1:02d}.json"
+        if next_file.exists():
+            result = json.loads(next_file.read_text(encoding="utf-8"))
+        else:
+            result = agent(args.codex, layout_root, context +
+                f"Reviewer returned FAIL for candidate {digest}. Read updated task {task}; "
+                "make a meaningful repair in a new isolated candidate copy. Return JSON only "
+                '{"status":"candidate|blocked","candidate":"relative PCB path",'
+                '"reason":"text","experiments":[],"knowledge":[]}.',
+                next_file, images_for(layout_root), args.agent_timeout)
+            write_json(next_file, result)
+        if result.get("status") != "candidate":
+            state.status(job, "blocked", result.get("reason", "Layout agent blocked after review"))
+            return
+    else:
+        state.status(job, "budget_exhausted", "No reviewer-approved candidate")
         return
     write_json(candidate.parent / "generation.json", {"generation": row["generation"] + 1,
                "parent_commit": row["commit_sha"], "parent_job": job})
@@ -836,6 +896,7 @@ def main():
     parser.add_argument("--codex", default="codex")
     parser.add_argument("--agent-timeout", type=int, default=1800)
     parser.add_argument("--max-generations", type=int, default=4)
+    parser.add_argument("--max-review-rounds", type=int, default=3)
     parser.add_argument("--max-attempts", type=int, default=DEFAULT_MAX_ATTEMPTS)
     parser.add_argument("--job")
     parser.add_argument("--push", action="store_true")
@@ -860,7 +921,8 @@ def main():
             # Preserve the exact old failure evidence, while ensuring no layout
             # or electrical blocker is made retryable by operator convenience.
             state.prepare_retry(args.job, args.max_attempts)
-            archive_failed_analysis(base, row["attempts"])
+            preserve_sessions = str(row["detail"] or "").startswith("Recovered interrupted phase")
+            archive_failed_analysis(base, row["attempts"], preserve_sessions=preserve_sessions)
             for name in ("review", "layout"):
                 path = base / name
                 if path.exists():
