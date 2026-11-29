@@ -70,3 +70,6 @@ Reproduce the live bridge probe with:
 ```powershell
 python automation/app_server_smoke.py --repo D:/codex/Training-event --codex C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --output D:/codex/Training-loop-state/app-server-handoff-smoke
 ```
+
+## One-step actual layout startup R001
+The owner-authorized request `automation/requests/start-layout-r001.md` triggers `PCB one-step startup` on this branch. Regression tests, pinned MIT CAD materialization, native reference evidence, immutable new-evidence job and actual App Server controller run occur in one workflow. Old reference cache and exhausted job are preserved. Candidate E is unchanged. Subsequent PCB pushes on this branch and its successors use the staged R001 cache. The startup ledger deduplicates identical source/evidence and refuses to reset a blocked job. Legacy reference parity/ERC status is explicit, never assumed clean. Native reference gate and independent candidate review still apply. This is a bounded startup, not proof of successful routing; verify actual thread events, candidate SHA and successor run. No main merge.

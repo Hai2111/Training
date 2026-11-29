@@ -678,6 +678,16 @@ def process_job(args, state, job):
                f"Audits were generated with KiCad Python {args.kicad_python}; native CLI is {args.kicad_cli}. If a fresh check fails, return blocker_class=infrastructure only with infrastructure_evidence containing the exact command and stderr/error marker; inability inferred from PATH or unsupported tools is not enough. "
                "Run native CLI using its absolute path if needed; if checks are not possible, report the exact failure rather than claim unavailable. "
                "Research vendor/reference CAD, validate relevant geometry, native DRC and images before any edits. ")
+    startup_request = args.repo / "automation" / "requests" / "start-layout-r001.md"
+    if startup_request.is_file():
+        context += ("Historical input: read reviews/candidates/v6_500mA/intent_500mA.json and REVIEW.md; "
+                    "owner previously specified 500 mA total USB load, not 500 mA per channel simultaneously. "
+                    "1 oz copper is an assumption; USB FS nominal 90 ohm target is not measured impedance. "
+                    "Read the pinned new STM8 VCAP reference CAD, matching legacy schematic/netlist and source.json. "
+                    "Native DRC or legacy parity limitations must be scoped; inspect actual filled return copper, "
+                    "do not rely on zone outline. Never declare reference_ready without the required evidence. "
+                    "Observe both copper layers first and assess applicability independently. " +
+                    startup_request.read_text(encoding="utf-8") + " ")
     initial_contract = ('Return JSON only: {"findings":[],"hypotheses":[],"counterexamples":[], '
                         '"reference_ready":false,"reference_evidence":[{"cad":"path","cad_sha256":"hash",'
                         '"reference_id":"catalog id","revision":"pinned SHA","areas":["catalog area"],'

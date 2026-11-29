@@ -28,7 +28,7 @@ jobs:
   review:
     if: github.repository == 'Hai2111/Training' && github.actor == 'Hai2111' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/agent/event-driven-layout' || startsWith(github.ref, 'refs/heads/pcb-loop/'))
     runs-on: [self-hosted, Windows, training-pcb]
-    timeout-minutes: 90
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,7 +47,7 @@ jobs:
           Write-Output "Inherited registered-Core selector present: $registeredCorePresent"
           if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch' -and $env:MANUAL_OPERATION -eq 'retry') {
             if ($env:RETRY_JOB -notmatch '^[0-9a-f]{24}$') { throw 'retry_job must be a 24-character controller job ID' }
-            & 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe' automation/pcb_loop.py retry --repo "$env:GITHUB_WORKSPACE" --job $env:RETRY_JOB --max-attempts 6 --state-dir D:/codex/Training-loop-state --codex C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --kicad-python D:/Setup/kicad/bin/python.exe --push
+            & 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe' automation/pcb_loop.py retry --repo "$env:GITHUB_WORKSPACE" --job $env:RETRY_JOB --max-attempts 6 --state-dir D:/codex/Training-loop-state --codex C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --kicad-python D:/Setup/kicad/bin/python.exe --reference-library D:/codex/Training-loop-state/reference-library-r001 --push
             exit $LASTEXITCODE
           }
           $eventPath = $env:GITHUB_EVENT_PATH
@@ -62,7 +62,7 @@ jobs:
             $eventPath = Join-Path $env:RUNNER_TEMP ('pcb-event-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT + '.json')
             @{ repository = @{ full_name = $env:GITHUB_REPOSITORY }; before = $env:MANUAL_BASE_SHA; after = $env:GITHUB_SHA; deleted = $false } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $eventPath -Encoding UTF8
           }
-          & 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe' automation/pcb_loop.py run --repo "$env:GITHUB_WORKSPACE" --event "$eventPath" --state-dir D:/codex/Training-loop-state --codex C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --kicad-python D:/Setup/kicad/bin/python.exe --push
+          & 'C:\Users\ADMIN\AppData\Local\Programs\Python\Python311\python.exe' automation/pcb_loop.py run --repo "$env:GITHUB_WORKSPACE" --event "$eventPath" --state-dir D:/codex/Training-loop-state --codex C:/Users/ADMIN/AppData/Local/Programs/OpenAI/Codex/bin/codex.exe --kicad-python D:/Setup/kicad/bin/python.exe --reference-library D:/codex/Training-loop-state/reference-library-r001 --push
           exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
         if: always()
