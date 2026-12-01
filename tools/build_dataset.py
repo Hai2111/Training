@@ -29,7 +29,7 @@ C = {
  "BTN_6x6":  {"cls": "SW", "footprint": "Button_Switch_SMD:SW_SPST_TL3342", "pins": {"1": ["1", "2"], "2": ["3", "4"]}, "verify": True},
  "BUZZER":   {"cls": "BZ", "footprint": "Buzzer_Beeper:Buzzer_12x9.5RM7.6", "pins": {"+": ["1"], "-": ["2"]}, "verify": True},
  "AMS1117-3.3": {"cls": "U", "footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
-                 "pins": {"GND": ["1"], "VOUT": ["2", "4"], "VIN": ["3"]}, "verify": True},
+                 "pins": {"GND": ["1"], "VOUT": ["2"], "VIN": ["3"]}, "verify": True},
  "AP2112K-3.3": {"cls": "U", "footprint": "Package_TO_SOT_SMD:SOT-23-5",
                  "pins": {"VIN": ["1"], "GND": ["2"], "EN": ["3"], "NC": ["4"], "VOUT": ["5"]}, "verify": True},
  "USBLC6-2SC6": {"cls": "U", "footprint": "Package_TO_SOT_SMD:SOT-23-6",
@@ -55,7 +55,7 @@ C = {
                        "CD": ["9"], "SHIELD": ["10"]}, "verify": True},
  "USB_C_16P": {"cls": "J", "footprint": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
               "pins": {"GND": ["A1", "B12", "A12", "B1"], "VBUS": ["A4", "B9", "A9", "B4"], "CC1": ["A5"], "CC2": ["B5"],
-                       "DP": ["A6", "B6"], "DN": ["A7", "B7"], "SBU1": ["A8"], "SBU2": ["B8"], "SHIELD": ["S1"]}, "verify": True},
+                       "DP": ["A6", "B6"], "DN": ["A7", "B7"], "SBU1": ["A8"], "SBU2": ["B8"], "SHIELD": ["SH"]}, "verify": True},
 }
 for n in (2, 3, 4, 5, 6):
     C[f"JST_PH_{n}"] = {"cls": "J", "footprint": f"Connector_JST:JST_PH_B{n}B-PH-K_1x{n:02d}_P2.00mm_Vertical",
