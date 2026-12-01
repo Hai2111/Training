@@ -2,13 +2,13 @@ name: KiCad router static checks
 on:
   push:
     paths:
-      - "stm8_rgb_usb_c_v2/**"
-      - "routing/**"
+      - "projects/singleRgbCtrl/stm8_rgb_usb_c_v2/**"
+      - "projects/singleRgbCtrl/routing/**"
       - ".github/workflows/routing-static.yml"
   pull_request:
     paths:
-      - "stm8_rgb_usb_c_v2/**"
-      - "routing/**"
+      - "projects/singleRgbCtrl/stm8_rgb_usb_c_v2/**"
+      - "projects/singleRgbCtrl/routing/**"
       - ".github/workflows/routing-static.yml"
 jobs:
   source-audit:
@@ -19,8 +19,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Syntax validation
-        run: python -m compileall -q routing
+        run: python -m compileall -q projects/singleRgbCtrl/routing
       - name: Export per-net metrics
-        run: python routing/audit_pcb.py stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb --json-out /tmp/audit.json
+        run: python projects/singleRgbCtrl/routing/audit_pcb.py projects/singleRgbCtrl/stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb --json-out /tmp/audit.json
       - name: KiCad source static gate (NOT native DRC)
-        run: python routing/static_gate.py stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb --json-out /tmp/static_gate.json
+        run: python projects/singleRgbCtrl/routing/static_gate.py projects/singleRgbCtrl/stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb --json-out /tmp/static_gate.json
