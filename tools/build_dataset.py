@@ -26,7 +26,7 @@ C = {
  "AO3401A":  {"cls": "Q", "footprint": "Package_TO_SOT_SMD:SOT-23", "pins": {"G": ["1"], "S": ["2"], "D": ["3"]}, "verify": True},
  "MMBT3904": {"cls": "Q", "footprint": "Package_TO_SOT_SMD:SOT-23", "pins": {"B": ["1"], "E": ["2"], "C": ["3"]}, "verify": True},
  "PC817":    {"cls": "U", "footprint": "Package_DIP:SMDIP-4_W7.62mm", "pins": {"A": ["1"], "K": ["2"], "E": ["3"], "C": ["4"]}, "verify": True},
- "BTN_6x6":  {"cls": "SW", "footprint": "Button_Switch_SMD:SW_SPST_TL3342", "pins": {"1": ["1", "2"], "2": ["3", "4"]}, "verify": True},
+ "BTN_6x6":  {"cls": "SW", "footprint": "Button_Switch_SMD:SW_SPST_TL3342", "pins": {"1": ["1"], "2": ["2"]}, "verify": True},   # footprint TL3342 chỉ có pad "1" (x2) và "2" (x2)
  "BUZZER":   {"cls": "BZ", "footprint": "Buzzer_Beeper:Buzzer_12x9.5RM7.6", "pins": {"+": ["1"], "-": ["2"]}, "verify": True},
  "AMS1117-3.3": {"cls": "U", "footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
                  "pins": {"GND": ["1"], "VOUT": ["2"], "VIN": ["3"]}, "verify": True},
@@ -52,7 +52,7 @@ C = {
                        "RXD0": ["36"], "TXD0": ["37"], "IO2": ["38"], "IO1": ["39"]}), "verify": True, "keepout": "antenna"},
  "MICROSD":  {"cls": "J", "footprint": "Connector_Card:microSD_HC_Hirose_DM3AT-SF-PEJM5",
               "pins": {"DAT2": ["1"], "DAT3": ["2"], "CMD": ["3"], "VDD": ["4"], "CLK": ["5"], "VSS": ["6"], "DAT0": ["7"], "DAT1": ["8"],
-                       "CD": ["9"], "SHIELD": ["10"]}, "verify": True},
+                       "CD": ["9"], "SHIELD": ["10", "SH"]}, "verify": True},   # pad 10: đầu còn lại của công tắc phát hiện thẻ; SH (x4): vỏ. Cả hai về GND
  "USB_C_16P": {"cls": "J", "footprint": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
               "pins": {"GND": ["A1", "B12", "A12", "B1"], "VBUS": ["A4", "B9", "A9", "B4"], "CC1": ["A5"], "CC2": ["B5"],
                        "DP": ["A6", "B6"], "DN": ["A7", "B7"], "SBU1": ["A8"], "SBU2": ["B8"], "SHIELD": ["SH"]}, "verify": True},
