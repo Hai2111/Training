@@ -76,15 +76,16 @@ def segments_cross(p, q, r, s):
     return orient(p, q, r) * orient(p, q, s) < 0 and orient(r, s, p) * orient(r, s, q) < 0
 
 
-def satellite_kind(part, target_part, target_pin, components):
+def satellite_kind(part, target_part, target_pin, components, net_class="signal"):
     cls = components[part["part"]]["cls"]
     target_cls = components[target_part["part"]]["cls"]
     if part.get("role") == "bulk":
         return "bulk"
-    if cls == "C" and target_part["part"].startswith(LDO_PARTS):
-        return "ldo_cap"
     if cls == "C":
-        return "decoupling"
+        supply = net_class == "power" or target_pin.upper().startswith("V") or "3V3" in target_pin.upper()
+        if not supply:
+            return "cap_signal"                  # tụ lọc ADC, RC reset/EN, chống dội: không phải decoupling nguồn
+        return "ldo_cap" if target_part["part"].startswith(LDO_PARTS) else "decoupling"
     if cls == "R" and target_pin in ("CC1", "CC2"):
         return "cc"
     if cls == "R" and target_cls == "Q" and target_pin in ("G", "B"):
@@ -174,10 +175,11 @@ class Scorer:
         present = [ref for ref in self.parts if ref in board.footprints]
         overlaps = 0
         for a, b in itertools.combinations(present, 2):
-            depth = model.convex_overlap(board.footprints[a].courtyard, board.footprints[b].courtyard)
-            if depth > 0.01:
+            depth = board.footprints[a].overlap_with(board.footprints[b])
+            if depth is not None:
                 overlaps += 1
-                self.gate("G_OVERLAP", f"courtyard {a} chồng {b} sâu {depth:.2f} mm", f"dịch {b} ra ít nhất {depth + 0.1:.2f} mm", ref=b, xy=board.footprints[b].at)
+                detail = f"sâu {depth:.2f} mm" if depth > 0 else "(courtyard không lồi, không ước lượng độ sâu)"
+                self.gate("G_OVERLAP", f"courtyard {a} chồng {b} {detail}", f"dịch {b} ra ít nhất {depth + 0.1:.2f} mm", ref=b, xy=board.footprints[b].at)
         self.metrics["overlaps"] = overlaps
         if board.outline:
             x1, y1, x2, y2 = board.outline
@@ -212,7 +214,8 @@ class Scorer:
             other = [pad for pad in board.footprints[ref].pads if pad.net != net]
             if not own:
                 continue
-            kind = satellite_kind(part, self.parts[target_ref], target_pin, self.comps)
+            net_class = next((item["class"] for item in self.topo["nets"] if part["target"] in item["nodes"]), "signal")
+            kind = satellite_kind(part, self.parts[target_ref], target_pin, self.comps, net_class)
             limit = lim["satellite_gap_mm"][kind]
             pad, target = min(((p, t) for p in own for t in target_pads), key=lambda pair: pair[0].gap_to(pair[1]))
             gap = pad.gap_to(target)
@@ -246,7 +249,7 @@ class Scorer:
 
         if board.outline:
             area = (x2 - x1) * (y2 - y1)
-            courtyard_area = sum((box[2] - box[0]) * (box[3] - box[1]) for box in (board.footprints[ref].box() for ref in present))
+            courtyard_area = sum(board.footprints[ref].courtyard_area() for ref in present)
             suggested = self.topo["board"]["w_mm"] * self.topo["board"]["h_mm"]
             ratio = area / courtyard_area if courtyard_area else math.inf
             self.metrics.update({"board_mm": [round(x2 - x1, 2), round(y2 - y1, 2)], "area_mm2": round(area, 1), "courtyard_area_mm2": round(courtyard_area, 1),

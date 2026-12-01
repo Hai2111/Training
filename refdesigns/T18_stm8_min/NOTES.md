@@ -12,7 +12,7 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 |---|---|
 | Trạng thái | **PASS** |
 | Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
-| Board | 20.5 x 11.6 mm = 237.8 mm² (dataset gợi ý 225 mm²; tổng courtyard 127.9 mm²) |
+| Board | 20.5 x 11.6 mm = 237.8 mm² (dataset gợi ý 225 mm²; tổng courtyard 127.3 mm²) |
 | Track / via | 26 đoạn, 54.7 mm / 2 via ({'gnd': 2}) |
 | Giao cắt ratsnest / HPWL | 1 / 71.7 mm |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |

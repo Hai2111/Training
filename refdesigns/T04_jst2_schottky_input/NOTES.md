@@ -1,0 +1,68 @@
+# T04 jst2_schottky_input — thiết kế tham chiếu
+
+> Nguồn JST2 qua Schottky chống ngược, bulk cap
+
+Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `score.json`, `drc.json`. Không sửa tay.
+
+![hai lớp đồng](board.png)
+
+## Kết quả
+
+| Mục | Giá trị |
+|---|---|
+| Trạng thái | **PASS** |
+| Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
+| Board | 15.5 x 7.4 mm = 114.7 mm² (dataset gợi ý 100 mm²; tổng courtyard 69.1 mm²) |
+| Track / via | 5 đoạn, 18.3 mm / 1 via ({'gnd': 1}) |
+| Giao cắt ratsnest / HPWL | 0 / 17.3 mm |
+| DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
+| DRC thuộc đúng file này | có (SHA256 `4ba0fa74ad09ac9a…`, chạy 2026-12-01T09:32:23Z) |
+
+## Bố trí (do người viết quyết định, công cụ chỉ đặt)
+
+Board: 115 mm2; gợi ý 10x10 không chứa nổi JST + SMA + 0805 (courtyard 72 mm2 chưa kể hành lang).
+
+| Ref | Linh kiện | x, y (mm) | Góc | Vì sao |
+|---|---|---|---|---|
+| J1 | JST_PH_2 PWR | 3.5, 2.7 | -90° | Cạnh W; chân 1 (VIN) ở trên, thẳng hàng với diode. |
+| D1 | SS14 SS14 | 9.4, 2.7 | 180° | Schottky nối tiếp ngay sau connector: anode quay về J1, cathode quay về tụ. |
+| C1 | C_0805 10u | 14.1, 3.65 | -90° | Tụ bulk sau diode, pad 1 cùng tung độ cathode; khe 0.73 mm. |
+
+## Vệ tinh so với ngưỡng có căn cứ ngoài
+
+| Ref | Loại | Pad đích | Khe đồng–đồng | Ngưỡng tốt / tối đa | Đường đồng tới chân |
+|---|---|---|---|---|---|
+| D1 | esd | J1.1 | 1.78 mm | 2.0 / 4.0 mm |  |
+| C1 | bulk | D1.1 | 0.72 mm | 3.5 / 6.0 mm |  |
+
+Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/README.md`.
+
+## Đi dây (từng tuyến do người viết chọn; không autorouter)
+
+| Net | Lớp | Rộng | Tuyến | Vì sao |
+|---|---|---|---|---|
+| VIN | F.Cu | 0.8 | `J1.1 → D1.2` | Thẳng, 0.8 mm. |
+| +5V | F.Cu | 0.8 | `D1.1 → C1.1` | Thẳng vào tụ. |
+| GND | F.Cu | 0.6 | `J1.2 → s:C1.2` | Đường hồi chạy song song ngay dưới đường đi: vòng dòng hẹp. |
+| GND | F.Cu | 0.5 | `C1.2 → s 1.05 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
+| GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. |
+
+## Kiểm tra vật lý
+
+Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), chỉ là ước lượng:
+
+| Bề rộng dùng cho nguồn/GND | Dòng ước lượng |
+|---|---|
+| 0.5 mm | 1.45 A |
+| 0.6 mm | 1.65 A |
+| 0.8 mm | 2.03 A |
+
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: VIN ×1.0, +5V ×1.0.
+
+## Chưa kiểm chứng
+
+- Topology T04 không có connector ra cho +5V.
+- Chưa có schematic `.kicad_sch`: netlist được đối chiếu với `dataset/topologies.json` bằng cổng `G_NET` của `refkit/score.py`, không phải bằng `--schematic-parity` của KiCad.
+- Pinout các linh kiện đánh `verify: true` trong `dataset/components.json` chưa được đối chiếu với datasheet đúng MPN.
+- Dòng tải thật không có trong topology; bảng IPC-2221 ở trên chỉ nói bề rộng đã dùng chịu được bao nhiêu.
+- Chưa chế tạo, chưa đo. Đây là thiết kế đã kiểm hình học và DRC, không phải thiết kế đã xác nhận sản xuất.

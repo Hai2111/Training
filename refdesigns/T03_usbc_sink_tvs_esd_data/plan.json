@@ -1,0 +1,272 @@
+{
+ "topology": "T03",
+ "board": {
+  "w": 12.8,
+  "h": 15.3,
+  "why": "193 mm2 (gợi ý 225)."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    6.2,
+    3.65
+   ],
+   "rot": 180,
+   "why": "Miệng USB-C ra cạnh N. Sau khi xoay 180°, hàng pad từ W sang E: GND, VBUS, CC2, SBU1, D+, D-, D+, D-, CC1, SBU2, VBUS, GND."
+  },
+  "U1": {
+   "at": [
+    6.3,
+    12.2
+   ],
+   "rot": 90,
+   "why": "IC ESD xuyên dòng ngay dưới connector (khe 1.98 mm tới pad D+; tham chiếu 1.66–2.70): hàng trên là chân 6 (D+), 5 (VBUS), 4 (D-), khớp thứ tự D+ W / D- E của connector."
+  },
+  "R2": {
+   "at": [
+    3.85,
+    10.875
+   ],
+   "rot": -90,
+   "why": "CC2 ở bên trái IC ESD; khe 1.23 mm."
+  },
+  "R1": {
+   "at": [
+    8.75,
+    10.9
+   ],
+   "rot": -90,
+   "why": "CC1 ở bên phải IC ESD; khe 1.42 mm."
+  },
+  "D1": {
+   "at": [
+    10.0,
+    9.9
+   ],
+   "rot": -90,
+   "why": "TVS: cathode nằm trên nhánh VBUS đi ra, khe 1.0 mm tới pad VBUS phải."
+  },
+  "C1": {
+   "at": [
+    11.55,
+    10.7
+   ],
+   "rot": -90,
+   "why": "Tụ bulk ở cuối nhánh VBUS, sau TVS."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "USB_DP",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.B6",
+    "y=6.7",
+    "ne 0.2",
+    "x=6.25",
+    "se 0.2",
+    "J1.A6"
+   ],
+   "why": "Hai pad D+ nối bằng chữ U phía bắc hàng pad, dưới thân connector."
+  },
+  {
+   "net": "USB_DN",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.A7",
+    "y=8.7",
+    "se 0.2",
+    "x=6.75",
+    "ne 0.2",
+    "J1.B7"
+   ],
+   "why": "Hai pad D- nối bằng chữ U phía nam; hai chữ U lồng nhau thay cho cặp via."
+  },
+  {
+   "net": "USB_DP",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.B6",
+    "s:U1.6",
+    "U1.1"
+   ],
+   "why": "D+ thẳng xuống chân 6, đi tiếp dưới thân IC sang chân 1 (xuyên dòng)."
+  },
+  {
+   "net": "USB_DN",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.B7",
+    "y=8.95",
+    "se 0.3",
+    "U1.4",
+    "U1.3"
+   ],
+   "why": "D- lệch 0.3 mm sang E rồi xuống chân 4, đi tiếp dưới thân IC sang chân 3."
+  },
+  {
+   "net": "CC2",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.B5",
+    "y=8.9",
+    "d:R2.1"
+   ],
+   "why": "Xuống rồi chéo sang điện trở bên trái."
+  },
+  {
+   "net": "CC1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.A5",
+    "y=8.75",
+    "d:R1.1"
+   ],
+   "why": "Xuống rồi chéo sang điện trở bên phải."
+  },
+  {
+   "net": "VBUS",
+   "layer": "F.Cu",
+   "width": 0.35,
+   "path": [
+    "J1.A9",
+    "y=6.9",
+    "ne 1.0",
+    "x=7.65",
+    "se 1.0",
+    "J1.A4"
+   ],
+   "why": "Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị (như T24)."
+  },
+  {
+   "net": "VBUS",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.A4",
+    "y=9.0",
+    "s:D1.1",
+    "s:C1.1"
+   ],
+   "why": "Nhánh VBUS ra phía E: pad TVS rồi pad tụ bulk."
+  },
+  {
+   "net": "VBUS",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    [
+     8.65,
+     9.0
+    ],
+    "via",
+    "s:6.3,9.95",
+    "via",
+    "layer=F.Cu",
+    "U1.5"
+   ],
+   "why": "Chân VBUS của IC ESD nằm giữa D+ và D-: không có đường cùng lớp, phải nhảy 2.5 mm qua B.Cu bằng hai via."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "U1.2",
+    "s 1.1625",
+    "via"
+   ],
+   "why": "Chân GND của IC ESD: via ngay dưới pad, giữa hai đường dữ liệu đi ra."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "D1.2",
+    "s 0.9",
+    "via"
+   ],
+   "why": "Anode TVS xuống mặt GND."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "R2.2",
+    "s 0.975",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "R1.2",
+    "s 0.975",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C1.2",
+    "s 1.05",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.A12",
+    "n 0.3",
+    "x=J1.SH#3"
+   ],
+   "why": "Pad GND trái sang chân vỏ."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.A1",
+    "n 0.3",
+    "x=J1.SH#1"
+   ],
+   "why": "Pad GND phải sang chân vỏ."
+  }
+ ],
+ "accepted": [
+  "Hai via trên VBUS cho chân 5 của USBLC6: chân này bị kẹp giữa hai đường dữ liệu."
+ ],
+ "unverified": [
+  "Đồng F.Cu dưới thân connector USB-C (chữ U của D+ và tuyến VBUS 0.35 mm): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12.",
+  "Topology T03 không có nơi nhận D+/D-: cặp dữ liệu kết thúc tại chân 1 và 3 của IC ESD."
+ ]
+}

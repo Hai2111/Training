@@ -122,11 +122,82 @@ class Pad:
         return best
 
 
+def chain_loops(segments):
+    """Ghép các đoạn thẳng rời (fp_line) thành các vòng kín theo đầu mút trùng nhau."""
+    def key(point):
+        return (round(point[0], 3), round(point[1], 3))
+    links = {}
+    for a, b in segments:
+        links.setdefault(key(a), []).append(key(b))
+        links.setdefault(key(b), []).append(key(a))
+    loops, seen = [], set()
+    for start in links:
+        if start in seen or len(links[start]) != 2:
+            continue
+        loop, previous, current = [start], None, start
+        while True:
+            seen.add(current)
+            following = [point for point in links[current] if point != previous]
+            if not following:
+                break
+            previous, current = current, following[0]
+            if current == start or current in seen:
+                break
+            loop.append(current)
+        if len(loop) >= 3:
+            loops.append(loop)
+    return loops
+
+
+def polygon_area(polygon):
+    return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(polygon, polygon[1:] + polygon[:1]))) / 2
+
+
+def point_in_polygon(point, polygon, margin=0.0):
+    """Điểm nằm hẳn bên trong đa giác, cách mọi cạnh hơn margin."""
+    inside = False
+    for a, b in zip(polygon, polygon[1:] + polygon[:1]):
+        if (a[1] > point[1]) != (b[1] > point[1]) and point[0] < (b[0] - a[0]) * (point[1] - a[1]) / (b[1] - a[1]) + a[0]:
+            inside = not inside
+    return inside and all(point_segment_distance(point, a, b) > margin for a, b in zip(polygon, polygon[1:] + polygon[:1]))
+
+
+def polygons_overlap(poly_a, poly_b, margin=0.002):
+    """Hai đa giác đơn (lồi hoặc lõm) có phần trong chung; chạm cạnh trong phạm vi margin không tính."""
+    def orient(a, b, c):
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    edges_a = list(zip(poly_a, poly_a[1:] + poly_a[:1]))
+    edges_b = list(zip(poly_b, poly_b[1:] + poly_b[:1]))
+    for p, q in edges_a:
+        for r, s in edges_b:
+            d1, d2, d3, d4 = orient(p, q, r), orient(p, q, s), orient(r, s, p), orient(r, s, q)
+            scale = margin * max(math.dist(p, q), math.dist(r, s), 1e-9)
+            if d1 * d2 < 0 and d3 * d4 < 0 and min(abs(d1), abs(d2), abs(d3), abs(d4)) > scale:
+                return True
+    return any(point_in_polygon(point, poly_b, margin) for point in poly_a) or any(point_in_polygon(point, poly_a, margin) for point in poly_b)
+
+
 class Footprint:
     def __init__(self, ref, lib_id, at, rotation, layer, value):
         self.ref, self.lib_id, self.at, self.rotation, self.layer, self.value = ref, lib_id, at, rotation, layer, value
         self.pads = []
-        self.courtyard = []          # đa giác lồi trong toạ độ board
+        self.courtyard = []          # bao lồi của courtyard trong toạ độ board (dùng cho hộp bao)
+        self.courtyard_polygons = [] # các vòng courtyard thật, có thể lõm (ví dụ module có vùng cấm anten)
+
+    def overlap_with(self, other):
+        """None nếu không chồng; ngược lại là độ sâu chồng (mm) khi cả hai lồi, hoặc 0.0 khi có đa giác lõm."""
+        mine = self.courtyard_polygons or [self.courtyard]
+        theirs = other.courtyard_polygons or [other.courtyard]
+        if not any(len(a) >= 3 and len(b) >= 3 and polygons_overlap(a, b) for a in mine for b in theirs):
+            return None
+        simple = len(mine) == 1 and len(theirs) == 1 and len(mine[0]) == len(self.courtyard) and len(theirs[0]) == len(other.courtyard)
+        return max(convex_overlap(self.courtyard, other.courtyard), 0.0) if simple else 0.0
+
+    def courtyard_area(self):
+        if self.courtyard_polygons:
+            return sum(polygon_area(polygon) for polygon in self.courtyard_polygons)
+        box = self.box()
+        return (box[2] - box[0]) * (box[3] - box[1])
 
     def pads_named(self, numbers):
         return [pad for pad in self.pads if pad.number in numbers]
@@ -227,7 +298,7 @@ class Board:
             footprint.pads.append(Pad(ref, str(pad[1]), str(pad[2]), str(pad[3]), world(pad_at[0], pad_at[1]), (size[0], size[1]),
                                       pad_at[2] if len(pad_at) > 2 else 0.0,
                                       [str(item) for item in (sexpr.child(pad, "layers") or [])[1:]], self._net(pad), drill_mm))
-        points = []
+        points, loose, polygons = [], [], []
         for kind in ("fp_line", "fp_rect", "fp_poly", "fp_circle", "fp_arc"):
             for shape in sexpr.children(node, kind):
                 layer = str(sexpr.value(shape, "layer", default=""))
@@ -235,16 +306,21 @@ class Board:
                     continue
                 start, end = sexpr.numbers(shape, "start"), sexpr.numbers(shape, "end")
                 if kind == "fp_rect":
-                    points += [(start[0], start[1]), (end[0], start[1]), (end[0], end[1]), (start[0], end[1])]
+                    polygons.append([(start[0], start[1]), (end[0], start[1]), (end[0], end[1]), (start[0], end[1])])
                 elif kind == "fp_circle":
                     centre = sexpr.numbers(shape, "center")
                     radius = math.dist(centre[:2], end[:2])
-                    points += [(centre[0] + radius * math.cos(math.radians(a)), centre[1] + radius * math.sin(math.radians(a))) for a in range(0, 360, 15)]
+                    polygons.append([(centre[0] + radius * math.cos(math.radians(a)), centre[1] + radius * math.sin(math.radians(a))) for a in range(0, 360, 15)])
                 elif kind == "fp_poly":
-                    points += [tuple(float(v) for v in xy[1:3]) for xy in sexpr.children(sexpr.child(shape, "pts"), "xy")]
+                    polygons.append([tuple(float(v) for v in xy[1:3]) for xy in sexpr.children(sexpr.child(shape, "pts"), "xy")])
+                elif kind == "fp_line":
+                    loose.append((tuple(start[:2]), tuple(end[:2])))
                 else:
                     points += [tuple(values[:2]) for values in (start, end, sexpr.numbers(shape, "mid")) if values]
+        polygons += chain_loops(loose)
+        points += [point for polygon in polygons for point in polygon] + [point for segment in loose for point in segment]
         footprint.courtyard = convex_hull([world(px, py) for px, py in points])
+        footprint.courtyard_polygons = [[world(px, py) for px, py in polygon] for polygon in polygons]
         return footprint
 
     def _outline(self, tree):

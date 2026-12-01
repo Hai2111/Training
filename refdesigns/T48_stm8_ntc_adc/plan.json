@@ -1,0 +1,266 @@
+{
+ "topology": "T48",
+ "board": {
+  "w": 22.9,
+  "h": 11.7,
+  "why": "268 mm2 (gợi ý 400)."
+ },
+ "placement": {
+  "U1": {
+   "at": [
+    10.4,
+    6.1
+   ],
+   "rot": 0,
+   "why": "Chân 1 ở góc trên trái. Cột trái (NRST, VSS, VCAP, VDD) quay về header nguồn."
+  },
+  "C1": {
+   "at": [
+    5.65,
+    7.1
+   ],
+   "rot": 90,
+   "why": "Tụ VCAP dọc trước chân 7-8: pad 1 ngang chân VCAP (khe 0.68 mm), pad GND ngang chân VSS. Tham chiếu TLDR STM8S003: 2.68 mm."
+  },
+  "C2": {
+   "at": [
+    5.65,
+    10.1
+   ],
+   "rot": -90,
+   "why": "Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên chân 9 (khe 0.74 mm; tham chiếu 1.34)."
+  },
+  "R1": {
+   "at": [
+    5.05,
+    4.2
+   ],
+   "rot": 0,
+   "why": "R kéo NRST: pad 2 quay về chân 4 (khe 0.58 mm)."
+  },
+  "J1": {
+   "at": [
+    1.9,
+    9.325
+   ],
+   "rot": 180,
+   "why": "Cạnh W, xoay 180°: nguồn (chân 1) ở dưới cùng tung độ pad 1 của tụ VDD, GND ở trên."
+  },
+  "J2": {
+   "at": [
+    21.0,
+    2.535
+   ],
+   "rot": 0,
+   "why": "Cạnh E: chân 2 (SWIM) ngang chân 18; nguồn ở trên cùng, NRST và GND ở dưới."
+  },
+  "C3": {
+   "at": [
+    15.0,
+    3.05
+   ],
+   "rot": 90,
+   "why": "Tụ lọc ADC ngay tại chân PD2 (chân 19): pad 1 nằm trên đường ADC, khe 0.53 mm."
+  },
+  "R2": {
+   "at": [
+    16.6,
+    3.0
+   ],
+   "rot": -90,
+   "why": "R trên của cầu chia: pad 2 trên đường ADC, pad 1 lên trunk +5V."
+  },
+  "TH1": {
+   "at": [
+    18.2,
+    3.0
+   ],
+   "rot": 90,
+   "why": "NTC: pad 1 trên đường ADC, pad 2 lên via GND."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.1",
+    "C2.1"
+   ],
+   "why": "Nguồn vào thẳng tới pad tụ 100n."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "U1.9",
+    "x=6.65",
+    "w=0.4",
+    "d:C2.1"
+   ],
+   "why": "Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào pad tụ."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.1@2.2,0",
+    "R1.1@-0.125,0"
+   ],
+   "why": "Nhánh lên R kéo NRST, đi ngoài hai tụ."
+  },
+  {
+   "net": "VCAP",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.8",
+    "s:C1.1"
+   ],
+   "why": "1.9 mm, không nhánh, không via."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.7",
+    "x=6.45",
+    "d:C1.2"
+   ],
+   "why": "VSS về thẳng pad GND của tụ VCAP."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "C1.2",
+    "n 1.025",
+    "via"
+   ],
+   "why": "Via GND của VSS/tụ VCAP ngay trên pad tụ (dưới thân chip dành cho track tín hiệu)."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C2.2",
+    "x=4.550000000000001",
+    "via"
+   ],
+   "why": "Via hồi của tụ 100n."
+  },
+  {
+   "net": "NRST",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.4",
+    "x=6.65",
+    "d:R1.2"
+   ],
+   "why": "Chân 4 sang R kéo, 1.5 mm."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "R1.1@-0.125,0",
+    "y=1.4999999999999993",
+    "ne 0.3",
+    "s:J2.1"
+   ],
+   "why": "Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu."
+  },
+  {
+   "net": "SWIM",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.18",
+    "x=14.15",
+    "se 0.6",
+    "J2.2"
+   ],
+   "why": "Gập 45° ngay sau hàng pad để tránh linh kiện của chân 19, rồi thẳng."
+  },
+  {
+   "net": "NRST",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.4",
+    "x=8.6",
+    "se 0.3",
+    "y=10.6",
+    "se 0.3",
+    "x=19.099999999999998",
+    "ne 0.3",
+    "y=9.215",
+    "d:J2.3"
+   ],
+   "why": "NRST chui dưới thân TSSOP, ra ở đầu dưới chip, vòng phía nam rồi lên chân 3 của header. Không via."
+  },
+  {
+   "net": "NTC_ADC",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.19",
+    "C3.1",
+    "R2.2",
+    "TH1.1"
+   ],
+   "why": "Một đoạn thẳng 4.7 mm qua ba pad: tụ lọc gần chân nhất."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "R2.1",
+    "y=1.1999999999999993"
+   ],
+   "why": "R trên của cầu chia lên trunk +5V."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "C3.2",
+    "w 1.0",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "TH1.2",
+    "e 1.0",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  }
+ ]
+}

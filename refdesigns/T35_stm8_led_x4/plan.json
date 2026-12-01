@@ -1,0 +1,391 @@
+{
+ "topology": "T35",
+ "board": {
+  "w": 27.3,
+  "h": 11.7,
+  "why": "319 mm2 (gợi ý 400). Bốn hàng R+LED nằm trong túi giữa SWIM (bắc), NRST (nam, đông) và chip (tây)."
+ },
+ "placement": {
+  "U1": {
+   "at": [
+    10.4,
+    6.1
+   ],
+   "rot": 0,
+   "why": "Chân 1 ở góc trên trái. Cột trái (NRST, VSS, VCAP, VDD) quay về header nguồn."
+  },
+  "C1": {
+   "at": [
+    5.65,
+    7.1
+   ],
+   "rot": 90,
+   "why": "Tụ VCAP dọc trước chân 7-8: pad 1 ngang chân VCAP (khe 0.68 mm), pad GND ngang chân VSS. Tham chiếu TLDR STM8S003: 2.68 mm."
+  },
+  "C2": {
+   "at": [
+    5.65,
+    10.1
+   ],
+   "rot": -90,
+   "why": "Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên chân 9 (khe 0.74 mm; tham chiếu 1.34)."
+  },
+  "R1": {
+   "at": [
+    5.05,
+    4.2
+   ],
+   "rot": 0,
+   "why": "R kéo NRST: pad 2 quay về chân 4 (khe 0.58 mm)."
+  },
+  "J1": {
+   "at": [
+    1.9,
+    9.325
+   ],
+   "rot": 180,
+   "why": "Cạnh W, xoay 180°: nguồn (chân 1) ở dưới cùng tung độ pad 1 của tụ VDD, GND ở trên."
+  },
+  "J2": {
+   "at": [
+    25.4,
+    1.935
+   ],
+   "rot": 0,
+   "why": "Cạnh E: chân 2 (SWIM) thẳng hàng với chân 18; nguồn ở trên cùng, NRST và GND ở dưới."
+  },
+  "R5": {
+   "at": [
+    17.425,
+    5.4
+   ],
+   "rot": 0,
+   "why": "R của LED4: pad 1 ngay sau đoạn chéo tách hàng; các R so le để mỗi cái gần chân của nó nhất."
+  },
+  "D4": {
+   "at": [
+    21.7,
+    5.4
+   ],
+   "rot": 180,
+   "why": "LED cùng hàng với R, anode quay về R, cathode ra via GND."
+  },
+  "R4": {
+   "at": [
+    17.725,
+    6.9
+   ],
+   "rot": 0,
+   "why": "R của LED3: pad 1 ngay sau đoạn chéo tách hàng; các R so le để mỗi cái gần chân của nó nhất."
+  },
+  "D3": {
+   "at": [
+    21.7,
+    6.9
+   ],
+   "rot": 180,
+   "why": "LED cùng hàng với R, anode quay về R, cathode ra via GND."
+  },
+  "R3": {
+   "at": [
+    18.125,
+    8.4
+   ],
+   "rot": 0,
+   "why": "R của LED2: pad 1 ngay sau đoạn chéo tách hàng; các R so le để mỗi cái gần chân của nó nhất."
+  },
+  "D2": {
+   "at": [
+    21.7,
+    8.4
+   ],
+   "rot": 180,
+   "why": "LED cùng hàng với R, anode quay về R, cathode ra via GND."
+  },
+  "R2": {
+   "at": [
+    18.425,
+    9.9
+   ],
+   "rot": 0,
+   "why": "R của LED1: pad 1 ngay sau đoạn chéo tách hàng; các R so le để mỗi cái gần chân của nó nhất."
+  },
+  "D1": {
+   "at": [
+    21.7,
+    9.9
+   ],
+   "rot": 180,
+   "why": "LED cùng hàng với R, anode quay về R, cathode ra via GND."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.1",
+    "C2.1"
+   ],
+   "why": "Nguồn vào thẳng tới pad tụ 100n."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "U1.9",
+    "x=6.65",
+    "w=0.4",
+    "d:C2.1"
+   ],
+   "why": "Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào pad tụ."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.1@2.2,0",
+    "R1.1@-0.125,0"
+   ],
+   "why": "Nhánh lên R kéo NRST, đi ngoài hai tụ."
+  },
+  {
+   "net": "VCAP",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.8",
+    "s:C1.1"
+   ],
+   "why": "1.9 mm, không nhánh, không via."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.7",
+    "x=6.45",
+    "d:C1.2"
+   ],
+   "why": "VSS về thẳng pad GND của tụ VCAP."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "C1.2",
+    "n 1.025",
+    "via"
+   ],
+   "why": "Via GND của VSS/tụ VCAP ngay trên pad tụ (dưới thân chip dành cho track tín hiệu)."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C2.2",
+    "x=4.550000000000001",
+    "via"
+   ],
+   "why": "Via hồi của tụ 100n."
+  },
+  {
+   "net": "NRST",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.4",
+    "x=6.65",
+    "d:R1.2"
+   ],
+   "why": "Chân 4 sang R kéo, 1.5 mm."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "R1.1@-0.125,0",
+    "y=1.6999999999999995",
+    "ne 0.3",
+    "s:J2.1"
+   ],
+   "why": "Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu."
+  },
+  {
+   "net": "SWIM",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.18",
+    "J2.2"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "NRST",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.4",
+    "x=8.6",
+    "se 0.3",
+    "y=10.6",
+    "se 0.3",
+    "x=23.8",
+    "ne 0.3",
+    "y=8.314999999999998",
+    "d:J2.3"
+   ],
+   "why": "NRST chui dưới thân TSSOP, ra ở đầu dưới chip, vòng phía nam rồi lên chân 3 của header. Không via."
+  },
+  {
+   "net": "LED4",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.17",
+    "x=15.8",
+    "d:R5.1"
+   ],
+   "why": "Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt."
+  },
+  {
+   "net": "LED4_A",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R5.2",
+    "D4.2"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "D4.1",
+    "e 0.9",
+    "via"
+   ],
+   "why": "Via GND của cathode."
+  },
+  {
+   "net": "LED3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.16",
+    "x=15.3",
+    "d:R4.1"
+   ],
+   "why": "Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt."
+  },
+  {
+   "net": "LED3_A",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R4.2",
+    "D3.2"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "D3.1",
+    "e 0.9",
+    "via"
+   ],
+   "why": "Via GND của cathode."
+  },
+  {
+   "net": "LED2",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.15",
+    "x=14.8",
+    "d:R3.1"
+   ],
+   "why": "Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt."
+  },
+  {
+   "net": "LED2_A",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R3.2",
+    "D2.2"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "D2.1",
+    "e 0.9",
+    "via"
+   ],
+   "why": "Via GND của cathode."
+  },
+  {
+   "net": "LED1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.14",
+    "x=14.3",
+    "d:R2.1"
+   ],
+   "why": "Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt."
+  },
+  {
+   "net": "LED1_A",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R2.2",
+    "D1.2"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "D1.1",
+    "e 0.9",
+    "via"
+   ],
+   "why": "Via GND của cathode."
+  }
+ ],
+ "accepted": [
+  "R của LED cách chân MCU 2.2–4.0 mm: bốn chân cách nhau 0.65 mm phải tách ra bốn hàng cách nhau 1.5 mm."
+ ]
+}

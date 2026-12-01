@@ -1,0 +1,83 @@
+{
+ "tool": "refkit.score 1.0",
+ "topology": "T16",
+ "name": "uart_header_series_r",
+ "pcb": "board.kicad_pcb",
+ "pcb_sha256": "6ae7c1bc458ae90a4f77b95303e8f4eeb4256900084374adf90f333a0ae443ab",
+ "status": "PASS",
+ "levels": {
+  "L0_capture": true,
+  "L1_placement": true,
+  "L2_routing": true
+ },
+ "score": {
+  "total": 100.0,
+  "placement": 100.0,
+  "routing": 100.0,
+  "before_hard_cap": 100.0
+ },
+ "hard_count": 0,
+ "gates": [],
+ "findings": [],
+ "metrics": {
+  "overlaps": 0,
+  "satellites": {
+   "R1": {
+    "kind": "other",
+    "gap_mm": 1.7,
+    "target": "J1.2"
+   },
+   "R2": {
+    "kind": "other",
+    "gap_mm": 1.7,
+    "target": "J1.3"
+   }
+  },
+  "ratsnest_crossings": 0,
+  "hpwl_mm": 21.8,
+  "board_mm": [
+   13.4,
+   9.3
+  ],
+  "area_mm2": 124.6,
+  "courtyard_area_mm2": 88.1,
+  "area_ratio": 1.41,
+  "suggested_area_mm2": 100,
+  "area_vs_suggested": 1.25,
+  "tracks": 8,
+  "vias": 0,
+  "track_len_mm": 21.2,
+  "routed": true,
+  "thin_tracks": 0,
+  "unrouted_nets": 0,
+  "decoupling_path_mm": {},
+  "detour_ratio": {
+   "UART_TX_EXT": 1.0,
+   "UART_TX": 1.0,
+   "UART_RX_EXT": 1.0,
+   "UART_RX": 1.06
+  },
+  "vias_by_class": {},
+  "sharp_corners": 0,
+  "ground_zone_layers": [
+   "B.Cu",
+   "F.Cu"
+  ],
+  "dangling_ends": 0,
+  "drc": {
+   "errors": 0,
+   "warnings": 0,
+   "unconnected": 0,
+   "parity": 0,
+   "by_kind": {},
+   "kicad_version": "10.0.4"
+  },
+  "drc_bound_to_this_file": true,
+  "vs_reference": {
+   "area_mm2": 1.0,
+   "hpwl_mm": 1.0,
+   "track_len_mm": 1.0,
+   "vias": "0 / 0"
+  }
+ }
+}

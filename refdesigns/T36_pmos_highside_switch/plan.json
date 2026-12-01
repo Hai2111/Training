@@ -1,0 +1,154 @@
+{
+ "topology": "T36",
+ "board": {
+  "w": 17.5,
+  "h": 9.6,
+  "why": "168 mm2 (gợi ý 225)."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    1.9,
+    2.5
+   ],
+   "rot": 0,
+   "why": "Cạnh W: +5V trên, điều khiển giữa, GND dưới."
+  },
+  "Q1": {
+   "at": [
+    7.8,
+    3.45
+   ],
+   "rot": 180,
+   "why": "P-MOS xoay 180°: S ở góc trên phải nhận +5V thẳng từ header, G ngay dưới S, D quay về W."
+  },
+  "R1": {
+   "at": [
+    10.7,
+    3.45
+   ],
+   "rot": -90,
+   "why": "R kéo gate lên nguồn đứng ngay cạnh cột S/G: pad 1 ngang S, pad 2 ngang G; khe 0.75 mm."
+  },
+  "Q2": {
+   "at": [
+    8.7375,
+    7.1
+   ],
+   "rot": 90,
+   "why": "NPN ngay dưới chân G: C quay lên G, B và E quay xuống."
+  },
+  "R2": {
+   "at": [
+    5.2,
+    8.0375
+   ],
+   "rot": 0,
+   "why": "R base thẳng hàng với chân B; khe 1.06 mm."
+  },
+  "J2": {
+   "at": [
+    15.2,
+    3.45
+   ],
+   "rot": -90,
+   "why": "Cạnh E; chân 1 (tải) cùng tung độ chân D."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.6,
+   "path": [
+    "J1.1",
+    "Q1.2"
+   ],
+   "why": "Thẳng vào S, đi trên pad D 0.35 mm."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "Q1.2",
+    "s:R1.1"
+   ],
+   "why": "Sang R kéo gate."
+  },
+  {
+   "net": "LOAD_HS",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "Q1.3",
+    "J2.1"
+   ],
+   "why": "D ở phía W nên tuyến tải chui giữa pad S và G rồi dưới thân R1 để ra connector; 0.4 mm là bề rộng lọt khe 0.85 mm của 0603."
+  },
+  {
+   "net": "HS_G",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "Q1.1",
+    "s:R1.2"
+   ],
+   "why": "G sang R kéo."
+  },
+  {
+   "net": "HS_G",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "Q1.1",
+    "Q2.3"
+   ],
+   "why": "G xuống C của NPN, 1.8 mm."
+  },
+  {
+   "net": "HS_CTRL",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.2",
+    "d:R2.1"
+   ],
+   "why": "Chéo xuống hàng R base."
+  },
+  {
+   "net": "HS_B",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R2.2",
+    "Q2.1"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "Q2.2",
+    "s:J2.2"
+   ],
+   "why": "E sang chân GND của connector tải."
+  }
+ ],
+ "accepted": [
+  "Tuyến tải chỉ rộng 0.4 mm (IPC-2221: ~1.2 A): giới hạn bởi khe giữa hai pad 0603 và giữa pad S/G."
+ ]
+}

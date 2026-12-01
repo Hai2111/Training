@@ -14,7 +14,7 @@ plan.json:
    "board": {"w": 14, "h": 12},
    "rules": {...}                                   tuỳ chọn, ghi đè DEFAULT_RULES
    "placement": {"J1": {"at": [7, 3.4], "rot": 0, "why": "..."}, ...},
-   "zones": [{"net": "GND", "layers": ["B.Cu"], "solid": false, "why": "..."}],
+   "zones": [{"net": "GND", "layers": ["B.Cu"], "solid": false, "rect": [x1, y1, x2, y2], "why": "..."}],   "rect" tuỳ chọn
    "silk_refs": false                               tuỳ chọn: true để in refdes lên silkscreen
    "routes": [{"net": "CC1", "layer": "F.Cu", "width": 0.25, "path": ["J1.A5", "s 1.0", "d:R1.1"], "why": "..."}]}
 """
@@ -183,7 +183,8 @@ def build(topology, components, plan, out_path, stage="route", fp_dir=None, show
                 zone.SetNet(nets[zone_plan["net"]])
                 outline = zone.Outline()
                 outline.NewOutline()
-                for x, y in ((inset, inset), (width - inset, inset), (width - inset, height - inset), (inset, height - inset)):
+                x1, y1, x2, y2 = zone_plan.get("rect", (inset, inset, width - inset, height - inset))       # "rect": chỉ đổ một phần board (ví dụ phía sau hàng rào cách ly)
+                for x, y in ((x1, y1), (x2, y1), (x2, y2), (x1, y2)):
                     outline.Append(mm(x), mm(y))
                 zone.SetMinThickness(mm(zone_plan.get("min_thickness", 0.2)))
                 if zone_plan.get("solid", False):

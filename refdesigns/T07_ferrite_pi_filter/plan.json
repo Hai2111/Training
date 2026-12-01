@@ -1,0 +1,130 @@
+{
+ "topology": "T07",
+ "board": {
+  "w": 15.8,
+  "h": 7.0,
+  "why": "111 mm2 (gợi ý 225). Một hàng thẳng: vào, C, FB, C, ra."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    1.9,
+    2.5
+   ],
+   "rot": 0,
+   "why": "Cạnh W."
+  },
+  "C1": {
+   "at": [
+    4.9,
+    3.45
+   ],
+   "rot": -90,
+   "why": "Tụ đầu vào của bộ lọc pi, pad 1 nằm trên đường nguồn."
+  },
+  "FB1": {
+   "at": [
+    7.9,
+    2.5
+   ],
+   "rot": 0,
+   "why": "Ferrite nối tiếp, thẳng hàng với hai chân nguồn."
+  },
+  "C2": {
+   "at": [
+    10.9,
+    3.45
+   ],
+   "rot": -90,
+   "why": "Tụ đầu ra của bộ lọc pi."
+  },
+  "J2": {
+   "at": [
+    13.9,
+    2.5
+   ],
+   "rot": 0,
+   "why": "Cạnh E, cùng tung độ với J1."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.1",
+    "C1.1",
+    "FB1.1"
+   ],
+   "why": "Thẳng: header -> pad tụ -> ferrite."
+  },
+  {
+   "net": "+5V_F",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "FB1.2",
+    "C2.1",
+    "J2.1"
+   ],
+   "why": "Thẳng: ferrite -> pad tụ -> header ra."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C1.2",
+    "d:J1.2"
+   ],
+   "why": "Tụ vào về GND của header vào."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C2.2",
+    "d:J2.2"
+   ],
+   "why": "Tụ ra về GND của header ra."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C1.2",
+    "s 1.05",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C2.2",
+    "s 1.05",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  }
+ ],
+ "unverified": [
+  "GND hai phía bộ lọc chung một mặt đồng: tách nhiễu vi sai, không tách nhiễu đồng pha."
+ ]
+}

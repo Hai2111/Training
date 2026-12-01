@@ -1,0 +1,145 @@
+{
+ "topology": "T17",
+ "board": {
+  "w": 15.4,
+  "h": 9.3,
+  "why": "143 mm2 (gợi ý 225)."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    3.5,
+    2.7
+   ],
+   "rot": -90,
+   "why": "Cạnh W (phía ngoài)."
+  },
+  "D1": {
+   "at": [
+    6.4,
+    5.185
+   ],
+   "rot": -90,
+   "why": "TVS đứng ngay sau chân 2: cathode nằm trên đường tín hiệu, khe 1.7 mm; xung ESD gặp TVS trước R."
+  },
+  "D2": {
+   "at": [
+    6.4,
+    7.185
+   ],
+   "rot": -90,
+   "why": "TVS của chân 3, cùng cách đặt."
+  },
+  "R1": {
+   "at": [
+    9.3,
+    4.7
+   ],
+   "rot": 0,
+   "why": "R nối tiếp sau TVS."
+  },
+  "R2": {
+   "at": [
+    9.3,
+    6.7
+   ],
+   "rot": 0,
+   "why": "R nối tiếp sau TVS."
+  },
+  "J2": {
+   "at": [
+    13.5,
+    2.2
+   ],
+   "rot": 0,
+   "why": "Cạnh E (phía MCU)."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "IO2_EXT",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.2",
+    "D1.1",
+    "R1.1"
+   ],
+   "why": "Chân ngoài -> pad TVS -> R."
+  },
+  {
+   "net": "IO2",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R1.2",
+    "s:J2.2"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "IO3_EXT",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.3",
+    "D2.1",
+    "R2.1"
+   ],
+   "why": "Chân ngoài -> pad TVS -> R."
+  },
+  {
+   "net": "IO3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R2.2",
+    "s:J2.3"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.1",
+    "s:J2.1"
+   ],
+   "why": "GND đi kèm."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "D1.2",
+    "e 0.95",
+    "via"
+   ],
+   "why": "Anode TVS xuống mặt GND ngay cạnh pad."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "D2.2",
+    "e 0.95",
+    "via"
+   ],
+   "why": "Anode TVS xuống mặt GND ngay cạnh pad."
+  }
+ ]
+}

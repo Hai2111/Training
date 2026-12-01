@@ -1,0 +1,133 @@
+{
+ "topology": "T47",
+ "board": {
+  "w": 24.2,
+  "h": 9.2,
+  "why": "223 mm2 (gợi ý 225). Phía vào ở W, phía MCU ở E, opto ở giữa làm hàng rào."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    3.5,
+    4.53
+   ],
+   "rot": -90,
+   "why": "Cạnh W; chân 1 thẳng hàng với anode."
+  },
+  "R1": {
+   "at": [
+    7.3,
+    4.53
+   ],
+   "rot": 0,
+   "why": "R hạn dòng LED của opto, thẳng hàng giữa connector và anode; khe 0.57 mm."
+  },
+  "U1": {
+   "at": [
+    13.9,
+    5.8
+   ],
+   "rot": 0,
+   "why": "Chân 1-2 (LED) quay về phía vào, chân 3-4 (transistor) quay về MCU."
+  },
+  "R2": {
+   "at": [
+    19.75,
+    3.705
+   ],
+   "rot": -90,
+   "why": "Pull-up: pad 2 nằm trên đường ra của collector; khe 0.57 mm."
+  },
+  "J2": {
+   "at": [
+    22.3,
+    1.99
+   ],
+   "rot": 0,
+   "why": "Cạnh E: +3V3, OUT, GND; OUT và GND thẳng hàng với chân 4 và 3 của opto (cùng bước 2.54 mm)."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "Zone GND chỉ đổ ở phía MCU (x > 15.5 mm). Phía vào và vùng dưới thân opto không có đồng đổ để giữ khoảng cách cách ly.",
+   "rect": [
+    15.5,
+    0.0,
+    24.2,
+    9.2
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "net": "IN_P",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.1",
+    "R1.1"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "OPTO_A",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R1.2",
+    "U1.1"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "IN_N",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.2",
+    "s:U1.2"
+   ],
+   "why": "Thẳng rồi chéo 0.54 mm."
+  },
+  {
+   "net": "OPTO_OUT",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.4",
+    "R2.2",
+    "J2.2"
+   ],
+   "why": "Thẳng qua pad pull-up."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J2.1",
+    "d:R2.1"
+   ],
+   "why": "Từ chân +3V3 sang đầu trên của pull-up."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "U1.3",
+    "J2.3"
+   ],
+   "why": "Emitter thẳng về GND."
+  }
+ ],
+ "unverified": [
+  "Khoảng cách cách ly (creepage/clearance) theo tiêu chuẩn an toàn chưa được xét: cần biết điện áp phía vào và tiêu chuẩn áp dụng."
+ ]
+}

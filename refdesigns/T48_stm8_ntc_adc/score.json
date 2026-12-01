@@ -1,0 +1,110 @@
+{
+ "tool": "refkit.score 1.0",
+ "topology": "T48",
+ "name": "stm8_ntc_adc",
+ "pcb": "board.kicad_pcb",
+ "pcb_sha256": "57fa8ff448db93ed8f7968209f66b0261cffeec0a2e4fe8360cb9fd6871aa9f4",
+ "status": "PASS",
+ "levels": {
+  "L0_capture": true,
+  "L1_placement": true,
+  "L2_routing": true
+ },
+ "score": {
+  "total": 99.6,
+  "placement": 100.0,
+  "routing": 99.3,
+  "before_hard_cap": 99.6
+ },
+ "hard_count": 0,
+ "gates": [],
+ "findings": [
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 0.62,
+   "msg": "net NRST: track 23.2 mm so với cây ngắn nhất 15.6 mm (x1.49)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "NRST",
+   "value": 1.49
+  }
+ ],
+ "metrics": {
+  "overlaps": 0,
+  "satellites": {
+   "C1": {
+    "kind": "decoupling",
+    "gap_mm": 0.68,
+    "target": "U1.8"
+   },
+   "C2": {
+    "kind": "decoupling",
+    "gap_mm": 0.74,
+    "target": "U1.9"
+   },
+   "R1": {
+    "kind": "other",
+    "gap_mm": 0.58,
+    "target": "U1.4"
+   },
+   "C3": {
+    "kind": "cap_signal",
+    "gap_mm": 0.53,
+    "target": "U1.19"
+   }
+  },
+  "ratsnest_crossings": 2,
+  "hpwl_mm": 87.9,
+  "board_mm": [
+   22.9,
+   11.7
+  ],
+  "area_mm2": 267.9,
+  "courtyard_area_mm2": 140.2,
+  "area_ratio": 1.91,
+  "suggested_area_mm2": 400,
+  "area_vs_suggested": 0.67,
+  "tracks": 36,
+  "vias": 4,
+  "track_len_mm": 76.8,
+  "routed": true,
+  "thin_tracks": 0,
+  "unrouted_nets": 0,
+  "decoupling_path_mm": {
+   "C1": 1.95,
+   "C2": 2.23
+  },
+  "detour_ratio": {
+   "+5V": 1.22,
+   "VCAP": 1.03,
+   "NRST": 1.49,
+   "SWIM": 1.03,
+   "NTC_ADC": 1.0
+  },
+  "vias_by_class": {
+   "gnd": 4
+  },
+  "sharp_corners": 0,
+  "ground_zone_layers": [
+   "B.Cu",
+   "F.Cu"
+  ],
+  "dangling_ends": 0,
+  "drc": {
+   "errors": 0,
+   "warnings": 0,
+   "unconnected": 0,
+   "parity": 0,
+   "by_kind": {},
+   "kicad_version": "10.0.4"
+  },
+  "drc_bound_to_this_file": true,
+  "vs_reference": {
+   "area_mm2": 1.0,
+   "hpwl_mm": 1.0,
+   "track_len_mm": 1.0,
+   "vias": "4 / 4"
+  }
+ }
+}

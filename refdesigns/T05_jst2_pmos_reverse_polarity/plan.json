@@ -1,0 +1,109 @@
+{
+ "topology": "T05",
+ "board": {
+  "w": 13.0,
+  "h": 7.8,
+  "why": "101 mm2 (gợi ý 100)."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    3.5,
+    2.7
+   ],
+   "rot": -90,
+   "why": "Cạnh W; VIN ở trên."
+  },
+  "Q1": {
+   "at": [
+    8.0,
+    2.7
+   ],
+   "rot": 180,
+   "why": "P-MOS chống ngược: xoay 180° để D quay về nguồn vào, S và G quay về phía tải."
+  },
+  "C1": {
+   "at": [
+    11.5,
+    2.7
+   ],
+   "rot": -90,
+   "why": "Tụ sau MOSFET, pad 1 cùng tung độ chân S; khe 1.1 mm."
+  },
+  "R1": {
+   "at": [
+    8.9375,
+    5.9
+   ],
+   "rot": -90,
+   "why": "R kéo gate xuống GND ngay dưới chân G; khe 0.73 mm (tham chiếu 0.53–1.08)."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "VIN",
+   "layer": "F.Cu",
+   "width": 0.6,
+   "path": [
+    "J1.1",
+    "Q1.3"
+   ],
+   "why": "Thẳng vào D."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.6,
+   "path": [
+    "Q1.2",
+    "C1.1"
+   ],
+   "why": "S thẳng vào tụ."
+  },
+  {
+   "net": "PMOS_G",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "Q1.1",
+    "R1.1"
+   ],
+   "why": "Thẳng xuống, 1.1 mm."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.2",
+    "d:R1.2"
+   ],
+   "why": "GND của connector tới chân dưới của R gate."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C1.2",
+    "s 1.05",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  }
+ ],
+ "unverified": [
+  "Topology T05 không có connector ra cho +5V."
+ ]
+}

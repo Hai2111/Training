@@ -1,0 +1,258 @@
+{
+ "topology": "T39",
+ "board": {
+  "w": 23.0,
+  "h": 13.9,
+  "why": "320 mm2 (gợi ý 400). T38 kéo dài 1.5 mm về W cho hai TVS."
+ },
+ "placement": {
+  "U1": {
+   "at": [
+    14.1,
+    6.4
+   ],
+   "rot": 180,
+   "why": "Xoay 180°: cột chân 5-8 (GND, A, B, VCC) quay về connector bus, cột 1-4 (RO, RE#, DE, DI) quay về MCU."
+  },
+  "J2": {
+   "at": [
+    3.4,
+    5.4
+   ],
+   "rot": -90,
+   "why": "Connector bus phía W; A ở trên, B ở dưới, đối xứng qua trục giữa chân A/B của IC."
+  },
+  "R1": {
+   "at": [
+    9.5,
+    6.4
+   ],
+   "rot": -90,
+   "why": "Điện trở đầu cuối 120R vắt ngang giữa A và B ngay sau chân IC."
+  },
+  "R2": {
+   "at": [
+    7.9,
+    4.575
+   ],
+   "rot": -90,
+   "why": "Bias A lên nguồn: pad 2 nằm trên đường A."
+  },
+  "R3": {
+   "at": [
+    7.9,
+    8.225
+   ],
+   "rot": -90,
+   "why": "Bias B xuống GND: đối xứng với bias A."
+  },
+  "C1": {
+   "at": [
+    11.5,
+    9.9
+   ],
+   "rot": 0,
+   "why": "Tụ 100n ngay dưới chân VCC (chân 8), khe 0.82 mm (tham chiếu 0.0–1.48)."
+  },
+  "D1": {
+   "at": [
+    6.3,
+    4.915
+   ],
+   "rot": 90,
+   "why": "TVS của A đứng ngay sau connector: cathode trên đường A, khe 1.7 mm; xung gặp TVS trước mọi linh kiện khác."
+  },
+  "D2": {
+   "at": [
+    6.3,
+    7.885
+   ],
+   "rot": -90,
+   "why": "TVS của B, đối xứng."
+  },
+  "J1": {
+   "at": [
+    21.1,
+    1.9
+   ],
+   "rot": 0,
+   "why": "Cạnh E. Thứ tự +3V3, TX, RX, DE, GND từ trên xuống; TX thẳng hàng với chân DI."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "RS485_A",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "U1.6",
+    "s:R1.1",
+    "s:R2.2",
+    "D1.1",
+    "J2.1"
+   ],
+   "why": "A: chân 6 -> pad 120R -> pad bias -> (pad TVS) -> connector, một lớp, không via."
+  },
+  {
+   "net": "RS485_B",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "U1.7",
+    "s:R1.2",
+    "s:R3.1",
+    "D2.1",
+    "J2.2"
+   ],
+   "why": "B: ảnh gương của A nên hai net dài bằng nhau."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "D1.2",
+    "n 0.9",
+    "via"
+   ],
+   "why": "Anode TVS của A xuống mặt GND."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "D2.2",
+    "s 0.68"
+   ],
+   "why": "Anode TVS của B xuống thẳng track GND của connector."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    [
+     13.4,
+     3.3
+    ],
+    "y=8.0",
+    "sw 0.305",
+    "U1.8"
+   ],
+   "why": "VCC nằm ở góc dưới phía bus: nhánh nguồn chui dưới thân SOIC (khe 3.0 mm) thay vì cắt ngang cặp A/B."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "U1.8",
+    "s:C1.1"
+   ],
+   "why": "Chân VCC xuống tụ 100n, 2.0 mm."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C1.2",
+    "s 1.05",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "U1.5",
+    "x=10.1",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "R3.2",
+    "s:J2.3"
+   ],
+   "why": "R bias về chân GND của connector bus."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.1",
+    "sw 1.4",
+    "x=8.35",
+    "d:R2.1"
+   ],
+   "why": "Trunk +3V3 dọc cạnh N tới R bias."
+  },
+  {
+   "net": "RS485_TX",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.2",
+    "s:U1.4"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "RS485_RX",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.3",
+    "d:U1.1"
+   ],
+   "why": "Chéo trước rồi thẳng vào chân RO."
+  },
+  {
+   "net": "RS485_DE",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.4",
+    "x=15.2",
+    "nw 0.3",
+    "y=6.065",
+    "ne 0.3",
+    "U1.3"
+   ],
+   "why": "DE đi dưới chân RO rồi chui dưới thân SOIC vào đầu trong của pad, thay cho một via."
+  },
+  {
+   "net": "RS485_DE",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.2",
+    "x=14.9"
+   ],
+   "why": "RE# nối chữ T vào đoạn dọc của DE."
+  }
+ ],
+ "accepted": [
+  "R_DETOUR trên RS485_DE như T38."
+ ]
+}

@@ -1,0 +1,135 @@
+{
+ "topology": "T45",
+ "board": {
+  "w": 10.4,
+  "h": 16.9,
+  "why": "176 mm2; gợi ý 10x10 ngắn hơn header 1x6 (16.3 mm)."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    1.9,
+    2.2
+   ],
+   "rot": 0,
+   "why": "Cạnh W (phía MCU, nguồn phát)."
+  },
+  "R1": {
+   "at": [
+    5.2,
+    7.28
+   ],
+   "rot": 0,
+   "why": "33R của SCK sát chân phát; khe 1.23 mm."
+  },
+  "R2": {
+   "at": [
+    5.2,
+    9.82
+   ],
+   "rot": 0,
+   "why": "33R của MOSI sát chân phát."
+  },
+  "J2": {
+   "at": [
+    8.5,
+    2.2
+   ],
+   "rot": 0,
+   "why": "Cạnh E, cùng hàng với J1."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.1",
+    "J2.1"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.2",
+    "J2.2"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "SPI_SCK_SRC",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.3",
+    "R1.1"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "SPI_SCK",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R1.2",
+    "J2.3"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "SPI_MOSI_SRC",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.4",
+    "R2.1"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "SPI_MOSI",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R2.2",
+    "J2.4"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "SPI_MISO",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.5",
+    "J2.5"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "SPI_CS",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.6",
+    "J2.6"
+   ],
+   "why": "Thẳng."
+  }
+ ]
+}

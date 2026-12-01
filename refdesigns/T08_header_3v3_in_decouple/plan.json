@@ -1,0 +1,92 @@
+{
+ "topology": "T08",
+ "board": {
+  "w": 8.8,
+  "h": 7.0,
+  "why": "62 mm2 (gợi ý 100)."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    1.9,
+    2.5
+   ],
+   "rot": 0,
+   "why": "Cạnh W."
+  },
+  "C1": {
+   "at": [
+    4.9,
+    3.45
+   ],
+   "rot": -90,
+   "why": "Tụ bulk sát chân vào, pad 1 trên đường nguồn; khe 1.43 mm."
+  },
+  "C2": {
+   "at": [
+    7.4,
+    3.275
+   ],
+   "rot": -90,
+   "why": "Tụ 100n tiếp sau trên cùng đường nguồn."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.1",
+    "C1.1",
+    "C2.1"
+   ],
+   "why": "Thẳng qua hai pad tụ."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C1.2",
+    "d:J1.2"
+   ],
+   "why": "Về chân GND của header."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C2.2",
+    "s:C1.2"
+   ],
+   "why": "Hai pad GND nối nhau."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C1.2",
+    "s 1.05",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  }
+ ],
+ "unverified": [
+  "Topology T08 không có tải: +3V3 chỉ tới hai tụ."
+ ]
+}

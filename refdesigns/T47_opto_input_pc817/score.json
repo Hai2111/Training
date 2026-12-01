@@ -1,0 +1,84 @@
+{
+ "tool": "refkit.score 1.0",
+ "topology": "T47",
+ "name": "opto_input_pc817",
+ "pcb": "board.kicad_pcb",
+ "pcb_sha256": "fa041aefd9eef7022e5225f2844884054f4339903df2c4ba0aed37819a821f4d",
+ "status": "PASS",
+ "levels": {
+  "L0_capture": true,
+  "L1_placement": true,
+  "L2_routing": true
+ },
+ "score": {
+  "total": 100.0,
+  "placement": 100.0,
+  "routing": 100.0,
+  "before_hard_cap": 100.0
+ },
+ "hard_count": 0,
+ "gates": [],
+ "findings": [],
+ "metrics": {
+  "overlaps": 0,
+  "satellites": {
+   "R1": {
+    "kind": "other",
+    "gap_mm": 0.56,
+    "target": "U1.1"
+   },
+   "R2": {
+    "kind": "other",
+    "gap_mm": 0.56,
+    "target": "U1.4"
+   }
+  },
+  "ratsnest_crossings": 0,
+  "hpwl_mm": 24.7,
+  "board_mm": [
+   24.2,
+   9.2
+  ],
+  "area_mm2": 222.6,
+  "courtyard_area_mm2": 133.7,
+  "area_ratio": 1.67,
+  "suggested_area_mm2": 225,
+  "area_vs_suggested": 0.99,
+  "tracks": 9,
+  "vias": 0,
+  "track_len_mm": 23.9,
+  "routed": true,
+  "thin_tracks": 0,
+  "unrouted_nets": 0,
+  "decoupling_path_mm": {},
+  "detour_ratio": {
+   "IN_P": 1.0,
+   "OPTO_A": 1.0,
+   "IN_N": 1.03,
+   "+3V3": 1.08,
+   "OPTO_OUT": 1.0
+  },
+  "vias_by_class": {},
+  "sharp_corners": 0,
+  "ground_zone_layers": [
+   "B.Cu",
+   "F.Cu"
+  ],
+  "dangling_ends": 0,
+  "drc": {
+   "errors": 0,
+   "warnings": 0,
+   "unconnected": 0,
+   "parity": 0,
+   "by_kind": {},
+   "kicad_version": "10.0.4"
+  },
+  "drc_bound_to_this_file": true,
+  "vs_reference": {
+   "area_mm2": 1.0,
+   "hpwl_mm": 1.0,
+   "track_len_mm": 1.0,
+   "vias": "0 / 0"
+  }
+ }
+}

@@ -1,0 +1,72 @@
+# T17 header_signal_tvs — thiết kế tham chiếu
+
+> TVS trên 2 đường tín hiệu ngoài + R nối tiếp
+
+Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `score.json`, `drc.json`. Không sửa tay.
+
+![hai lớp đồng](board.png)
+
+## Kết quả
+
+| Mục | Giá trị |
+|---|---|
+| Trạng thái | **PASS** |
+| Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
+| Board | 15.4 x 9.3 mm = 143.2 mm² (dataset gợi ý 225 mm²; tổng courtyard 91.6 mm²) |
+| Track / via | 12 đoạn, 29.1 mm / 2 via ({'gnd': 2}) |
+| Giao cắt ratsnest / HPWL | 0 / 32.8 mm |
+| DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
+| DRC thuộc đúng file này | có (SHA256 `bb956b270999161b…`, chạy 2026-12-01T09:32:56Z) |
+
+## Bố trí (do người viết quyết định, công cụ chỉ đặt)
+
+Board: 143 mm2 (gợi ý 225).
+
+| Ref | Linh kiện | x, y (mm) | Góc | Vì sao |
+|---|---|---|---|---|
+| J1 | JST_PH_3 IO | 3.5, 2.7 | -90° | Cạnh W (phía ngoài). |
+| D1 | TVS_0402 TVS | 6.4, 5.185 | -90° | TVS đứng ngay sau chân 2: cathode nằm trên đường tín hiệu, khe 1.7 mm; xung ESD gặp TVS trước R. |
+| D2 | TVS_0402 TVS | 6.4, 7.185 | -90° | TVS của chân 3, cùng cách đặt. |
+| R1 | R_0603 220 | 9.3, 4.7 | 0° | R nối tiếp sau TVS. |
+| R2 | R_0603 220 | 9.3, 6.7 | 0° | R nối tiếp sau TVS. |
+| J2 | HDR_3 MCU | 13.5, 2.2 | 0° | Cạnh E (phía MCU). |
+
+## Vệ tinh so với ngưỡng có căn cứ ngoài
+
+| Ref | Loại | Pad đích | Khe đồng–đồng | Ngưỡng tốt / tối đa | Đường đồng tới chân |
+|---|---|---|---|---|---|
+| D1 | esd | J1.2 | 1.71 mm | 2.0 / 4.0 mm |  |
+| D2 | esd | J1.3 | 1.7 mm | 2.0 / 4.0 mm |  |
+
+Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/README.md`.
+
+## Đi dây (từng tuyến do người viết chọn; không autorouter)
+
+| Net | Lớp | Rộng | Tuyến | Vì sao |
+|---|---|---|---|---|
+| IO2_EXT | F.Cu | 0.25 | `J1.2 → D1.1 → R1.1` | Chân ngoài -> pad TVS -> R. |
+| IO2 | F.Cu | 0.25 | `R1.2 → s:J2.2` | Thẳng. |
+| IO3_EXT | F.Cu | 0.25 | `J1.3 → D2.1 → R2.1` | Chân ngoài -> pad TVS -> R. |
+| IO3 | F.Cu | 0.25 | `R2.2 → s:J2.3` | Thẳng. |
+| GND | F.Cu | 0.5 | `J1.1 → s:J2.1` | GND đi kèm. |
+| GND | F.Cu | 0.3 | `D1.2 → e 0.95 → via` | Anode TVS xuống mặt GND ngay cạnh pad. |
+| GND | F.Cu | 0.3 | `D2.2 → e 0.95 → via` | Anode TVS xuống mặt GND ngay cạnh pad. |
+| GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. |
+
+## Kiểm tra vật lý
+
+Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), chỉ là ước lượng:
+
+| Bề rộng dùng cho nguồn/GND | Dòng ước lượng |
+|---|---|
+| 0.3 mm | 1.00 A |
+| 0.5 mm | 1.45 A |
+
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: IO2_EXT ×1.0, IO2 ×1.0, IO3_EXT ×1.0, IO3 ×1.06.
+
+## Chưa kiểm chứng
+
+- Chưa có schematic `.kicad_sch`: netlist được đối chiếu với `dataset/topologies.json` bằng cổng `G_NET` của `refkit/score.py`, không phải bằng `--schematic-parity` của KiCad.
+- Pinout các linh kiện đánh `verify: true` trong `dataset/components.json` chưa được đối chiếu với datasheet đúng MPN.
+- Dòng tải thật không có trong topology; bảng IPC-2221 ở trên chỉ nói bề rộng đã dùng chịu được bao nhiêu.
+- Chưa chế tạo, chưa đo. Đây là thiết kế đã kiểm hình học và DRC, không phải thiết kế đã xác nhận sản xuất.

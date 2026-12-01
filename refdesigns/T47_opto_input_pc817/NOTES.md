@@ -1,0 +1,70 @@
+# T47 opto_input_pc817 — thiết kế tham chiếu
+
+> Ngõ vào cách ly PC817 -> pull-up về MCU
+
+Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `score.json`, `drc.json`. Không sửa tay.
+
+![hai lớp đồng](board.png)
+
+## Kết quả
+
+| Mục | Giá trị |
+|---|---|
+| Trạng thái | **PASS** |
+| Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
+| Board | 24.2 x 9.2 mm = 222.6 mm² (dataset gợi ý 225 mm²; tổng courtyard 133.7 mm²) |
+| Track / via | 9 đoạn, 23.9 mm / 0 via ({}) |
+| Giao cắt ratsnest / HPWL | 0 / 24.7 mm |
+| DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
+| DRC thuộc đúng file này | có (SHA256 `fa041aefd9eef702…`, chạy 2026-12-01T09:33:21Z) |
+
+## Bố trí (do người viết quyết định, công cụ chỉ đặt)
+
+Board: 223 mm2 (gợi ý 225). Phía vào ở W, phía MCU ở E, opto ở giữa làm hàng rào.
+
+| Ref | Linh kiện | x, y (mm) | Góc | Vì sao |
+|---|---|---|---|---|
+| J1 | JST_PH_2 IN | 3.5, 4.53 | -90° | Cạnh W; chân 1 thẳng hàng với anode. |
+| R1 | R_0603 2.2k | 7.3, 4.53 | 0° | R hạn dòng LED của opto, thẳng hàng giữa connector và anode; khe 0.57 mm. |
+| U1 | PC817 PC817 | 13.9, 5.8 | 0° | Chân 1-2 (LED) quay về phía vào, chân 3-4 (transistor) quay về MCU. |
+| R2 | R_0603 10k | 19.75, 3.705 | -90° | Pull-up: pad 2 nằm trên đường ra của collector; khe 0.57 mm. |
+| J2 | HDR_3 MCU | 22.3, 1.99 | 0° | Cạnh E: +3V3, OUT, GND; OUT và GND thẳng hàng với chân 4 và 3 của opto (cùng bước 2.54 mm). |
+
+## Vệ tinh so với ngưỡng có căn cứ ngoài
+
+| Ref | Loại | Pad đích | Khe đồng–đồng | Ngưỡng tốt / tối đa | Đường đồng tới chân |
+|---|---|---|---|---|---|
+| R1 | other | U1.1 | 0.56 mm | 3.0 / 6.0 mm |  |
+| R2 | other | U1.4 | 0.56 mm | 3.0 / 6.0 mm |  |
+
+Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/README.md`.
+
+## Đi dây (từng tuyến do người viết chọn; không autorouter)
+
+| Net | Lớp | Rộng | Tuyến | Vì sao |
+|---|---|---|---|---|
+| IN_P | F.Cu | 0.25 | `J1.1 → R1.1` | Thẳng. |
+| OPTO_A | F.Cu | 0.25 | `R1.2 → U1.1` | Thẳng. |
+| IN_N | F.Cu | 0.25 | `J1.2 → s:U1.2` | Thẳng rồi chéo 0.54 mm. |
+| OPTO_OUT | F.Cu | 0.25 | `U1.4 → R2.2 → J2.2` | Thẳng qua pad pull-up. |
+| +3V3 | F.Cu | 0.4 | `J2.1 → d:R2.1` | Từ chân +3V3 sang đầu trên của pull-up. |
+| GND | F.Cu | 0.4 | `U1.3 → J2.3` | Emitter thẳng về GND. |
+| GND | zone F.Cu, B.Cu | — | toàn board | Zone GND chỉ đổ ở phía MCU (x > 15.5 mm). Phía vào và vùng dưới thân opto không có đồng đổ để giữ khoảng cách cách ly. |
+
+## Kiểm tra vật lý
+
+Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), chỉ là ước lượng:
+
+| Bề rộng dùng cho nguồn/GND | Dòng ước lượng |
+|---|---|
+| 0.4 mm | 1.23 A |
+
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: IN_P ×1.0, OPTO_A ×1.0, IN_N ×1.03, +3V3 ×1.08, OPTO_OUT ×1.0.
+
+## Chưa kiểm chứng
+
+- Khoảng cách cách ly (creepage/clearance) theo tiêu chuẩn an toàn chưa được xét: cần biết điện áp phía vào và tiêu chuẩn áp dụng.
+- Chưa có schematic `.kicad_sch`: netlist được đối chiếu với `dataset/topologies.json` bằng cổng `G_NET` của `refkit/score.py`, không phải bằng `--schematic-parity` của KiCad.
+- Pinout các linh kiện đánh `verify: true` trong `dataset/components.json` chưa được đối chiếu với datasheet đúng MPN.
+- Dòng tải thật không có trong topology; bảng IPC-2221 ở trên chỉ nói bề rộng đã dùng chịu được bao nhiêu.
+- Chưa chế tạo, chưa đo. Đây là thiết kế đã kiểm hình học và DRC, không phải thiết kế đã xác nhận sản xuất.

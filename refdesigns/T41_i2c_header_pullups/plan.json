@@ -1,0 +1,145 @@
+{
+ "topology": "T41",
+ "board": {
+  "w": 14.0,
+  "h": 11.9,
+  "why": "167 mm2 (gợi ý 225)."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    1.9,
+    2.2
+   ],
+   "rot": 0,
+   "why": "Cạnh W: +3V3, GND, SDA, SCL từ trên xuống."
+  },
+  "C1": {
+   "at": [
+    4.45,
+    2.975
+   ],
+   "rot": -90,
+   "why": "Tụ 100n trên đường +3V3 ngay sau header."
+  },
+  "R1": {
+   "at": [
+    6.0,
+    6.455
+   ],
+   "rot": -90,
+   "why": "Pull-up SDA: pad 2 nằm trên đường SDA."
+  },
+  "R2": {
+   "at": [
+    7.6,
+    7.28
+   ],
+   "rot": -90,
+   "why": "Pull-up SCL đặt vắt ngang đường SDA: SDA chui giữa hai pad, pad 2 xuống SCL."
+  },
+  "J2": {
+   "at": [
+    11.7,
+    3.28
+   ],
+   "rot": -90,
+   "why": "Cạnh E, cùng thứ tự chân; SDA thẳng hàng với chân 3 của J1."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.1",
+    "C1.1",
+    "s:J2.1"
+   ],
+   "why": "Trunk +3V3 dọc cạnh N."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    [
+     6.0,
+     2.2
+    ],
+    "R1.1"
+   ],
+   "why": "Nhánh xuống pull-up SDA."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    [
+     7.6,
+     2.2
+    ],
+    "R2.1"
+   ],
+   "why": "Nhánh xuống pull-up SCL."
+  },
+  {
+   "net": "I2C_SDA",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.3",
+    "R1.2",
+    "J2.3"
+   ],
+   "why": "Thẳng; chui dưới thân R2."
+  },
+  {
+   "net": "I2C_SCL",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.4",
+    "s:J2.4"
+   ],
+   "why": "Thẳng rồi chéo."
+  },
+  {
+   "net": "I2C_SCL",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R2.2",
+    "y=9.82"
+   ],
+   "why": "Pull-up SCL xuống đường SCL."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C1.2",
+    "s 1.05",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  }
+ ],
+ "accepted": [
+  "GND giữa hai connector đi bằng zone (hai chân GND đều xuyên lỗ): để dành lớp F.Cu cho hai nhánh pull-up."
+ ]
+}

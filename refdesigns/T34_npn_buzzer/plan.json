@@ -1,0 +1,135 @@
+{
+ "topology": "T34",
+ "board": {
+  "w": 23.9,
+  "h": 12.75,
+  "why": "305 mm2: buzzer đường kính 12 mm quyết định; gợi ý 15x15 không chứa nổi (courtyard 234 mm2)."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    1.9,
+    2.5
+   ],
+   "rot": 0,
+   "why": "Cạnh W."
+  },
+  "R1": {
+   "at": [
+    5.2,
+    5.04
+   ],
+   "rot": 0,
+   "why": "R base thẳng hàng với chân điều khiển; khe 0.6 mm."
+  },
+  "Q1": {
+   "at": [
+    8.7,
+    5.99
+   ],
+   "rot": 0,
+   "why": "B và E quay về phía tín hiệu, C quay về buzzer."
+  },
+  "D1": {
+   "at": [
+    8.0,
+    2.2
+   ],
+   "rot": 0,
+   "why": "Diode dập song song buzzer: anode ngay trên chân C, cathode nhận +5V thẳng từ header."
+  },
+  "BZ1": {
+   "at": [
+    21.3,
+    6.35
+   ],
+   "rot": 180,
+   "why": "Cạnh E; chân - quay về transistor."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "BUZ_CTRL",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.2",
+    "R1.1"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "BUZ_B",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R1.2",
+    "Q1.1"
+   ],
+   "why": "Thẳng, 1.7 mm."
+  },
+  {
+   "net": "BUZ_N",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "Q1.3",
+    "s:BZ1.2"
+   ],
+   "why": "C thẳng sang chân - của buzzer."
+  },
+  {
+   "net": "BUZ_N",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "Q1.3",
+    "s:D1.2"
+   ],
+   "why": "C lên thẳng anode của diode dập: vòng dập ngắn."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.1",
+    "s:D1.1"
+   ],
+   "why": "+5V thẳng vào cathode."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "D1.1",
+    "ne 1.5",
+    "x=15.65",
+    "d:BZ1.1"
+   ],
+   "why": "Từ cathode vòng phía trên anode rồi sang chân + của buzzer, đi dưới thân buzzer."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "Q1.2",
+    "s:J1.3"
+   ],
+   "why": "E về chân GND của header."
+  }
+ ]
+}

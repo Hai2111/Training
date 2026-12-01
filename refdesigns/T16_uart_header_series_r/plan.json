@@ -1,0 +1,105 @@
+{
+ "topology": "T16",
+ "board": {
+  "w": 13.4,
+  "h": 9.3,
+  "why": "125 mm2 (gợi ý 100: không chứa nổi JST 3 chân + header 3 chân)."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    3.5,
+    2.7
+   ],
+   "rot": -90,
+   "why": "Cạnh W (phía ngoài)."
+  },
+  "R1": {
+   "at": [
+    7.3,
+    4.7
+   ],
+   "rot": 0,
+   "why": "R nối tiếp TX thẳng hàng với chân 2 của J1; khe 1.7 mm."
+  },
+  "R2": {
+   "at": [
+    7.3,
+    6.7
+   ],
+   "rot": 0,
+   "why": "R nối tiếp RX thẳng hàng với chân 3."
+  },
+  "J2": {
+   "at": [
+    11.5,
+    2.2
+   ],
+   "rot": 0,
+   "why": "Cạnh E (phía MCU), cùng thứ tự GND/TX/RX."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "UART_TX_EXT",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.2",
+    "R1.1"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "UART_TX",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R1.2",
+    "s:J2.2"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "UART_RX_EXT",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.3",
+    "R2.1"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "UART_RX",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R2.2",
+    "s:J2.3"
+   ],
+   "why": "Thẳng rồi chéo 0.58 mm."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.1",
+    "s:J2.1"
+   ],
+   "why": "GND đi kèm hai tín hiệu."
+  }
+ ]
+}

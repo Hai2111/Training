@@ -1,0 +1,602 @@
+{
+ "topology": "T46",
+ "board": {
+  "w": 38.4,
+  "h": 19.4,
+  "why": "745 mm2 (gợi ý 900). Chiều rộng do bốn nút 8.5 mm xếp một hàng ở cạnh S quyết định."
+ },
+ "placement": {
+  "U1": {
+   "at": [
+    10.4,
+    5.7
+   ],
+   "rot": 0,
+   "why": "Chân 1 ở góc trên trái. Cột trái (NRST, VSS, VCAP, VDD) quay về header nguồn."
+  },
+  "C1": {
+   "at": [
+    5.65,
+    6.7
+   ],
+   "rot": 90,
+   "why": "Tụ VCAP dọc trước chân 7-8: pad 1 ngang chân VCAP (khe 0.68 mm), pad GND ngang chân VSS. Tham chiếu TLDR STM8S003: 2.68 mm."
+  },
+  "C2": {
+   "at": [
+    5.65,
+    9.7
+   ],
+   "rot": -90,
+   "why": "Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên chân 9 (khe 0.74 mm; tham chiếu 1.34)."
+  },
+  "R1": {
+   "at": [
+    5.05,
+    3.8
+   ],
+   "rot": 0,
+   "why": "R kéo NRST: pad 2 quay về chân 4 (khe 0.58 mm)."
+  },
+  "J1": {
+   "at": [
+    1.9,
+    8.925
+   ],
+   "rot": 180,
+   "why": "Cạnh W, xoay 180°: nguồn (chân 1) ở dưới cùng tung độ pad 1 của tụ VDD, GND ở trên."
+  },
+  "J2": {
+   "at": [
+    30.9,
+    10.3
+   ],
+   "rot": 180,
+   "why": "Cạnh E, xoay 180°: NRST đến từ phía trên chip, nguồn đến từ phía dưới chip, không net nào bắt chéo."
+  },
+  "C3": {
+   "at": [
+    15.775,
+    8.0
+   ],
+   "rot": 0,
+   "why": "Tụ chống dội: pad 1 nằm trên đoạn dọc của tín hiệu, pad GND quay về E. Bốn chân cách nhau 0.65 mm nên chỉ tụ đầu tiên ở sát chân."
+  },
+  "R3": {
+   "at": [
+    15.0,
+    10.3
+   ],
+   "rot": 90,
+   "why": "R nối tiếp đặt vắt ngang trunk +5V (như T20): pad 2 phía MCU ở trên, pad 1 phía nút ở dưới."
+  },
+  "R2": {
+   "at": [
+    16.5,
+    11.125
+   ],
+   "rot": -90,
+   "why": "Pull-up: pad 1 nằm ngay trên trunk +5V, pad 2 xuống đường nút."
+  },
+  "SW1": {
+   "at": [
+    8.1,
+    16.2
+   ],
+   "rot": 0,
+   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) sát mép."
+  },
+  "C4": {
+   "at": [
+    18.775,
+    8.0
+   ],
+   "rot": 0,
+   "why": "Tụ chống dội: pad 1 nằm trên đoạn dọc của tín hiệu, pad GND quay về E. Bốn chân cách nhau 0.65 mm nên chỉ tụ đầu tiên ở sát chân."
+  },
+  "R5": {
+   "at": [
+    18.0,
+    10.3
+   ],
+   "rot": 90,
+   "why": "R nối tiếp đặt vắt ngang trunk +5V (như T20): pad 2 phía MCU ở trên, pad 1 phía nút ở dưới."
+  },
+  "R4": {
+   "at": [
+    19.5,
+    11.125
+   ],
+   "rot": -90,
+   "why": "Pull-up: pad 1 nằm ngay trên trunk +5V, pad 2 xuống đường nút."
+  },
+  "SW2": {
+   "at": [
+    16.7,
+    16.2
+   ],
+   "rot": 0,
+   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) sát mép."
+  },
+  "C5": {
+   "at": [
+    21.775,
+    8.0
+   ],
+   "rot": 0,
+   "why": "Tụ chống dội: pad 1 nằm trên đoạn dọc của tín hiệu, pad GND quay về E. Bốn chân cách nhau 0.65 mm nên chỉ tụ đầu tiên ở sát chân."
+  },
+  "R7": {
+   "at": [
+    21.0,
+    10.3
+   ],
+   "rot": 90,
+   "why": "R nối tiếp đặt vắt ngang trunk +5V (như T20): pad 2 phía MCU ở trên, pad 1 phía nút ở dưới."
+  },
+  "R6": {
+   "at": [
+    22.5,
+    11.125
+   ],
+   "rot": -90,
+   "why": "Pull-up: pad 1 nằm ngay trên trunk +5V, pad 2 xuống đường nút."
+  },
+  "SW3": {
+   "at": [
+    25.3,
+    16.2
+   ],
+   "rot": 0,
+   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) sát mép."
+  },
+  "C6": {
+   "at": [
+    24.775,
+    8.0
+   ],
+   "rot": 0,
+   "why": "Tụ chống dội: pad 1 nằm trên đoạn dọc của tín hiệu, pad GND quay về E. Bốn chân cách nhau 0.65 mm nên chỉ tụ đầu tiên ở sát chân."
+  },
+  "R9": {
+   "at": [
+    24.0,
+    10.3
+   ],
+   "rot": 90,
+   "why": "R nối tiếp đặt vắt ngang trunk +5V (như T20): pad 2 phía MCU ở trên, pad 1 phía nút ở dưới."
+  },
+  "R8": {
+   "at": [
+    25.5,
+    11.125
+   ],
+   "rot": -90,
+   "why": "Pull-up: pad 1 nằm ngay trên trunk +5V, pad 2 xuống đường nút."
+  },
+  "SW4": {
+   "at": [
+    33.9,
+    16.2
+   ],
+   "rot": 0,
+   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) sát mép."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.1",
+    "C2.1"
+   ],
+   "why": "Nguồn vào thẳng tới pad tụ 100n."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "U1.9",
+    "x=6.65",
+    "w=0.4",
+    "d:C2.1"
+   ],
+   "why": "Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào pad tụ."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.1@2.2,0",
+    "R1.1@-0.125,0"
+   ],
+   "why": "Nhánh lên R kéo NRST, đi ngoài hai tụ."
+  },
+  {
+   "net": "VCAP",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.8",
+    "s:C1.1"
+   ],
+   "why": "1.9 mm, không nhánh, không via."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.7",
+    "x=6.45",
+    "d:C1.2"
+   ],
+   "why": "VSS về thẳng pad GND của tụ VCAP."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "U1.7",
+    "x=9.200000000000001",
+    "via"
+   ],
+   "why": "Via GND dưới thân chip: VSS xuống mặt B.Cu ngay tại chân."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C2.2",
+    "x=4.550000000000001",
+    "via"
+   ],
+   "why": "Via hồi của tụ 100n."
+  },
+  {
+   "net": "NRST",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.4",
+    "x=6.65",
+    "d:R1.2"
+   ],
+   "why": "Chân 4 sang R kéo, 1.5 mm."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C2.1",
+    "se 1.3749999999999996",
+    "x=J2.1"
+   ],
+   "why": "Nguồn sang header SWIM vòng dưới chip, lấy từ pad tụ chứ không từ chân IC."
+  },
+  {
+   "net": "NRST",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.4",
+    "x=8.6",
+    "ne 0.3",
+    "y=2.1",
+    "ne 0.3",
+    "s:J2.3"
+   ],
+   "why": "NRST chui dưới thân TSSOP (khe 4.25 mm), ra ở đầu trên chip rồi chạy dọc cạnh N. Không via."
+  },
+  {
+   "net": "SWIM",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.18",
+    "s:J2.2"
+   ],
+   "why": "Thẳng ra E phía trên bốn cột RC rồi mới chéo xuống header."
+  },
+  {
+   "net": "BTN1_IN",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.13",
+    "x=14.7",
+    "se 0.3",
+    "C3.1",
+    "R3.2"
+   ],
+   "why": "Ra khỏi hàng pad, gập 45° xuống cột của nó, qua pad tụ rồi tới R nối tiếp. Chân thấp hơn gập trước nên bốn đường lồng nhau."
+  },
+  {
+   "net": "BTN1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R3.1",
+    "s:R2.2"
+   ],
+   "why": "Nối R nối tiếp với pull-up phía dưới trunk."
+  },
+  {
+   "net": "BTN1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "SW1.1#1",
+    "SW1.1#2"
+   ],
+   "why": "Hai pad 1 của nút nối nhau dưới thân nút."
+  },
+  {
+   "net": "BTN1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R2.2",
+    "y=13.0",
+    "sw 0.3",
+    "x=11.55",
+    "sw 0.3",
+    "SW1.1#2"
+   ],
+   "why": "Nút 1 nằm lệch về W: đường nút đi ngang phía trên nút 2 rồi xuống pad."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "C3.2",
+    "s 0.975",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "BTN2_IN",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.14",
+    "x=17.7",
+    "se 0.3",
+    "C4.1",
+    "R5.2"
+   ],
+   "why": "Ra khỏi hàng pad, gập 45° xuống cột của nó, qua pad tụ rồi tới R nối tiếp. Chân thấp hơn gập trước nên bốn đường lồng nhau."
+  },
+  {
+   "net": "BTN2",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R5.1",
+    "s:R4.2"
+   ],
+   "why": "Nối R nối tiếp với pull-up phía dưới trunk."
+  },
+  {
+   "net": "BTN2",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "SW2.1#1",
+    "SW2.1#2"
+   ],
+   "why": "Hai pad 1 của nút nối nhau dưới thân nút."
+  },
+  {
+   "net": "BTN2",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R4.2",
+    "y=14.299999999999999"
+   ],
+   "why": "Thẳng xuống đường nối hai pad 1 của nút."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "C4.2",
+    "s 0.975",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "BTN3_IN",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.15",
+    "x=20.7",
+    "se 0.3",
+    "C5.1",
+    "R7.2"
+   ],
+   "why": "Ra khỏi hàng pad, gập 45° xuống cột của nó, qua pad tụ rồi tới R nối tiếp. Chân thấp hơn gập trước nên bốn đường lồng nhau."
+  },
+  {
+   "net": "BTN3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R7.1",
+    "s:R6.2"
+   ],
+   "why": "Nối R nối tiếp với pull-up phía dưới trunk."
+  },
+  {
+   "net": "BTN3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "SW3.1#1",
+    "SW3.1#2"
+   ],
+   "why": "Hai pad 1 của nút nối nhau dưới thân nút."
+  },
+  {
+   "net": "BTN3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R6.2",
+    "y=14.299999999999999"
+   ],
+   "why": "Thẳng xuống đường nối hai pad 1 của nút."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "C5.2",
+    "s 0.975",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "BTN4_IN",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.16",
+    "x=23.7",
+    "se 0.3",
+    "C6.1",
+    "R9.2"
+   ],
+   "why": "Ra khỏi hàng pad, gập 45° xuống cột của nó, qua pad tụ rồi tới R nối tiếp. Chân thấp hơn gập trước nên bốn đường lồng nhau."
+  },
+  {
+   "net": "BTN4",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R9.1",
+    "s:R8.2"
+   ],
+   "why": "Nối R nối tiếp với pull-up phía dưới trunk."
+  },
+  {
+   "net": "BTN4",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "SW4.1#1",
+    "SW4.1#2"
+   ],
+   "why": "Hai pad 1 của nút nối nhau dưới thân nút."
+  },
+  {
+   "net": "BTN4",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R8.2",
+    "y=13.0",
+    "se 0.3",
+    "x=30.45",
+    "se 0.3",
+    "SW4.1#1"
+   ],
+   "why": "Nút 4 nằm lệch về E: đối xứng với nút 1."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "C6.2",
+    "s 0.975",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "SW1.2#1",
+    "SW4.2#2"
+   ],
+   "why": "Một track GND chạy dọc cạnh S nối tám pad GND của bốn nút."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "SW1.2#1",
+    "n 1.1",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "SW2.2#1",
+    "n 1.1",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "SW3.2#1",
+    "n 1.1",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "SW4.2#1",
+    "n 1.1",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  }
+ ],
+ "accepted": [
+  "Tụ và R nối tiếp của nút 2–4 cách chân MCU 3.6–9.7 mm: bốn chân PC3–PC6 cách nhau 0.65 mm, mỗi cột R+pull-up cần 3.0 mm; chỉ cột đầu tiên ở sát chân.",
+  "NRST dài như T18."
+ ]
+}

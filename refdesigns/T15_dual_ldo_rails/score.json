@@ -1,0 +1,123 @@
+{
+ "tool": "refkit.score 1.0",
+ "topology": "T15",
+ "name": "dual_ldo_rails",
+ "pcb": "board.kicad_pcb",
+ "pcb_sha256": "c37b5a39953cb2db3c196546714a4c2ee0de8a2b0275c336491c91d6ddf8468c",
+ "status": "PASS",
+ "levels": {
+  "L0_capture": true,
+  "L1_placement": true,
+  "L2_routing": true
+ },
+ "score": {
+  "total": 100.0,
+  "placement": 100.0,
+  "routing": 100.0,
+  "before_hard_cap": 100.0
+ },
+ "hard_count": 0,
+ "gates": [],
+ "findings": [],
+ "metrics": {
+  "overlaps": 0,
+  "satellites": {
+   "R1": {
+    "kind": "cc",
+    "gap_mm": 0.8,
+    "target": "J1.A5"
+   },
+   "R2": {
+    "kind": "cc",
+    "gap_mm": 0.8,
+    "target": "J1.B5"
+   },
+   "D1": {
+    "kind": "esd",
+    "gap_mm": 0.86,
+    "target": "J1.A4"
+   },
+   "C1": {
+    "kind": "bulk",
+    "gap_mm": 0.93,
+    "target": "J1.A9"
+   },
+   "C2": {
+    "kind": "ldo_cap",
+    "gap_mm": 0.67,
+    "target": "U1.3"
+   },
+   "C3": {
+    "kind": "ldo_cap",
+    "gap_mm": 0.67,
+    "target": "U1.2"
+   },
+   "C4": {
+    "kind": "ldo_cap",
+    "gap_mm": 0.83,
+    "target": "U2.1"
+   },
+   "C5": {
+    "kind": "ldo_cap",
+    "gap_mm": 0.83,
+    "target": "U2.5"
+   }
+  },
+  "ratsnest_crossings": 1,
+  "hpwl_mm": 69.3,
+  "board_mm": [
+   15.6,
+   25.3
+  ],
+  "area_mm2": 394.7,
+  "courtyard_area_mm2": 215.0,
+  "area_ratio": 1.84,
+  "suggested_area_mm2": 400,
+  "area_vs_suggested": 0.99,
+  "tracks": 44,
+  "vias": 6,
+  "track_len_mm": 67.8,
+  "routed": true,
+  "thin_tracks": 0,
+  "unrouted_nets": 0,
+  "decoupling_path_mm": {
+   "C2": 2.4,
+   "C3": 2.4,
+   "C4": 1.96,
+   "C5": 1.96
+  },
+  "detour_ratio": {
+   "+5V": 1.25,
+   "CC1": 1.05,
+   "CC2": 1.05,
+   "+3V3": 1.0,
+   "+3V3_AUX": 1.0
+  },
+  "vias_by_class": {
+   "gnd": 6
+  },
+  "sharp_corners": 0,
+  "ground_zone_layers": [
+   "B.Cu",
+   "F.Cu"
+  ],
+  "dangling_ends": 0,
+  "drc": {
+   "errors": 0,
+   "warnings": 2,
+   "unconnected": 0,
+   "parity": 0,
+   "by_kind": {
+    "warning:silk_edge_clearance": 2
+   },
+   "kicad_version": "10.0.4"
+  },
+  "drc_bound_to_this_file": true,
+  "vs_reference": {
+   "area_mm2": 1.0,
+   "hpwl_mm": 1.0,
+   "track_len_mm": 1.0,
+   "vias": "6 / 6"
+  }
+ }
+}
