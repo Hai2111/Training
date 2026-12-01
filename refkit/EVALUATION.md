@@ -64,7 +64,7 @@ Mỗi dòng đã được chạy thử; cột "Phép thử" nói cách lặp l�
 | `refkit/` | Bộ đọc `.kicad_pcb` thuần Python (KiCad 5–10), bộ chấm ba tầng, ngôn ngữ layout viết tay và trình biên dịch, chạy DRC có gắn SHA256, sinh board hỏng cho L4, tự kiểm bằng đột biến | 8/8 phép đột biến bị bắt đúng lỗi; `python -m refkit.selftest` |
 | `evidence/external/` | Số đo trên CAD gốc của 12 thiết kế bên ngoài, ghim commit, đo lại được | `python -m refkit.fetch_refs --check` khớp 12/12 |
 | `refdesigns/` | 8 thiết kế tham chiếu viết tay, mỗi khối lặp lại của dataset có một bài | 8/8 DRC native KiCad 10.0.4: 0 lỗi, 0 chưa nối |
-| `.github/workflows/refkit.yml` | CI chạy tự kiểm và chấm lại thiết kế tham chiếu | chưa chạy trên GitHub |
+| `.github/workflows/refkit.yml` | CI chạy tự kiểm và chấm lại thiết kế tham chiếu | đã chạy trên GitHub (ubuntu, Python 3.12) cho commit fdaac4d: đạt |
 
 Không sửa `dataset/`, `tools/`, `projects/`.
 
