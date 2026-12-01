@@ -1,0 +1,78 @@
+# Đánh giá sơ bộ repo Training (2026-12-01)
+
+Phạm vi: `main` (f82546d) và 13 nhánh khác, đọc ngày 2026-12-01; kiểm tra sâu nhánh `restructure/topology-dataset` (430247f)
+vì đó là nơi có bộ đề 50 topology. Mọi nhận định bên dưới đều có phép thử chạy được trong nhánh này; chỗ nào chỉ đọc mã sẽ ghi rõ.
+
+## 1. Repo đang có gì
+
+| Nhánh | Nội dung | So với main |
+|---|---|---|
+| `main` | Một dự án KiCad 10 (STM8 RGB USB-C V2, 24 linh kiện), 70 file, phần lớn là review, DRC, ảnh; công cụ routing dựa trên Freerouting | — |
+| `restructure/topology-dataset` | Tái cấu trúc thành bộ bài test: `dataset/` (33 linh kiện, 50 topology), `tools/build_dataset.py`, `tools/score.py`, dự án cũ dời vào `projects/singleRgbCtrl/` | +2 commit |
+| `agent/event-driven-layout` | Bộ điều khiển review tự động chạy theo sự kiện, 158 file | +39 commit |
+| `experiment*/*`, `candidates/*`, `research/*`, `review/*`, `review-inbox/*`, `syringepump/*` | 11 nhánh thử nghiệm placement/routing từ 2026-11-15 đến 2026-11-29, 26–253 file mỗi nhánh | +2 đến +33 commit, chưa nhánh nào merge |
+
+Điểm mạnh thật sự của repo:
+
+- Kỷ luật bằng chứng: DRC/ERC native được lưu thành file, review ghi rõ cái gì chưa kiểm, không tự nhận "manufacturing-ready".
+- Ý tưởng bộ đề lặp lại theo khối (USB-C sink, LDO, MCU tối thiểu, kênh MOSFET…) là đúng hướng để học quy luật layout.
+- `tools/build_dataset.py` là nguồn duy nhất của dataset và tự kiểm được tính nhất quán nội bộ (không net hở, không pin lạ).
+- Quy định "agent tự quyết định đường đi, không Freerouting" rõ ràng.
+
+## 2. Vấn đề của dataset
+
+| # | Vấn đề | Bằng chứng | Hệ quả |
+|---|---|---|---|
+| D1 | `BTN_6x6` map sai pad: `{"1": ["1","2"], "2": ["3","4"]}`, trong khi footprint `SW_SPST_TL3342` chỉ có pad `1` (×2) và `2` (×2) | Nạp footprint bằng pcbnew 10.0.4: pad `3`, `4` không tồn tại | Chân 1 của nút nối vào cả hai tiếp điểm (chập công tắc), chân 2 không nối đâu. Hỏng T20, T46 |
+| D2 | `MICROSD`: 4 pad vỏ `SH` không được map; pad `10` bị gọi là `SHIELD` | Footprint `microSD_HC_Hirose_DM3AT-SF-PEJM5` có pad 1–10 và `SH` ×4 | Vỏ khe thẻ thả nổi ở T43, T44, T50. Pad 10 là gì cần đối chiếu datasheet Hirose (chưa đọc datasheet trong phiên này) |
+| D3 | Kích thước board gợi ý chỉ tính theo số linh kiện | Tổng diện tích courtyard > diện tích board ở **14/50** topology; có linh kiện dài hơn cạnh board ở **11/50**; thêm **13/50** ở mức 60–100% | T01 "10×10 mm" không chứa nổi connector USB-C (courtyard 10.73 mm); mọi bài ESP32-S3 (module 18×25.5 mm) được giao board 15–30 mm. L3 "thu nhỏ dưới mức gợi ý" vô nghĩa ở các bài này |
+| D4 | README nói "T37 = singleRgbCtrl" | Chấm board thật theo T37: 31 lỗi HARD (refdes và tên net khác: U1/U2 đổi vai, `PWM_R` so với `PWMR`) | Bước CI "chấm thử singleRgbCtrl" có `\|\| true` nên không bao giờ báo |
+| D5 | Rail ra không đi đâu | T09–T12, T14: `+3V3` chỉ nối chân VOUT với tụ ra | Bài LDO không có tải lẫn connector ra: không chấm được đường dòng ra |
+| D6 | Không có dòng, áp, tần số | `nets[].class` suy từ tên net | Không tính được bề rộng track nguồn hay nhiệt; `sensitive`/`diff` chỉ là nhãn |
+| D7 | `checks` liệt kê `R_VIA` | `tools/score.py` không có vi phạm `R_VIA`, chỉ có số đếm | Tên check không có thật |
+| D8 | Chưa có lời giải mẫu cho topology nào | README mục 5 | Bộ chấm chưa từng được thử trên một board biết chắc là đúng |
+
+Danh sách D3 đầy đủ: diện tích courtyard vượt board ở T01, T09, T21, T22, T23, T24, T27, T34, T40, T42, T44, T45, T49, T50.
+Nhánh này **không sửa `dataset/`** (theo quy định của repo); D1 và D2 là đề xuất chờ chủ repo duyệt.
+
+## 3. Vấn đề của `tools/score.py`
+
+Mỗi dòng đã được chạy thử; cột "Phép thử" nói cách lặp lại.
+
+| # | Vấn đề | Phép thử | Kết quả đo |
+|---|---|---|---|
+| S1 | Regex courtyard không bao giờ khớp định dạng KiCad 8–10 (dừng trước `(layer "F.CrtYd")`), nên rơi về hộp bao **tâm pad** | So `bb` của J1 trên T10: bộ chấm cũ `(1.9, 2.55, 1.9, 5.09)`, courtyard thật `(0.13, 0.78, 3.67, 6.87)` | Hộp của header rộng 0 mm. `P_EDGE` báo ở **8/8** thiết kế tham chiếu dù connector sát cạnh; `P_OVERLAP` chỉ bắt khi tâm pad lồng nhau |
+| S2 | `R_UNROUTED` báo sai | Chấm 8 board đã qua DRC native (0 lỗi, 0 chưa nối) | Báo chưa nối ở **7/8**, trong đó **4/8 thành FAIL** (T01, T14, T18, T38). Nguyên nhân: không nhận nối chữ T, coi pad là hình tròn, bỏ qua zone và lớp |
+| S3 | PASS khi DRC còn `unconnected_items` | Đưa DRC có 1 unconnected, 0 violation | `PASS 97.0`. README yêu cầu L2 "0 unconnected" |
+| S4 | `NET_PARITY` không bắt board không gán net, không bắt hai net bị chập | Xoá mọi `(net …)` khỏi board T10 | `PLACEMENT_ONLY 97.0`, không có `NET_PARITY` |
+| S5 | DRC không gắn với file board | Xoá zone GND rồi đưa lại `drc.json` cũ | `PASS`: board mất mặt GND vẫn qua |
+| S6 | Tên net có dấu ngoặc bị cắt (`Net-(J1-CC2)`), net dạng số của KiCad ≤ 9 không được dịch | Đọc 3 board ngoài | KiCad 10: 9/19 net của track khớp pad; KiCad 6: 0/56; KiCad 5: đọc được 0 footprint |
+| S7 | Điểm = 100 − 5·vệ tinh − 3·cạnh − 2·giao cắt | Đọc mã | Lỗi HARD và mọi chất lượng đi dây không ảnh hưởng điểm: xoá hẳn một linh kiện vẫn được 97 điểm |
+| S8 | Một ngưỡng 2.5 mm tâm–tâm cho mọi vệ tinh | Đo 12 board ngoài (`evidence/external/README.md`) | 12/14 điện trở CC thật vượt 2.5 mm; tụ decoupling thật lại sát hơn nhiều (khe 0.0–1.5 mm) |
+
+## 4. Vấn đề về quy trình
+
+- Trên `main`, `AGENTS.md` cấm Freerouting ở mọi bước, còn `CLAUDE.md` vẫn hướng dẫn chạy `route_controller.py --jar <freerouting.jar>`. Hai file chỉ dẫn mâu thuẫn nhau.
+- 11 nhánh thử nghiệm sống song song (cùng `agent/event-driven-layout` lệch `main` 39 commit), không nhánh nào hội tụ về `main`. README của `main` mô tả một trạng thái mà nhánh tái cấu trúc đã bỏ.
+- Bằng chứng DRC trong repo không ghi mã băm của board đã kiểm, nên không chứng minh được nó thuộc về file nào.
+- Chưa có schematic cho bất kỳ topology nào, nên L0 và `--schematic-parity` chưa chạy được.
+
+## 5. Nhánh này bổ sung gì
+
+| Thành phần | Nội dung | Trạng thái |
+|---|---|---|
+| `refkit/` | Bộ đọc `.kicad_pcb` thuần Python (KiCad 5–10), bộ chấm ba tầng, ngôn ngữ layout viết tay và trình biên dịch, chạy DRC có gắn SHA256, sinh board hỏng cho L4, tự kiểm bằng đột biến | 8/8 phép đột biến bị bắt đúng lỗi; `python -m refkit.selftest` |
+| `evidence/external/` | Số đo trên CAD gốc của 12 thiết kế bên ngoài, ghim commit, đo lại được | `python -m refkit.fetch_refs --check` khớp 12/12 |
+| `refdesigns/` | 8 thiết kế tham chiếu viết tay, mỗi khối lặp lại của dataset có một bài | 8/8 DRC native KiCad 10.0.4: 0 lỗi, 0 chưa nối |
+| `.github/workflows/refkit.yml` | CI chạy tự kiểm và chấm lại thiết kế tham chiếu | chưa chạy trên GitHub |
+
+Không sửa `dataset/`, `tools/`, `projects/`.
+
+## 6. Chưa làm, và nên làm tiếp theo thứ tự này
+
+1. Chủ repo duyệt D1, D2 (sửa map pad) và D3 (kích thước board tính từ courtyard) trong `tools/build_dataset.py`.
+2. 42 topology còn lại chưa có thiết kế tham chiếu. Các bài ESP32-S3 cần thêm luật vùng cấm đồng dưới anten trước khi làm.
+3. Sinh `.kicad_sch` từ topology để chạy ERC và `--schematic-parity` (L0).
+4. Thêm dòng tải vào topology để chấm bề rộng track theo dòng thay cho ngưỡng cố định 0.4 mm.
+5. Đối chiếu pinout `verify: true` với datasheet đúng MPN. Phiên này chưa đọc datasheet nào.
+6. Thống nhất `AGENTS.md`/`CLAUDE.md` trên `main` và quyết định nhánh nào là hiện hành.

@@ -1,0 +1,236 @@
+{
+ "file": "RS-485_breakout.kicad_pcb",
+ "sha256": "e6dadeb316e27c3f2ee009681daeddefc4a983fcb6300ba23792541d19495a75",
+ "kicad_file_version": "20211014",
+ "board_mm": [
+  38.0,
+  22.0
+ ],
+ "copper_layers": [
+  "B.Cu",
+  "F.Cu"
+ ],
+ "footprints": 19,
+ "tracks": 57,
+ "vias": 19,
+ "ground": {
+  "nets": [
+   "GND"
+  ],
+  "zones": [
+   {
+    "net": "GND",
+    "layers": [
+     "F.Cu",
+     "B.Cu"
+    ]
+   }
+  ],
+  "vias_on_ground": 16
+ },
+ "via_sizes_mm": [
+  {
+   "diameter": 0.5,
+   "drill": 0.3,
+   "count": 19
+  }
+ ],
+ "widths": {
+  "power": {
+   "total_mm": 36.5,
+   "min_mm": 0.3,
+   "median_by_length_mm": 0.3,
+   "max_mm": 0.3,
+   "by_width_mm": {
+    "0.3": 36.5
+   }
+  },
+  "signal": {
+   "total_mm": 119.2,
+   "min_mm": 0.3,
+   "median_by_length_mm": 0.3,
+   "max_mm": 0.3,
+   "by_width_mm": {
+    "0.3": 119.2
+   }
+  }
+ },
+ "pairs": [],
+ "satellite_summary": {
+  "decoupling": {
+   "gap_mm": {
+    "n": 2,
+    "min": 0.9,
+    "median": 1.66,
+    "p75": 2.04,
+    "p90": 2.27,
+    "max": 2.42
+   },
+   "centre_mm": {
+    "n": 2,
+    "min": 2.06,
+    "median": 2.92,
+    "p75": 3.35,
+    "p90": 3.61,
+    "max": 3.78
+   },
+   "copper_path_mm": {
+    "n": 2,
+    "min": 2.65,
+    "median": 3.6,
+    "p75": 4.07,
+    "p90": 4.36,
+    "max": 4.55
+   }
+  },
+  "resistor": {
+   "gap_mm": {
+    "n": 6,
+    "min": 1.06,
+    "median": 1.92,
+    "p75": 3.05,
+    "p90": 3.69,
+    "max": 4.15
+   },
+   "centre_mm": {
+    "n": 6,
+    "min": 1.88,
+    "median": 3.07,
+    "p75": 4.39,
+    "p90": 5.05,
+    "max": 5.55
+   },
+   "copper_path_mm": {
+    "n": 6,
+    "min": 1.88,
+    "median": 3.29,
+    "p75": 5.84,
+    "p90": 8.2,
+    "max": 10.01
+   }
+  }
+ },
+ "links": {},
+ "satellites": [
+  {
+   "part": "R2",
+   "value": "120R",
+   "package": "0603R",
+   "net": "B",
+   "other_net": "Net-(JP2-Pad1)",
+   "role": "resistor",
+   "target": "U1.7",
+   "target_value": "SN65176BDR",
+   "target_package": "SOIC-8-SWB",
+   "gap_mm": 4.15,
+   "centre_mm": 5.55,
+   "copper_path_mm": 6.39,
+   "same_side": true
+  },
+  {
+   "part": "R2",
+   "value": "120R",
+   "package": "0603R",
+   "net": "Net-(JP2-Pad1)",
+   "other_net": "B",
+   "role": "resistor",
+   "target": "JP2.1",
+   "target_value": "SMD-JUMPER-CONNECTED",
+   "target_package": "SMD_JUMPER_CONNECTED",
+   "gap_mm": 1.31,
+   "centre_mm": 1.88,
+   "copper_path_mm": 1.88,
+   "same_side": true
+  },
+  {
+   "part": "R4",
+   "value": "20k",
+   "package": "0603R",
+   "net": "A",
+   "other_net": "5V",
+   "role": "resistor",
+   "target": "JP2.2",
+   "target_value": "SMD-JUMPER-CONNECTED",
+   "target_package": "SMD_JUMPER_CONNECTED",
+   "gap_mm": 1.06,
+   "centre_mm": 2.2,
+   "copper_path_mm": 2.38,
+   "same_side": true
+  },
+  {
+   "part": "R4",
+   "value": "20k",
+   "package": "0603R",
+   "net": "5V",
+   "other_net": "A",
+   "role": "resistor",
+   "target": "U1.8",
+   "target_value": "SN65176BDR",
+   "target_package": "SOIC-8-SWB",
+   "gap_mm": 3.23,
+   "centre_mm": 4.55,
+   "copper_path_mm": 10.01,
+   "same_side": true
+  },
+  {
+   "part": "R3",
+   "value": "2k2",
+   "package": "0402R",
+   "net": "Net-(JP1-Pad2)",
+   "other_net": "Net-(D1-Pad1)",
+   "role": "resistor",
+   "target": "JP1.2",
+   "target_value": "SMD-JUMPER-CONNECTED_TRACE_SLODERMASK",
+   "target_package": "SMD-JUMPER-CONNECTED_TRACE_SLODERMASK",
+   "gap_mm": 1.18,
+   "centre_mm": 2.01,
+   "copper_path_mm": 2.06,
+   "same_side": true
+  },
+  {
+   "part": "R1",
+   "value": "20k",
+   "package": "0603R",
+   "net": "B",
+   "other_net": "GND",
+   "role": "resistor",
+   "target": "U1.7",
+   "target_value": "SN65176BDR",
+   "target_package": "SOIC-8-SWB",
+   "gap_mm": 2.53,
+   "centre_mm": 3.93,
+   "copper_path_mm": 4.19,
+   "same_side": true
+  },
+  {
+   "part": "C1",
+   "value": "10u",
+   "package": "1206C",
+   "net": "5V",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U1.8",
+   "target_value": "SN65176BDR",
+   "target_package": "SOIC-8-SWB",
+   "gap_mm": 2.42,
+   "centre_mm": 3.78,
+   "copper_path_mm": 4.55,
+   "same_side": true
+  },
+  {
+   "part": "C2",
+   "value": "1u",
+   "package": "0603C",
+   "net": "5V",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U1.8",
+   "target_value": "SN65176BDR",
+   "target_package": "SOIC-8-SWB",
+   "gap_mm": 0.9,
+   "centre_mm": 2.06,
+   "copper_path_mm": 2.65,
+   "same_side": true
+  }
+ ]
+}

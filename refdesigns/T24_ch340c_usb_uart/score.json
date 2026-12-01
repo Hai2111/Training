@@ -1,0 +1,153 @@
+{
+ "tool": "refkit.score 1.0",
+ "topology": "T24",
+ "name": "ch340c_usb_uart",
+ "pcb": "board.kicad_pcb",
+ "pcb_sha256": "933870d831fcb1e42a65b6918c44608e66906e9ef713779c761db6646eaafbb4",
+ "status": "PASS",
+ "levels": {
+  "L0_capture": true,
+  "L1_placement": true,
+  "L2_routing": true
+ },
+ "score": {
+  "total": 95.5,
+  "placement": 100.0,
+  "routing": 91.8,
+  "before_hard_cap": 95.5
+ },
+ "hard_count": 0,
+ "gates": [],
+ "findings": [
+  {
+   "check": "R_POWER_WIDTH",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 6.92,
+   "msg": "net nguồn +5V: 7.3 mm track hẹp hơn 0.4 mm",
+   "fix": "đi net +5V rộng >= 0.4 mm; chỉ thắt cổ <= 2.0 mm khi vào pad nhỏ",
+   "net": "+5V",
+   "value": 7.3
+  },
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 0.74,
+   "msg": "net UART_RX: track 16.0 mm so với cây ngắn nhất 9.6 mm (x1.66)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "UART_RX",
+   "value": 1.66
+  },
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 0.49,
+   "msg": "net UART_TX: track 16.4 mm so với cây ngắn nhất 10.7 mm (x1.54)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "UART_TX",
+   "value": 1.54
+  }
+ ],
+ "metrics": {
+  "overlaps": 0,
+  "satellites": {
+   "R1": {
+    "kind": "cc",
+    "gap_mm": 0.8,
+    "target": "J1.A5"
+   },
+   "R2": {
+    "kind": "cc",
+    "gap_mm": 0.8,
+    "target": "J1.B5"
+   },
+   "C1": {
+    "kind": "bulk",
+    "gap_mm": 0.93,
+    "target": "J1.A9"
+   },
+   "C2": {
+    "kind": "decoupling",
+    "gap_mm": 0.68,
+    "target": "U1.4"
+   },
+   "C3": {
+    "kind": "decoupling",
+    "gap_mm": 0.88,
+    "target": "U1.16"
+   }
+  },
+  "ratsnest_crossings": 5,
+  "hpwl_mm": 100.1,
+  "board_mm": [
+   13.5,
+   28.6
+  ],
+  "area_mm2": 386.1,
+  "courtyard_area_mm2": 250.1,
+  "area_ratio": 1.54,
+  "suggested_area_mm2": 225,
+  "area_vs_suggested": 1.72,
+  "tracks": 53,
+  "vias": 6,
+  "track_len_mm": 94.9,
+  "routed": true,
+  "thin_tracks": 0,
+  "unrouted_nets": 0,
+  "decoupling_path_mm": {
+   "C2": 2.13,
+   "C3": 1.77
+  },
+  "detour_ratio": {
+   "+5V": 1.22,
+   "CC1": 1.05,
+   "CC2": 1.0,
+   "USB_DP": 1.29,
+   "USB_DN": 1.22,
+   "V3": 1.0,
+   "UART_TX": 1.54,
+   "UART_RX": 1.66
+  },
+  "vias_by_class": {
+   "gnd": 6
+  },
+  "sharp_corners": 0,
+  "diff_pairs": [
+   {
+    "nets": [
+     "USB_DP",
+     "USB_DN"
+    ],
+    "len_mm": [
+     15.09,
+     15.93
+    ],
+    "mismatch_mm": 0.83
+   }
+  ],
+  "ground_zone_layers": [
+   "B.Cu",
+   "F.Cu"
+  ],
+  "dangling_ends": 0,
+  "drc": {
+   "errors": 0,
+   "warnings": 2,
+   "unconnected": 0,
+   "parity": 0,
+   "by_kind": {
+    "warning:silk_edge_clearance": 2
+   },
+   "kicad_version": "10.0.4"
+  },
+  "drc_bound_to_this_file": true,
+  "vs_reference": {
+   "area_mm2": 1.0,
+   "hpwl_mm": 1.0,
+   "track_len_mm": 1.0,
+   "vias": "6 / 6"
+  }
+ }
+}

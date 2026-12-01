@@ -1,0 +1,112 @@
+{
+ "topology": "T09",
+ "board": {
+  "w": 15.0,
+  "h": 9.4,
+  "why": "Gợi ý 10x10 không khả thi: tổng courtyard 98–102 mm2 trên 100 mm2 board. 15x9.4 giữ được 0.5 mm quanh courtyard."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    1.9,
+    6.4
+   ],
+   "rot": 180,
+   "why": "Cạnh W, xoay 180° để +5V (chân 1) ở dưới, GND (chân 2) ở trên: trùng thứ tự VIN dưới / GND trên của SOT-223, không net nào bắt chéo."
+  },
+  "U1": {
+   "at": [
+    10.3,
+    4.1
+   ],
+   "rot": 0,
+   "why": "Ba chân quay về phía header; tab (VOUT) quay ra cạnh E."
+  },
+  "C1": {
+   "at": [
+    4.75,
+    7.35
+   ],
+   "rot": -90,
+   "why": "Tụ vào 10u nằm trên đường +5V, pad 1 cùng tung độ chân VIN (y=6.4); khe 0.68 mm."
+  },
+  "C2": {
+   "at": [
+    4.75,
+    3.15
+   ],
+   "rot": 90,
+   "why": "Tụ ra 22u: pad 1 cùng tung độ chân VOUT (y=4.1), pad GND quay lên cùng phía chân GND của IC. Khe 0.68 mm (tham chiếu HeyPCB: 0.93)."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu không có track tín hiệu nên là mặt hồi liền. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.8,
+   "path": [
+    "J1.1",
+    "C1.1",
+    "U1.3"
+   ],
+   "why": "Đường vào thẳng, 0.8 mm (IPC-2221: ~2 A ở 10 °C, lớp ngoài 35 µm)."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.8,
+   "path": [
+    "C2.1",
+    "U1.2#1",
+    "U1.2#2"
+   ],
+   "why": "Tụ ra -> chân VOUT -> tab: chân 2 và tab phải nối nhau trên board; đoạn dưới thân SOT-223 cũng là đồng tản nhiệt."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.6,
+   "path": [
+    "U1.1",
+    "s:C2.2"
+   ],
+   "why": "Chân GND/ADJ về pad GND của tụ ra."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.6,
+   "path": [
+    "C2.2",
+    "s:J1.2"
+   ],
+   "why": "Về chân GND của header."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.6,
+   "path": [
+    "C1.2",
+    "x=6.05",
+    "via"
+   ],
+   "why": "Via hồi của tụ vào xuống mặt B.Cu."
+  }
+ ],
+ "unverified": [
+  "Tản nhiệt AMS1117: tab chỉ có pad của nó cộng đoạn track 0.8 mm dưới thân. Với (5 − 3.3) V × I, ví dụ 0.3 A là 0.51 W; nhiệt trở thật trên diện tích đồng này chưa tính và chưa đo.",
+  "Topology T09 không có connector cho +3V3: rail ra chỉ nối tới tụ C2."
+ ]
+}

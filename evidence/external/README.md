@@ -1,0 +1,165 @@
+# Bằng chứng từ thiết kế tham chiếu độc lập bên ngoài
+
+Mục đích: ngưỡng chấm trong `refkit/limits.json` và các quyết định trong `refdesigns/` phải dựa trên **CAD gốc đo được**, không dựa trên ảnh sản phẩm hay cảm tính.
+Mọi con số dưới đây do `refkit/measure_ref.py` đo trực tiếp trên file `.kicad_pcb` của bên thứ ba, đúng commit ghi trong `sources.json`.
+CAD của họ **không** được chép vào repo này; chỉ có số đo (`*.measure.json`), URL, commit, SHA256 và giấy phép. Đo lại: `python -m refkit.fetch_refs --check`.
+
+## Nguồn
+
+| Repo | Commit (ngày) | File PCB | KiCad | Lớp đồng | Board mm | Giấy phép | Dùng cho |
+|---|---|---|---|---|---|---|---|
+| [easybe/ez-uart-adapter](https://github.com/easybe/ez-uart-adapter/tree/c441e3ba0a219c965a3a5a8f8d772ababef98590) | `c441e3ba0a` (2026-10-07) | `ez-uart-adapter.kicad_pcb` | 20260206 | 2 | 45.0 x 15.0 | CERN Open Hardware Licence Version 2 - Weakly Reciprocal | USB-C + USBLC6-2SC6 + AP2112K-3.3 + CH340C (SOIC-16) + AO3401A; 2 lớp, zone GND trên B.Cu. Gần nhất với T10/T14/T24/T25/T28. |
+| [HeyPCB/esp32-s3-devkit](https://github.com/HeyPCB/esp32-s3-devkit/tree/4b01b335b4ec1e0c9e189e1b368ceb6301be8c96) | `4b01b335b4` (2026-10-15) | `esp32-s3-devkit.kicad_pcb` | 20260206 | 4 | 31.0 x 64.0 | MIT License | HRO TYPE-C-31-M-12 + ESP32-S3-WROOM-1 + AMS1117-3.3 + USBLC6-2SC6; 4 lớp. Dùng cho T09/T13/T21/T22. |
+| [Sleepdealr/RP2040-designguide](https://github.com/Sleepdealr/RP2040-designguide/tree/a9afaa2ea5ee9d859ef126d919c607737a75eb30) | `a9afaa2ea5` (2023-02-13) | `PCB/RP2040-Guide.kicad_pcb` | 20211014 | 2 | 45.21 x 93.42 | MIT License | HRO TYPE-C-31-M-12 + USBLC6-2SC6 + CC 5.1k; 2 lớp, tài liệu hướng dẫn thiết kế được dùng rộng rãi. Dùng cho T01–T03. |
+| [OLIMEX/ESP32-S3-DevKit-LiPo](https://github.com/OLIMEX/ESP32-S3-DevKit-LiPo/tree/98e62ae2b9b1e52448ec585089730defb45ba869) | `98e62ae2b9` (2026-06-15) | `HARDWARE/ESP32-S3-DevKit-LiPo_Rev_B/ESP32-S3-DevKit-LiPo_Rev_B.kicad_pcb` | 20171130 | 2 | 27.94 x 55.88 | GNU GENERAL PUBLIC LICENSE | Sản phẩm thương mại của Olimex: ESP32-S3-WROOM-1, 2 cổng USB-C, CH340X; 2 lớp. Dùng cho T21–T23, T27. |
+| [skot/bitaxe](https://github.com/skot/bitaxe/tree/942bbd97aab09b12d826c6e82c64f3fb91246c4c) | `942bbd97aa` (2025-04-04) | `bitaxeUltra.kicad_pcb` | 20221018 | 4 | 56.54 x 99.76 | CERN Open Hardware Licence Version 2 - Strongly Reciprocal | bitaxeUltra: ESP32-S3-WROOM-1 + USB-C (GCT USB4105); 4 lớp. |
+| [TLDR-Electronics/STM8S003F3_PCB_Breakout_and_C_examples](https://github.com/TLDR-Electronics/STM8S003F3_PCB_Breakout_and_C_examples/tree/f9e07dc972553364f64f204e0351ce0e939eca3a) | `f9e07dc972` (2020-08-21) | `hardware/STM8S003F3.kicad_pcb` | 20171130 | 2 | 26.42 x 18.8 | MIT License | STM8S003F3P TSSOP-20 + AMS1117-3.3; 2 lớp, zone GND hai mặt. Dùng cho T18–T20, T09. |
+| [TG9541/stm8s001rs485](https://github.com/TG9541/stm8s001rs485/tree/fe84b459e16c10dad60d0bea8b5c1b21dbaab221) | `fe84b459e1` (2023-02-01) | `stm8s001rs485.kicad_pcb` | 20171130 | 2 | 33.34 x 6.35 | MIT License | STM8S001 + SP3485 SOIC-8; 2 lớp, không zone. Dùng cho T38. |
+| [W8LID/RS-485-FW](https://github.com/W8LID/RS-485-FW/tree/0f73bd432719a29a387ab442106ff9ddcb7cd763) | `0f73bd4327` (2025-01-07) | `KiCad/FeatherWing_485.kicad_pcb` | 20171130 | 2 | 50.8 x 22.86 | Solderpad Hardware License v2.1 | FeatherWing RS-485: MAX3485 SOIC-8 + TVS; 2 lớp, zone GND hai mặt. Dùng cho T38/T39. |
+| [SolderedElectronics/RS-485-Transceiver-breakout-hardware-design](https://github.com/SolderedElectronics/RS-485-Transceiver-breakout-hardware-design/tree/22fb2d67cd4cd06996c4f092d209308e0b192f56) | `22fb2d67cd` (2026-02-20) | `CAD/V1.0.0/RS-485_breakout.kicad_pcb` | 20211014 | 2 | 38.0 x 22.0 | The TAPR Open Hardware License | Sản phẩm thương mại của Soldered: breakout RS-485; 2 lớp. |
+| [iNavFlight/hardware](https://github.com/iNavFlight/hardware/tree/5440cb3e6ce35cf39d9777c8eaf715e5cb52452f) | `5440cb3e6c` (2021-09-27) | `PowerSwitch/PowerSwitch.kicad_pcb` | 20171130 | 2 | 14.92 x 7.45 | không có file LICENSE trong repo | PowerSwitch: AO3400 + AO3401 SOT-23 với R gate; 2 lớp. Dùng cho T29/T36. Repo không có file LICENSE: chỉ ghi số đo, không sao chép CAD. |
+| [joric/nrfmicro](https://github.com/joric/nrfmicro/tree/5ac390d9d133e781a46a9c9fe43880f4826422e0) | `5ac390d9d1` (2025-08-04) | `hardware/nrfmicro.kicad_pcb` | 20211014 | 2 | 18.06 x 33.29 | This is free and unencumbered software released into the public domain. | USB-C + AP2112K-3.3 + CC 5.1k; 2 lớp. Dùng cho T14. |
+| [OLIMEX/ESP32-POE](https://github.com/OLIMEX/ESP32-POE/tree/deb38a377d50eadb04ddc7118a17a5ae58b1ee53) | `deb38a377d` (2026-09-16) | `HARDWARE/ESP32-PoE-hardware-revision-M2/ESP32-PoE_Rev_M2.kicad_pcb` | 20221018 | 4 | 28.0 x 80.0 | Apache License | Sản phẩm thương mại của Olimex, bản Rev M2: CH340X; 4 lớp. Chỉ dùng số liệu bề rộng track và cặp USB. |
+
+Giới hạn: đây là các board mã nguồn mở, không phải tất cả đều là sản phẩm bán ra (Olimex và Soldered là thương mại). Phép đo là hình học thuần:
+khe hở đồng–đồng tính theo hình chữ nhật bao của pad; `đường đồng` là đường ngắn nhất theo track cùng net (không tính đi qua zone).
+Không có board nào trong số này được mở bằng KiCad để chạy DRC của chính nó: file từ KiCad 5–7 phải chuyển đổi mới chạy được, nên chưa làm.
+
+## Tụ decoupling tại chân nguồn IC (`decoupling`: tốt ≤ 1.5, tối đa 3.0 mm; đường đồng tốt ≤ 3.0, tối đa 5.0 mm)
+
+| Board | Linh kiện → pad đích | Chức năng | Khe đồng–đồng | Tâm–tâm | Đường đồng |
+|---|---|---|---|---|---|
+| ez-uart-adapter | C4 (100n) → U3.16 | CH340C VCC | 0.95 mm | 2.41 mm | 2.16 mm |
+| ez-uart-adapter | C3 (100n) → U3.4 | CH340C V3 | 0.71 mm | 2.34 mm | qua zone/khác lớp |
+| ESP32-S3-DevKit-LiPo | C2 (100nF/10V/10) → U3.10 | CH340X VCC | 0.91 mm | 1.49 mm | 1.65 mm |
+| ESP32-S3-DevKit-LiPo | C7 (100nF/10V/10) → U4.2 | ESP32-S3-WROOM-1 3V3 (100n) | 1.02 mm | 2.05 mm | 1.99 mm |
+| ESP32-S3-DevKit-LiPo | C6 (22uF/6.3V/20) → U4.2 | ESP32-S3-WROOM-1 3V3 (22u) | 0.79 mm | 2.31 mm | 2.35 mm |
+| esp32-s3-devkit | C1 (100nF) → U1.2 | ESP32-S3-WROOM-1 3V3 | 0.98 mm | 2.26 mm | 2.41 mm |
+| STM8S003F3_PCB_Breakou | C3 (100n) → U1.9 | STM8S003F3 VDD | 1.34 mm | 2.41 mm | 2.54 mm |
+| STM8S003F3_PCB_Breakou | C4 (1u) → U1.8 | STM8S003F3 VCAP | 2.68 mm | 3.68 mm | 4.45 mm |
+| stm8s001rs485 | C5 (100nF) → U4.8 | SP3485 VCC | 0.0 mm | 0.59 mm | 2.02 mm |
+| stm8s001rs485 | C3 (100nF) → U2.4 | STM8S001 VDD | 0.65 mm | 2.14 mm | 2.28 mm |
+| RS-485-FW | C1 (0.01uF) → U1.8 | MAX3485 VCC | 1.48 mm | 2.91 mm | 2.97 mm |
+
+n = 11, nhỏ nhất 0.0, trung vị 0.95, lớn nhất 2.68 mm.
+
+## Tụ vào/ra của LDO (`ldo_cap`: tốt ≤ 2.0, tối đa 4.0 mm)
+
+| Board | Linh kiện → pad đích | Chức năng | Khe đồng–đồng | Tâm–tâm | Đường đồng |
+|---|---|---|---|---|---|
+| ez-uart-adapter | C1 (1u) → U2.3 | AP2112K VIN | 0.98 mm | 1.75 mm | 1.51 mm |
+| ez-uart-adapter | C2 (1u) → U2.5 | AP2112K VOUT | 1.66 mm | 2.86 mm | 2.7 mm |
+| esp32-s3-devkit | C5 (10uF) → U2.2 | AMS1117 VOUT | 0.93 mm | 3.41 mm | 3.54 mm |
+| esp32-s3-devkit | C2 (10uF) → U2.2 | AMS1117 VOUT (tụ thứ hai) | 3.57 mm | 6.42 mm | 8.23 mm |
+| esp32-s3-devkit | C4 (10uF) → U2.3 | AMS1117 VIN | 7.68 mm | 9.74 mm | 12.19 mm |
+
+n = 5, nhỏ nhất 0.93, trung vị 1.66, lớn nhất 7.68 mm.
+
+## Điện trở 5.1k tại CC của USB-C (`cc`: tốt ≤ 2.5, tối đa 5.0 mm)
+
+| Board | Linh kiện → pad đích | Chức năng | Khe đồng–đồng | Tâm–tâm | Đường đồng |
+|---|---|---|---|---|---|
+| nrfmicro | R2 (5.1K) → J1.B5 | CC2 | 1.26 mm | 2.11 mm | 2.19 mm |
+| nrfmicro | R3 (5.1K) → J1.A5 | CC1 | 1.26 mm | 2.11 mm | 2.21 mm |
+| RP2040-designguide | R3 (5k1) → J1.A5 | CC1 | 1.58 mm | 2.68 mm | 3.17 mm |
+| RP2040-designguide | R4 (5k1) → J1.B5 | CC2 | 1.45 mm | 2.54 mm | 2.74 mm |
+| esp32-s3-devkit | R3 (5.1k) → J1.B5 | CC2 | 1.81 mm | 2.9 mm | 3.09 mm |
+| esp32-s3-devkit | R2 (5.1k) → J1.A5 | CC1 | 2.15 mm | 3.19 mm | 4.21 mm |
+| ESP32-S3-DevKit-LiPo | R17 (5.1k/R0603) → USB-OTG1.B5 | CC | 1.61 mm | 2.86 mm | 2.9 mm |
+| ESP32-S3-DevKit-LiPo | R16 (5.1k/R0603) → USB-OTG1.A5 | CC | 2.39 mm | 3.58 mm | 5.0 mm |
+| ESP32-S3-DevKit-LiPo | R5 (5.1k/R0603) → USB-UART1.A5 | CC | 2.01 mm | 3.26 mm | 3.35 mm |
+| ESP32-S3-DevKit-LiPo | R3 (5.1k/R0603) → USB-UART1.B5 | CC | 2.4 mm | 3.63 mm | 4.2 mm |
+| ez-uart-adapter | R3 (5k1) → J1.B5 | CC2 | 3.95 mm | 4.79 mm | 6.48 mm |
+| ez-uart-adapter | R2 (5k1) → J1.A5 | CC1 | 7.24 mm | 8.19 mm | 9.73 mm |
+| bitaxe | R5 (5.1k) → J8.B5 | CC2 | 4.23 mm | 4.72 mm | 7.99 mm |
+| bitaxe | R3 (5.1k) → J8.A5 | CC1 | 4.69 mm | 5.16 mm | 8.48 mm |
+
+n = 14, nhỏ nhất 1.26, trung vị 2.15, lớn nhất 7.24 mm.
+
+## Tụ bulk tại VBUS của USB-C (`bulk`: tốt ≤ 3.5, tối đa 6.0 mm)
+
+| Board | Linh kiện → pad đích | Chức năng | Khe đồng–đồng | Tâm–tâm | Đường đồng |
+|---|---|---|---|---|---|
+| esp32-s3-devkit | C3 (10uF) → J1.A4 | VBUS | 3.42 mm | 4.91 mm | 7.2 mm |
+| esp32-s3-devkit | C11 (10uF) → J1.A9 | VBUS | 3.42 mm | 4.91 mm | 7.51 mm |
+
+n = 2, nhỏ nhất 3.42, trung vị 3.42, lớn nhất 3.42 mm.
+
+## Điện trở tại gate MOSFET (`gate`: tốt ≤ 1.5, tối đa 3.0 mm)
+
+| Board | Linh kiện → pad đích | Chức năng | Khe đồng–đồng | Tâm–tâm | Đường đồng |
+|---|---|---|---|---|---|
+| hardware | R2 (47k) → Q1.1 | AO3400 gate | 0.67 mm | 1.55 mm | 1.59 mm |
+| hardware | R4 (10k) → Q2.1 | AO3401 gate | 0.78 mm | 2.07 mm | 2.92 mm |
+| hardware | R3 (6k8) → Q2.2 | AO3401 gate (pull-up) | 0.53 mm | 1.46 mm | 1.3 mm |
+| ez-uart-adapter | R5 (10k) → Q3.2 | AO3401A gate | 2.98 mm | 4.02 mm | 5.65 mm |
+
+n = 4, nhỏ nhất 0.53, trung vị 0.78, lớn nhất 2.98 mm.
+
+## IC bảo vệ ESD tới connector (`esd`: tốt ≤ 2.0, tối đa 4.0 mm)
+
+| Board | Từ → tới | Net | Khe đồng–đồng | Đường đồng |
+|---|---|---|---|---|
+| ez-uart-adapter | U1.5 → J1.A9 | +5V | 4.06 mm | 7.47 mm |
+| ez-uart-adapter | U1.3 → J1.B6 | /USB_D+ | 1.74 mm | 3.48 mm |
+| ez-uart-adapter | U1.1 → J1.A7 | /USB_D- | 1.66 mm | 5.99 mm |
+| esp32-s3-devkit | U3.3 → J1.A7 | USB_DN | 2.7 mm | 4.4 mm |
+| esp32-s3-devkit | U3.1 → J1.A6 | USB_DP | 2.7 mm | 4.4 mm |
+| esp32-s3-devkit | U3.5 → J1.A4 | VBUS | 5.33 mm | 18.68 mm |
+| RP2040-designguide | U2.4 → J1.B7 | D_USB_N | 1.91 mm | 3.34 mm |
+| RP2040-designguide | U2.6 → J1.B6 | D_USB_P | 1.91 mm | 3.88 mm |
+
+## Cặp vi sai USB (`diff_mismatch_mm`: tốt ≤ 1.0, tối đa 4.0 mm)
+
+| Board | Cặp net | Dài (mm) | Lệch | Bề rộng | Via mỗi net |
+|---|---|---|---|---|---|
+| ez-uart-adapter | /UD+ / /UD- | 18.4 / 17.59 | 0.81 mm | [0.2] | 0 / 0 |
+| ez-uart-adapter | /USB_D+ / /USB_D- | 5.72 / 5.99 | 0.27 mm | [0.2] | 0 / 0 |
+| esp32-s3-devkit | USB_DP / USB_DN | 43.18 / 43.09 | 0.09 mm | [0.256] | 3 / 2 |
+| RP2040-designguide | /D_+ / /D_- | 7.78 / 7.84 | 0.06 mm | [0.2] | 0 / 0 |
+| RP2040-designguide | D_P / D_N | 12.93 / 12.98 | 0.05 mm | [0.254] | 0 / 0 |
+| RP2040-designguide | D_USB_P / D_USB_N | 5.53 / 6.46 | 0.93 mm | [0.254] | 0 / 0 |
+| ESP32-S3-DevKit-LiPo | /UD+ / /UD- | 6.01 / 8.82 | 2.81 mm | [0.2032] | 0 / 0 |
+| nrfmicro | DATA+ / DATA- | 39.16 / 36.71 | 2.45 mm | [0.2] | 2 / 2 |
+| ESP32-POE | /D+ / /D- | 15.76 / 15.76 | 0.0 mm | [0.20066, 0.254, 0.3048] | 1 / 1 |
+
+## Bề rộng track, via và mặt GND
+
+| Board | Nguồn: min / trung vị theo chiều dài / max (mm) | Tín hiệu: min / trung vị / max | Via phổ biến (đk/khoan) | Via trên GND / tổng | Zone GND |
+|---|---|---|---|---|---|
+| ez-uart-adapter | 0.2 / 0.6 / 1.0 | 0.2 / 0.2 / 1.0 | 0.6/0.3 | 19 / 21 | B.Cu |
+| esp32-s3-devkit | 0.4 / 0.4 / 0.4 | 0.127 / 0.127 / 0.4 | 0.45/0.3 | 21 / 47 | B.Cu, F.Cu, In1.Cu, In2.Cu |
+| RP2040-designguide | 0.2 / 0.381 / 0.635 | 0.2 / 0.2 / 0.5 | 0.6/0.3 | 25 / 32 | B.Cu, F.Cu |
+| ESP32-S3-DevKit-LiPo | 0.254 / 1.016 / 1.27 | 0.203 / 0.254 / 1.016 | 0.7/0.4 | 47 / 128 | B.Cu, F.Cu |
+| bitaxe | 0.254 / 0.508 / 1.5 | 0.254 / 0.254 / 0.508 | 0.8/0.4 | 83 / 201 | B.Cu, F.Cu, In1.Cu |
+| STM8S003F3_PCB_Breakou | 0.254 / 0.254 / 0.254 | 0.25 / 0.254 / 0.254 | 0.61/0.305 | 13 / 19 | B.Cu, F.Cu |
+| stm8s001rs485 | 0.203 / 0.533 / 0.533 | 0.203 / 0.203 / 0.203 | 0.508/0.254 | 2 / 15 | không |
+| RS-485-FW | 0.25 / 0.25 / 0.25 | 0.25 / 0.25 / 0.25 | 0.8/0.4 | 7 / 11 | B.Cu, F.Cu |
+| RS-485-Transceiver-bre | 0.3 / 0.3 / 0.3 | 0.3 / 0.3 / 0.3 | 0.5/0.3 | 16 / 19 | B.Cu, F.Cu |
+| hardware | — | 0.25 / 0.25 / 0.5 | 0.6/0.3 | 13 / 25 | B.Cu |
+| nrfmicro | 0.2 / 0.2 / 0.2 | 0.2 / 0.2 / 0.2 | 0.6/0.33 | 2 / 25 | không |
+| ESP32-POE | 0.254 / 1.016 / 1.27 | 0.152 / 0.152 / 3.048 | 0.7/0.4 | 68 / 233 | B.Cu, F.Cu, In1.Cu, In2.Cu |
+
+## Thiết kế tham chiếu của nhánh này, đo bằng cùng công cụ
+
+| Topology | Khe tụ nguồn (min–max) | Đường đồng tụ (max) | Khe điện trở (min–max) | Bề rộng nguồn trung vị | Via GND / tổng | Lệch cặp vi sai |
+|---|---|---|---|---|---|---|
+| T01 | 0.93–0.93 mm | 3.51 mm | 0.8–0.8 mm | 0.4 mm | 2 / 2 | — |
+| T09 | 0.68–0.68 mm | 2.4 mm | — | 0.8 mm | 1 / 1 | — |
+| T10 | 0.83–0.83 mm | 1.96 mm | — | 0.5 mm | 2 / 2 | — |
+| T14 | 0.83–0.93 mm | 3.51 mm | 0.8–0.8 mm | 0.4 mm | 4 / 4 | — |
+| T18 | 0.68–0.74 mm | 2.23 mm | 0.58–3.95 mm | 0.4 mm | 2 / 2 | — |
+| T24 | 0.68–0.93 mm | 2.83 mm | 0.8–0.8 mm | 0.4 mm | 6 / 6 | 0.84 mm |
+| T29 | — | — | 0.6–1.23 mm | 0.8 mm | 1 / 1 | — |
+| T38 | 0.82–0.82 mm | 1.97 mm | 0.68–4.48 mm | 0.5 mm | 2 / 2 | 0.0 mm |
+
+Ghi chú: phép đo chung này xếp tụ bulk 10u ở VBUS của USB-C vào cột tụ nguồn (đường đồng 3.51 mm ở T01/T14); điện trở xa nhất ở T18 (3.95 mm) và T38 (4.48 mm) là R kéo NRST nhìn từ header nạp và R bias nhìn từ header MCU, không phải vệ tinh có pad đích.
+
+## Điều rút ra, và chỗ nó đi vào công cụ
+
+1. **Ngưỡng 2.5 mm tâm–tâm của `tools/score.py` (`P_SAT_DIST`) không khớp thực tế.** Tụ decoupling thật gần hơn nhiều (khe 0.0–1.5 mm), còn điện trở CC thật xa hơn (tâm–tâm 2.1–8.2 mm, 12/14 cái vượt 2.5 mm). `refkit` tách vệ tinh thành 7 loại, đo khe đồng–đồng, mỗi loại một ngưỡng.
+2. **Đường đồng mới là thứ quyết định, không phải khoảng cách thẳng.** Tụ cách chân 1 mm vẫn có thể cách 9–12 mm theo đồng (AMS1117 của TLDR: khe 3.84, đồng 9.53 mm). `refkit` chấm riêng `R_DECOUPLE_PATH`.
+3. **Via trên board 2 lớp nhỏ chủ yếu là via GND** (64–90%). `refkit` không trừ điểm via GND, trừ 3 điểm mỗi via tín hiệu.
+4. **Net nguồn rộng hơn net tín hiệu ở 7/11 board**, trung vị 0.38–1.02 mm. `refkit` coi dưới 0.4 mm quá 2 mm chiều dài là điểm trừ, không phải lỗi HARD.
+5. **Cặp USB** (9 cặp ở 6 board): rộng 0.2–0.3 mm, lệch chiều dài dưới 1 mm ở 7/9 cặp, và 6/9 cặp không có via nào.
+6. **GND**: 10/12 board có zone GND. Trong 9 board 2 lớp: 5 đổ cả hai mặt, 2 chỉ đổ B.Cu, 2 không có zone gán net GND. Mọi thiết kế trong `refdesigns/` đổ GND hai mặt và không đặt track nào trên B.Cu.

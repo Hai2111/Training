@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""Biên dịch một bản layout viết tay (plan.json) thành board KiCad. Chạy bằng Python của KiCad (cần pcbnew):
+
+    "C:\\Program Files\\KiCad\\10.0\\bin\\python.exe" -m refkit.plan --topo T01 --plan refdesigns/T01_usbc_sink_5v/plan.json --out refdesigns/T01_usbc_sink_5v/board.kicad_pcb
+    ... --stage place      chỉ đặt linh kiện (bài L1), không đi dây
+    ... --pads             in toạ độ mọi pad sau khi đặt, để viết tuyến
+
+Công cụ KHÔNG tự tìm đường và không gọi autorouter: nó đặt footprint, track, via và zone đúng
+toạ độ ghi trong plan, fill zone bằng KiCad rồi lưu. Mọi quyết định hình học nằm trong plan,
+mỗi mục có trường "why". Cú pháp tuyến: xem refkit/route_lang.py và refkit/HAND_LAYOUT.md.
+
+plan.json:
+  {"topology": "T01",
+   "board": {"w": 14, "h": 12},
+   "rules": {...}                                   tuỳ chọn, ghi đè DEFAULT_RULES
+   "placement": {"J1": {"at": [7, 3.4], "rot": 0, "why": "..."}, ...},
+   "zones": [{"net": "GND", "layers": ["B.Cu"], "solid": false, "why": "..."}],
+   "silk_refs": false                               tuỳ chọn: true để in refdes lên silkscreen
+   "routes": [{"net": "CC1", "layer": "F.Cu", "width": 0.25, "path": ["J1.A5", "s 1.0", "d:R1.1"], "why": "..."}]}
+"""
+import argparse
+import json
+import os
+import sys
+
+if __package__ in (None, ""):
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from refkit import route_lang
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULT_RULES = {
+    "min_clearance": 0.2, "min_track_width": 0.2, "min_via_diameter": 0.6, "min_through_hole_diameter": 0.3,
+    "min_via_annular_width": 0.13, "min_copper_edge_clearance": 0.3, "min_hole_clearance": 0.25, "min_hole_to_hole": 0.25,
+}
+DEFAULT_CLASSES = {
+    "Default": {"clearance": 0.2, "track_width": 0.25, "via_diameter": 0.6, "via_drill": 0.3},
+    "Power": {"clearance": 0.2, "track_width": 0.5, "via_diameter": 0.6, "via_drill": 0.3},
+}
+
+
+def load_dataset():
+    with open(os.path.join(ROOT, "dataset", "components.json"), encoding="utf-8") as handle:
+        components = json.load(handle)["components"]
+    with open(os.path.join(ROOT, "dataset", "topologies.json"), encoding="utf-8") as handle:
+        topologies = {item["id"]: item for item in json.load(handle)["topologies"]}
+    return components, topologies
+
+
+def pad_nets(topology, components):
+    """{(ref, số pad): tên net} theo topology."""
+    parts = {part["ref"]: part for part in topology["parts"]}
+    out = {}
+    for net in topology["nets"]:
+        for node in net["nodes"]:
+            ref, _, pin = node.partition(".")
+            for number in components[parts[ref]["part"]]["pins"][pin]:
+                out[(ref, number)] = net["name"]
+    return out
+
+
+def write_project(path, topology, plan):
+    rules = {**DEFAULT_RULES, **plan.get("rules", {})}
+    sheet = {"wire_width": 6, "bus_width": 12}
+    classes = [{"name": name, **values, **sheet} for name, values in {**DEFAULT_CLASSES, **plan.get("net_classes", {})}.items()]
+    power = [net["name"] for net in topology["nets"] if net["class"] in ("power", "gnd")]
+    project = {"board": {"design_settings": {"rules": rules}},
+               "net_settings": {"classes": classes, "netclass_assignments": None,
+                                "netclass_patterns": [{"netclass": "Power", "pattern": name} for name in power]}}
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(project, handle, indent=2)
+
+
+def footprint_dir(library, override=None):
+    candidates = [override, os.environ.get("KICAD10_FOOTPRINT_DIR"), os.environ.get("KICAD9_FOOTPRINT_DIR"), os.environ.get("KICAD8_FOOTPRINT_DIR"),
+                  os.path.join(os.path.dirname(os.path.dirname(sys.executable)), "share", "kicad", "footprints"), "/usr/share/kicad/footprints"]
+    for base in candidates:
+        if base and os.path.isdir(os.path.join(base, library + ".pretty")):
+            return os.path.join(base, library + ".pretty")
+    raise SystemExit(f"không tìm thấy thư viện footprint {library}.pretty; truyền --fp-dir")
+
+
+def build(topology, components, plan, out_path, stage="route", fp_dir=None, show_pads=False):
+    import pcbnew
+
+    def mm(value):
+        return pcbnew.FromMM(float(value))
+
+    def at(x, y):
+        return pcbnew.VECTOR2I(mm(x), mm(y))
+
+    board = pcbnew.BOARD()
+    width, height = plan["board"]["w"], plan["board"]["h"]
+    corners = [(0, 0), (width, 0), (width, height), (0, height)]
+    for start, end in zip(corners, corners[1:] + corners[:1]):
+        edge = pcbnew.PCB_SHAPE(board)
+        edge.SetShape(pcbnew.SHAPE_T_SEGMENT)
+        edge.SetStart(at(*start))
+        edge.SetEnd(at(*end))
+        edge.SetLayer(pcbnew.Edge_Cuts)
+        edge.SetWidth(mm(0.1))
+        board.Add(edge)
+
+    nets = {}
+
+    def net(name):
+        if name not in nets:
+            nets[name] = pcbnew.NETINFO_ITEM(board, name)
+            board.Add(nets[name])
+        return nets[name]
+
+    wanted = pad_nets(topology, components)
+    pads = {}
+    missing = [part["ref"] for part in topology["parts"] if part["ref"] not in plan["placement"]]
+    if missing:
+        raise SystemExit(f"plan thiếu vị trí cho: {missing}")
+    for part in topology["parts"]:
+        ref = part["ref"]
+        spot = plan["placement"][ref]
+        spot = {"at": spot[:2], "rot": spot[2] if len(spot) > 2 else 0} if isinstance(spot, list) else spot
+        library, name = components[part["part"]]["footprint"].split(":", 1)
+        footprint = pcbnew.FootprintLoad(footprint_dir(library, fp_dir), name)
+        if footprint is None:
+            raise SystemExit(f"không nạp được footprint {library}:{name}")
+        footprint.SetFPID(pcbnew.LIB_ID(library, name))
+        footprint.SetReference(ref)
+        footprint.SetValue(part.get("value") or part["part"])
+        if not plan.get("silk_refs", False):                 # board vài chục mm2: chữ refdes đè lên pad; refdes vẫn còn trên lớp Fab
+            footprint.Reference().SetVisible(False)
+        board.Add(footprint)
+        footprint.SetPosition(at(*spot["at"]))
+        footprint.SetOrientationDegrees(spot.get("rot", 0))
+        for pad in footprint.Pads():
+            number = pad.GetNumber()
+            name_of_net = wanted.get((ref, number))
+            if name_of_net:
+                pad.SetNet(net(name_of_net))
+            position = pad.GetPosition()
+            pads.setdefault(f"{ref}.{number}", []).append((round(pcbnew.ToMM(position.x), 4), round(pcbnew.ToMM(position.y), 4)))
+    if show_pads:
+        for key in sorted(pads, key=lambda item: (item.split(".")[0], item)):
+            ref, number = key.split(".", 1)
+            print(f"{key:12} {wanted.get((ref, number), '-'):12} " + "  ".join(f"({x:.3f}, {y:.3f})" for x, y in pads[key]))
+
+    counts = {"tracks": 0, "vias": 0, "zones": 0}
+    if stage == "route":
+        layer_id = {"F.Cu": pcbnew.F_Cu, "B.Cu": pcbnew.B_Cu}
+        for index, route in enumerate(plan.get("routes", [])):
+            if route["net"] not in nets:
+                raise SystemExit(f"route #{index}: net {route['net']} không có trong topology")
+            try:
+                tracks, vias = route_lang.expand(route["path"], pads, route.get("layer", "F.Cu"), route.get("width", 0.25))
+            except route_lang.RouteError as error:
+                raise SystemExit(f"route #{index} ({route['net']}): {error}")
+            for track in tracks:
+                for start, end in zip(track["points"], track["points"][1:]):
+                    segment = pcbnew.PCB_TRACK(board)
+                    segment.SetStart(at(*start))
+                    segment.SetEnd(at(*end))
+                    segment.SetWidth(mm(track["width"]))
+                    segment.SetLayer(layer_id[track["layer"]])
+                    segment.SetNet(nets[route["net"]])
+                    board.Add(segment)
+                    counts["tracks"] += 1
+            for point in vias:
+                via = pcbnew.PCB_VIA(board)
+                via.SetPosition(at(*point))
+                via.SetViaType(pcbnew.VIATYPE_THROUGH)
+                via.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
+                size, drill = route.get("via", [0.6, 0.3])
+                try:
+                    via.SetWidth(pcbnew.F_Cu, mm(size))        # KiCad 9+: via có padstack theo lớp
+                except TypeError:
+                    via.SetWidth(mm(size))
+                via.SetDrill(mm(drill))
+                via.SetNet(nets[route["net"]])
+                board.Add(via)
+                counts["vias"] += 1
+        inset = plan.get("zone_inset", 0.0)
+        for zone_plan in plan.get("zones", []):
+            for layer in zone_plan["layers"]:
+                zone = pcbnew.ZONE(board)
+                zone.SetLayer(layer_id[layer])
+                zone.SetNet(nets[zone_plan["net"]])
+                outline = zone.Outline()
+                outline.NewOutline()
+                for x, y in ((inset, inset), (width - inset, inset), (width - inset, height - inset), (inset, height - inset)):
+                    outline.Append(mm(x), mm(y))
+                zone.SetMinThickness(mm(zone_plan.get("min_thickness", 0.2)))
+                if zone_plan.get("solid", False):
+                    zone.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
+                board.Add(zone)
+                counts["zones"] += 1
+
+    write_project(os.path.splitext(out_path)[0] + ".kicad_pro", topology, plan)
+    pcbnew.SaveBoard(out_path, board, True)
+    if counts["zones"]:
+        board = pcbnew.LoadBoard(out_path)               # nạp lại để zone fill dùng luật trong .kicad_pro
+        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+        pcbnew.SaveBoard(out_path, board, True)
+    return {"board": out_path, "footprints": len(topology["parts"]), "nets": len(nets), **counts, "kicad": pcbnew.Version()}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--topo", required=True)
+    parser.add_argument("--plan", required=True)
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--stage", choices=("place", "route"), default="route")
+    parser.add_argument("--pads", action="store_true")
+    parser.add_argument("--fp-dir", help="thư mục chứa các thư viện *.pretty của KiCad")
+    args = parser.parse_args()
+    components, topologies = load_dataset()
+    with open(args.plan, encoding="utf-8") as handle:
+        plan = json.load(handle)
+    if plan.get("topology", args.topo) != args.topo:
+        raise SystemExit(f"plan viết cho {plan['topology']}, không phải {args.topo}")
+    result = build(topologies[args.topo], components, plan, os.path.abspath(args.out), args.stage, args.fp_dir, args.pads)
+    print(json.dumps(result, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

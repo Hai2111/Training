@@ -1,0 +1,249 @@
+{
+ "topology": "T14",
+ "board": {
+  "w": 13.0,
+  "h": 17.0,
+  "why": "221 mm2 (gợi ý 225). Khối USB-C của T01 ở trên, khối LDO của T10 xếp ngang ngay dưới: hai khối giữ nguyên hình học đã kiểm chứng."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    6.5,
+    3.65
+   ],
+   "rot": 180,
+   "why": "Như T01: miệng ra cạnh N, mặt trước thân trùng mép board."
+  },
+  "R2": {
+   "at": [
+    5.05,
+    10.45
+   ],
+   "rot": -90,
+   "why": "Như T01: CC2, khe 0.8 mm."
+  },
+  "R1": {
+   "at": [
+    7.45,
+    10.45
+   ],
+   "rot": -90,
+   "why": "Như T01: CC1, khe 0.8 mm."
+  },
+  "C1": {
+   "at": [
+    2.6,
+    10.7
+   ],
+   "rot": -90,
+   "why": "Như T01: tụ bulk ngay dưới pad VBUS trái."
+  },
+  "C2": {
+   "at": [
+    5.6,
+    14.375
+   ],
+   "rot": -90,
+   "why": "Tụ vào của LDO nằm trên đường +5V đi xuống từ khối USB, pad 1 cùng tung độ chân VIN (y=13.6), khe 0.83 mm."
+  },
+  "U1": {
+   "at": [
+    8.7,
+    14.55
+   ],
+   "rot": 0,
+   "why": "Như T10: VIN/GND/EN quay về phía nguồn vào (W), VOUT quay về tụ ra (E)."
+  },
+  "C3": {
+   "at": [
+    11.8,
+    14.375
+   ],
+   "rot": -90,
+   "why": "Tụ ra cùng tung độ chân VOUT, khe 0.83 mm."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu không có track tín hiệu nên là mặt hồi liền. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "CC2",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.B5",
+    "s:R2.1"
+   ],
+   "why": "Như T01."
+  },
+  {
+   "net": "CC1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.A5",
+    "s:R1.1"
+   ],
+   "why": "Như T01."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.A9",
+    "y=10.25",
+    "se 0.2",
+    "x=8.75",
+    "ne 0.2",
+    "J1.A4"
+   ],
+   "why": "Như T01: nối hai pad VBUS bằng tuyến chui dưới thân R2/R1."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.A9@0,2.055",
+    "C1.1"
+   ],
+   "why": "Nhánh vào tụ bulk."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    [
+     4.05,
+     10.25
+    ],
+    "y=13.1",
+    "se 0.5",
+    "C2.1",
+    "U1.1"
+   ],
+   "why": "+5V xuống khối LDO đi giữa C1 và R2 (0.28 mm tới pad GND của R2), qua pad tụ vào rồi mới tới chân VIN."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "U1.1",
+    "x=8.4",
+    "se 0.3",
+    "y=15.2",
+    "sw 0.3",
+    "U1.3"
+   ],
+   "why": "Như T10: EN nối VIN dưới thân SOT-23-5."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "U1.5",
+    "C3.1"
+   ],
+   "why": "Như T10."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "U1.2",
+    "x=6.6",
+    "d:C2.2"
+   ],
+   "why": "Như T10: chân GND về pad GND của tụ vào."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C2.2",
+    "s 1.05",
+    "via"
+   ],
+   "why": "Via hồi của tụ vào."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C3.2",
+    "s 1.05",
+    "via"
+   ],
+   "why": "Via hồi của tụ ra."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "R2.2",
+    "x=6.25",
+    "via",
+    "layer=F.Cu",
+    "R1.2"
+   ],
+   "why": "Như T01."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C1.2",
+    "x=1.35",
+    "via"
+   ],
+   "why": "Via hồi của tụ bulk dời sang phía mép W vì phía E giờ là đường +5V đi xuống."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.A12",
+    "n 0.3",
+    "x=J1.SH#3"
+   ],
+   "why": "Như T01."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.A1",
+    "n 0.3",
+    "x=J1.SH#1"
+   ],
+   "why": "Như T01."
+  }
+ ],
+ "accepted": [
+  "R_DETOUR trên +5V: như T01, tuyến nối hai pad VBUS vòng dưới R2/R1."
+ ],
+ "unverified": [
+  "Tuyến VBUS 0.4 mm chạy dưới thân R1/R2 (0603), như T01.",
+  "Topology T14 không có connector cho +3V3."
+ ]
+}

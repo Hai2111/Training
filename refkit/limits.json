@@ -1,0 +1,87 @@
+{
+ "_note": "Ngưỡng chấm của refkit/score.py. Mỗi ngưỡng ghi căn cứ đo từ CAD tham chiếu bên ngoài (evidence/external/README.md). 'good' = không trừ điểm, 'max' = trừ hết phần điểm của mục đó; ở giữa trừ tuyến tính. Khe hở tính đồng–đồng giữa hai pad (mm), không phải tâm–tâm.",
+ "satellite_gap_mm": {
+  "decoupling": {
+   "good": 1.5,
+   "max": 3.0,
+   "evidence": "tụ 100n/22u tại chân nguồn IC: 0.00–1.48 mm trên 10 phép đo ở 6 board (CH340C x2, CH340X, ESP32-S3-WROOM-1 x3, STM8S003, STM8S001, SP3485, MAX3485); VCAP của STM8S003 (TLDR): 2.68 mm"
+  },
+  "ldo_cap": {
+   "good": 2.0,
+   "max": 4.0,
+   "evidence": "AP2112K (ez-uart-adapter): Cin 0.98, Cout 1.66; AMS1117 (HeyPCB): Cout 0.93; tụ bulk thứ hai 3.57–7.68"
+  },
+  "gate": {
+   "good": 1.5,
+   "max": 3.0,
+   "evidence": "R tại gate AO3400/AO3401/AO3401A: 0.53, 0.67, 0.78, 1.08 mm (iNav PowerSwitch, ez-uart-adapter)"
+  },
+  "cc": {
+   "good": 2.5,
+   "max": 5.0,
+   "evidence": "R 5.1k tại CC của USB-C: 1.26–2.40 mm trên 10 điện trở ở 4 board (nrfmicro, RP2040-designguide, HeyPCB, Olimex S3); 3.95–7.24 trên 4 điện trở (ez-uart-adapter, bitaxe)"
+  },
+  "bulk": {
+   "good": 3.5,
+   "max": 6.0,
+   "evidence": "tụ 10u tại VBUS của USB-C (HeyPCB): 3.42 mm x2"
+  },
+  "esd": {
+   "good": 2.0,
+   "max": 4.0,
+   "evidence": "USBLC6-2SC6 đến pad D+/D- của USB-C: 1.66, 1.74 (ez-uart-adapter), 1.91 x2 (RP2040-designguide), 2.70 x2 (HeyPCB)"
+  },
+  "other": {
+   "good": 3.0,
+   "max": 6.0,
+   "evidence": "điện trở kéo/nối tiếp tại chân IC trên board 2 lớp nhỏ: trung vị 1.9–3.3 mm, p75 2.6–4.4 mm (6 board)"
+  }
+ },
+ "decoupling_path_mm": {
+  "good": 3.0,
+  "max": 5.0,
+  "evidence": "đường đồng từ tụ tới chân nguồn: 1.65–2.97 mm trên 9 phép đo ở 6 board; AP2112K: 1.51 và 2.70 mm"
+ },
+ "edge_mm": {
+  "good": 1.0,
+  "max": 4.0,
+  "evidence": "quy ước của dataset (README mục 3); chưa đo trên tham chiếu"
+ },
+ "crossing_penalty": 4,
+ "area_ratio": {
+  "good": 3.0,
+  "max": 6.0,
+  "evidence": "tỉ lệ diện tích board / tổng diện tích courtyard; kinh nghiệm, chưa có căn cứ đo"
+ },
+ "min_width_mm": 0.2,
+ "power_width_mm": {
+  "good": 0.4,
+  "evidence": "trung vị bề rộng net nguồn theo chiều dài: 0.38–1.02 mm ở 7/11 board có track nguồn (ez-uart 0.6, HeyPCB 0.4, RP2040-guide 0.38, Olimex S3 1.02, bitaxe 0.51, stm8s001rs485 0.53, Olimex PoE 1.02); 4/11 board dùng chung bề rộng tín hiệu 0.2–0.3"
+ },
+ "power_neck_mm": 2.0,
+ "detour_ratio": {
+  "good": 1.3,
+  "max": 2.5,
+  "evidence": "tỉ lệ chiều dài track / cây khung nhỏ nhất qua tâm pad; kinh nghiệm"
+ },
+ "via_penalty": {
+  "signal": 3,
+  "power": 2,
+  "evidence": "5 board 2 lớp nhỏ trong tham chiếu: 64–90% via nằm trên GND (ez-uart 19/21, RS-485 breakout 16/19, RP2040-guide 25/32, STM8 breakout 13/19, RS-485-FW 7/11); 6/9 cặp USB không có via nào"
+ },
+ "corner_penalty": 2,
+ "diff_mismatch_mm": {
+  "good": 1.0,
+  "max": 4.0,
+  "evidence": "USB D+/D- trên tham chiếu (9 cặp, 6 board): lệch 0.00–0.93 mm ở 7 cặp, 2.45 và 2.81 mm ở 2 cặp (nrfmicro, Olimex S3)"
+ },
+ "ground_tie_mm": {
+  "good": 2.0,
+  "max": 4.0,
+  "evidence": "kinh nghiệm: pad GND của linh kiện dán phải có via/đồng GND ngay cạnh"
+ },
+ "weights": {
+  "placement": 0.45,
+  "routing": 0.55
+ }
+}

@@ -86,3 +86,13 @@ python tools/score.py --topo T31 --pcb runs/<agent>/T31/a1/board.kicad_pcb --drc
 - Dataset tự kiểm: 50 topology, 33 linh kiện; không net hở, không pin lạ, không chập (`python tools/build_dataset.py --check`).
 - `score.py` đã chạy thử trên board thật `projects/singleRgbCtrl`. Chưa có board mẫu L0 cho từng topology: việc dựng `.kicad_sch/.kicad_pcb` từ JSON là bài L0 của agent (cần KiCad 10 trên máy).
 - Pinout đánh `verify: true` chưa được đối chiếu datasheet trong repo này.
+
+## 6. Nhánh `vector/refkit-2026-12-01`
+
+Bổ sung độc lập, không sửa `dataset/`, `tools/`, `projects/`:
+
+- [refkit/README.md](refkit/README.md): công cụ layout viết tay, hệ chấm điểm ba tầng, tự kiểm bằng đột biến.
+- [refkit/HAND_LAYOUT.md](refkit/HAND_LAYOUT.md): cách layout bằng tay và cú pháp `plan.json`.
+- [refkit/EVALUATION.md](refkit/EVALUATION.md): đánh giá repo, lỗi của dataset và của `tools/score.py`.
+- [refdesigns/README.md](refdesigns/README.md): 8 thiết kế tham chiếu đã qua DRC native của KiCad 10.0.4.
+- [evidence/external/README.md](evidence/external/README.md): số đo từ CAD gốc của 12 thiết kế bên ngoài.

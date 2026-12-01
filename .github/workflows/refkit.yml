@@ -1,0 +1,14 @@
+name: refkit
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m compileall -q refkit
+      - name: Tự kiểm bộ chấm bằng đột biến
+        run: python -m refkit.selftest
+      - name: Chấm lại thiết kế tham chiếu, so với file đã commit
+        run: python -m refkit.reference check

@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Tự kiểm bộ công cụ refkit (Python thuần; chạy được trong CI không cần KiCad).
+
+    python -m refkit.selftest
+
+Phép thử đột biến: lấy một thiết kế tham chiếu đang PASS, làm hỏng có chủ ý từng kiểu một
+(refkit/mutate.py) và kiểm rằng refkit/score.py bắt được ĐÚNG lỗi đó. Một bộ chấm chỉ biết
+cho điểm cao thiết kế đúng mà không hạ được thiết kế sai thì chưa chứng minh được gì.
+"""
+import json
+import os
+import shutil
+import sys
+import tempfile
+
+if __package__ in (None, ""):
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from refkit import mutate, route_lang, score as scoring, sexpr
+
+ROOT = scoring.ROOT
+DESIGN = os.path.join(ROOT, "refdesigns", "T10_ldo_ap2112k")
+CASES = [
+    # (tên, kiểu đột biến, tham số, các check phải xuất hiện, trạng thái phải có)
+    ("tụ vào dời xa 6 mm", "far_satellite", {"ref": "C1"}, {"P_SAT_GAP", "G_UNROUTED", "G_DRC_STALE"}, "FAIL"),
+    ("tụ vào xoay 180°", "flipped_satellite", {"ref": "C1"}, {"P_SAT_ORIENT", "G_UNROUTED"}, "FAIL"),
+    ("tụ ra đặt chồng lên IC", "overlap", {"ref": "C2", "onto": "U1"}, {"G_OVERLAP"}, "FAIL"),
+    ("xoá track của +3V3", "drop_net_tracks", {"net": "+3V3"}, {"G_UNROUTED"}, "FAIL"),
+    ("track +5V còn 0.12 mm", "thin_track", {"net": "+5V"}, {"G_WIDTH"}, "FAIL"),
+    ("đổi net hai pad của C1", "swap_pad_nets", {"ref": "C1"}, {"G_NET"}, "FAIL"),
+    ("xoá C2", "remove_part", {"ref": "C2"}, {"G_REF_MISSING"}, "FAIL"),
+    ("xoá zone GND", "remove_zones", {}, {"R_GND_ZONE", "G_UNROUTED"}, "FAIL"),
+]
+
+
+def checks_of(report):
+    return {item["check"] for item in report["gates"] + report["findings"]}
+
+
+def main():
+    failures = []
+
+    def expect(name, condition, detail=""):
+        print(f"  {'ok  ' if condition else 'FAIL'} {name} {detail}")
+        if not condition:
+            failures.append(name)
+
+    print("route_lang")
+    pads = {"R1.1": [(2.0, 5.0)], "U1.3": [(6.0, 8.0)], "J1.SH": [(0.0, 0.0), (9.0, 0.0)]}
+    tracks, vias = route_lang.expand(["R1.1", "d:U1.3", "via", "s 1.0"], pads, "F.Cu", 0.25)
+    expect("d: chéo trước rồi thẳng", tracks[0]["points"] == [(2.0, 5.0), (5.0, 8.0), (6.0, 8.0)], str(tracks[0]["points"]))
+    expect("via đổi lớp", vias == [(6.0, 8.0)] and tracks[1]["layer"] == "B.Cu" and tracks[1]["points"][-1] == (6.0, 9.0))
+    tracks, _ = route_lang.expand(["R1.1", "s:U1.3"], pads)
+    expect("s: thẳng trước rồi chéo", tracks[0]["points"] == [(2.0, 5.0), (3.0, 5.0), (6.0, 8.0)], str(tracks[0]["points"]))
+    tracks, _ = route_lang.expand(["R1.1", "x=U1.3", "w=0.5", "y=8.0"], pads)
+    expect("x=/y= và đổi bề rộng", [t["width"] for t in tracks] == [0.25, 0.5] and tracks[1]["points"] == [(6.0, 5.0), (6.0, 8.0)])
+    try:
+        route_lang.expand(["J1.SH", "s 1"], pads)
+        expect("pad trùng số phải ghi #n", False)
+    except route_lang.RouteError:
+        expect("pad trùng số phải ghi #n", True)
+    expect("pad thứ hai cùng số", route_lang.expand(["J1.SH#2", "s 1"], pads)[0][0]["points"][0] == (9.0, 0.0))
+
+    print("sexpr")
+    board = os.path.join(DESIGN, "board.kicad_pcb")
+    expect("ghi lại rồi đọc lại không đổi", sexpr.parse(sexpr.dump(sexpr.load(board))) == sexpr.load(board))
+
+    print("score: thiết kế tham chiếu")
+    drc = os.path.join(DESIGN, "drc.json")
+    report = scoring.score_file("T10", board, drc)
+    expect("có DRC đúng file -> PASS", report["status"] == "PASS", report["status"])
+    report = scoring.score_file("T10", board, None)
+    expect("không có DRC -> ROUTED_UNVERIFIED", report["status"] == "ROUTED_UNVERIFIED", report["status"])
+    report = scoring.score_file("T09", board, drc)
+    expect("chấm nhầm topology -> FAIL", report["status"] == "FAIL" and "G_FOOTPRINT" in checks_of(report), report["status"])
+
+    print("score: đột biến")
+    work = tempfile.mkdtemp(prefix="refkit-selftest-")
+    try:
+        for name, kind, arguments, wanted, status in CASES:
+            broken = os.path.join(work, kind + ".kicad_pcb")
+            mutate.mutate(board, broken, kind, **arguments)
+            for extension in (".json", ".meta.json"):
+                shutil.copy(os.path.join(DESIGN, "drc" + extension), os.path.join(work, kind + "-drc" + extension))
+            report = scoring.score_file("T10", broken, os.path.join(work, kind + "-drc.json"))
+            found = checks_of(report)
+            expect(name, wanted <= found and report["status"] == status and "G_DRC_STALE" in found,
+                   f"-> {report['status']} total={report['score']['total']} {sorted(found)}")
+        tree = sexpr.load(board)
+        tree[:] = [node for node in tree if not (isinstance(node, list) and node and node[0] in ("segment", "via", "zone"))]
+        placed = os.path.join(work, "placed.kicad_pcb")
+        sexpr.save(tree, placed)
+        report = scoring.score_file("T10", placed, None)
+        expect("chỉ bố trí, chưa đi dây -> PLACED", report["status"] == "PLACED" and report["score"]["routing"] is None, report["status"])
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+    print(json.dumps({"failed": failures}, ensure_ascii=False))
+    sys.exit(1 if failures else 0)
+
+
+if __name__ == "__main__":
+    main()

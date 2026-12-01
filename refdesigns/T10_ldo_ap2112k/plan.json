@@ -1,0 +1,136 @@
+{
+ "topology": "T10",
+ "board": {
+  "w": 12.5,
+  "h": 7.2,
+  "why": "90 mm2 < 100 mm2 gợi ý. Dòng chảy một chiều W -> E: header, tụ vào, LDO, tụ ra."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    1.9,
+    2.55
+   ],
+   "rot": 0,
+   "why": "Cạnh W; chân 1 (+5V) đặt cùng tung độ y=2.55 với chân VIN của U1 để đường nguồn là một đoạn thẳng."
+  },
+  "C1": {
+   "at": [
+    4.9,
+    3.325
+   ],
+   "rot": -90,
+   "why": "Tụ vào nằm NGAY TRÊN đường +5V giữa header và chân VIN: dòng đi qua pad tụ rồi mới vào IC. Khe tới pad VIN 0.83 mm (tham chiếu ez-uart-adapter: 0.98)."
+  },
+  "U1": {
+   "at": [
+    8.0,
+    3.5
+   ],
+   "rot": 0,
+   "why": "Chân 1-2-3 (VIN, GND, EN) quay về phía nguồn vào, chân 5 (VOUT) quay ra phía tụ ra."
+  },
+  "C2": {
+   "at": [
+    11.1,
+    3.325
+   ],
+   "rot": -90,
+   "why": "Tụ ra cùng tung độ với chân VOUT, khe 0.83 mm (tham chiếu: 1.66)."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu không có track tín hiệu nên là mặt hồi liền. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.1",
+    "C1.1",
+    "U1.1"
+   ],
+   "why": "Một đoạn thẳng 0.5 mm: header -> pad tụ -> VIN."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "U1.1",
+    "x=7.7",
+    "se 0.3",
+    "y=4.15",
+    "sw 0.3",
+    "U1.3"
+   ],
+   "why": "EN nối VIN bằng đường chui dưới thân SOT-23-5 (khe giữa hai hàng pad 0.95 mm, track 0.4 còn 0.275 mm mỗi bên). Đi vòng ngoài sẽ chắn pad GND (chân 2) khỏi tụ vào."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "U1.2",
+    "x=5.9",
+    "d:C1.2"
+   ],
+   "why": "Chân GND của LDO về thẳng pad GND của tụ vào: vòng VIN-tụ-GND nhỏ nhất."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C1.2",
+    "d:J1.2"
+   ],
+   "why": "Đường hồi về chân GND của header (chân xuyên lỗ, nối luôn xuống mặt B.Cu)."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C1.2",
+    "s 1.05",
+    "via"
+   ],
+   "why": "Via hồi ngay dưới tụ vào."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "U1.5",
+    "C2.1"
+   ],
+   "why": "VOUT thẳng vào tụ ra, 1.96 mm."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C2.2",
+    "s 1.05",
+    "via"
+   ],
+   "why": "Via hồi của tụ ra."
+  }
+ ],
+ "unverified": [
+  "Topology T10 không có connector cho +3V3: rail ra chỉ nối tới tụ C2."
+ ]
+}
