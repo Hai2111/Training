@@ -26,6 +26,8 @@ Hai cách đo, một định nghĩa:
 
 KiCad nhận cặp theo hậu tố tên net (DRC_ENGINE::MatchDpSuffix): ...+/...- hoặc ...P/...N, sau đó chỉ được là chữ số hoặc dấu "_".
 USB_DP/USB_DN là một cặp; RS485_A/RS485_B thì không, nên công cụ cặp vi sai và các ràng buộc diff_pair_* của KiCad bỏ qua nó.
+Quy tắc đó chỉ nhìn tên: nó cũng coi IN_P/IN_N của T47 (hai đầu vào của opto, không phải cặp vi sai) là một cặp và lệnh này sẽ in ra cặp đó.
+refkit/score.py và refkit/reference.py chỉ xét các net mà topology xếp vào lớp `diff`.
 """
 import argparse
 import json
@@ -274,7 +276,7 @@ def coupling(board, net_p, net_n, tight=TIGHT_GAP_MM):
     Trả về {"nets", "len_mm": [P, N], "mismatch_mm", "total_mm": max(P, N), "arcs": số cung bị bỏ qua,
             "sections": [{"layer", "len_mm", "gap_mm", "p": [đầu, cuối], "n": [đầu, cuối]}]   mọi đoạn ghép cặp KiCad chấp nhận,
             "tight_mm": tổng chiều dài các đoạn có khe <= tight, "tight_pct": so với total_mm,
-            "gap_mm": khe của nhóm đoạn dài nhất trong các đoạn đó (None nếu không có), "uncoupled_mm": total_mm - tight_mm}.
+            "gap_mm": khe (làm tròn tới µm) của đoạn dài nhất trong nhóm khe chiếm nhiều chiều dài nhất (None nếu không có), "uncoupled_mm": total_mm - tight_mm}.
     """
     plus, plus_arc, plus_arcs = _tracks(board, net_p)
     minus, minus_arc, minus_arcs = _tracks(board, net_n)
@@ -307,13 +309,16 @@ def coupling(board, net_p, net_n, tight=TIGHT_GAP_MM):
     measured = {"nets": [net_p, net_n], "len_mm": [round(value, 4) for value in lengths], "mismatch_mm": round(abs(lengths[0] - lengths[1]), 4),
                 "total_mm": round(total, 4), "arcs": plus_arcs + minus_arcs, "sections": sections}
     inside = [section for section in sections if section["gap_mm"] <= tight + DRC_EPSILON_NM / 1e6]
-    by_gap = {}
-    for section in inside:
-        key = next((gap for gap in by_gap if abs(gap - section["gap_mm"]) <= 0.01), section["gap_mm"])
-        by_gap[key] = by_gap.get(key, 0.0) + section["len_mm"]
+    groups = []                                             # gom các đoạn có khe sai khác không quá 0.01 mm: [tổng dài, đoạn dài nhất]
+    for section in sorted(inside, key=lambda item: -item["len_mm"]):
+        group = next((group for group in groups if abs(group[1]["gap_mm"] - section["gap_mm"]) <= 0.01), None)
+        if group is None:
+            groups.append([section["len_mm"], section])
+        else:
+            group[0] += section["len_mm"]
     tight_length = sum(section["len_mm"] for section in inside)
     measured.update({"tight_gap_max_mm": tight, "tight_mm": round(tight_length, 4), "tight_pct": round(100 * tight_length / total, 1) if total else None,
-                     "gap_mm": max(by_gap, key=lambda gap: by_gap[gap]) if by_gap else None, "uncoupled_mm": round(total - tight_length, 4)})
+                     "gap_mm": round(max(groups, key=lambda group: group[0])[1]["gap_mm"], 3) if groups else None, "uncoupled_mm": round(total - tight_length, 4)})
     return measured
 
 

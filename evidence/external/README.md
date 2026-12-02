@@ -144,7 +144,7 @@ với mỗi đoạn track của net dương, lấy mọi đoạn của net âm t
 | nrfmicro | DATA+ / DATA- | USB | 39.16 | 22.02 mm = 56.2 % | 0.2 | 3.2 mm ở 1.06, 0.73 mm ở 1.61 | 17.1346 / 17.1346 |
 | ESP32-POE | /D+ / /D- | USB | 15.76 | 12.51 mm = 79.3 % | 0.229 | 0.91 mm ở 0.35 | 3.2567 / 3.2567 |
 | ESP32-POE | /RD+ / /RD- | Ethernet | 13.32 | 3.47 mm = 26.0 % | 0.152 | 0.79 mm ở 0.36, 0.65 mm ở 0.51, 0.64 mm ở 0.64 | 9.8571 / 9.8571 |
-| ESP32-POE | /TD+ / /TD- | Ethernet | 25.54 | 13.99 mm = 54.8 % | 0.155 | 0.86 mm ở 0.65, 0.64 mm ở 0.76 | 11.5482 / 11.5482 |
+| ESP32-POE | /TD+ / /TD- | Ethernet | 25.54 | 13.99 mm = 54.8 % | 0.154 | 0.86 mm ở 0.65, 0.64 mm ở 0.76 | 11.5482 / 11.5482 |
 
 Cột cuối là phép thử của chính phép đo: với 11 cặp KiCad nhận ra theo tên, `kicad-cli pcb drc` (10.0.4) được chạy trên cùng file với luật dò `diff_pair_gap (min 0mm) (max 0.3mm)` và
 `diff_pair_uncoupled (max 0.0001mm)`, và con số "actual" nó in ra bằng con số của Python ở cả 11 cặp. Ba cặp RS-485 mang tên net KiCad không coi là cặp vi sai (`A`/`B`, tên tự sinh),

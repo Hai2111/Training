@@ -148,8 +148,8 @@ IPC API đọc và ghi item, còn `RunAction` của nó chỉ bật một công 
 `plan.json` được biên dịch không giao diện, nên **không gọi được công cụ đó**.
 Thay vào đó có ba việc, và cả ba đều kiểm được:
 
-1. **Viết cặp bằng một đường tâm** (route `"pair"`, xem "Cú pháp `plan.json`"). Hình học giống thứ công cụ của KiCad vẽ ra: hai track cùng bề rộng, khe không đổi, gập cùng lúc,
-   toả ra ở hai đầu. Khác ở chỗ mọi toạ độ vẫn do người viết quyết định và ghi lý do.
+1. **Viết cặp bằng một đường tâm** (route `"pair"`, xem "Cú pháp `plan.json`"). Hình học cùng kiểu với thứ công cụ của KiCad vẽ ra: hai track cùng bề rộng, khe không đổi, gập cùng lúc,
+   toả ra ở hai đầu. Khác ở chỗ mọi toạ độ vẫn do người viết quyết định và ghi lý do. Nó chưa được so với đầu ra thật của công cụ đó, vì không chạy được công cụ.
 2. **Net class `DiffPair`** trong `board.kicad_pro` (DP Width 0.25 mm, DP Gap 0.25 mm) cho các cặp KiCad nhận ra theo tên net. Ai mở board trong KiCad và bấm phím 6 lên D+
    sẽ được đúng bề rộng và khe đó, không phải mặc định của KiCad.
 3. **Đo lại bằng phép đo của chính KiCad.** `refkit/diffpair.py` chép lại phép kiểm cặp vi sai trong DRC của KiCad 10.0.4 (`drc_test_provider_diff_pair_coupling.cpp`) bằng Python thuần,

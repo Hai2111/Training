@@ -19,7 +19,7 @@ Một tuyến (route) là danh sách token đọc từ trái sang phải, bắt 
   "layer=B.Cu"     đổi lớp không qua via (chỉ hợp lệ trên chân xuyên lỗ)
 
 Cặp vi sai không viết thành hai tuyến rời: viết MỘT đường tâm, expand_pair() sinh hai track song song khe không đổi, gập cùng lúc
-(cùng hình học với công cụ Route Differential Pair của KiCad, nhưng mọi toạ độ vẫn do người viết quyết định). Xem expand_pair().
+(cùng kiểu hình học với công cụ Route Differential Pair của KiCad; mọi toạ độ vẫn do người viết quyết định). Xem expand_pair().
 
 Không có token nào "tự tìm đường": mọi toạ độ do người viết quyết định. Module này là Python
 thuần để kiểm thử được mà không cần KiCad.
