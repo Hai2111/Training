@@ -84,6 +84,7 @@ def T49():
     d.zone()
     d.accept("R kéo EN cách chân EN 4.2 mm (ngưỡng 3.0): nó treo trên trunk +3V3 ở ngoài tụ 10u để không chắn đường VIN_ADC.")
     d.accept("VIN_ADC rộng 0.25 mm trong 4.5 mm đầu (dataset xếp net này vào lớp power; thực tế là đường đo trở kháng cao, dòng vài chục µA).")
+    d.accept("VIN_ADC chui giữa hai pad của tụ EN (khe 0.65 mm) với khe hở đúng bằng luật 0.2 mm ở mỗi bên, không còn dư.")
     d.unverify("Tỉ lệ cầu chia 100k/33k và dải VIN: không có trong dataset, không kiểm.")
     return d
 
@@ -131,6 +132,8 @@ def T43():
     d.gv("C1.2", f"d:{X(-2.8)},{Y(-4.9)}", w=0.4, why="Via hồi của hai tụ.")
     d.zone()
     d.accept("Tụ 10u cách pad VDD 2.3 mm (ngưỡng 1.5): chỗ sát pad dành cho tụ 100n.")
+    d.accept("CLK 0.2 mm đi giữa pad 1 của tụ 10u và pad GND của tụ 100n với khe hở đúng bằng luật 0.2 mm ở mỗi bên, không còn dư: "
+             "đổi lại CLK chỉ gập hai lần và đường VDD đi qua tâm pad của cả hai tụ.")
     d.unverify("Đồng F.Cu dưới thân khe thẻ: chỉ tránh các vùng cấm có trong footprint KiCad, chưa đối chiếu bản vẽ Hirose DM3AT. Pad 10 và SH nối GND theo dataset (đã sửa ở nhánh này), chưa đối chiếu datasheet.")
     return d
 

@@ -17,7 +17,7 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Giao cắt ratsnest / HPWL | 6 / 100.6 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `532fb13b97010d0c…`, chạy 2026-12-02T05:33:48Z) |
+| DRC thuộc đúng file này | có (SHA256 `cf570ba52a7ad013…`, chạy 2026-12-02T05:53:19Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -88,6 +88,7 @@ Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.83, SD_
 - **R_DETOUR** (−1.26): net +3V3: track 32.0 mm so với cây ngắn nhất 17.5 mm (x1.83).
 
 - Tụ 10u cách pad VDD 2.3 mm (ngưỡng 1.5): chỗ sát pad dành cho tụ 100n.
+- CLK 0.2 mm đi giữa pad 1 của tụ 10u và pad GND của tụ 100n với khe hở đúng bằng luật 0.2 mm ở mỗi bên, không còn dư: đổi lại CLK chỉ gập hai lần và đường VDD đi qua tâm pad của cả hai tụ.
 
 ## Chưa kiểm chứng
 

@@ -86,7 +86,7 @@ Sinh bởi `python refdesigns/_src/catalog.py` từ `score.json` và `plan.json`
 | [T40](T40_esp32_rs485/NOTES.md) | ESP32-S3 + SP3485 điều khiển DE/RE ([ảnh](T40_esp32_rs485/board.png)) | 15 / 9 | 39.2 x 26.6 | 1043 (900) | 96.4 | 0 / 6 | 3 | 2 / 2 | Khối RS-485 đặt ngang hàng các chân IO17/IO18/IO8 |
 | [T41](T41_i2c_header_pullups/NOTES.md) | Header I2C 4 chân + pull-up 4.7k + decoupling ([ảnh](T41_i2c_header_pullups/board.png)) | 5 / 4 | 14.0 x 11.9 | 167 (225) | 99.8 | 0 / 1 | 0 | 1 / 0 | — |
 | [T42](T42_esp32_i2c_two_ports/NOTES.md) | ESP32-S3 + 2 cổng I2C song song (lặp) ([ảnh](T42_esp32_i2c_two_ports/board.png)) | 11 / 6 | 33.4 x 26.6 | 888 (400) | 95.5 | 0 / 3 | 5 | 2 / 1 | +3V3 sang cạnh E bằng B.Cu giữa hai chân xuyên lỗ: không via |
-| [T43](T43_microsd_spi/NOTES.md) | microSD SPI + pull-up + decoupling, header MCU ([ảnh](T43_microsd_spi/board.png)) | 9 / 8 | 17.0 x 26.1 | 444 (400) | 93.9 | 0 / 1 | 6 | 1 / 1 | Hai làn phía bắc header, chui xuống giữa hai chân; CLK chui giữa pad hai tụ |
+| [T43](T43_microsd_spi/NOTES.md) | microSD SPI + pull-up + decoupling, header MCU ([ảnh](T43_microsd_spi/board.png)) | 9 / 8 | 17.0 x 26.1 | 444 (400) | 93.9 | 0 / 1 | 6 | 2 / 1 | Hai làn phía bắc header, chui xuống giữa hai chân; CLK chui giữa pad hai tụ |
 | [T44](T44_esp32_microsd/NOTES.md) | ESP32-S3 + microSD SPI ([ảnh](T44_esp32_microsd/board.png)) | 15 / 11 | 27.4 x 42.8 | 1173 (900) | 91.4 | 1 / 5 | 16 | 3 / 2 | Bó SPI ngược thứ tự: vòng qua đầu hàng pad, vào pad từ phía nam dưới khe thẻ |
 | [T45](T45_spi_header_series_r/NOTES.md) | Header SPI 6 chân, 33R nối tiếp SCK/MOSI gần nguồn phát ([ảnh](T45_spi_header_series_r/board.png)) | 4 / 8 | 10.4 x 16.9 | 176 (100) | 100.0 | 0 / 0 | 0 | 0 / 0 | — |
 
@@ -97,7 +97,7 @@ Sinh bởi `python refdesigns/_src/catalog.py` từ `score.json` và `plan.json`
 | [T46](T46_stm8_buttons_x4/NOTES.md) | STM8 + 4 nút nhấn RC lặp lại ([ảnh](T46_stm8_buttons_x4/board.png)) | 22 / 13 | 38.4 x 19.4 | 745 (900) | 89.5 | 0 / 10 | 1 | 2 / 0 | Chiều rộng do bốn nút 8.5 mm xếp một hàng ở cạnh S quyết định |
 | [T47](T47_opto_input_pc817/NOTES.md) | Ngõ vào cách ly PC817 -> pull-up về MCU ([ảnh](T47_opto_input_pc817/board.png)) | 5 / 6 | 24.2 x 9.2 | 223 (225) | 100.0 | 0 / 0 | 0 | 0 / 1 | Phía vào ở W, phía MCU ở E, opto ở giữa làm hàng rào |
 | [T48](T48_stm8_ntc_adc/NOTES.md) | STM8 đọc NTC qua cầu phân áp + tụ lọc ADC ([ảnh](T48_stm8_ntc_adc/board.png)) | 9 / 6 | 22.9 x 11.7 | 268 (400) | 99.6 | 0 / 4 | 2 | 0 / 0 | — |
-| [T49](T49_vin_divider_adc/NOTES.md) | Cầu chia đo điện áp nguồn vào ADC ESP32 + tụ lọc ([ảnh](T49_vin_divider_adc/board.png)) | 10 / 5 | 20.4 x 33.65 | 686 (400) | 92.9 | 0 / 4 | 1 | 3 / 2 | Trunk +3V3 thắt 0.3 mm chui giữa hai pad của R cầu chia |
+| [T49](T49_vin_divider_adc/NOTES.md) | Cầu chia đo điện áp nguồn vào ADC ESP32 + tụ lọc ([ảnh](T49_vin_divider_adc/board.png)) | 10 / 5 | 20.4 x 33.65 | 686 (400) | 92.9 | 0 / 4 | 1 | 4 / 2 | Trunk +3V3 thắt 0.3 mm chui giữa hai pad của R cầu chia |
 
 ## Hệ thống (1)
 
