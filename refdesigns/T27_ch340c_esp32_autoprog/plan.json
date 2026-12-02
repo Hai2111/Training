@@ -1,0 +1,776 @@
+{
+ "topology": "T27",
+ "board": {
+  "w": 23.65,
+  "h": 45.0,
+  "why": "1064 mm2 (gợi ý 900). USB-C và CH340C ở nửa trên; module xoay -90° ở nửa dưới, anten nhô ra cạnh E; LDO ở góc NE; hai transistor tự nạp nằm giữa chip và chân EN."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    7.3,
+    3.65
+   ],
+   "rot": 180,
+   "why": "Miệng USB-C ra cạnh N."
+  },
+  "R2": {
+   "at": [
+    5.55,
+    10.45
+   ],
+   "rot": -90,
+   "why": "CC2: thẳng dưới pad B5, khe 0.8 mm."
+  },
+  "R1": {
+   "at": [
+    8.25,
+    10.45
+   ],
+   "rot": -90,
+   "why": "CC1: lệch 0.3 mm khỏi pad A5 để nhường làn cho D-; khe 0.8 mm."
+  },
+  "C1": {
+   "at": [
+    3.4,
+    10.7
+   ],
+   "rot": -90,
+   "why": "Tụ bulk dưới pad VBUS trái."
+  },
+  "U1": {
+   "at": [
+    7.55,
+    17.7
+   ],
+   "rot": 0,
+   "why": "CH340C ngay dưới connector: cặp D+/D- đi thẳng xuống, chui dưới thân SOIC và rẽ vào chân 5/6 từ đầu trong của pad."
+  },
+  "C2": {
+   "at": [
+    2.7,
+    17.84
+   ],
+   "rot": -90,
+   "why": "Tụ 100n của V3: pad 1 thẳng hàng chân 4."
+  },
+  "D1": {
+   "at": [
+    11.1,
+    9.9
+   ],
+   "rot": -90,
+   "why": "TVS: cathode nằm trên nhánh +5V đi sang LDO, khe 1.0 mm tới pad VBUS phải."
+  },
+  "U2": {
+   "at": [
+    19.1,
+    6.865
+   ],
+   "rot": 0,
+   "why": "AMS1117 ở góc NE: ba chân quay về connector, tab (VOUT) quay ra cạnh E, ngay trên làn +3V3 đi xuống module."
+  },
+  "C4": {
+   "at": [
+    13.65,
+    8.215
+   ],
+   "rot": 90,
+   "why": "Tụ vào treo phía trên đường +5V: pad 1 nằm trên đường, khe 0.58 mm tới chân VIN."
+  },
+  "C5": {
+   "at": [
+    21.3,
+    11.55
+   ],
+   "rot": 180,
+   "why": "Tụ ra 22u ngay dưới tab: pad 1 nằm trên làn +3V3 đi xuống (khe 2.06 mm tới tab)."
+  },
+  "U3": {
+   "at": [
+    16.9,
+    33.2
+   ],
+   "rot": -90,
+   "why": "Anten nhô ra ngoài mép board 6 mm (mép board trùng mép vùng cấm anten của footprint): không có đồng, linh kiện hay FR-4 dưới anten."
+  },
+  "C7": {
+   "at": [
+    21.665,
+    22.6
+   ],
+   "rot": 0,
+   "why": "Tụ 100n ngay ngoài chân 3V3: pad 1 cùng hàng chân 2 (khe 0.63 mm), pad GND cùng phía chân 1 (GND)."
+  },
+  "C6": {
+   "at": [
+    21.84,
+    20.8
+   ],
+   "rot": 0,
+   "why": "Tụ 10u ở cột ngoài, pad 1 trên cùng đường thẳng nguồn -> 100n -> chân 3V3 (cách chân 2 2.4 mm)."
+  },
+  "C8": {
+   "at": [
+    18.6,
+    22.6
+   ],
+   "rot": -180,
+   "why": "Tụ của EN ngay ngoài chân 3: pad 1 lệch chân EN 0.25 mm, khe 0.63 mm; pad GND quay ra xa chân 3V3."
+  },
+  "R3": {
+   "at": [
+    18.6,
+    20.8
+   ],
+   "rot": 0,
+   "why": "R kéo EN ở cột ngoài, pad 2 (EN) thẳng hàng pad 1 của tụ EN."
+  },
+  "C3": {
+   "at": [
+    10.6,
+    11.75
+   ],
+   "rot": 180,
+   "why": "Tụ 100n của VCC ngay trên chân 16: pad 1 phía E, khe 0.73 mm."
+  },
+  "R4": {
+   "at": [
+    12.85,
+    16.24
+   ],
+   "rot": 90,
+   "why": "R base của Q1 đứng vắt ngang đường RTS: pad 1 nằm trên đường DTR, RTS chui giữa hai pad."
+  },
+  "R5": {
+   "at": [
+    14.35,
+    17.065
+   ],
+   "rot": -90,
+   "why": "R base của Q2: pad 1 là điểm cuối đường RTS."
+  },
+  "Q1": {
+   "at": [
+    13.8,
+    12.8
+   ],
+   "rot": 90,
+   "why": "Q1 nằm phía trên hai đường DTR/RTS, B ngay trên pad 2 của R4, C quay lên (EN)."
+  },
+  "Q2": {
+   "at": [
+    13.4,
+    20.5
+   ],
+   "rot": -90,
+   "why": "Q2 nằm phía dưới, B ngay dưới pad 2 của R5, C quay xuống (IO0)."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "USB_DP",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.B6",
+    "y=6.7",
+    "ne 0.2",
+    "x=7.35",
+    "se 0.2",
+    "J1.A6"
+   ],
+   "why": "Hai pad D+ nối bằng chữ U phía bắc hàng pad, dưới thân connector."
+  },
+  {
+   "net": "USB_DN",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.A7",
+    "y=8.7",
+    "se 0.2",
+    "x=7.85",
+    "ne 0.2",
+    "J1.B7"
+   ],
+   "why": "Hai pad D- nối bằng chữ U phía nam; hai chữ U lồng nhau thay cho cặp via."
+  },
+  {
+   "net": "USB_DP",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.B6",
+    "y=18.035",
+    "sw 0.3",
+    "U1.5"
+   ],
+   "why": "D+ thẳng xuống dưới thân chip rồi rẽ vào chân 5."
+  },
+  {
+   "net": "USB_DN",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    [
+     7.3,
+     8.9
+    ],
+    "y=19.305",
+    "sw 0.3",
+    "U1.6"
+   ],
+   "why": "D- song song D+ cách 0.75 mm, rẽ vào chân 6."
+  },
+  {
+   "net": "CC2",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.B5",
+    "R2.1"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "CC1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.A5",
+    "s:R1.1"
+   ],
+   "why": "Thẳng rồi chéo 0.3 mm."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "U1.4",
+    "C2.1"
+   ],
+   "why": "Chân V3 ra tụ 100n, thẳng."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "U1.1",
+    "x=3.5",
+    "via"
+   ],
+   "why": "Chân GND của CH340C."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C2.2",
+    "s 1.05",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "R2.2",
+    "x=4.55",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "R1.2",
+    "s 0.975",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C1.2",
+    "x=2.1499999999999995",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.A12",
+    "n 0.3",
+    "x=J1.SH#3"
+   ],
+   "why": "Pad GND trái sang chân vỏ."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.A1",
+    "n 0.3",
+    "x=J1.SH#1"
+   ],
+   "why": "Pad GND phải sang chân vỏ."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.35,
+   "path": [
+    "J1.A9",
+    "y=6.9",
+    "ne 1.0",
+    "x=8.75",
+    "se 1.0",
+    "J1.A4"
+   ],
+   "why": "Nối hai pad VBUS phía bắc hàng pad, dưới thân connector (như T24)."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.A9",
+    "y=8.6",
+    "d:C1.1"
+   ],
+   "why": "Pad VBUS trái xuống tụ bulk."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.A4",
+    "y=9.0",
+    "d:D1.1",
+    "s:C4.1",
+    "U2.3"
+   ],
+   "why": "Pad VBUS phải -> pad TVS -> pad tụ vào -> chân VIN, một đường."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.8,
+   "path": [
+    "U2.2#1",
+    "U2.2#2"
+   ],
+   "why": "Chân VOUT nối tab dưới thân SOT-223."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "D1.2",
+    "w 0.9",
+    "via"
+   ],
+   "why": "Anode TVS xuống mặt GND."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "U2.1",
+    "w 1.6",
+    "via"
+   ],
+   "why": "Chân GND của LDO."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C4.2",
+    "n 1.0",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C5.2",
+    "s 1.1",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C6.1",
+    "C7.1",
+    "U3.2"
+   ],
+   "why": "Nguồn gặp tụ 10u, rồi tụ 100n, rồi mới tới chân 3V3: một đường thẳng 3.7 mm, không via."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    [
+     20.89,
+     19.3
+    ],
+    [
+     18.225,
+     19.3
+    ],
+    [
+     17.825,
+     19.7
+    ],
+    "R3.1"
+   ],
+   "why": "Nhánh sang R kéo EN tách ra trước tụ 10u và đi vòng ngoài cột linh kiện, không cắt net EN."
+  },
+  {
+   "net": "EN",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U3.3",
+    "d:C8.1",
+    "R3.2"
+   ],
+   "why": "Chân EN -> pad tụ -> pad R kéo: 3.7 mm, không nhánh, không via."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "C8.2",
+    [
+     16.8,
+     22.6
+    ],
+    "via"
+   ],
+   "why": "Via GND của tụ EN."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C6.2",
+    "s:C7.2",
+    "s:U3.1"
+   ],
+   "why": "Pad GND của hai tụ về thẳng chân 1 (GND) của module."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C6.2",
+    [
+     22.79,
+     19.5
+    ],
+    "via"
+   ],
+   "why": "Via hồi của tụ 10u/100n."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.6,
+   "path": [
+    "U2.2#2",
+    [
+     22.25,
+     10.0
+    ],
+    "C5.1",
+    [
+     22.25,
+     17.94
+    ],
+    [
+     20.89,
+     19.3
+    ],
+    "C6.1"
+   ],
+   "why": "+3V3 từ tab xuống dọc cạnh E: qua pad tụ ra của LDO rồi tới đường thẳng tụ 10u -> tụ 100n -> chân 3V3 của module."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    [
+     22.25,
+     10.0
+    ],
+    [
+     21.85,
+     10.4
+    ],
+    [
+     12.725,
+     10.4
+    ],
+    "d:C3.1",
+    "s:U1.16"
+   ],
+   "why": "Nhánh +3V3 sang CH340C đi giữa LDO và transistor Q1, qua pad tụ 100n rồi vào chân VCC."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "U1.16",
+    "x=8.45",
+    "via",
+    "d:3.65,17.064999999999998",
+    "via"
+   ],
+   "why": "V3 (cột W) phải nối VCC (cột E) khi chip chạy 3.3 V. Phía bắc bị cặp USB chắn, phía đông bị DTR/RTS chắn: nhảy 6.4 mm qua B.Cu dưới thân chip, via thứ hai nằm trên đoạn chân 4 -> tụ V3."
+  },
+  {
+   "net": "RTS",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.14",
+    [
+     11.2,
+     15.795
+    ],
+    [
+     11.645,
+     16.24
+    ],
+    "R5.1"
+   ],
+   "why": "RTS# ra E, chui giữa hai pad của R4, kết thúc ở pad 1 của R5."
+  },
+  {
+   "net": "RTS",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "Q1.2",
+    "s:R5.1"
+   ],
+   "why": "Emitter Q1 xuống đường RTS."
+  },
+  {
+   "net": "DTR",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.13",
+    "R4.1"
+   ],
+   "why": "DTR# thẳng tới pad 1 của R4."
+  },
+  {
+   "net": "DTR",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "Q2.2",
+    "s:R4.1"
+   ],
+   "why": "Emitter Q2 lên đường DTR."
+  },
+  {
+   "net": "Q1_B",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R4.2",
+    "Q1.1"
+   ],
+   "why": "1.7 mm."
+  },
+  {
+   "net": "Q2_B",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R5.2",
+    "Q2.1"
+   ],
+   "why": "1.7 mm."
+  },
+  {
+   "net": "EN",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "Q1.3",
+    [
+     15.3,
+     11.8625
+    ],
+    [
+     15.7,
+     12.2625
+    ],
+    [
+     15.7,
+     21.3
+    ],
+    [
+     16.1,
+     21.7
+    ],
+    [
+     19.4,
+     21.7
+    ]
+   ],
+   "why": "Collector Q1 xuống phía E của hai transistor rồi vào nút EN từ phía W, giữa pad R kéo và pad tụ EN (khe 0.85 mm): không cắt nhánh +3V3 bao quanh R kéo."
+  },
+  {
+   "net": "IO0",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "Q2.3",
+    [
+     13.4,
+     22.8
+    ],
+    [
+     13.0,
+     23.2
+    ],
+    [
+     2.7,
+     23.2
+    ],
+    [
+     2.3,
+     23.6
+    ],
+    [
+     2.3,
+     43.0
+    ],
+    [
+     2.7,
+     43.4
+    ],
+    [
+     5.25,
+     43.4
+    ],
+    [
+     5.65,
+     43.0
+    ],
+    "U3.27"
+   ],
+   "why": "IO0 ở hàng chân phía nam của module: collector Q2 đi về W giữa chip và module, xuống hành lang cạnh W (làn trong cùng) rồi vào chân 27."
+  },
+  {
+   "net": "UART0_RX",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.2",
+    "x=3.5",
+    "via",
+    "s:1.5999999999999996,17.099999999999998",
+    "via",
+    [
+     1.6,
+     43.5
+    ],
+    [
+     2.0,
+     43.9
+    ],
+    [
+     16.68,
+     43.9
+    ],
+    [
+     17.08,
+     43.5
+    ],
+    "U3.36"
+   ],
+   "why": "TXD của CH340C -> RXD0. Thứ tự TXD/RXD trên chip ngược chiều với RXD0/TXD0 trên module ở mọi cách xoay: TXD nhảy 3 mm qua B.Cu chui dưới nhánh RXD ngay cạnh chip, rồi đi làn giữa của hành lang cạnh W."
+  },
+  {
+   "net": "UART0_TX",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.3",
+    "x=1.2999999999999998",
+    "sw 0.4",
+    "y=44.0",
+    "se 0.4",
+    "x=17.95",
+    "ne 0.4",
+    "U3.37"
+   ],
+   "why": "RXD của CH340C -> TXD0: làn ngoài cùng, không via."
+  }
+ ],
+ "rules": {
+  "min_through_hole_diameter": 0.2
+ },
+ "accepted": [
+  "Tụ 10u đứng ở cột ngoài, cách chân 3V3 2.2 mm (ngưỡng 'decoupling' 1.5 mm): chỗ sát chân dành cho tụ 100n và tụ EN; chấp nhận mất điểm P_SAT_GAP/R_DECOUPLE_PATH cho tụ 10u.",
+  "Hai via tín hiệu trên UART0_RX: TXD/RXD của CH340C và RXD0/TXD0 của module ngược chiều nhau ở mọi cách xoay phẳng, phải có một chỗ bắt chéo.",
+  "Hai via nguồn (+3V3) nối V3 với VCC dưới thân CH340C; đoạn B.Cu 6.4 mm cắt ngang dưới cặp USB.",
+  "UART0 và IO0 dài 35–50 mm vì đi vòng quanh module tới hàng chân phía nam: chấp nhận ở 115200–921600 baud."
+ ],
+ "unverified": [
+  "Đồng F.Cu dưới thân connector USB-C (chữ U của D+ và tuyến VBUS 0.35 mm): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12.",
+  "Module ESP32-S3-WROOM-1: anten nhô khỏi mép board theo khuyến nghị bố trí của Espressif, nhưng chưa đo trở kháng/hiệu suất anten; 12 via tản nhiệt 0.2 mm của pad GND giữa là của footprint KiCad (quy tắc lỗ nhỏ nhất hạ xuống 0.2 mm cho riêng các board này).",
+  "Topology T27 không có nút BOOT/RESET hay connector nào ngoài USB; mạch tự nạp DTR/RTS chưa mô phỏng thời gian."
+ ]
+}

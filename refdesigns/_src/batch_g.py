@@ -1,0 +1,248 @@
+"""Đợt G: các board ghép lớn có USB-C + ESP32-S3 hoặc STM8."""
+from common import Design, usb_esd, usb_power, ldo_ams1117, esp32_core, usb_ch340_r0, stm8_west, stm8_east_n, nmos_channel, rs485_block
+
+
+def T22():
+    cx = 5.45
+    mx, my = cx + 10.9, 25.0
+    ux, uy = mx + 2.0, 3.8
+    d = Design("T22", 23.1, 40.9, "945 mm2 (gợi ý 900). Module xoay -90°: anten nhô ra cạnh E, xa connector USB ở góc NW; LDO ở góc NE ngay trên chân 3V3; D+/D- đi thẳng 2 mm từ IC ESD xuống IO20/IO19.")
+    front = usb_esd(d, cx, net="+5V")
+    ldo_ams1117(d, ux, uy, U="U2", CI="C2", CO="C3")
+    d.r("+5V", front["vbus_east"], [cx + 5.35, 7.3], [cx + 6.55, 6.1], "C2.1", "U2.3", w=0.5,
+        why="+5V từ tụ bulk lên khối LDO, đi phía E chân vỏ connector: qua pad tụ vào rồi tới chân VIN.")
+    d.gv("C3.2", "n 1.05", w=0.5)
+    core = esp32_core(d, mx, my, -90, U="U3", CB="C4", CD="C5", RE="R3", CE="C6")
+    P = core["P"]
+    d.r("+3V3", "U2.2#2", [ux + 3.15, my - 15.06], P(-13.9, -3.99), "C4.1", w=0.6,
+        why="+3V3 từ tab của LDO xuống dọc cạnh E tới đường thẳng tụ 10u -> tụ 100n -> chân 3V3.")
+    d.r("USB_DP", front["dp"], "s:U3.14", why="Chân 1 của IC ESD thẳng xuống IO20, 2 mm.")
+    d.r("USB_DN", front["dn"], "s:U3.13", why="Chân 3 của IC ESD thẳng xuống IO19; hai net lệch nhau dưới 0.5 mm.")
+    d.at("SW1", mx - 8.1, my + 12.8, 0, "Cạnh S; pad 1 bên trái nằm thẳng dưới chân IO0 (chân 27, đầu W của hàng chân phía nam).")
+    d.r("IO0", "U3.27", "SW1.1#1", "SW1.1#2", why="Thẳng xuống pad nút, rồi nối sang pad cùng số dưới thân nút.")
+    d.gv("SW1.2#1", "e 1.3", why="Via GND của nút BOOT.")
+    d.zone()
+    d.unverify("Topology T22 không có connector ra cho +3V3.")
+    return d
+
+
+def T27():
+    cx, cy = 7.3, 17.7
+    mx, my = 16.9, 33.2
+    xa, xb = 12.85, 14.35
+    d = Design("T27", 23.65, 45.0, "1064 mm2 (gợi ý 900). USB-C và CH340C ở nửa trên; module xoay -90° ở nửa dưới, anten nhô ra cạnh E; LDO ở góc NE; hai transistor tự nạp nằm giữa chip và chân EN.")
+    chip_x = usb_ch340_r0(d, cx, cy, v3_dx=-4.85, v3_net="+3V3")
+    d.r("+5V", "J1.A9", "y=6.9", "ne 1.0", f"x={cx + 1.45}", "se 1.0", "J1.A4", w=0.35, why="Nối hai pad VBUS phía bắc hàng pad, dưới thân connector (như T24).")
+    d.r("+5V", "J1.A9", "y=8.6", "d:C1.1", w=0.4, why="Pad VBUS trái xuống tụ bulk.")
+    # --- nguồn: TVS, AMS1117
+    d.at("D1", cx + 3.8, 9.9, -90, "TVS: cathode nằm trên nhánh +5V đi sang LDO, khe 1.0 mm tới pad VBUS phải.")
+    d.at("U2", 19.1, 6.865, 0, "AMS1117 ở góc NE: ba chân quay về connector, tab (VOUT) quay ra cạnh E, ngay trên làn +3V3 đi xuống module.")
+    d.at("C4", 13.65, 8.215, 90, "Tụ vào treo phía trên đường +5V: pad 1 nằm trên đường, khe 0.58 mm tới chân VIN.")
+    d.at("C5", 21.3, 11.55, 180, "Tụ ra 22u ngay dưới tab: pad 1 nằm trên làn +3V3 đi xuống (khe 2.06 mm tới tab).")
+    d.r("+5V", "J1.A4", "y=9.0", "d:D1.1", "s:C4.1", "U2.3", w=0.4, why="Pad VBUS phải -> pad TVS -> pad tụ vào -> chân VIN, một đường.")
+    d.r("+3V3", "U2.2#1", "U2.2#2", w=0.8, why="Chân VOUT nối tab dưới thân SOT-223.")
+    d.gv("D1.2", "w 0.9", w=0.3, why="Anode TVS xuống mặt GND.")
+    d.gv("U2.1", "w 1.6", w=0.5, why="Chân GND của LDO.")
+    d.gv("C4.2", "n 1.0", w=0.5)
+    d.gv("C5.2", "s 1.1", w=0.5)
+    # --- module
+    core = esp32_core(d, mx, my, -90, U="U3", CB="C6", CD="C7", RE="R3", CE="C8")
+    P = core["P"]
+    d.r("+3V3", "U2.2#2", [22.25, 10.0], "C5.1", [22.25, my - 15.26], P(-13.9, -3.99), "C6.1", w=0.6,
+        why="+3V3 từ tab xuống dọc cạnh E: qua pad tụ ra của LDO rồi tới đường thẳng tụ 10u -> tụ 100n -> chân 3V3 của module.")
+    # --- CH340C chạy 3V3: VCC + V3
+    d.at("C3", 10.6, 11.75, 180, "Tụ 100n của VCC ngay trên chân 16: pad 1 phía E, khe 0.73 mm.")
+    d.r("+3V3", [22.25, 10.0], [21.85, 10.4], [12.725, 10.4], "d:C3.1", "s:U1.16", w=0.4,
+        why="Nhánh +3V3 sang CH340C đi giữa LDO và transistor Q1, qua pad tụ 100n rồi vào chân VCC.")
+    d.r("+3V3", "U1.16", f"x={chip_x + 0.9}", "via", f"d:{chip_x - 3.9},{cy - 0.635}", "via", w=0.4,
+        why="V3 (cột W) phải nối VCC (cột E) khi chip chạy 3.3 V. Phía bắc bị cặp USB chắn, phía đông bị DTR/RTS chắn: nhảy 6.4 mm qua B.Cu dưới thân chip, via thứ hai nằm trên đoạn chân 4 -> tụ V3.")
+    # --- mạch tự nạp: RTS ở trên, DTR ở dưới
+    d.at("R4", xa, cy - 1.46, 90, "R base của Q1 đứng vắt ngang đường RTS: pad 1 nằm trên đường DTR, RTS chui giữa hai pad.")
+    d.at("R5", xb, cy - 0.635, -90, "R base của Q2: pad 1 là điểm cuối đường RTS.")
+    d.at("Q1", xa + 0.95, cy - 4.9, 90, "Q1 nằm phía trên hai đường DTR/RTS, B ngay trên pad 2 của R4, C quay lên (EN).")
+    d.at("Q2", xb - 0.95, cy + 2.8, -90, "Q2 nằm phía dưới, B ngay dưới pad 2 của R5, C quay xuống (IO0).")
+    d.r("RTS", "U1.14", [chip_x + 3.65, cy - 1.905], [chip_x + 4.095, cy - 1.46], "R5.1", why="RTS# ra E, chui giữa hai pad của R4, kết thúc ở pad 1 của R5.")
+    d.r("RTS", "Q1.2", "s:R5.1", why="Emitter Q1 xuống đường RTS.")
+    d.r("DTR", "U1.13", "R4.1", why="DTR# thẳng tới pad 1 của R4.")
+    d.r("DTR", "Q2.2", "s:R4.1", why="Emitter Q2 lên đường DTR.")
+    d.r("Q1_B", "R4.2", "Q1.1", why="1.7 mm.")
+    d.r("Q2_B", "R5.2", "Q2.1", why="1.7 mm.")
+    d.r("EN", "Q1.3", [xa + 2.45, cy - 5.8375], [xa + 2.85, cy - 5.4375], [xa + 2.85, my - 11.9], [xa + 3.25, my - 11.5], [mx + 2.5, my - 11.5],
+        why="Collector Q1 xuống phía E của hai transistor rồi vào nút EN từ phía W, giữa pad R kéo và pad tụ EN (khe 0.85 mm): không cắt nhánh +3V3 bao quanh R kéo.")
+    d.r("IO0", "Q2.3", [xb - 0.95, 22.8], [xb - 1.35, 23.2], [2.7, 23.2], [2.3, 23.6], [2.3, my + 9.8], [2.7, my + 10.2], [mx - 11.65, my + 10.2], [mx - 11.25, my + 9.8], "U3.27",
+        why="IO0 ở hàng chân phía nam của module: collector Q2 đi về W giữa chip và module, xuống hành lang cạnh W (làn trong cùng) rồi vào chân 27.")
+    # --- UART: bắt chéo một lần
+    d.r("UART0_RX", "U1.2", f"x={chip_x - 4.05}", "via", f"s:{chip_x - 5.95},{cy - 0.6}", "via", [chip_x - 5.95, my + 10.3], [chip_x - 5.55, my + 10.7], [mx - 0.22, my + 10.7], [mx + 0.18, my + 10.3], "U3.36",
+        why="TXD của CH340C -> RXD0. Thứ tự TXD/RXD trên chip ngược chiều với RXD0/TXD0 trên module ở mọi cách xoay: TXD nhảy 3 mm qua B.Cu chui dưới nhánh RXD ngay cạnh chip, rồi đi làn giữa của hành lang cạnh W.")
+    d.r("UART0_TX", "U1.3", f"x={chip_x - 6.25}", "sw 0.4", f"y={my + 10.8}", "se 0.4", f"x={mx + 1.05}", "ne 0.4", "U3.37",
+        why="RXD của CH340C -> TXD0: làn ngoài cùng, không via.")
+    d.zone()
+    d.accept("Hai via tín hiệu trên UART0_RX: TXD/RXD của CH340C và RXD0/TXD0 của module ngược chiều nhau ở mọi cách xoay phẳng, phải có một chỗ bắt chéo.")
+    d.accept("Hai via nguồn (+3V3) nối V3 với VCC dưới thân CH340C; đoạn B.Cu 6.4 mm cắt ngang dưới cặp USB.")
+    d.accept("UART0 và IO0 dài 35–50 mm vì đi vòng quanh module tới hàng chân phía nam: chấp nhận ở 115200–921600 baud.")
+    d.unverify("Topology T27 không có nút BOOT/RESET hay connector nào ngoài USB; mạch tự nạp DTR/RTS chưa mô phỏng thời gian.")
+    return d
+
+
+def _usb_ch340_5v(d, cx, cy):
+    """Phần nguồn chung của T26/T37: nối hai pad VBUS, tụ bulk, tụ VCC của CH340C, TVS."""
+    d.at("C3", cx + 3.225, 11.6, 0, "Tụ 100n của VCC nằm ngay trên đường +5V từ pad VBUS phải xuống chân 16.")
+    d.at("D1", cx + 3.8, 9.9, -90, "TVS: cathode cách pad VBUS phải 1.0 mm, anode quay xuống.")
+    d.r("+5V", "J1.A9", "y=6.9", "ne 1.0", f"x={cx + 1.45}", "se 1.0", "J1.A4", w=0.35, why="Nối hai pad VBUS phía bắc hàng pad, dưới thân connector (như T24).")
+    d.r("+5V", "J1.A9", "y=8.6", "d:C1.1", w=0.4, why="Pad VBUS trái xuống tụ bulk.")
+    d.r("+5V", "J1.A4", "C3.1", "s:U1.16", w=0.5, why="Pad VBUS phải thẳng xuống pad tụ 100n rồi vào chân VCC.")
+    d.gv("C3.2", f"x={cx + 5.0}")
+    d.gv("D1.2", "e 0.9", w=0.3, why="Anode TVS xuống mặt GND.")
+
+
+def T26():
+    cx, cy = 7.6, 17.7
+    ux, uy = 7.0, 27.85
+    yn = uy - 5.85
+    d = Design("T26", 17.1, 33.7, "576 mm2 (gợi ý 900). Xếp dọc: USB-C, CH340C, STM8; UART và +5V đi xuống dọc cạnh W, header SWIM ở cạnh E.")
+    chip_x = usb_ch340_r0(d, cx, cy)
+    _usb_ch340_5v(d, cx, cy)
+    d.r("+5V", [cx + 2.45, 9.0], "d:D1.1", w=0.3, why="Nhánh 1.5 mm sang cathode TVS.")
+    d.at("R4", chip_x - 5.325, cy - 3.175, 180, "R 1k của TXD ngay trước chân 2, thẳng hàng, khe 0.65 mm.")
+    d.at("R5", 3.3, yn + 0.825, 90, "R 1k của PD5_TX nằm ở chỗ hai đường UART rẽ sang STM8: pad 2 là điểm cuối của CH_RX, pad 1 đi tiếp tới chân 2; đường UART_RX chui giữa hai pad của nó.")
+    stm8_west(d, ux, uy, U="U2", CV="C4", CD="C5", RN="R3", J=None)
+    d.r("+5V", "C1.1", [1.1, 9.75], [0.7, 10.15], [0.7, uy - 1.9], w=0.4,
+        why="+5V cho STM8 đi từ tụ bulk xuống làn ngoài cùng dọc cạnh W, tới pad 1 của R kéo NRST rồi theo nhánh của khối STM8 xuống tụ VDD.")
+    d.r("CH_TX", "U1.2", "R4.1", why="Thẳng, 0.65 mm.")
+    d.r("UART_RX", "R4.2", [1.7, yn + 0.425], [2.1, yn + 0.825], [ux - 1.4, yn + 0.825], [ux - 1.0, yn + 1.225], [ux - 1.0, uy - 2.025], [ux - 1.4, uy - 1.625], "U2.3",
+        why="Sau R4 đi xuống làn giữa, rẽ sang E chui giữa hai pad của R5, vào dưới thân TSSOP từ đầu trên rồi rẽ vào đầu trong của chân 3 (PD6_RX).")
+    d.r("CH_RX", "U1.3", f"x={chip_x - 5.2}", "sw 0.4", f"y={yn - 0.4}", "se 0.4", "R5.2", why="RXD xuống làn trong, kết thúc ở pad 2 của R5.")
+    d.r("UART_TX", "R5.1", [ux - 1.9, yn + 1.65], [ux - 1.5, yn + 2.05], [ux - 1.5, uy - 2.675], [ux - 1.9, uy - 2.275], "U2.2",
+        why="Từ pad 1 của R5 vào dưới thân TSSOP, rẽ vào đầu trong của chân 2 (PD5_TX). Nhờ R5 vắt ngang, hai net UART đổi chỗ mà không cần via.")
+    xj = ux + 8.2
+    d.at("J2", xj, uy + 3.9, 180, "Cạnh E, xoay 180°: +5V ở dưới cùng (đến từ phía nam chip), rồi SWIM, NRST, GND lên trên.")
+    d.r("+5V", "C5.1", "se 0.675", "x=J2.1", w=0.4, why="+5V sang header SWIM vòng dưới chip, lấy từ pad tụ VDD.")
+    d.r("SWIM", "U2.18", f"x={ux + 3.9}", "d:J2.2", why="Ra khỏi hàng pad rồi gập 45° xuống header.")
+    d.r("NRST", "U2.4", f"x={ux - 1.5}", "via", "s:J2.3",
+        why="Hai làn dưới thân chip đã dùng cho UART và phía nam dùng cho +5V: NRST xuống B.Cu bằng một via dưới thân chip và đi thẳng tới chân xuyên lỗ của header (không cần via thứ hai).")
+    d.zone()
+    d.accept("Một via tín hiệu trên NRST.")
+    d.accept("R5 cách chân PD5_TX khoảng 1.2 mm theo khe hở nhưng đường đồng dài 5 mm vì đi qua làn dưới thân chip.")
+    return d
+
+
+def T37():
+    cx, cy = 7.3, 17.7
+    ux, uy = 10.6, 27.7
+    qy, xj = uy + 9.0, ux + 9.2
+    d = Design("T37", 21.8, 44.3, "966 mm2 (gợi ý 900). Xếp dọc: USB-C + CH340C, lõi STM8, ba kênh MOSFET, connector RGB ở cạnh S; header UART ở cạnh W, header SWIM ở cạnh E.")
+    chip_x = usb_ch340_r0(d, cx, cy)
+    _usb_ch340_5v(d, cx, cy)
+    stm8_west(d, ux, uy, U="U2", CV="C4", CD="C5", RN="R3", J=None, under_via=False)
+    stm8_east_n(d, ux, uy, U="U2", RN="R3", J2="J2", xj=xj)
+    centres = [ux - 1.55 + 3.6 * index for index in range(3)]
+    nmos_channel(d, centres[0], qy, "Q3", "R8", "R9", "PWMB", "GATEB")
+    nmos_channel(d, centres[1], qy, "Q2", "R6", "R7", "PWMG", "GATEG")
+    nmos_channel(d, centres[2], qy, "Q1", "R4", "R5", "PWMR", "GATER")
+    d.r("PWMB", "U2.1", f"x={ux - 0.9}", "se 0.3", "R8.1", why="PD4 (chân 1) vào đầu trong của pad, chui dưới thân chip xuống thẳng R nối tiếp của kênh B.")
+    d.r("PWMG", "U2.20", f"x={ux + 1.3}", "sw 0.3", f"y={uy + 2.6}", "d:R6.1", why="PD3 (chân 20) cũng chui dưới thân chip, ra ở đầu dưới rồi chéo sang kênh G.")
+    d.r("PWMR", "U2.10", f"x={ux - 1.9}", "se 0.3", f"y={qy - 3.8}", "se 0.3", f"x={centres[2] - 0.3}", "ne 0.3", f"y={qy - 4.025}", "ne 0.3", "R4.1",
+        why="PA3 (chân 10) ra ở phía W nhưng kênh R ở phía E: chạy ngang, chui dưới thân bốn điện trở của hai kênh kia (như T31).")
+    d.at("J4", ux + 6.05, qy + 5.3, 180, "Cạnh S, xoay 180°: chân 4-3-2 (B, G, R) từ W sang E trùng thứ tự ba kênh, chân 1 (+5V) ở đầu E, phía trunk nguồn.")
+    d.r("LED_B", "Q3.3", "d:J4.4", w=0.8, why="Chân D chéo về hoành độ chân connector rồi thẳng xuống.")
+    d.r("LED_G", "Q2.3", "d:J4.3", w=0.8, why="Như trên.")
+    d.r("LED_R", "Q1.3", "d:J4.2", w=0.8, why="Như trên.")
+    # --- +5V: nhánh TVS đi tiếp thành trunk dọc cạnh E
+    trunk_x = xj + 1.35
+    d.r("+5V", [cx + 2.45, 9.0], "d:D1.1", [trunk_x - 0.4, 9.415], [trunk_x, 9.815], [trunk_x, qy + 0.8], "J4.1", w=0.5,
+        why="Trunk +5V: pad VBUS phải -> pad TVS -> dọc cạnh E (ngoài header SWIM) -> chân 1 của connector RGB. Dòng LED không đi qua vùng MCU.")
+    d.r("+5V", [trunk_x, uy - 4.165], "J2.1", w=0.5, why="Nhánh 1.35 mm vào chân 1 của header SWIM; từ đó khối STM8 lấy +5V qua đường vòng phía bắc chip.")
+    # --- UART: F.Cu tới header UART, rồi B.Cu tới MCU
+    d.at("J3", 1.9, uy - 4.815, 0, "Cạnh W; GND, UART_TX, UART_RX từ trên xuống. Hai đường UART đi hai bên header nên không bắt chéo.")
+    d.r("UART_RX", "U1.2", "x=0.9", "sw 0.4", [0.5, uy - 0.135], [0.9, uy + 0.265], "J3.3", why="TXD của CH340C xuống làn sát mép W, đi phía ngoài header rồi vào chân 3.")
+    d.r("UART_TX", "U1.3", "x=1.95", "sw 0.3", [1.65, 20.3], [3.3, 21.95], [3.3, uy - 2.675], [2.9, uy - 2.275], "J3.2", why="RXD của CH340C xuống làn trong, đi phía E của header rồi vào chân 2.")
+    d.r("UART_TX", "U2.2", f"x={ux - 1.3}", "via", "J3.2",
+        why="Phía W chân 2/3 của STM8 là R kéo NRST và đường +5V vòng phía bắc: UART vào đầu trong của pad, xuống B.Cu bằng một via dưới thân chip, rồi đi thẳng tới chân xuyên lỗ của header UART.")
+    d.r("UART_RX", "U2.3", f"x={ux - 1.95}", "via", "s:J3.3", why="Như UART_TX; hai via so le 0.65 mm.")
+    d.r("NRST", "U2.4", f"s:{ux - 1.3},{uy - 0.8}", "via", "d:J2.3", why="NRST cũng xuống B.Cu dưới thân chip và đi thẳng tới chân xuyên lỗ của header SWIM: một via.")
+    d.zone()
+    d.accept("Ba via tín hiệu (UART_TX, UART_RX, NRST), mỗi net một via: đầu kia của đoạn B.Cu là chân xuyên lỗ của header.")
+    d.accept("R_DETOUR trên PWMR như T31.")
+    d.unverify("Dòng LED RGB không có trong topology: trunk +5V 0.5 mm (~1.4 A theo IPC-2221) và track tải 0.8 mm; mỗi chân S một via 0.3 mm.")
+    return d
+
+
+def T50():
+    mx, my = 29.4, 30.0
+    cx = mx - 10.9
+    lx, ly = mx + 2.0, 3.8
+    ux, uy = 14.1, my - 13.2
+    sx, yp = mx - 21.4, my + 1.0
+    sy = yp + 7.725
+    d = Design("T50", 36.15, 47.65, "1723 mm2 (gợi ý 1600). Module xoay -90°, anten nhô ra cạnh E. Trên: USB-C và LDO; dải giữa phía W: RS-485; dưới: khe thẻ (W) và nút BOOT cùng trên cạnh S.")
+
+    def X(offset):
+        return sx + offset
+
+    def Y(offset):
+        return yp + offset
+
+    # --- nguồn
+    usb_power(d, cx, J="J1", RA="R1", RB="R2", C="C1", net="+5V", c_via="east", tvs="D1")
+    ldo_ams1117(d, lx, ly, U="U1", CI="C2", CO="C3")
+    d.r("+5V", [cx + 2.45, 10.25], "se 0.35", f"x={cx + 5.2}", "ne 0.4", f"y={6.5}", "ne 0.4", "C2.1", "U1.3", w=0.5,
+        why="+5V từ pad VBUS phải vòng dưới TVS, lên phía E chân vỏ connector, qua pad tụ vào rồi tới chân VIN.")
+    d.gv("C3.2", "n 1.05", w=0.5)
+    core = esp32_core(d, mx, my, -90, U="U2", CB="C4", CD="C5", RE="R3", CE="C6")
+    P = core["P"]
+    d.r("+3V3", "U1.2#2", [lx + 3.15, my - 15.06], P(-13.9, -3.99), "C4.1", w=0.6, why="+3V3 từ tab của LDO xuống dọc cạnh E tới đường thẳng tụ 10u -> tụ 100n -> chân 3V3.")
+    # --- RS-485
+    block = rs485_block(d, ux, uy, U="U3", C="C7", J="J2", RT="R4", RU="R5", RD="R6", DA="D2", DB="D3")
+    d.r("+3V3", [lx + 3.15, uy - 3.1], f"x={block['bias_x']}", f"d:{block['bias']}", w=0.5,
+        why="Thanh +3V3 tách từ làn dọc cạnh E, chạy về W phía bắc các đường RS-485: qua điểm rẽ vào VCC (dưới thân SOIC) rồi tới R bias.")
+    d.r("RS485_TX", "U2.10", [mx - 6.17, uy - 1.505], [mx - 6.57, uy - 1.905], "U3.4", why="IO17 lên bắc rồi sang W vào chân DI: đường trên cùng.")
+    d.r("RS485_RX", "U2.11", [mx - 7.44, uy + 2.305], [mx - 7.84, uy + 1.905], "U3.1", why="IO18 lên rồi sang W vào chân RO.")
+    d.r("RS485_DE", "U2.12", [mx - 8.71, uy + 3.52], [mx - 9.11, uy + 3.12], f"x={ux + 1.1}", "nw 0.3", f"y={uy - 0.335}", "ne 0.3", "U3.3",
+        why="IO8 là chân trong cùng nên DE là đường dưới cùng: đi dưới chân RO rồi chui dưới thân SOIC vào đầu trong của pad (như T38).")
+    d.r("RS485_DE", "U3.2", f"x={ux + 0.8}", why="RE# nối chữ T vào đoạn dọc của DE.")
+    # --- microSD (hình học của T44, bó SPI đến từ cột chân W của module)
+    d.at("J3", sx, sy, 0, "Cạnh S, góc SW: hàng pad quay lên; bó SPI từ cột chân W của module đi xuống ngay cạnh đầu E của hàng pad.")
+    d.at("C9", X(-1.3), Y(-1.9), 180, "Tụ 100n ngay trên pad VDD (khe 0.83 mm); pad GND nằm trên pad VSS.")
+    d.at("C8", X(-1.375), Y(-3.65), 180, "Tụ 10u phía trên tụ 100n.")
+    d.at("R7", X(1.1), Y(-2.7), -90, "Pull-up CMD.")
+    d.at("R11", X(2.6), Y(-2.7), -90, "Pull-up DAT3 (CS).")
+    d.at("R10", X(4.1), Y(-2.7), -90, "Pull-up DAT2.")
+    d.at("R8", X(-3.95), Y(-2.7), -90, "Pull-up DAT0.")
+    d.at("R9", X(-5.45), Y(-2.7), -90, "Pull-up DAT1.")
+    lanes = [("SD_CS", "U2.18", "J3.2", 5.2, 1.9, 1.675, -3.175), ("SD_CMD", "U2.19", "J3.3", 5.65, 2.35, 0.575, -1.905),
+             ("SD_CLK", "U2.20", "J3.5", 6.1, 2.8, -1.625, -0.635), ("SD_D0", "U2.21", "J3.7", 6.55, 3.25, -3.825, 0.635)]
+    for net, pin, pad, lane, level, pad_x, pin_dy in lanes:
+        d.r(net, pin, [X(lane) + 0.4, my + pin_dy], [X(lane), my + pin_dy + 0.4], [X(lane), Y(level - 0.4)], [X(lane - 0.4), Y(level)], [X(pad_x + 0.4), Y(level)], [X(pad_x), Y(level - 0.4)], pad, w=0.2,
+            why="Như T44: thứ tự chân trên module ngược thứ tự pad của thẻ, cả bó đi vòng qua đầu E của hàng pad và vào pad từ phía nam, dưới thân khe thẻ. Không via.")
+    d.r("SD_CD", "U2.17", [X(-6.2), Y(-5.445)], [X(-6.6), Y(-5.045)], [X(-6.6), Y(-1.475)], [X(-5.875), Y(-0.75)], "J3.9", w=0.2,
+        why="CD là chân ngoài cùng ở cả hai đầu: đi thẳng sang W phía trên hàng pull-up rồi xuống pad.")
+    d.r("+3V3", "C7.1", [ux - 3.375, uy + 5.8], [ux - 3.775, uy + 6.2], [X(-4.3), uy + 6.2], [X(-4.7), uy + 6.6], [X(-4.7), Y(-6.3)], "via", [X(-4.7), Y(-3.525)], "via", "R8.1", w=0.4,
+        why="+3V3 của thẻ lấy từ pad tụ VCC của SP3485 (đã ở phía nam cặp A/B), đi xuống rồi chui dưới đường CD bằng 2.8 mm B.Cu: vùng pull-up bị CD và bó SPI vây kín trên F.Cu.")
+    d.r("+3V3", [X(-4.7), Y(-3.525)], "R9.1", w=0.4, why="Sang pull-up DAT1.")
+    d.r("+3V3", "R8.1", [X(-3.95), Y(-4.4)], [X(-3.55), Y(-4.8)], [X(-0.825), Y(-4.8)], [X(-0.425), Y(-4.4)], "C8.1", w=0.4, why="Thanh +3V3 vòng phía trên pad GND của tụ 10u.")
+    d.r("+3V3", "C8.1", [X(-0.525), Y(-2.9)], "C9.1", "J3.4", w=0.4, why="Tụ 10u -> tụ 100n -> pad VDD.")
+    d.r("+3V3", [X(-0.2), Y(-3.525)], "R7.1", "R11.1", "R10.1", w=0.4, why="Thanh +3V3 của ba pull-up phía E.")
+    d.r("SD_CMD", "R7.2", "d:J3.3", w=0.2, why="Pull-up xuống pad CMD.")
+    d.r("SD_CS", "R11.2", "d:J3.2", w=0.2, why="Pull-up xuống pad DAT3.")
+    d.r("SD_D2", "R10.2", "d:J3.1", w=0.2, why="Pull-up xuống pad DAT2.")
+    d.r("SD_D0", "R8.2", "s:J3.7", w=0.2, why="Pull-up xuống pad DAT0.")
+    d.r("SD_D1", "R9.2", "d:J3.8", w=0.2, why="Pull-up xuống pad DAT1.")
+    d.r("GND", "J3.6", "s:C9.2", w=0.3, why="Pad VSS lên pad GND của tụ 100n.")
+    d.r("GND", "C8.2", "s:C9.2", w=0.4, why="Pad GND của hai tụ nối nhau.")
+    d.gv("C8.2", f"d:{X(-3.1)},{Y(-2.6)}", w=0.4, why="Via hồi của hai tụ và pad VSS.")
+    d.gv("J3.SH#3", "s 1.15", w=0.4, why="Pad vỏ phía E bị bó SPI vây kín trên F.Cu: via riêng.")
+    # --- nút BOOT và LED
+    d.at("SW1", mx - 8.1, my + 14.55, 0, "Cạnh S, bên phải khe thẻ; pad 1 bên trái nằm thẳng dưới chân IO0.")
+    d.r("IO0", "U2.27", "SW1.1#1", "SW1.1#2", why="Thẳng xuống pad nút, rồi nối sang pad cùng số dưới thân nút.")
+    d.gv("SW1.2#1", "e 1.3", why="Via GND của nút BOOT.")
+    d.at("R12", mx - 5.345, my + 10.6, 0, "R của LED nằm ngang giữa module và nút BOOT, pad 1 thẳng dưới chân IO38 (khe 0.63 mm).")
+    d.at("D4", mx - 2.3, my + 10.6, 180, "LED nối tiếp ngay sau R, cathode quay về E.")
+    d.r("LED_STAT", "U2.31", "R12.1", why="Thẳng xuống, 1.85 mm.")
+    d.r("LED_STAT_A", "R12.2", "D4.2", why="Thẳng.")
+    d.gv("D4.1", "e 1.0", w=0.3, why="Cathode LED xuống mặt GND.")
+    d.zone()
+    d.accept("Hai via nguồn (+3V3) để vào vùng pull-up của thẻ; +3V3 của thẻ đi qua đoạn 0.4 mm dưới thân SP3485.")
+    d.accept("Tụ 10u của module và của thẻ cách chân nguồn hơn 2 mm: chỗ sát chân dành cho tụ 100n.")
+    d.unverify("Bó SPI và một via GND nằm dưới thân khe thẻ: chỉ tránh vùng cấm có trong footprint KiCad, chưa đối chiếu bản vẽ Hirose DM3AT.")
+    d.unverify("Dòng tiêu thụ của thẻ SD và module khi phát Wi-Fi qua AMS1117 (tản nhiệt chỉ có tab + track): chưa tính.")
+    return d

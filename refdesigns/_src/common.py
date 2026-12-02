@@ -107,10 +107,16 @@ def stm8_west(d, ux, uy, U="U1", CV="C1", CD="C2", RN="R1", J="J1", vdd="+5V", u
     d.at(CV, ux - 4.75, uy + 1.0, 90, "Tụ VCAP dọc trước chân 7-8: pad 1 ngang chân VCAP (khe 0.68 mm), pad GND ngang chân VSS. Tham chiếu TLDR STM8S003: 2.68 mm.")
     d.at(CD, ux - 4.75, uy + 4.0, -90, "Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên chân 9 (khe 0.74 mm; tham chiếu 1.34).")
     d.at(RN, ux - 5.35, uy - 1.9, 0, "R kéo NRST: pad 2 quay về chân 4 (khe 0.58 mm).")
-    d.at(J, ux - 8.5, uy + 3.225, 180, "Cạnh W, xoay 180°: nguồn (chân 1) ở dưới cùng tung độ pad 1 của tụ VDD, GND ở trên.")
-    d.r(vdd, f"{J}.1", f"{CD}.1", w=0.5, why="Nguồn vào thẳng tới pad tụ 100n.")
+    feed = [ux - 6.3, uy + 3.225]
+    if J:
+        d.at(J, ux - 8.5, uy + 3.225, 180, "Cạnh W, xoay 180°: nguồn (chân 1) ở dưới cùng tung độ pad 1 của tụ VDD, GND ở trên.")
+        d.r(vdd, f"{J}.1", f"{CD}.1", w=0.5, why="Nguồn vào thẳng tới pad tụ 100n.")
     d.r(vdd, f"{U}.9", f"x={ux - 3.75}", "w=0.4", f"d:{CD}.1", w=0.3, why="Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào pad tụ.")
-    d.r(vdd, f"{J}.1@2.2,0", f"{RN}.1@-0.125,0", w=0.4, why="Nhánh lên R kéo NRST, đi ngoài hai tụ.")
+    if J:
+        d.r(vdd, feed, f"{RN}.1@-0.125,0", w=0.4, why="Nhánh lên R kéo NRST, đi ngoài hai tụ.")
+    else:
+        d.r(vdd, f"{RN}.1@-0.125,0", [ux - 6.3, uy + 2.825], [ux - 5.9, uy + 3.225], f"{CD}.1", w=0.4,
+            why="Nhánh nối pad 1 của R kéo NRST với pad tụ VDD, đi ngoài hai tụ.")
     d.r("VCAP", f"{U}.8", f"s:{CV}.1", why="1.9 mm, không nhánh, không via.")
     d.r("GND", f"{U}.7", f"x={ux - 3.95}", f"d:{CV}.2", why="VSS về thẳng pad GND của tụ VCAP.")
     if under_via:
@@ -262,3 +268,33 @@ def boot_button(d, mx, my, SW="SW1", U="U1", drop=16.5):
     d.r("IO0", f"{U}.27", f"{SW}.1#2", f"{SW}.1#1",
         why="Thẳng xuống pad nút; rồi nối sang pad cùng số ở phía bên kia, dưới thân nút (hai pad 1 thông nhau trong nút nhưng DRC cần đồng).")
     d.gv(f"{SW}.2#1", "e 1.3", why="Via GND của nút BOOT, dưới thân nút.")
+
+
+def usb_ch340_r0(d, cx, cy=17.7, J="J1", RA="R1", RB="R2", C="C1", U="U1", CV3="C2", v3_dx=-4.6, v3_net="V3"):
+    """USB-C + CH340C không xoay, cặp D+/D- chui dưới thân chip vào chân 5/6 (từ T24). Không gồm VCC, TXD/RXD, DTR/RTS.
+
+    Sau khối này: chân 2 (TXD), 3 (RXD) ở cột W; chân 16 (VCC), 14 (RTS#), 13 (DTR#) ở cột E. Pad VBUS phải (A4) còn để ngỏ.
+    """
+    chip_x = cx + 0.25
+    d.at(J, cx, 3.65, 180, "Miệng USB-C ra cạnh N.")
+    d.at(RB, cx - 1.75, 10.45, -90, "CC2: thẳng dưới pad B5, khe 0.8 mm.")
+    d.at(RA, cx + 0.95, 10.45, -90, "CC1: lệch 0.3 mm khỏi pad A5 để nhường làn cho D-; khe 0.8 mm.")
+    d.at(C, cx - 3.9, 10.7, -90, "Tụ bulk dưới pad VBUS trái.")
+    d.at(U, chip_x, cy, 0, "CH340C ngay dưới connector: cặp D+/D- đi thẳng xuống, chui dưới thân SOIC và rẽ vào chân 5/6 từ đầu trong của pad.")
+    d.at(CV3, chip_x + v3_dx, cy + 0.14, -90, "Tụ 100n của V3: pad 1 thẳng hàng chân 4.")
+    d.r("USB_DP", f"{J}.B6", "y=6.7", "ne 0.2", f"x={cx + 0.05}", "se 0.2", f"{J}.A6", why="Hai pad D+ nối bằng chữ U phía bắc hàng pad, dưới thân connector.")
+    d.r("USB_DN", f"{J}.A7", "y=8.7", "se 0.2", f"x={cx + 0.55}", "ne 0.2", f"{J}.B7", why="Hai pad D- nối bằng chữ U phía nam; hai chữ U lồng nhau thay cho cặp via.")
+    d.r("USB_DP", f"{J}.B6", f"y={cy + 0.335}", "sw 0.3", f"{U}.5", why="D+ thẳng xuống dưới thân chip rồi rẽ vào chân 5.")
+    d.r("USB_DN", [cx, 8.9], f"y={cy + 1.605}", "sw 0.3", f"{U}.6", why="D- song song D+ cách 0.75 mm, rẽ vào chân 6.")
+    d.r("CC2", f"{J}.B5", f"{RB}.1", why="Thẳng.")
+    d.r("CC1", f"{J}.A5", f"s:{RA}.1", why="Thẳng rồi chéo 0.3 mm.")
+    d.r(v3_net, f"{U}.4", f"{CV3}.1", w=0.3, why="Chân V3 ra tụ 100n, thẳng.")
+    d.gv(f"{U}.1", f"x={chip_x - 4.05}", why="Chân GND của CH340C.")
+    d.gv(f"{CV3}.2", "s 1.05")
+    d.gv(f"{RB}.2", f"x={cx - 2.75}")
+    d.gv(f"{RA}.2", "s 0.975")
+    d.gv(f"{C}.2", f"x={cx - 5.15}", w=0.5)
+    d.r("GND", f"{J}.A12", "n 0.3", f"x={J}.SH#3", w=0.4, why="Pad GND trái sang chân vỏ.")
+    d.r("GND", f"{J}.A1", "n 0.3", f"x={J}.SH#1", w=0.4, why="Pad GND phải sang chân vỏ.")
+    d.unverify("Đồng F.Cu dưới thân connector USB-C (chữ U của D+ và tuyến VBUS 0.35 mm): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12.")
+    return chip_x

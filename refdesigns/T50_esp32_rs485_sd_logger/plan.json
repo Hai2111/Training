@@ -1,0 +1,1167 @@
+{
+ "topology": "T50",
+ "board": {
+  "w": 36.15,
+  "h": 47.65,
+  "why": "1723 mm2 (gợi ý 1600). Module xoay -90°, anten nhô ra cạnh E. Trên: USB-C và LDO; dải giữa phía W: RS-485; dưới: khe thẻ (W) và nút BOOT cùng trên cạnh S."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    18.5,
+    3.65
+   ],
+   "rot": 180,
+   "why": "Miệng USB-C ra cạnh N; mặt trước thân trùng mép board, hàng pad quay vào trong tại y=7.695."
+  },
+  "R2": {
+   "at": [
+    17.05,
+    10.45
+   ],
+   "rot": -90,
+   "why": "CC2: pad 1 quay lên, khe 0.8 mm tới pad CC2 (tham chiếu ngoài 1.26–2.40 mm)."
+  },
+  "R1": {
+   "at": [
+    19.45,
+    10.45
+   ],
+   "rot": -90,
+   "why": "CC1: đối xứng với điện trở CC2."
+  },
+  "C1": {
+   "at": [
+    14.6,
+    10.7
+   ],
+   "rot": -90,
+   "why": "Tụ bulk ngay dưới pad VBUS trái, ngoài hàng CC."
+  },
+  "D1": {
+   "at": [
+    22.1,
+    9.6
+   ],
+   "rot": 0,
+   "why": "TVS ngay cạnh pad VBUS phải (khe 0.86 mm; tham chiếu IC ESD: 1.66–2.70 mm), anode quay ra chân vỏ."
+  },
+  "U1": {
+   "at": [
+    31.4,
+    3.8
+   ],
+   "rot": 0,
+   "why": "Ba chân quay về phía nguồn vào; tab (VOUT) quay ra phía tải."
+  },
+  "C2": {
+   "at": [
+    25.85,
+    7.05
+   ],
+   "rot": -90,
+   "why": "Tụ vào trên đường nguồn, pad 1 cùng tung độ chân VIN; khe 0.68 mm."
+  },
+  "C3": {
+   "at": [
+    25.85,
+    2.85
+   ],
+   "rot": 90,
+   "why": "Tụ ra: pad 1 cùng tung độ chân VOUT, pad GND cùng phía chân GND; khe 0.68 mm (tham chiếu 0.93)."
+  },
+  "U2": {
+   "at": [
+    29.4,
+    30.0
+   ],
+   "rot": -90,
+   "why": "Anten nhô ra ngoài mép board 6 mm (mép board trùng mép vùng cấm anten của footprint): không có đồng, linh kiện hay FR-4 dưới anten."
+  },
+  "C5": {
+   "at": [
+    34.165,
+    19.4
+   ],
+   "rot": 0,
+   "why": "Tụ 100n ngay ngoài chân 3V3: pad 1 cùng hàng chân 2 (khe 0.63 mm), pad GND cùng phía chân 1 (GND)."
+  },
+  "C4": {
+   "at": [
+    34.34,
+    17.6
+   ],
+   "rot": 0,
+   "why": "Tụ 10u ở cột ngoài, pad 1 trên cùng đường thẳng nguồn -> 100n -> chân 3V3 (cách chân 2 2.4 mm)."
+  },
+  "C6": {
+   "at": [
+    31.1,
+    19.4
+   ],
+   "rot": -180,
+   "why": "Tụ của EN ngay ngoài chân 3: pad 1 lệch chân EN 0.25 mm, khe 0.63 mm; pad GND quay ra xa chân 3V3."
+  },
+  "R3": {
+   "at": [
+    31.1,
+    17.6
+   ],
+   "rot": 0,
+   "why": "R kéo EN ở cột ngoài, pad 2 (EN) thẳng hàng pad 1 của tụ EN."
+  },
+  "U3": {
+   "at": [
+    14.1,
+    16.8
+   ],
+   "rot": 180,
+   "why": "Xoay 180°: cột chân 5-8 (GND, A, B, VCC) quay về connector bus, cột 1-4 (RO, RE#, DE, DI) quay về MCU."
+  },
+  "J2": {
+   "at": [
+    3.4,
+    15.8
+   ],
+   "rot": -90,
+   "why": "Connector bus phía W; A ở trên, B ở dưới, đối xứng qua trục giữa chân A/B của IC."
+  },
+  "R4": {
+   "at": [
+    9.5,
+    16.8
+   ],
+   "rot": -90,
+   "why": "Điện trở đầu cuối 120R vắt ngang giữa A và B ngay sau chân IC."
+  },
+  "R5": {
+   "at": [
+    7.9,
+    14.975
+   ],
+   "rot": -90,
+   "why": "Bias A lên nguồn: pad 2 nằm trên đường A."
+  },
+  "R6": {
+   "at": [
+    7.9,
+    18.625
+   ],
+   "rot": -90,
+   "why": "Bias B xuống GND: đối xứng với bias A."
+  },
+  "C7": {
+   "at": [
+    11.5,
+    20.3
+   ],
+   "rot": 0,
+   "why": "Tụ 100n ngay dưới chân VCC (chân 8), khe 0.82 mm (tham chiếu 0.0–1.48)."
+  },
+  "D2": {
+   "at": [
+    6.3,
+    15.315
+   ],
+   "rot": 90,
+   "why": "TVS của A đứng ngay sau connector: cathode trên đường A, khe 1.7 mm; xung gặp TVS trước mọi linh kiện khác."
+  },
+  "D3": {
+   "at": [
+    6.3,
+    18.285
+   ],
+   "rot": -90,
+   "why": "TVS của B, đối xứng."
+  },
+  "J3": {
+   "at": [
+    8.0,
+    38.725
+   ],
+   "rot": 0,
+   "why": "Cạnh S, góc SW: hàng pad quay lên; bó SPI từ cột chân W của module đi xuống ngay cạnh đầu E của hàng pad."
+  },
+  "C9": {
+   "at": [
+    6.7,
+    29.1
+   ],
+   "rot": 180,
+   "why": "Tụ 100n ngay trên pad VDD (khe 0.83 mm); pad GND nằm trên pad VSS."
+  },
+  "C8": {
+   "at": [
+    6.625,
+    27.35
+   ],
+   "rot": 180,
+   "why": "Tụ 10u phía trên tụ 100n."
+  },
+  "R7": {
+   "at": [
+    9.1,
+    28.3
+   ],
+   "rot": -90,
+   "why": "Pull-up CMD."
+  },
+  "R11": {
+   "at": [
+    10.6,
+    28.3
+   ],
+   "rot": -90,
+   "why": "Pull-up DAT3 (CS)."
+  },
+  "R10": {
+   "at": [
+    12.1,
+    28.3
+   ],
+   "rot": -90,
+   "why": "Pull-up DAT2."
+  },
+  "R8": {
+   "at": [
+    4.05,
+    28.3
+   ],
+   "rot": -90,
+   "why": "Pull-up DAT0."
+  },
+  "R9": {
+   "at": [
+    2.55,
+    28.3
+   ],
+   "rot": -90,
+   "why": "Pull-up DAT1."
+  },
+  "SW1": {
+   "at": [
+    21.3,
+    44.55
+   ],
+   "rot": 0,
+   "why": "Cạnh S, bên phải khe thẻ; pad 1 bên trái nằm thẳng dưới chân IO0."
+  },
+  "R12": {
+   "at": [
+    24.055,
+    40.6
+   ],
+   "rot": 0,
+   "why": "R của LED nằm ngang giữa module và nút BOOT, pad 1 thẳng dưới chân IO38 (khe 0.63 mm)."
+  },
+  "D4": {
+   "at": [
+    27.1,
+    40.6
+   ],
+   "rot": 180,
+   "why": "LED nối tiếp ngay sau R, cathode quay về E."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "CC2",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.B5",
+    "s:R2.1"
+   ],
+   "why": "Thẳng xuống rồi chéo 45° vào pad."
+  },
+  {
+   "net": "CC1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.A5",
+    "s:R1.1"
+   ],
+   "why": "Đối xứng CC2."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.A9",
+    "y=10.25",
+    "se 0.2",
+    "x=20.75",
+    "ne 0.2",
+    "J1.A4"
+   ],
+   "why": "Nối hai pad VBUS bằng tuyến F.Cu chui dưới thân hai điện trở CC (khe 0.85 mm giữa hai pad 0603): không via, mặt GND dưới connector nguyên vẹn."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.A9@0,2.055",
+    "C1.1"
+   ],
+   "why": "Nhánh vào tụ bulk."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "R2.2",
+    "x=18.25",
+    "via",
+    "layer=F.Cu",
+    "R1.2"
+   ],
+   "why": "Hai pad GND của điện trở CC chung một via."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C1.2",
+    "x=15.95",
+    "via"
+   ],
+   "why": "Via hồi của tụ bulk."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.A12",
+    "n 0.3",
+    "x=J1.SH#3"
+   ],
+   "why": "Pad GND trái sang chân vỏ xuyên lỗ (làm via)."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.A1",
+    "n 0.3",
+    "x=J1.SH#1"
+   ],
+   "why": "Pad GND phải sang chân vỏ."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    [
+     20.95,
+     9.6
+    ],
+    "D1.1"
+   ],
+   "why": "Cathode vào tuyến VBUS, 0.5 mm."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "D1.2",
+    "y=7.6"
+   ],
+   "why": "Anode lên thẳng chân vỏ xuyên lỗ: đường xả ngắn nhất về vỏ connector."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.8,
+   "path": [
+    "C3.1",
+    "U1.2#1",
+    "U1.2#2"
+   ],
+   "why": "Tụ ra -> chân VOUT -> tab; đoạn dưới thân cũng là đồng tản nhiệt."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.6,
+   "path": [
+    "U1.1",
+    "s:C3.2"
+   ],
+   "why": "Chân GND về pad GND của tụ ra."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.6,
+   "path": [
+    "C2.2",
+    "x=27.15",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    [
+     20.95,
+     10.25
+    ],
+    "se 0.35",
+    "x=23.7",
+    "ne 0.4",
+    "y=6.5",
+    "ne 0.4",
+    "C2.1",
+    "U1.3"
+   ],
+   "why": "+5V từ pad VBUS phải vòng dưới TVS, lên phía E chân vỏ connector, qua pad tụ vào rồi tới chân VIN."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C3.2",
+    "n 1.05",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C4.1",
+    "C5.1",
+    "U2.2"
+   ],
+   "why": "Nguồn gặp tụ 10u, rồi tụ 100n, rồi mới tới chân 3V3: một đường thẳng 3.7 mm, không via."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    [
+     33.39,
+     16.1
+    ],
+    [
+     30.725,
+     16.1
+    ],
+    [
+     30.325,
+     16.5
+    ],
+    "R3.1"
+   ],
+   "why": "Nhánh sang R kéo EN tách ra trước tụ 10u và đi vòng ngoài cột linh kiện, không cắt net EN."
+  },
+  {
+   "net": "EN",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U2.3",
+    "d:C6.1",
+    "R3.2"
+   ],
+   "why": "Chân EN -> pad tụ -> pad R kéo: 3.7 mm, không nhánh, không via."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "C6.2",
+    [
+     29.3,
+     19.4
+    ],
+    "via"
+   ],
+   "why": "Via GND của tụ EN."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C4.2",
+    "s:C5.2",
+    "s:U2.1"
+   ],
+   "why": "Pad GND của hai tụ về thẳng chân 1 (GND) của module."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C4.2",
+    [
+     35.29,
+     16.3
+    ],
+    "via"
+   ],
+   "why": "Via hồi của tụ 10u/100n."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.6,
+   "path": [
+    "U1.2#2",
+    [
+     34.55,
+     14.94
+    ],
+    [
+     33.39,
+     16.1
+    ],
+    "C4.1"
+   ],
+   "why": "+3V3 từ tab của LDO xuống dọc cạnh E tới đường thẳng tụ 10u -> tụ 100n -> chân 3V3."
+  },
+  {
+   "net": "RS485_A",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "U3.6",
+    "s:R4.1",
+    "s:R5.2",
+    "D2.1",
+    "J2.1"
+   ],
+   "why": "A: chân 6 -> pad 120R -> pad bias -> (pad TVS) -> connector, một lớp, không via."
+  },
+  {
+   "net": "RS485_B",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "U3.7",
+    "s:R4.2",
+    "s:R6.1",
+    "D3.1",
+    "J2.2"
+   ],
+   "why": "B: ảnh gương của A nên hai net dài bằng nhau."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "D2.2",
+    "n 0.9",
+    "via"
+   ],
+   "why": "Anode TVS của A xuống mặt GND."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "D3.2",
+    "s 0.68"
+   ],
+   "why": "Anode TVS của B xuống thẳng track GND của connector."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    [
+     13.4,
+     13.7
+    ],
+    "y=18.400000000000002",
+    "sw 0.305",
+    "U3.8"
+   ],
+   "why": "VCC nằm ở góc dưới phía bus: nhánh nguồn chui dưới thân SOIC (khe 3.0 mm) thay vì cắt ngang cặp A/B."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "U3.8",
+    "s:C7.1"
+   ],
+   "why": "Chân VCC xuống tụ 100n, 2.0 mm."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C7.2",
+    "s 1.05",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "U3.5",
+    "x=10.1",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "R6.2",
+    "s:J2.3"
+   ],
+   "why": "R bias về chân GND của connector bus."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    [
+     34.55,
+     13.7
+    ],
+    "x=8.35",
+    "d:R5.1"
+   ],
+   "why": "Thanh +3V3 tách từ làn dọc cạnh E, chạy về W phía bắc các đường RS-485: qua điểm rẽ vào VCC (dưới thân SOIC) rồi tới R bias."
+  },
+  {
+   "net": "RS485_TX",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U2.10",
+    [
+     23.23,
+     15.295
+    ],
+    [
+     22.83,
+     14.895
+    ],
+    "U3.4"
+   ],
+   "why": "IO17 lên bắc rồi sang W vào chân DI: đường trên cùng."
+  },
+  {
+   "net": "RS485_RX",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U2.11",
+    [
+     21.96,
+     19.105
+    ],
+    [
+     21.56,
+     18.705
+    ],
+    "U3.1"
+   ],
+   "why": "IO18 lên rồi sang W vào chân RO."
+  },
+  {
+   "net": "RS485_DE",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U2.12",
+    [
+     20.69,
+     20.32
+    ],
+    [
+     20.29,
+     19.92
+    ],
+    "x=15.2",
+    "nw 0.3",
+    "y=16.465",
+    "ne 0.3",
+    "U3.3"
+   ],
+   "why": "IO8 là chân trong cùng nên DE là đường dưới cùng: đi dưới chân RO rồi chui dưới thân SOIC vào đầu trong của pad (như T38)."
+  },
+  {
+   "net": "RS485_DE",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U3.2",
+    "x=14.9"
+   ],
+   "why": "RE# nối chữ T vào đoạn dọc của DE."
+  },
+  {
+   "net": "SD_CS",
+   "layer": "F.Cu",
+   "width": 0.2,
+   "path": [
+    "U2.18",
+    [
+     13.6,
+     26.825
+    ],
+    [
+     13.2,
+     27.225
+    ],
+    [
+     13.2,
+     32.5
+    ],
+    [
+     12.8,
+     32.9
+    ],
+    [
+     10.075,
+     32.9
+    ],
+    [
+     9.675,
+     32.5
+    ],
+    "J3.2"
+   ],
+   "why": "Như T44: thứ tự chân trên module ngược thứ tự pad của thẻ, cả bó đi vòng qua đầu E của hàng pad và vào pad từ phía nam, dưới thân khe thẻ. Không via."
+  },
+  {
+   "net": "SD_CMD",
+   "layer": "F.Cu",
+   "width": 0.2,
+   "path": [
+    "U2.19",
+    [
+     14.05,
+     28.095
+    ],
+    [
+     13.65,
+     28.495
+    ],
+    [
+     13.65,
+     32.95
+    ],
+    [
+     13.25,
+     33.35
+    ],
+    [
+     8.975,
+     33.35
+    ],
+    [
+     8.575,
+     32.95
+    ],
+    "J3.3"
+   ],
+   "why": "Như T44: thứ tự chân trên module ngược thứ tự pad của thẻ, cả bó đi vòng qua đầu E của hàng pad và vào pad từ phía nam, dưới thân khe thẻ. Không via."
+  },
+  {
+   "net": "SD_CLK",
+   "layer": "F.Cu",
+   "width": 0.2,
+   "path": [
+    "U2.20",
+    [
+     14.5,
+     29.365
+    ],
+    [
+     14.1,
+     29.765
+    ],
+    [
+     14.1,
+     33.4
+    ],
+    [
+     13.7,
+     33.8
+    ],
+    [
+     6.775,
+     33.8
+    ],
+    [
+     6.375,
+     33.4
+    ],
+    "J3.5"
+   ],
+   "why": "Như T44: thứ tự chân trên module ngược thứ tự pad của thẻ, cả bó đi vòng qua đầu E của hàng pad và vào pad từ phía nam, dưới thân khe thẻ. Không via."
+  },
+  {
+   "net": "SD_D0",
+   "layer": "F.Cu",
+   "width": 0.2,
+   "path": [
+    "U2.21",
+    [
+     14.95,
+     30.635
+    ],
+    [
+     14.55,
+     31.035
+    ],
+    [
+     14.55,
+     33.85
+    ],
+    [
+     14.15,
+     34.25
+    ],
+    [
+     4.575,
+     34.25
+    ],
+    [
+     4.175,
+     33.85
+    ],
+    "J3.7"
+   ],
+   "why": "Như T44: thứ tự chân trên module ngược thứ tự pad của thẻ, cả bó đi vòng qua đầu E của hàng pad và vào pad từ phía nam, dưới thân khe thẻ. Không via."
+  },
+  {
+   "net": "SD_CD",
+   "layer": "F.Cu",
+   "width": 0.2,
+   "path": [
+    "U2.17",
+    [
+     1.8,
+     25.555
+    ],
+    [
+     1.4,
+     25.955
+    ],
+    [
+     1.4,
+     29.525
+    ],
+    [
+     2.125,
+     30.25
+    ],
+    "J3.9"
+   ],
+   "why": "CD là chân ngoài cùng ở cả hai đầu: đi thẳng sang W phía trên hàng pull-up rồi xuống pad."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C7.1",
+    [
+     10.725,
+     22.6
+    ],
+    [
+     10.325,
+     23.0
+    ],
+    [
+     3.7,
+     23.0
+    ],
+    [
+     3.3,
+     23.4
+    ],
+    [
+     3.3,
+     24.7
+    ],
+    "via",
+    [
+     3.3,
+     27.475
+    ],
+    "via",
+    "R8.1"
+   ],
+   "why": "+3V3 của thẻ lấy từ pad tụ VCC của SP3485 (đã ở phía nam cặp A/B), đi xuống rồi chui dưới đường CD bằng 2.8 mm B.Cu: vùng pull-up bị CD và bó SPI vây kín trên F.Cu."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    [
+     3.3,
+     27.475
+    ],
+    "R9.1"
+   ],
+   "why": "Sang pull-up DAT1."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "R8.1",
+    [
+     4.05,
+     26.6
+    ],
+    [
+     4.45,
+     26.2
+    ],
+    [
+     7.175,
+     26.2
+    ],
+    [
+     7.575,
+     26.6
+    ],
+    "C8.1"
+   ],
+   "why": "Thanh +3V3 vòng phía trên pad GND của tụ 10u."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C8.1",
+    [
+     7.475,
+     28.1
+    ],
+    "C9.1",
+    "J3.4"
+   ],
+   "why": "Tụ 10u -> tụ 100n -> pad VDD."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    [
+     7.8,
+     27.475
+    ],
+    "R7.1",
+    "R11.1",
+    "R10.1"
+   ],
+   "why": "Thanh +3V3 của ba pull-up phía E."
+  },
+  {
+   "net": "SD_CMD",
+   "layer": "F.Cu",
+   "width": 0.2,
+   "path": [
+    "R7.2",
+    "d:J3.3"
+   ],
+   "why": "Pull-up xuống pad CMD."
+  },
+  {
+   "net": "SD_CS",
+   "layer": "F.Cu",
+   "width": 0.2,
+   "path": [
+    "R11.2",
+    "d:J3.2"
+   ],
+   "why": "Pull-up xuống pad DAT3."
+  },
+  {
+   "net": "SD_D2",
+   "layer": "F.Cu",
+   "width": 0.2,
+   "path": [
+    "R10.2",
+    "d:J3.1"
+   ],
+   "why": "Pull-up xuống pad DAT2."
+  },
+  {
+   "net": "SD_D0",
+   "layer": "F.Cu",
+   "width": 0.2,
+   "path": [
+    "R8.2",
+    "s:J3.7"
+   ],
+   "why": "Pull-up xuống pad DAT0."
+  },
+  {
+   "net": "SD_D1",
+   "layer": "F.Cu",
+   "width": 0.2,
+   "path": [
+    "R9.2",
+    "d:J3.8"
+   ],
+   "why": "Pull-up xuống pad DAT1."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "J3.6",
+    "s:C9.2"
+   ],
+   "why": "Pad VSS lên pad GND của tụ 100n."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C8.2",
+    "s:C9.2"
+   ],
+   "why": "Pad GND của hai tụ nối nhau."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C8.2",
+    "d:4.9,28.4",
+    "via"
+   ],
+   "why": "Via hồi của hai tụ và pad VSS."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J3.SH#3",
+    "s 1.15",
+    "via"
+   ],
+   "why": "Pad vỏ phía E bị bó SPI vây kín trên F.Cu: via riêng."
+  },
+  {
+   "net": "IO0",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U2.27",
+    "SW1.1#1",
+    "SW1.1#2"
+   ],
+   "why": "Thẳng xuống pad nút, rồi nối sang pad cùng số dưới thân nút."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "SW1.2#1",
+    "e 1.3",
+    "via"
+   ],
+   "why": "Via GND của nút BOOT."
+  },
+  {
+   "net": "LED_STAT",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U2.31",
+    "R12.1"
+   ],
+   "why": "Thẳng xuống, 1.85 mm."
+  },
+  {
+   "net": "LED_STAT_A",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R12.2",
+    "D4.2"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "D4.1",
+    "e 1.0",
+    "via"
+   ],
+   "why": "Cathode LED xuống mặt GND."
+  }
+ ],
+ "rules": {
+  "min_through_hole_diameter": 0.2
+ },
+ "accepted": [
+  "Tụ 10u đứng ở cột ngoài, cách chân 3V3 2.2 mm (ngưỡng 'decoupling' 1.5 mm): chỗ sát chân dành cho tụ 100n và tụ EN; chấp nhận mất điểm P_SAT_GAP/R_DECOUPLE_PATH cho tụ 10u.",
+  "Hai via nguồn (+3V3) để vào vùng pull-up của thẻ; +3V3 của thẻ đi qua đoạn 0.4 mm dưới thân SP3485.",
+  "Tụ 10u của module và của thẻ cách chân nguồn hơn 2 mm: chỗ sát chân dành cho tụ 100n."
+ ],
+ "unverified": [
+  "Tuyến VBUS 0.4 mm chạy dưới thân hai điện trở CC (0603): qua DRC, chưa kiểm với quy định lắp ráp của nhà sản xuất.",
+  "Tản nhiệt AMS1117: tab chỉ có pad cộng đoạn track dưới thân; nhiệt trở trên diện tích đồng này chưa tính, chưa đo.",
+  "Module ESP32-S3-WROOM-1: anten nhô khỏi mép board theo khuyến nghị bố trí của Espressif, nhưng chưa đo trở kháng/hiệu suất anten; 12 via tản nhiệt 0.2 mm của pad GND giữa là của footprint KiCad (quy tắc lỗ nhỏ nhất hạ xuống 0.2 mm cho riêng các board này).",
+  "Bó SPI và một via GND nằm dưới thân khe thẻ: chỉ tránh vùng cấm có trong footprint KiCad, chưa đối chiếu bản vẽ Hirose DM3AT.",
+  "Dòng tiêu thụ của thẻ SD và module khi phát Wi-Fi qua AMS1117 (tản nhiệt chỉ có tab + track): chưa tính."
+ ]
+}
