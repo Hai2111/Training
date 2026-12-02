@@ -3,7 +3,7 @@
  "topology": "T14",
  "name": "usbc_ap2112k",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "2fd806690143bba2166d247cca885e06ba381f14c9a7bc3a5ad78ef5cd531cfd",
+ "pcb_sha256": "8a3990f59621137a31ee42f284d8cc4abe946cdf17044ba5a9a79edbca350b17",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -23,11 +23,11 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.26,
-   "msg": "net +5V: track 22.0 mm so với cây ngắn nhất 16.2 mm (x1.36)",
+   "lost": 0.3,
+   "msg": "net +5V: track 20.6 mm so với cây ngắn nhất 15.0 mm (x1.37)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "+5V",
-   "value": 1.36
+   "value": 1.37
   }
  ],
  "metrics": {
@@ -40,12 +40,12 @@
    },
    "R2": {
     "kind": "cc",
-    "gap_mm": 0.8,
+    "gap_mm": 0.82,
     "target": "J1.B5"
    },
    "C1": {
     "kind": "bulk",
-    "gap_mm": 0.93,
+    "gap_mm": 0.8,
     "target": "J1.A9"
    },
    "C2": {
@@ -60,7 +60,7 @@
    }
   },
   "ratsnest_crossings": 0,
-  "hpwl_mm": 42.7,
+  "hpwl_mm": 41.8,
   "board_mm": [
    13.0,
    17.0
@@ -72,7 +72,7 @@
   "area_vs_suggested": 0.98,
   "tracks": 32,
   "vias": 4,
-  "track_len_mm": 38.8,
+  "track_len_mm": 37.0,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -80,10 +80,14 @@
    "C2": 1.96,
    "C3": 1.96
   },
+  "cap_stub_mm": {
+   "C1": 0.0,
+   "C2": 0.0
+  },
   "detour_ratio": {
-   "+5V": 1.36,
+   "+5V": 1.37,
    "CC1": 1.05,
-   "CC2": 1.05,
+   "CC2": 1.08,
    "+3V3": 1.0
   },
   "vias_by_class": {

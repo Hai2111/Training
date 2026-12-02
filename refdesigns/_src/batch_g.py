@@ -216,7 +216,7 @@ def T50():
             why="Như T44: thứ tự chân trên module ngược thứ tự pad của thẻ, cả bó đi vòng qua đầu E của hàng pad và vào pad từ phía nam, dưới thân khe thẻ. Không via.")
     d.r("SD_CD", "U2.17", [X(-6.2), Y(-5.445)], [X(-6.6), Y(-5.045)], [X(-6.6), Y(-1.475)], [X(-5.875), Y(-0.75)], "J3.9", w=0.2,
         why="CD là chân ngoài cùng ở cả hai đầu: đi thẳng sang W phía trên hàng pull-up rồi xuống pad.")
-    d.r("+3V3", "C7.1", [ux - 3.375, uy + 5.8], [ux - 3.775, uy + 6.2], [X(-4.3), uy + 6.2], [X(-4.7), uy + 6.6], [X(-4.7), Y(-6.3)], "via", [X(-4.7), Y(-3.525)], "via", "R8.1", w=0.4,
+    d.r("+3V3", "C7.1", [ux - 1.825, uy + 5.8], [ux - 2.225, uy + 6.2], [X(-4.3), uy + 6.2], [X(-4.7), uy + 6.6], [X(-4.7), Y(-6.3)], "via", [X(-4.7), Y(-3.525)], "via", "R8.1", w=0.4,
         why="+3V3 của thẻ lấy từ pad tụ VCC của SP3485 (đã ở phía nam cặp A/B), đi xuống rồi chui dưới đường CD bằng 2.8 mm B.Cu: vùng pull-up bị CD và bó SPI vây kín trên F.Cu.")
     d.r("+3V3", [X(-4.7), Y(-3.525)], "R9.1", w=0.4, why="Sang pull-up DAT1.")
     d.r("+3V3", "R8.1", [X(-3.95), Y(-4.4)], [X(-3.55), Y(-4.8)], [X(-0.825), Y(-4.8)], [X(-0.425), Y(-4.4)], "C8.1", w=0.4, why="Thanh +3V3 vòng phía trên pad GND của tụ 10u.")

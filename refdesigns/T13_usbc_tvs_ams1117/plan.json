@@ -16,11 +16,11 @@
   },
   "R2": {
    "at": [
-    5.05,
+    5.55,
     10.45
    ],
    "rot": -90,
-   "why": "CC2: pad 1 quay lên, khe 0.8 mm tới pad CC2 (tham chiếu ngoài 1.26–2.40 mm)."
+   "why": "CC2: pad 1 quay lên, khe 0.8 mm tới pad CC2 (tham chiếu ngoài 1.26–2.40 mm); lệch 0.8 mm về E để nhường cột VBUS cho tụ bulk."
   },
   "R1": {
    "at": [
@@ -28,15 +28,15 @@
     10.45
    ],
    "rot": -90,
-   "why": "CC1: đối xứng với điện trở CC2."
+   "why": "CC1: đối xứng với điện trở CC2 qua trục connector."
   },
   "C1": {
    "at": [
-    2.6,
-    10.7
+    3.1,
+    9.95
    ],
-   "rot": -90,
-   "why": "Tụ bulk ngay dưới pad VBUS trái, ngoài hàng CC."
+   "rot": 180,
+   "why": "Tụ bulk nằm ngang ngay dưới pad VBUS trái: pad 1 nằm TRÊN đường VBUS đi xuống (khe 0.8 mm tới pad connector), pad GND quay ra mép W."
   },
   "D1": {
    "at": [
@@ -109,23 +109,14 @@
    "width": 0.4,
    "path": [
     "J1.A9",
+    "C1.1",
     "y=10.25",
     "se 0.2",
     "x=8.75",
     "ne 0.2",
     "J1.A4"
    ],
-   "why": "Nối hai pad VBUS bằng tuyến F.Cu chui dưới thân hai điện trở CC (khe 0.85 mm giữa hai pad 0603): không via, mặt GND dưới connector nguyên vẹn."
-  },
-  {
-   "net": "+5V",
-   "layer": "F.Cu",
-   "width": 0.5,
-   "path": [
-    "J1.A9@0,2.055",
-    "C1.1"
-   ],
-   "why": "Nhánh vào tụ bulk."
+   "why": "Pad VBUS trái thẳng xuống, đi XUYÊN QUA pad tụ bulk, rồi nối sang pad VBUS phải bằng tuyến chui dưới thân hai điện trở CC (khe 0.85 mm giữa hai pad 0603): không via, không nhánh cụt vào tụ."
   },
   {
    "net": "GND",
@@ -146,10 +137,10 @@
    "width": 0.5,
    "path": [
     "C1.2",
-    "x=1.3499999999999996",
+    "s 1.25",
     "via"
    ],
-   "why": "Via hồi của tụ bulk."
+   "why": "Via hồi của tụ bulk, ngay dưới pad GND."
   },
   {
    "net": "GND",

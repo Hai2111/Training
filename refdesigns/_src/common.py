@@ -11,19 +11,19 @@ from refkit.author import Design  # noqa: F401  (các file batch dùng lại)
 def usb_power(d, cx, J="J1", RA="R1", RB="R2", C="C1", net="VBUS", c_via="east", tvs=None):
     """USB-C chỉ lấy nguồn, miệng ra cạnh N (từ T01). cx: hoành độ tâm connector.
 
-    Hai pad VBUS nối nhau bằng tuyến F.Cu chui dưới thân RB/RA. Trả về các điểm lấy nguồn.
+    Hai pad VBUS nối nhau bằng tuyến F.Cu chui dưới thân RB/RA. Tụ bulk nằm ngang ngay dưới pad VBUS trái, pad 1 của nó
+    nằm trên đường VBUS đi xuống: dòng đi xuyên qua pad tụ, không rẽ nhánh. Trả về các điểm lấy nguồn. (c_via giữ lại cho tương thích.)
     """
     d.at(J, cx, 3.65, 180, "Miệng USB-C ra cạnh N; mặt trước thân trùng mép board, hàng pad quay vào trong tại y=7.695.")
-    d.at(RB, cx - 1.45, 10.45, -90, "CC2: pad 1 quay lên, khe 0.8 mm tới pad CC2 (tham chiếu ngoài 1.26–2.40 mm).")
-    d.at(RA, cx + 0.95, 10.45, -90, "CC1: đối xứng với điện trở CC2.")
-    d.at(C, cx - 3.9, 10.7, -90, "Tụ bulk ngay dưới pad VBUS trái, ngoài hàng CC.")
+    d.at(RB, cx - 0.95, 10.45, -90, "CC2: pad 1 quay lên, khe 0.8 mm tới pad CC2 (tham chiếu ngoài 1.26–2.40 mm); lệch 0.8 mm về E để nhường cột VBUS cho tụ bulk.")
+    d.at(RA, cx + 0.95, 10.45, -90, "CC1: đối xứng với điện trở CC2 qua trục connector.")
+    d.at(C, cx - 3.4, 9.95, 180, "Tụ bulk nằm ngang ngay dưới pad VBUS trái: pad 1 nằm TRÊN đường VBUS đi xuống (khe 0.8 mm tới pad connector), pad GND quay ra mép W.")
     d.r("CC2", f"{J}.B5", f"s:{RB}.1", why="Thẳng xuống rồi chéo 45° vào pad.")
     d.r("CC1", f"{J}.A5", f"s:{RA}.1", why="Đối xứng CC2.")
-    d.r(net, f"{J}.A9", "y=10.25", "se 0.2", f"x={cx + 2.25}", "ne 0.2", f"{J}.A4", w=0.4,
-        why="Nối hai pad VBUS bằng tuyến F.Cu chui dưới thân hai điện trở CC (khe 0.85 mm giữa hai pad 0603): không via, mặt GND dưới connector nguyên vẹn.")
-    d.r(net, f"{J}.A9@0,2.055", f"{C}.1", w=0.5, why="Nhánh vào tụ bulk.")
+    d.r(net, f"{J}.A9", f"{C}.1", "y=10.25", "se 0.2", f"x={cx + 2.25}", "ne 0.2", f"{J}.A4", w=0.4,
+        why="Pad VBUS trái thẳng xuống, đi XUYÊN QUA pad tụ bulk, rồi nối sang pad VBUS phải bằng tuyến chui dưới thân hai điện trở CC (khe 0.85 mm giữa hai pad 0603): không via, không nhánh cụt vào tụ.")
     d.r("GND", f"{RB}.2", f"x={cx - 0.25}", "via", "layer=F.Cu", f"{RA}.2", w=0.4, why="Hai pad GND của điện trở CC chung một via.")
-    d.gv(f"{C}.2", f"x={cx - 2.55 if c_via == 'east' else cx - 5.15}", w=0.5, why="Via hồi của tụ bulk.")
+    d.gv(f"{C}.2", "s 1.25", w=0.5, why="Via hồi của tụ bulk, ngay dưới pad GND.")
     d.r("GND", f"{J}.A12", "n 0.3", f"x={J}.SH#3", w=0.4, why="Pad GND trái sang chân vỏ xuyên lỗ (làm via).")
     d.r("GND", f"{J}.A1", "n 0.3", f"x={J}.SH#1", w=0.4, why="Pad GND phải sang chân vỏ.")
     if tvs:
@@ -188,7 +188,7 @@ def rs485_block(d, ux, uy, U="U1", C="C1", J="J2", RT="R1", RU="R2", RD="R3", DA
     d.at(RT, ux - 4.6, uy, -90, "Điện trở đầu cuối 120R vắt ngang giữa A và B ngay sau chân IC.")
     d.at(RU, ux - 6.2, uy - 1.825, -90, "Bias A lên nguồn: pad 2 nằm trên đường A.")
     d.at(RD, ux - 6.2, uy + 1.825, -90, "Bias B xuống GND: đối xứng với bias A.")
-    d.at(C, ux - 2.6, uy + 3.5, 0, "Tụ 100n ngay dưới chân VCC (chân 8), khe 0.82 mm (tham chiếu 0.0–1.48).")
+    d.at(C, ux - 2.6, uy + 3.5, 180, "Tụ 100n ngay dưới chân VCC (chân 8), khe 0.82 mm (tham chiếu 0.0–1.48); pad 1 quay về phía đường nguồn đi ra từ gầm chip.")
     a_path = [f"{U}.6", f"s:{RT}.1", f"s:{RU}.2"] + ([f"{DA}.1"] if DA else []) + [f"{J}.1"]
     b_path = [f"{U}.7", f"s:{RT}.2", f"s:{RD}.1"] + ([f"{DB}.1"] if DB else []) + [f"{J}.2"]
     d.r("RS485_A", *a_path, w=0.3, why="A: chân 6 -> pad 120R -> pad bias -> (pad TVS) -> connector, một lớp, không via.")
@@ -198,9 +198,8 @@ def rs485_block(d, ux, uy, U="U1", C="C1", J="J2", RT="R1", RU="R2", RD="R3", DA
         d.at(DB, ux - 7.8, uy + 1.485, -90, "TVS của B, đối xứng.")
         d.gv(f"{DA}.2", "n 0.9", w=0.3, why="Anode TVS của A xuống mặt GND.")
         d.r("GND", f"{DB}.2", "s 0.68", w=0.3, why="Anode TVS của B xuống thẳng track GND của connector.")
-    d.r(vcc, [ux - 0.7, uy - 3.1], f"y={uy + 1.6}", "sw 0.305", f"{U}.8", w=0.4,
-        why="VCC nằm ở góc dưới phía bus: nhánh nguồn chui dưới thân SOIC (khe 3.0 mm) thay vì cắt ngang cặp A/B.")
-    d.r(vcc, f"{U}.8", f"s:{C}.1", w=0.4, why="Chân VCC xuống tụ 100n, 2.0 mm.")
+    d.r(vcc, [ux - 0.7, uy - 3.1], f"y={uy + 2.375}", f"{C}.1", f"s:{U}.8", w=0.4,
+        why="VCC nằm ở góc dưới phía bus: nhánh nguồn chui dưới thân SOIC (khe 3.0 mm) thay vì cắt ngang cặp A/B, ra khỏi gầm chip, gặp pad tụ 100n TRƯỚC rồi mới lên chân VCC (1.6 mm).")
     d.gv(f"{C}.2", "s 1.05")
     d.gv(f"{U}.5", f"x={ux - 4.0}")
     d.r("GND", f"{RD}.2", f"s:{J}.3", w=0.4, why="R bias về chân GND của connector bus.")

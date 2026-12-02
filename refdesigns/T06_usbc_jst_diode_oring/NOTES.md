@@ -13,10 +13,10 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
 | Board | 13.5 x 23.5 mm = 317.2 mm² (dataset gợi ý 225 mm²; tổng courtyard 209.1 mm²) |
-| Track / via | 24 đoạn, 39.2 mm / 3 via ({'gnd': 3}) |
-| Giao cắt ratsnest / HPWL | 0 / 55.6 mm |
+| Track / via | 24 đoạn, 37.4 mm / 3 via ({'gnd': 3}) |
+| Giao cắt ratsnest / HPWL | 0 / 54.7 mm |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 2 cảnh báo {'warning:silk_edge_clearance': 2} |
-| DRC thuộc đúng file này | có (SHA256 `2518bfd3da0d1ce9…`, chạy 2026-12-01T09:38:41Z) |
+| DRC thuộc đúng file này | có (SHA256 `6c1038d996337880…`, chạy 2026-12-02T04:20:12Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -25,9 +25,9 @@ Board: 315 mm2; gợi ý 15x15 không khả thi (courtyard 216 mm2 = 96%).
 | Ref | Linh kiện | x, y (mm) | Góc | Vì sao |
 |---|---|---|---|---|
 | J1 | USB_C_16P USB-C 16P | 6.5, 3.65 | 180° | Miệng USB-C ra cạnh N; mặt trước thân trùng mép board, hàng pad quay vào trong tại y=7.695. |
-| R2 | R_0603 5.1k | 5.05, 10.45 | -90° | CC2: pad 1 quay lên, khe 0.8 mm tới pad CC2 (tham chiếu ngoài 1.26–2.40 mm). |
-| R1 | R_0603 5.1k | 7.45, 10.45 | -90° | CC1: đối xứng với điện trở CC2. |
-| C1 | C_0805 10u | 2.6, 10.7 | -90° | Tụ bulk ngay dưới pad VBUS trái, ngoài hàng CC. |
+| R2 | R_0603 5.1k | 5.55, 10.45 | -90° | CC2: pad 1 quay lên, khe 0.8 mm tới pad CC2 (tham chiếu ngoài 1.26–2.40 mm); lệch 0.8 mm về E để nhường cột VBUS cho tụ bulk. |
+| R1 | R_0603 5.1k | 7.45, 10.45 | -90° | CC1: đối xứng với điện trở CC2 qua trục connector. |
+| C1 | C_0805 10u | 3.1, 9.95 | 180° | Tụ bulk nằm ngang ngay dưới pad VBUS trái: pad 1 nằm TRÊN đường VBUS đi xuống (khe 0.8 mm tới pad connector), pad GND quay ra mép W. |
 | D1 | SS14 SS14 | 6.6, 14.3 | 180° | Schottky của nhánh USB nằm ngay dưới khối USB: anode nhận VBUS đi thẳng xuống, cathode quay về E. |
 | C2 | C_0805 22u | 11.2, 15.25 | -90° | Tụ 22u tại nút OR: pad 1 cùng tung độ cathode D1; khe 0.63 mm. |
 | J2 | JST_PH_2 EXT | 3.5, 18.8 | -90° | Cạnh W; chân 1 (VEXT) thẳng hàng với D2. |
@@ -38,8 +38,8 @@ Board: 315 mm2; gợi ý 15x15 không khả thi (courtyard 216 mm2 = 96%).
 | Ref | Loại | Pad đích | Khe đồng–đồng | Ngưỡng tốt / tối đa | Đường đồng tới chân |
 |---|---|---|---|---|---|
 | R1 | cc | J1.A5 | 0.8 mm | 2.5 / 5.0 mm |  |
-| R2 | cc | J1.B5 | 0.8 mm | 2.5 / 5.0 mm |  |
-| C1 | bulk | J1.A9 | 0.93 mm | 3.5 / 6.0 mm |  |
+| R2 | cc | J1.B5 | 0.82 mm | 2.5 / 5.0 mm |  |
+| C1 | bulk | J1.A9 | 0.8 mm | 3.5 / 6.0 mm |  |
 | C2 | bulk | D1.1 | 0.62 mm | 3.5 / 6.0 mm |  |
 
 Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/README.md`.
@@ -50,10 +50,9 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 |---|---|---|---|---|
 | CC2 | F.Cu | 0.25 | `J1.B5 → s:R2.1` | Thẳng xuống rồi chéo 45° vào pad. |
 | CC1 | F.Cu | 0.25 | `J1.A5 → s:R1.1` | Đối xứng CC2. |
-| VBUS | F.Cu | 0.4 | `J1.A9 → y=10.25 → se 0.2 → x=8.75 → ne 0.2 → J1.A4` | Nối hai pad VBUS bằng tuyến F.Cu chui dưới thân hai điện trở CC (khe 0.85 mm giữa hai pad 0603): không via, mặt GND dưới connector nguyên vẹn. |
-| VBUS | F.Cu | 0.5 | `J1.A9@0,2.055 → C1.1` | Nhánh vào tụ bulk. |
+| VBUS | F.Cu | 0.4 | `J1.A9 → C1.1 → y=10.25 → se 0.2 → x=8.75 → ne 0.2 → J1.A4` | Pad VBUS trái thẳng xuống, đi XUYÊN QUA pad tụ bulk, rồi nối sang pad VBUS phải bằng tuyến chui dưới thân hai điện trở CC (khe 0.85 mm giữa hai pad 0603): không via, không nhánh cụt vào tụ. |
 | GND | F.Cu | 0.4 | `R2.2 → x=6.25 → via → layer=F.Cu → R1.2` | Hai pad GND của điện trở CC chung một via. |
-| GND | F.Cu | 0.5 | `C1.2 → x=1.3499999999999996 → via` | Via hồi của tụ bulk. |
+| GND | F.Cu | 0.5 | `C1.2 → s 1.25 → via` | Via hồi của tụ bulk, ngay dưới pad GND. |
 | GND | F.Cu | 0.4 | `J1.A12 → n 0.3 → x=J1.SH#3` | Pad GND trái sang chân vỏ xuyên lỗ (làm via). |
 | GND | F.Cu | 0.4 | `J1.A1 → n 0.3 → x=J1.SH#1` | Pad GND phải sang chân vỏ. |
 | VBUS | F.Cu | 0.5 | `[4.05, 10.25] → y=14.3` | VBUS đi giữa tụ bulk và R2 xuống anode D1. |
@@ -73,7 +72,7 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 | 0.5 mm | 1.45 A |
 | 0.6 mm | 1.65 A |
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: VBUS ×1.27, CC1 ×1.05, CC2 ×1.05, VEXT ×1.0, +5V ×1.11.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: VBUS ×1.23, CC1 ×1.05, CC2 ×1.08, VEXT ×1.0, +5V ×1.11.
 
 - R_DETOUR trên VBUS: tuyến nối hai pad VBUS vòng dưới điện trở CC.
 

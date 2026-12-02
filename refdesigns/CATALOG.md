@@ -14,7 +14,7 @@ Sinh bởi `python refdesigns/_src/catalog.py` từ `score.json` và `plan.json`
 
 | ID | Bài | Linh kiện / net | Board (mm) | mm² (gợi ý) | Điểm | Via | Giao cắt | Chấp nhận / chưa kiểm | Kỹ thuật chính |
 |---|---|---|---|---|---|---|---|---|---|
-| [T01](T01_usbc_sink_5v/NOTES.md) | USB-C sink 5V: CC1/CC2 5.1k, bulk cap ([ảnh](T01_usbc_sink_5v/board.png)) | 4 / 4 | 13.0 x 13.0 | 169 (100) | 99.1 | 0 / 2 | 0 | 1 / 1 | Hai pad VBUS nối bằng track chui dưới thân hai điện trở CC |
+| [T01](T01_usbc_sink_5v/NOTES.md) | USB-C sink 5V: CC1/CC2 5.1k, bulk cap ([ảnh](T01_usbc_sink_5v/board.png)) | 4 / 4 | 13.0 x 13.0 | 169 (100) | 99.6 | 0 / 2 | 0 | 1 / 1 | Hai pad VBUS nối bằng track chui dưới thân hai điện trở CC |
 | [T02](T02_usbc_sink_tvs/NOTES.md) | USB-C sink + TVS VBUS ([ảnh](T02_usbc_sink_tvs/board.png)) | 5 / 4 | 13.0 x 13.0 | 169 (225) | 100.0 | 0 / 2 | 0 | 1 / 1 | — |
 | [T03](T03_usbc_sink_tvs_esd_data/NOTES.md) | USB-C sink + TVS + ESD array cho D+/D- ([ảnh](T03_usbc_sink_tvs_esd_data/board.png)) | 6 / 6 | 12.8 x 15.3 | 196 (225) | 93.8 | 2 / 5 | 4 | 1 / 2 | Hai chữ U lồng nhau cho D+/D-; IC ESD đặt xuyên dòng |
 | [T04](T04_jst2_schottky_input/NOTES.md) | Nguồn JST2 qua Schottky chống ngược, bulk cap ([ảnh](T04_jst2_schottky_input/board.png)) | 3 / 3 | 15.5 x 7.4 | 115 (100) | 100.0 | 0 / 1 | 0 | 0 / 1 | — |
@@ -31,9 +31,9 @@ Sinh bởi `python refdesigns/_src/catalog.py` từ `score.json` và `plan.json`
 | [T10](T10_ldo_ap2112k/NOTES.md) | AP2112K 5V->3V3, EN nối VIN ([ảnh](T10_ldo_ap2112k/board.png)) | 4 / 3 | 12.5 x 7.2 | 90 (100) | 100.0 | 0 / 2 | 0 | 0 / 1 | Dòng chảy một chiều W -> E: header, tụ vào, LDO, tụ ra |
 | [T11](T11_ldo_ap2112k_en_rc/NOTES.md) | AP2112K có trễ EN bằng RC ([ảnh](T11_ldo_ap2112k_en_rc/board.png)) | 6 / 4 | 12.5 x 7.5 | 94 (225) | 100.0 | 0 / 3 | 0 | 0 / 1 | T10 cộng hàng RC của EN phía dưới |
 | [T12](T12_ldo_ams1117_power_led/NOTES.md) | AMS1117 + LED báo nguồn ([ảnh](T12_ldo_ams1117_power_led/board.png)) | 6 / 4 | 21.9 x 9.4 | 206 (225) | 100.0 | 0 / 2 | 0 | 0 / 1 | T09 kéo dài về E cho R và LED báo nguồn |
-| [T13](T13_usbc_tvs_ams1117/NOTES.md) | USB-C + TVS -> AMS1117 3V3 ([ảnh](T13_usbc_tvs_ams1117/board.png)) | 8 / 5 | 15.6 x 21.4 | 334 (225) | 100.0 | 0 / 4 | 1 | 1 / 3 | Khối USB và khối LDO xếp dọc, +5V đi giữa tụ bulk và R CC |
+| [T13](T13_usbc_tvs_ams1117/NOTES.md) | USB-C + TVS -> AMS1117 3V3 ([ảnh](T13_usbc_tvs_ams1117/board.png)) | 8 / 5 | 15.6 x 21.4 | 334 (225) | 100.0 | 0 / 4 | 0 | 1 / 3 | Khối USB và khối LDO xếp dọc, +5V đi giữa tụ bulk và R CC |
 | [T14](T14_usbc_ap2112k/NOTES.md) | USB-C -> AP2112K 3V3 ([ảnh](T14_usbc_ap2112k/board.png)) | 7 / 5 | 13.0 x 17.0 | 221 (225) | 99.8 | 0 / 4 | 0 | 1 / 2 | Khối USB-C của T01 ở trên, khối LDO của T10 xếp ngang ngay dưới: hai khối giữ nguyên hình học đã kiểm chứng |
-| [T15](T15_dual_ldo_rails/NOTES.md) | Hai rail 3V3 và 3V3_AUX tách decoupling ([ảnh](T15_dual_ldo_rails/board.png)) | 11 / 6 | 15.6 x 25.3 | 395 (400) | 100.0 | 0 / 6 | 1 | 1 / 3 | Một trunk +5V dọc cạnh W cấp hai LDO, mỗi LDO có tụ vào riêng |
+| [T15](T15_dual_ldo_rails/NOTES.md) | Hai rail 3V3 và 3V3_AUX tách decoupling ([ảnh](T15_dual_ldo_rails/board.png)) | 11 / 6 | 15.6 x 25.3 | 395 (400) | 100.0 | 0 / 6 | 0 | 1 / 3 | Một trunk +5V dọc cạnh W cấp hai LDO, mỗi LDO có tụ vào riêng |
 
 ## Bảo vệ (2)
 
@@ -61,7 +61,7 @@ Sinh bởi `python refdesigns/_src/catalog.py` từ `score.json` và `plan.json`
 | [T25](T25_ch340c_esd/NOTES.md) | CH340C + ESD array + TVS ([ảnh](T25_ch340c_esd/board.png)) | 10 / 9 | 14.2 x 30.5 | 433 (400) | 95.0 | 2 / 8 | 5 | 2 / 1 | CH340C xoay 180° để nhận cặp USB đúng thứ tự sau IC ESD |
 | [T26](T26_ch340c_stm8/NOTES.md) | CH340C nối chéo UART với STM8, 1k chống tranh chấp với header ngoài ([ảnh](T26_ch340c_stm8/board.png)) | 15 / 14 | 17.1 x 33.7 | 576 (900) | 96.0 | 1 / 9 | 4 | 2 / 1 | R 1k vắt ngang đường UART kia: hai net đổi chỗ không cần via |
 | [T27](T27_ch340c_esp32_autoprog/NOTES.md) | CH340C + 2 NPN DTR/RTS tự nạp ESP32-S3 ([ảnh](T27_ch340c_esp32_autoprog/board.png)) | 20 / 15 | 23.65 x 45.0 | 1064 (900) | 89.7 | 4 / 11 | 12 | 4 / 3 | Chỉ ra chỗ bắt chéo bắt buộc (TXD/RXD), đặt jumper B.Cu 3 mm ngay cạnh chip |
-| [T28](T28_ch340c_3v3_supply/NOTES.md) | CH340C chạy 3V3 (V3 nối VCC) sau LDO ([ảnh](T28_ch340c_3v3_supply/board.png)) | 10 / 9 | 18.3 x 28.6 | 523 (400) | 98.3 | 0 / 7 | 1 | 0 / 1 | V3 nối VCC bằng track dưới thân SOIC |
+| [T28](T28_ch340c_3v3_supply/NOTES.md) | CH340C chạy 3V3 (V3 nối VCC) sau LDO ([ảnh](T28_ch340c_3v3_supply/board.png)) | 10 / 9 | 18.3 x 28.6 | 523 (400) | 98.1 | 0 / 7 | 1 | 0 / 1 | V3 nối VCC bằng track dưới thân SOIC |
 
 ## Mạch lái (9)
 
@@ -103,4 +103,4 @@ Sinh bởi `python refdesigns/_src/catalog.py` từ `score.json` và `plan.json`
 
 | ID | Bài | Linh kiện / net | Board (mm) | mm² (gợi ý) | Điểm | Via | Giao cắt | Chấp nhận / chưa kiểm | Kỹ thuật chính |
 |---|---|---|---|---|---|---|---|---|---|
-| [T50](T50_esp32_rs485_sd_logger/NOTES.md) | Mini logger: USB-C nguồn, AMS1117, ESP32-S3, RS485, microSD, LED, nút ([ảnh](T50_esp32_rs485_sd_logger/board.png)) | 32 / 21 | 36.15 x 47.65 | 1722 (1600) | 94.6 | 2 / 13 | 19 | 3 / 5 | Ghép các khối đã kiểm: USB+LDO, RS-485, microSD, lõi ESP32 |
+| [T50](T50_esp32_rs485_sd_logger/NOTES.md) | Mini logger: USB-C nguồn, AMS1117, ESP32-S3, RS485, microSD, LED, nút ([ảnh](T50_esp32_rs485_sd_logger/board.png)) | 32 / 21 | 36.15 x 47.65 | 1722 (1600) | 94.6 | 2 / 13 | 21 | 3 / 5 | Ghép các khối đã kiểm: USB+LDO, RS-485, microSD, lõi ESP32 |

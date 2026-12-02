@@ -43,9 +43,8 @@ def T28():
     d.r("+5V", "J1.A4", "y=9.35", "se 0.3", "C2.1", "U1.1", w=0.5, why="Pad VBUS phải -> pad tụ vào -> chân VIN của LDO.")
     d.at("C4", chip_x - 5.2, cy + 4.445, 180, "Tụ 100n của VCC (chân 16, góc dưới W): pad 1 thẳng hàng với chân, khe 0.55 mm.")
     d.r("+3V3", "C3.1", f"y={cy + 0.335}", "sw 0.3", "U2.4", w=0.4, why="+3V3 từ tụ ra của LDO xuống dọc phía E rồi vào chân V3 (chân 4).")
-    d.r("+3V3", "U2.4", f"x={cx - 0.3}", "sw 0.3", f"y={cy + 4.145}", "sw 0.3", "U2.16", w=0.4,
-        why="V3 nối VCC: từ đầu trong của chân 4 chui dưới thân SOIC (phía dưới chỗ cặp USB kết thúc) sang chân 16. Không via.")
-    d.r("+3V3", "U2.16", "C4.1", w=0.4, why="Chân VCC ra tụ 100n.")
+    d.r("+3V3", "U2.4", f"x={cx - 0.3}", "sw 0.3", f"y={cy + 5.1}", "sw 0.4", f"x={chip_x - 4.025}", "nw 0.4", "C4.1", "U2.16", w=0.4,
+        why="V3 nối VCC: từ đầu trong của chân 4 chui dưới thân SOIC (phía dưới chỗ cặp USB kết thúc), ra khỏi gầm chip ở đầu dưới, gặp pad tụ 100n TRƯỚC rồi mới vào chân 16. Không via, tụ không treo sau chân.")
     d.gv("C4.2", "s 1.05")
     d.gv("R2.2", f"x={cx - 2.75}")
     d.gv("R1.2", "s 0.975")

@@ -328,6 +328,27 @@ class Scorer:
                              "rút ngắn đường đồng từ tụ tới chân nguồn; nguồn nên đi qua pad tụ rồi mới vào chân IC", ref=ref, value=round(min(lengths), 2))
         self.metrics["decoupling_path_mm"] = paths
 
+        # --- tụ treo trên nhánh cụt: pad tụ cách đường dòng đi qua bao nhiêu mm (0 = nguồn đi xuyên qua pad tụ).
+        #     Chỉ ghi nhận, chưa trừ điểm: chưa có ngưỡng đo từ thiết kế tham chiếu bên ngoài.
+        stubs = {}
+        for net in self.topo["nets"]:
+            if net["class"] == "gnd" or net["name"] not in pcb_name:
+                continue
+            copper = model.Copper(board, pcb_name[net["name"]], zones_connect=False)
+            is_cap = {pad.ref: self.comps[self.parts[pad.ref]["part"]]["cls"] == "C" for pad in copper.pads if pad.ref in self.parts}
+            others = [pad for pad in copper.pads if is_cap.get(pad.ref) is False]
+            for ref in sorted(ref for ref, flag in is_cap.items() if flag):
+                best = None
+                for cap_pad in (pad for pad in copper.pads if pad.ref == ref):
+                    for first, second in itertools.combinations(others, 2):
+                        legs = (copper.path_length(first, cap_pad), copper.path_length(cap_pad, second), copper.path_length(first, second))
+                        if None not in legs:
+                            stub = max(0.0, (legs[0] + legs[1] - legs[2]) / 2)
+                            best = stub if best is None else min(best, stub)
+                if best is not None:
+                    stubs[ref] = round(best, 2)
+        self.metrics["cap_stub_mm"] = stubs
+
         # --- đường vòng
         signal_like = [n for n in self.topo["nets"] if n["class"] != "gnd" and n["name"] in pcb_name]
         ratios = {}

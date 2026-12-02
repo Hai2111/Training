@@ -51,8 +51,8 @@
     11.5,
     9.9
    ],
-   "rot": 0,
-   "why": "Tụ 100n ngay dưới chân VCC (chân 8), khe 0.82 mm (tham chiếu 0.0–1.48)."
+   "rot": 180,
+   "why": "Tụ 100n ngay dưới chân VCC (chân 8), khe 0.82 mm (tham chiếu 0.0–1.48); pad 1 quay về phía đường nguồn đi ra từ gầm chip."
   },
   "D1": {
    "at": [
@@ -147,21 +147,11 @@
      13.4,
      3.3
     ],
-    "y=8.0",
-    "sw 0.305",
-    "U1.8"
+    "y=8.775",
+    "C1.1",
+    "s:U1.8"
    ],
-   "why": "VCC nằm ở góc dưới phía bus: nhánh nguồn chui dưới thân SOIC (khe 3.0 mm) thay vì cắt ngang cặp A/B."
-  },
-  {
-   "net": "+3V3",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
-    "U1.8",
-    "s:C1.1"
-   ],
-   "why": "Chân VCC xuống tụ 100n, 2.0 mm."
+   "why": "VCC nằm ở góc dưới phía bus: nhánh nguồn chui dưới thân SOIC (khe 3.0 mm) thay vì cắt ngang cặp A/B, ra khỏi gầm chip, gặp pad tụ 100n TRƯỚC rồi mới lên chân VCC (1.6 mm)."
   },
   {
    "net": "GND",

@@ -22,6 +22,7 @@ Số liệu tổng (đọc từ `score.json` của 50 thiết kế):
 | A6 | Giả định sai về footprint: pad `R_0603` cách tâm 0.825 mm còn `C_0603` 0.775 mm và rộng hơn; track mặc định 0.25 chứ không phải 0.2 | Không tin số nhớ: mỗi lần dựng đều chạy DRC native, đọc khe hở thực tế trong báo cáo rồi sửa toạ độ | T43, T49 |
 | A7 | Via tản nhiệt 0.2 mm trong footprint ESP32 vi phạm luật lỗ nhỏ nhất 0.3 mm | `plan.json` có mục `rules` ghi đè cho riêng board đó, kèm ghi chú | các bài ESP32 |
 | A8 | Nút nhấn có hai pad cùng số, thông nhau bên trong nhưng DRC đòi có đồng | Nối hai pad bằng một track dưới thân nút | T20, T21, T46 |
+| A10 | Tụ treo trên nhánh cụt: đường nguồn đi thẳng rồi rẽ một nhánh vào tụ, hoặc vào chân IC trước rồi mới ra tụ. Bộ chấm chỉ đo chiều dài tụ–chân nên không thấy (chủ repo phát hiện ở T06) | Sửa khối USB (tụ bulk nằm ngay trên đường VBUS đi xuống), khối RS-485 và T28 (nguồn ra khỏi gầm chip, gặp pad tụ rồi mới vào chân VCC). Bộ chấm ghi thêm `cap_stub_mm` cho từng tụ: 0 nghĩa là dòng đi xuyên qua pad tụ. Chưa trừ điểm vì chưa có ngưỡng đo từ tham chiếu ngoài | T01, T02, T06, T13–T15, T28, T38–T40, T50; `refkit/score.py` |
 | A9 | Báo cáo DRC cũ bị dùng cho board mới | `drc.meta.json` lưu SHA256 của board; lệch thì cổng `G_DRC_STALE` | `refkit/drc.py` |
 
 ## B. Bài toán đi dây
@@ -54,6 +55,10 @@ SOIC rộng 3 mm, dưới thân TSSOP-20 rộng 4.2 mm: đều đủ cho một h
 ## C. Chưa giải được hoặc phải chấp nhận
 
 - **Via còn lại.** 23 via trên net tín hiệu và nguồn ở 13 thiết kế (T03, T22, T23, T25, T26, T27, T30–T33, T37, T44, T50). T27 nhiều nhất (4).
+- **Tụ còn treo trên nhánh cụt** (`cap_stub_mm` > 0.3 mm), chưa sửa:
+  tụ ra của AMS1117 đứng trước chân VOUT 2.4 mm còn tải lấy từ tab (T09, T12, T13, T15, T22, T50);
+  tụ bulk ở pad VBUS trái trong khi tải lấy từ pad VBUS phải, 2.8 mm (T24, T27, T28, T37);
+  tụ bulk ở cuối nhánh sau TVS, 1.7 mm (T03, T25); tụ V3 của T27 (0.95 mm); tụ RC của EN ở T11 (0.56 mm).
 - **Tụ 10u xa chân nguồn.** Ở các bài ESP32 và microSD, tụ 10u cách chân 2.2–2.3 mm (ngưỡng 1.5): chỗ sát chân dành cho tụ 100n. Bị trừ điểm, đã khai ở `accepted`.
 - **Đường dài.** T27: UART0 và IO0 dài 35–50 mm vì vòng quanh module tới hàng chân phía nam.
 - **Chưa kiểm** (khai ở `unverified` của từng thiết kế): đồng dưới thân connector USB-C và khe thẻ microSD so với bản vẽ nhà sản xuất; hiệu suất anten;

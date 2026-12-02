@@ -93,4 +93,5 @@ Mọi board hỏng còn bị `G_DRC_STALE` vì `drc.json` cũ không còn thuộ
 - `G_UNROUTED` coi pad/via chạm lớp có zone cùng net là đã nối; chỉ DRC native sau khi fill mới xác nhận.
 - `plan.py` đặt linh kiện ở mặt trên; chưa hỗ trợ mặt dưới, cung tròn, zone không phải hình chữ nhật.
 - Chưa sinh schematic: `--schematic-parity` chưa dùng được, parity do `G_NET` đảm nhận.
+- `cap_stub_mm` (tụ treo trên nhánh cụt) mới chỉ được ghi vào `metrics`, chưa trừ điểm: chưa có ngưỡng đo từ thiết kế tham chiếu bên ngoài.
 - 50/50 topology có thiết kế tham chiếu. Điểm của chúng (89.5–100) không chứng minh thiết kế tối ưu, chỉ chứng minh chúng qua mọi phép kiểm hiện có.

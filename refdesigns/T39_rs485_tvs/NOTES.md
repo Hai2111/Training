@@ -13,10 +13,10 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 98.9 · bố trí 100.0 · đi dây 98.0 |
 | Board | 23.0 x 13.9 mm = 319.7 mm² (dataset gợi ý 400 mm²; tổng courtyard 156.8 mm²) |
-| Track / via | 36 đoạn, 70.7 mm / 3 via ({'gnd': 3}) |
+| Track / via | 35 đoạn, 71.0 mm / 3 via ({'gnd': 3}) |
 | Giao cắt ratsnest / HPWL | 4 / 82.4 mm |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `4109f20ee1247e9c…`, chạy 2026-12-01T09:49:28Z) |
+| DRC thuộc đúng file này | có (SHA256 `f589cd3de49f7bbd…`, chạy 2026-12-02T04:20:28Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -29,7 +29,7 @@ Board: 320 mm2 (gợi ý 400). T38 kéo dài 1.5 mm về W cho hai TVS.
 | R1 | R_0603 120 | 9.5, 6.4 | -90° | Điện trở đầu cuối 120R vắt ngang giữa A và B ngay sau chân IC. |
 | R2 | R_0603 680 | 7.9, 4.575 | -90° | Bias A lên nguồn: pad 2 nằm trên đường A. |
 | R3 | R_0603 680 | 7.9, 8.225 | -90° | Bias B xuống GND: đối xứng với bias A. |
-| C1 | C_0603 100n | 11.5, 9.9 | 0° | Tụ 100n ngay dưới chân VCC (chân 8), khe 0.82 mm (tham chiếu 0.0–1.48). |
+| C1 | C_0603 100n | 11.5, 9.9 | 180° | Tụ 100n ngay dưới chân VCC (chân 8), khe 0.82 mm (tham chiếu 0.0–1.48); pad 1 quay về phía đường nguồn đi ra từ gầm chip. |
 | D1 | TVS_0402 SM712-equiv | 6.3, 4.915 | 90° | TVS của A đứng ngay sau connector: cathode trên đường A, khe 1.7 mm; xung gặp TVS trước mọi linh kiện khác. |
 | D2 | TVS_0402 SM712-equiv | 6.3, 7.885 | -90° | TVS của B, đối xứng. |
 | J1 | HDR_5 MCU | 21.1, 1.9 | 0° | Cạnh E. Thứ tự +3V3, TX, RX, DE, GND từ trên xuống; TX thẳng hàng với chân DI. |
@@ -38,7 +38,7 @@ Board: 320 mm2 (gợi ý 400). T38 kéo dài 1.5 mm về W cho hai TVS.
 
 | Ref | Loại | Pad đích | Khe đồng–đồng | Ngưỡng tốt / tối đa | Đường đồng tới chân |
 |---|---|---|---|---|---|
-| C1 | decoupling | U1.8 | 0.82 mm | 1.5 / 3.0 mm | 1.97 mm |
+| C1 | decoupling | U1.8 | 0.82 mm | 1.5 / 3.0 mm | 1.86 mm |
 | D1 | esd | J2.1 | 1.7 mm | 2.0 / 4.0 mm |  |
 | D2 | esd | J2.2 | 1.7 mm | 2.0 / 4.0 mm |  |
 
@@ -52,8 +52,7 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | RS485_B | F.Cu | 0.3 | `U1.7 → s:R1.2 → s:R3.1 → D2.1 → J2.2` | B: ảnh gương của A nên hai net dài bằng nhau. |
 | GND | F.Cu | 0.3 | `D1.2 → n 0.9 → via` | Anode TVS của A xuống mặt GND. |
 | GND | F.Cu | 0.3 | `D2.2 → s 0.68` | Anode TVS của B xuống thẳng track GND của connector. |
-| +3V3 | F.Cu | 0.4 | `[13.4, 3.3] → y=8.0 → sw 0.305 → U1.8` | VCC nằm ở góc dưới phía bus: nhánh nguồn chui dưới thân SOIC (khe 3.0 mm) thay vì cắt ngang cặp A/B. |
-| +3V3 | F.Cu | 0.4 | `U1.8 → s:C1.1` | Chân VCC xuống tụ 100n, 2.0 mm. |
+| +3V3 | F.Cu | 0.4 | `[13.4, 3.3] → y=8.775 → C1.1 → s:U1.8` | VCC nằm ở góc dưới phía bus: nhánh nguồn chui dưới thân SOIC (khe 3.0 mm) thay vì cắt ngang cặp A/B, ra khỏi gầm chip, gặp pad tụ 100n TRƯỚC rồi mới lên chân VCC (1.6 mm). |
 | GND | F.Cu | 0.4 | `C1.2 → s 1.05 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
 | GND | F.Cu | 0.4 | `U1.5 → x=10.1 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
 | GND | F.Cu | 0.4 | `R3.2 → s:J2.3` | R bias về chân GND của connector bus. |
@@ -74,7 +73,7 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 | 0.4 mm | 1.23 A |
 | 0.5 mm | 1.45 A |
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.18, RS485_A ×1.02, RS485_B ×1.02, RS485_DE ×2.01, RS485_TX ×1.0, RS485_RX ×1.08.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.2, RS485_A ×1.02, RS485_B ×1.02, RS485_DE ×2.01, RS485_TX ×1.0, RS485_RX ×1.08.
 
 Cặp vi sai RS485_A/RS485_B: 8.38 mm / 8.38 mm, lệch 0.0 mm (1 mm ≈ 6 ps trên FR-4; USB full-speed 12 Mbit/s có bit 83 ns). Trở kháng không kiểm soát được trên board 2 lớp 1.6 mm.
 

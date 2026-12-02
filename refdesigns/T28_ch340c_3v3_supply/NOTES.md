@@ -11,12 +11,12 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Mục | Giá trị |
 |---|---|
 | Trạng thái | **PASS** |
-| Điểm | tổng 98.3 · bố trí 100.0 · đi dây 96.8 |
+| Điểm | tổng 98.1 · bố trí 100.0 · đi dây 96.6 |
 | Board | 18.3 x 28.6 mm = 523.4 mm² (dataset gợi ý 400 mm²; tổng courtyard 265.6 mm²) |
-| Track / via | 68 đoạn, 105.1 mm / 7 via ({'gnd': 7}) |
+| Track / via | 70 đoạn, 108.9 mm / 7 via ({'gnd': 7}) |
 | Giao cắt ratsnest / HPWL | 1 / 120.1 mm |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 2 cảnh báo {'warning:silk_edge_clearance': 2} |
-| DRC thuộc đúng file này | có (SHA256 `74d1313322cab162…`, chạy 2026-12-01T09:59:13Z) |
+| DRC thuộc đúng file này | có (SHA256 `d5d41768c04c6217…`, chạy 2026-12-02T04:22:07Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -70,8 +70,7 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | GND | F.Cu | 0.5 | `C3.2 → e 1.0 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
 | +5V | F.Cu | 0.5 | `J1.A4 → y=9.35 → se 0.3 → C2.1 → U1.1` | Pad VBUS phải -> pad tụ vào -> chân VIN của LDO. |
 | +3V3 | F.Cu | 0.4 | `C3.1 → y=18.035 → sw 0.3 → U2.4` | +3V3 từ tụ ra của LDO xuống dọc phía E rồi vào chân V3 (chân 4). |
-| +3V3 | F.Cu | 0.4 | `U2.4 → x=6.7 → sw 0.3 → y=21.845 → sw 0.3 → U2.16` | V3 nối VCC: từ đầu trong của chân 4 chui dưới thân SOIC (phía dưới chỗ cặp USB kết thúc) sang chân 16. Không via. |
-| +3V3 | F.Cu | 0.4 | `U2.16 → C4.1` | Chân VCC ra tụ 100n. |
+| +3V3 | F.Cu | 0.4 | `U2.4 → x=6.7 → sw 0.3 → y=22.799999999999997 → sw 0.4 → x=3.2249999999999996 → nw 0.4 → C4.1 → U2.16` | V3 nối VCC: từ đầu trong của chân 4 chui dưới thân SOIC (phía dưới chỗ cặp USB kết thúc), ra khỏi gầm chip ở đầu dưới, gặp pad tụ 100n TRƯỚC rồi mới vào chân 16. Không via, tụ không treo sau chân. |
 | GND | F.Cu | 0.4 | `C4.2 → s 1.05 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
 | GND | F.Cu | 0.4 | `R2.2 → x=4.25 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
 | GND | F.Cu | 0.4 | `R1.2 → s 0.975 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
@@ -90,16 +89,16 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 | 0.4 mm | 1.23 A |
 | 0.5 mm | 1.45 A |
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.38, CC1 ×1.0, CC2 ×1.0, USB_DP ×1.35, USB_DN ×1.47, +3V3 ×1.37, UART_TX ×1.24, UART_RX ×1.22.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.38, CC1 ×1.0, CC2 ×1.0, USB_DP ×1.35, USB_DN ×1.47, +3V3 ×1.56, UART_TX ×1.24, UART_RX ×1.22.
 
 Cặp vi sai USB_DP/USB_DN: 14.39 mm / 13.76 mm, lệch 0.63 mm (1 mm ≈ 6 ps trên FR-4; USB full-speed 12 Mbit/s có bit 83 ns). Trở kháng không kiểm soát được trên board 2 lớp 1.6 mm.
 
 ## Điểm bị trừ và lý do chấp nhận
 
-- **R_POWER_WIDTH** (−2.37): net nguồn +5V: 7.3 mm track hẹp hơn 0.4 mm.
+- **R_POWER_WIDTH** (−2.19): net nguồn +5V: 7.3 mm track hẹp hơn 0.4 mm.
+- **R_DETOUR** (−0.55): net +3V3: track 31.4 mm so với cây ngắn nhất 20.1 mm (x1.56).
 - **R_DETOUR** (−0.36): net USB_DN: track 13.8 mm so với cây ngắn nhất 9.3 mm (x1.47).
 - **R_DETOUR** (−0.18): net +5V: track 18.6 mm so với cây ngắn nhất 13.4 mm (x1.38).
-- **R_DETOUR** (−0.15): net +3V3: track 27.6 mm so với cây ngắn nhất 20.1 mm (x1.37).
 - **R_DETOUR** (−0.1): net USB_DP: track 14.4 mm so với cây ngắn nhất 10.7 mm (x1.35).
 
 ## Chưa kiểm chứng

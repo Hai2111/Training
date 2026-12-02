@@ -34,7 +34,7 @@ Làm theo thứ tự này; mỗi bước chỉ được dùng tự do mà bướ
 1. **Connector trước**, vì cạnh của chúng đã bị topology cố định (`edge`). Chọn góc quay sao cho thứ tự chân của connector trùng thứ tự chân của IC nó nối tới.
    Ví dụ T09: xoay header 180° để `+5V` ở dưới, `GND` ở trên, trùng với VIN dưới / GND trên của SOT-223: không net nào bắt chéo.
 2. **IC chính**: quay sao cho mỗi cột chân nhìn về connector mà nó phục vụ. T38: SP3485 xoay 180° để A/B nhìn ra bus, RO/DI nhìn về MCU.
-3. **Vệ tinh có pad đích** (`target`): đặt pad cùng net **thẳng hàng** với pad đích, khe hở trong ngưỡng "good" của loại đó. Tụ nằm *trên* đường nguồn đi vào chân IC, không nằm bên cạnh nó.
+3. **Vệ tinh có pad đích** (`target`): đặt pad cùng net **thẳng hàng** với pad đích, khe hở trong ngưỡng "good" của loại đó. Tụ nằm *trên* đường nguồn đi vào chân IC, không nằm bên cạnh nó: track đi **xuyên qua pad tụ** rồi mới tới chân, không đi thẳng rồi rẽ một nhánh vào tụ, và không vào chân trước rồi mới ra tụ. `score.json` ghi `cap_stub_mm` cho từng tụ; giá trị khác 0 là tụ đang treo trên nhánh cụt dài bấy nhiêu mm.
 4. **Kiểm giao cắt ratsnest** (`P_CROSS`). Giao cắt còn lại phải có lời giải cụ thể mà không cần via: đi dưới thân linh kiện (xem dưới), hoặc đổi góc một connector. Không có lời giải thì quay lại bước 1.
 5. **Kích thước board** quyết định sau cùng, từ courtyard thật. Không tin `board.w_mm` của dataset (xem `EVALUATION.md` mục D3).
 

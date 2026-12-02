@@ -327,21 +327,14 @@
     "U2.4",
     "x=6.7",
     "sw 0.3",
-    "y=21.845",
-    "sw 0.3",
+    "y=22.799999999999997",
+    "sw 0.4",
+    "x=3.2249999999999996",
+    "nw 0.4",
+    "C4.1",
     "U2.16"
    ],
-   "why": "V3 nối VCC: từ đầu trong của chân 4 chui dưới thân SOIC (phía dưới chỗ cặp USB kết thúc) sang chân 16. Không via."
-  },
-  {
-   "net": "+3V3",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
-    "U2.16",
-    "C4.1"
-   ],
-   "why": "Chân VCC ra tụ 100n."
+   "why": "V3 nối VCC: từ đầu trong của chân 4 chui dưới thân SOIC (phía dưới chỗ cặp USB kết thúc), ra khỏi gầm chip ở đầu dưới, gặp pad tụ 100n TRƯỚC rồi mới vào chân 16. Không via, tụ không treo sau chân."
   },
   {
    "net": "GND",

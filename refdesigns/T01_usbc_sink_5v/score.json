@@ -3,7 +3,7 @@
  "topology": "T01",
  "name": "usbc_sink_5v",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "7f8c8465c579563188938cd3ece3386c956ef0b36f9098a67879d390e3a1131e",
+ "pcb_sha256": "971cde4dca4c97e8ed81955b44835ab5653193db7bc1030b0c36cea66a9d030c",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 99.1,
+  "total": 99.6,
   "placement": 100.0,
-  "routing": 98.3,
-  "before_hard_cap": 99.1
+  "routing": 99.2,
+  "before_hard_cap": 99.6
  },
  "hard_count": 0,
  "gates": [],
@@ -23,11 +23,11 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 1.49,
-   "msg": "net VBUS: track 11.6 mm so với cây ngắn nhất 7.4 mm (x1.57)",
+   "lost": 0.68,
+   "msg": "net VBUS: track 10.2 mm so với cây ngắn nhất 7.2 mm (x1.42)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "VBUS",
-   "value": 1.57
+   "value": 1.42
   }
  ],
  "metrics": {
@@ -40,17 +40,17 @@
    },
    "R2": {
     "kind": "cc",
-    "gap_mm": 0.8,
+    "gap_mm": 0.82,
     "target": "J1.B5"
    },
    "C1": {
     "kind": "bulk",
-    "gap_mm": 0.93,
+    "gap_mm": 0.8,
     "target": "J1.A9"
    }
   },
   "ratsnest_crossings": 0,
-  "hpwl_mm": 30.6,
+  "hpwl_mm": 29.5,
   "board_mm": [
    13.0,
    13.0
@@ -62,15 +62,18 @@
   "area_vs_suggested": 1.69,
   "tracks": 17,
   "vias": 2,
-  "track_len_mm": 22.2,
+  "track_len_mm": 20.4,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
   "decoupling_path_mm": {},
+  "cap_stub_mm": {
+   "C1": 0.0
+  },
   "detour_ratio": {
-   "VBUS": 1.57,
+   "VBUS": 1.42,
    "CC1": 1.05,
-   "CC2": 1.05
+   "CC2": 1.08
   },
   "vias_by_class": {
    "gnd": 2
