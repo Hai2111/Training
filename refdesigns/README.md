@@ -36,10 +36,10 @@ kiểm bằng DRC native của KiCad và chấm bằng `refkit/score.py`. Xem `N
 | T27 | ch340c_esp32_autoprog | 3 | [T27_ch340c_esp32_autoprog](T27_ch340c_esp32_autoprog/NOTES.md) | **PASS** | 89.7 | 23.65 x 45.0 | 297.5 / 15 | 0 / 0 |
 | T28 | ch340c_3v3_supply | 2 | [T28_ch340c_3v3_supply](T28_ch340c_3v3_supply/NOTES.md) | **PASS** | 98.3 | 18.3 x 28.6 | 105.1 / 7 | 0 / 0 |
 | T29 | nmos_lowside_1ch | 1 | [T29_nmos_lowside_1ch](T29_nmos_lowside_1ch/NOTES.md) | **PASS** | 100.0 | 16.3 x 9.6 | 30.5 / 1 | 0 / 0 |
-| T30 | stm8_nmos_2ch | 2 | [T30_stm8_nmos_2ch](T30_stm8_nmos_2ch/NOTES.md) | **PASS** | 96.3 | 20.5 x 22.8 | 105.7 / 8 | 0 / 0 |
-| T31 | stm8_nmos_rgb3 | 3 | [T31_stm8_nmos_rgb3](T31_stm8_nmos_rgb3/NOTES.md) | **PASS** | 96.3 | 21.5 x 22.8 | 131.3 / 10 | 0 / 0 |
-| T32 | stm8_nmos_4ch | 3 | [T32_stm8_nmos_4ch](T32_stm8_nmos_4ch/NOTES.md) | **PASS** | 96.3 | 25.1 x 22.8 | 161.6 / 12 | 0 / 0 |
-| T33 | stm8_nmos_2ch_flyback | 3 | [T33_stm8_nmos_2ch_flyback](T33_stm8_nmos_2ch_flyback/NOTES.md) | **PASS** | 94.9 | 20.5 x 30.0 | 127.9 / 8 | 0 / 0 |
+| T30 | stm8_nmos_2ch | 2 | [T30_stm8_nmos_2ch](T30_stm8_nmos_2ch/NOTES.md) | **PASS** | 98.1 | 20.5 x 22.8 | 105.7 / 7 | 0 / 0 |
+| T31 | stm8_nmos_rgb3 | 3 | [T31_stm8_nmos_rgb3](T31_stm8_nmos_rgb3/NOTES.md) | **PASS** | 98.1 | 21.5 x 22.8 | 131.3 / 9 | 0 / 0 |
+| T32 | stm8_nmos_4ch | 3 | [T32_stm8_nmos_4ch](T32_stm8_nmos_4ch/NOTES.md) | **PASS** | 98.1 | 25.1 x 22.8 | 161.6 / 11 | 0 / 0 |
+| T33 | stm8_nmos_2ch_flyback | 3 | [T33_stm8_nmos_2ch_flyback](T33_stm8_nmos_2ch_flyback/NOTES.md) | **PASS** | 96.7 | 20.5 x 30.0 | 127.9 / 7 | 0 / 0 |
 | T34 | npn_buzzer | 1 | [T34_npn_buzzer](T34_npn_buzzer/NOTES.md) | **PASS** | 100.0 | 23.9 x 12.75 | 41.0 / 0 | 0 / 0 |
 | T35 | stm8_led_x4 | 2 | [T35_stm8_led_x4](T35_stm8_led_x4/NOTES.md) | **PASS** | 98.8 | 27.3 x 11.7 | 112.2 / 6 | 0 / 0 |
 | T36 | pmos_highside_switch | 1 | [T36_pmos_highside_switch](T36_pmos_highside_switch/NOTES.md) | **PASS** | 100.0 | 17.5 x 9.6 | 33.3 / 0 | 0 / 0 |

@@ -33,7 +33,7 @@ vì đó là nơi có bộ đề 50 topology. Mọi nhận định bên dưới 
 | D8 | Chưa có lời giải mẫu cho topology nào | README mục 5 | Bộ chấm chưa từng được thử trên một board biết chắc là đúng |
 
 Danh sách D3 đầy đủ: diện tích courtyard vượt board ở T01, T09, T21, T22, T23, T24, T27, T34, T40, T42, T44, T45, T49, T50.
-Nhánh này **không sửa `dataset/`** (theo quy định của repo); D1 và D2 là đề xuất chờ chủ repo duyệt.
+D1 và D2 **đã được sửa trên nhánh này** (commit `d3ff126`, sửa `tools/build_dataset.py` rồi sinh lại `dataset/components.json`) vì không sửa thì 11 topology không đi dây được. Đây là thay đổi vào dataset của chủ repo, cần duyệt lại; pad 10 của khe thẻ được nối vào `SHIELD` mà chưa đối chiếu datasheet Hirose. D3–D5 vẫn là đề xuất.
 
 ## 3. Vấn đề của `tools/score.py`
 
@@ -63,15 +63,15 @@ Mỗi dòng đã được chạy thử; cột "Phép thử" nói cách lặp l�
 |---|---|---|
 | `refkit/` | Bộ đọc `.kicad_pcb` thuần Python (KiCad 5–10), bộ chấm ba tầng, ngôn ngữ layout viết tay và trình biên dịch, chạy DRC có gắn SHA256, sinh board hỏng cho L4, tự kiểm bằng đột biến | 8/8 phép đột biến bị bắt đúng lỗi; `python -m refkit.selftest` |
 | `evidence/external/` | Số đo trên CAD gốc của 12 thiết kế bên ngoài, ghim commit, đo lại được | `python -m refkit.fetch_refs --check` khớp 12/12 |
-| `refdesigns/` | 8 thiết kế tham chiếu viết tay, mỗi khối lặp lại của dataset có một bài | 8/8 DRC native KiCad 10.0.4: 0 lỗi, 0 chưa nối |
+| `refdesigns/` | 50 thiết kế tham chiếu viết tay, một cho mỗi topology; danh sách ở `refdesigns/CATALOG.md`, cách giải ở `refdesigns/PROBLEMS.md` | 50/50 DRC native KiCad 10.0.4: 0 lỗi, 0 chưa nối |
 | `.github/workflows/refkit.yml` | CI chạy tự kiểm và chấm lại thiết kế tham chiếu | đã chạy trên GitHub (ubuntu, Python 3.12) cho commit fdaac4d: đạt |
 
 Không sửa `dataset/`, `tools/`, `projects/`.
 
 ## 6. Chưa làm, và nên làm tiếp theo thứ tự này
 
-1. Chủ repo duyệt D1, D2 (sửa map pad) và D3 (kích thước board tính từ courtyard) trong `tools/build_dataset.py`.
-2. 42 topology còn lại chưa có thiết kế tham chiếu. Các bài ESP32-S3 cần thêm luật vùng cấm đồng dưới anten trước khi làm.
+1. Chủ repo duyệt lại phần sửa D1, D2 đã làm trên nhánh này, và quyết định D3 (kích thước board tính từ courtyard) trong `tools/build_dataset.py`.
+2. Cả 50 topology đã có thiết kế tham chiếu. Việc còn lại là kiểm các mục `unverified` (đồng dưới connector USB-C và khe thẻ, anten, nhiệt, dòng tải) với datasheet và phép đo.
 3. Sinh `.kicad_sch` từ topology để chạy ERC và `--schematic-parity` (L0).
 4. Thêm dòng tải vào topology để chấm bề rộng track theo dòng thay cho ngưỡng cố định 0.4 mm.
 5. Đối chiếu pinout `verify: true` với datasheet đúng MPN. Phiên này chưa đọc datasheet nào.

@@ -6,7 +6,8 @@ Nhánh `vector/refkit-2026-12-01`, tách từ `restructure/topology-dataset` (43
 |---|---|
 | Đánh giá repo, lỗi của dataset và của `tools/score.py` | [EVALUATION.md](EVALUATION.md) |
 | Cách layout bằng tay và cú pháp `plan.json` | [HAND_LAYOUT.md](HAND_LAYOUT.md) |
-| 8 thiết kế tham chiếu | [../refdesigns/README.md](../refdesigns/README.md) |
+| 50 thiết kế tham chiếu | [../refdesigns/CATALOG.md](../refdesigns/CATALOG.md) |
+| Các bài toán đi dây và cách giải | [../refdesigns/PROBLEMS.md](../refdesigns/PROBLEMS.md) |
 | Số đo từ 12 thiết kế bên ngoài | [../evidence/external/README.md](../evidence/external/README.md) |
 
 ## Công cụ
@@ -44,7 +45,7 @@ Ba tầng, tách bạch "sai" với "chưa tốt":
 
 | Mục | Điểm | Đo gì |
 |---|---|---|
-| `P_SAT_GAP`, `P_SAT_ORIENT` | 50, chia đều cho các vệ tinh | khe đồng–đồng tới pad đích theo 7 loại (`decoupling`, `ldo_cap`, `gate`, `cc`, `bulk`, `esd`, `other`); pad cùng net phải là pad gần đích nhất |
+| `P_SAT_GAP`, `P_SAT_ORIENT` | 50, chia đều cho các vệ tinh | khe đồng–đồng tới pad đích theo 8 loại (`decoupling`, `ldo_cap`, `gate`, `cc`, `bulk`, `esd`, `cap_signal`, `other`); pad cùng net phải là pad gần đích nhất |
 | `P_CROSS` | 20 | giao cắt ratsnest vượt quá số của thiết kế tham chiếu (`refdesigns/baselines.json`), 4 điểm mỗi giao cắt |
 | `P_EDGE` | 15 | courtyard của connector cách cạnh được giao > 1 mm |
 | `P_AREA` | 15 | diện tích board / tổng diện tích courtyard > 3 |
@@ -92,4 +93,4 @@ Mọi board hỏng còn bị `G_DRC_STALE` vì `drc.json` cũ không còn thuộ
 - `G_UNROUTED` coi pad/via chạm lớp có zone cùng net là đã nối; chỉ DRC native sau khi fill mới xác nhận.
 - `plan.py` đặt linh kiện ở mặt trên; chưa hỗ trợ mặt dưới, cung tròn, zone không phải hình chữ nhật.
 - Chưa sinh schematic: `--schematic-parity` chưa dùng được, parity do `G_NET` đảm nhận.
-- 8/50 topology có thiết kế tham chiếu. Điểm của chúng (95.5–100) không chứng minh thiết kế tối ưu, chỉ chứng minh chúng qua mọi phép kiểm hiện có.
+- 50/50 topology có thiết kế tham chiếu. Điểm của chúng (89.5–100) không chứng minh thiết kế tối ưu, chỉ chứng minh chúng qua mọi phép kiểm hiện có.

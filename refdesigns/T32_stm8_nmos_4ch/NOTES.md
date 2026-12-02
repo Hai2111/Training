@@ -11,12 +11,12 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Mục | Giá trị |
 |---|---|
 | Trạng thái | **PASS** |
-| Điểm | tổng 96.3 · bố trí 100.0 · đi dây 93.3 |
+| Điểm | tổng 98.1 · bố trí 100.0 · đi dây 96.6 |
 | Board | 25.1 x 22.8 mm = 572.3 mm² (dataset gợi ý 900 mm²; tổng courtyard 270.9 mm²) |
-| Track / via | 69 đoạn, 161.6 mm / 12 via ({'sensitive': 2, 'gnd': 10}) |
+| Track / via | 68 đoạn, 161.6 mm / 11 via ({'gnd': 10, 'sensitive': 1}) |
 | Giao cắt ratsnest / HPWL | 10 / 172.9 mm |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `c8fc7b49864368ee…`, chạy 2026-12-01T09:49:19Z) |
+| DRC thuộc đúng file này | có (SHA256 `0fb0c2cc7bdc6378…`, chạy 2026-12-02T03:14:15Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -68,7 +68,7 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 |---|---|---|---|---|
 | +5V | F.Cu | 0.5 | `J1.1 → C2.1` | Nguồn vào thẳng tới pad tụ 100n. |
 | +5V | F.Cu | 0.3 | `U1.9 → x=6.65 → w=0.4 → d:C2.1` | Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào pad tụ. |
-| +5V | F.Cu | 0.4 | `J1.1@2.2,0 → R1.1@-0.125,0` | Nhánh lên R kéo NRST, đi ngoài hai tụ. |
+| +5V | F.Cu | 0.4 | `[4.1, 9.325] → R1.1@-0.125,0` | Nhánh lên R kéo NRST, đi ngoài hai tụ. |
 | VCAP | F.Cu | 0.25 | `U1.8 → s:C1.1` | 1.9 mm, không nhánh, không via. |
 | GND | F.Cu | 0.25 | `U1.7 → x=6.45 → d:C1.2` | VSS về thẳng pad GND của tụ VCAP. |
 | GND | F.Cu | 0.3 | `C1.2 → n 1.025 → via` | Via GND của VSS/tụ VCAP ngay trên pad tụ (dưới thân chip dành cho track tín hiệu). |
@@ -76,7 +76,7 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | NRST | F.Cu | 0.25 | `U1.4 → x=6.65 → d:R1.2` | Chân 4 sang R kéo, 1.5 mm. |
 | +5V | F.Cu | 0.4 | `R1.1@-0.125,0 → y=1.6999999999999995 → ne 0.3 → s:J2.1` | Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu. |
 | SWIM | F.Cu | 0.25 | `U1.18 → J2.2` | Thẳng. |
-| NRST | F.Cu | 0.25 | `U1.4 → x=8.9 → via → s:15.4,7.015 → via → layer=F.Cu → J2.3` | NRST ở cột trái còn header nạp ở cạnh E; phía nam chip dành cho các đường PWM và phía bắc cho nguồn, nên NRST nhảy 6.9 mm qua B.Cu dưới thân chip. |
+| NRST | F.Cu | 0.25 | `U1.4 → x=8.9 → via → d:J2.3` | NRST ở cột trái còn header nạp ở cạnh E; phía nam chip dành cho các đường PWM và phía bắc cho nguồn, nên NRST xuống B.Cu dưới thân chip. Đầu kia là chân xuyên lỗ của header nên không cần via thứ hai. |
 | GATE1 | F.Cu | 0.25 | `R2.2 → Q1.1` | R nối tiếp thẳng xuống chân G, 1.6 mm. |
 | GATE1 | F.Cu | 0.25 | `R2.2 → R3.1` | Sang R kéo xuống, 1.9 mm. |
 | GND | F.Cu | 0.3 | `R3.2 → n 0.975 → via` | Via GND của R kéo xuống. |
@@ -120,10 +120,10 @@ Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.19, VCAP
 
 ## Điểm bị trừ và lý do chấp nhận
 
-- **R_VIA** (−6): 2 via trên net tín hiệu, 0 via trên net nguồn.
+- **R_VIA** (−3): 1 via trên net tín hiệu, 0 via trên net nguồn.
 - **R_DETOUR** (−0.03): net PWM2: track 10.1 mm so với cây ngắn nhất 7.6 mm (x1.33).
 
-- Hai via trên NRST: mọi hướng cùng lớp quanh chip đã dùng cho nguồn (bắc), SWIM (đông) và PWM (nam).
+- Một via trên NRST: mọi hướng cùng lớp quanh chip đã dùng cho nguồn (bắc), SWIM (đông) và PWM (nam).
 
 ## Chưa kiểm chứng
 

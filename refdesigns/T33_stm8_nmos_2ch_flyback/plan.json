@@ -166,7 +166,10 @@
    "layer": "F.Cu",
    "width": 0.4,
    "path": [
-    "J1.1@2.2,0",
+    [
+     4.1,
+     9.325
+    ],
     "R1.1@-0.125,0"
    ],
    "why": "Nhánh lên R kéo NRST, đi ngoài hai tụ."
@@ -255,12 +258,9 @@
     "U1.4",
     "x=8.9",
     "via",
-    "s:15.4,7.015",
-    "via",
-    "layer=F.Cu",
-    "J2.3"
+    "d:J2.3"
    ],
-   "why": "NRST ở cột trái còn header nạp ở cạnh E; phía nam chip dành cho các đường PWM và phía bắc cho nguồn, nên NRST nhảy 6.9 mm qua B.Cu dưới thân chip."
+   "why": "NRST ở cột trái còn header nạp ở cạnh E; phía nam chip dành cho các đường PWM và phía bắc cho nguồn, nên NRST xuống B.Cu dưới thân chip. Đầu kia là chân xuyên lỗ của header nên không cần via thứ hai."
   },
   {
    "net": "GATE1",
@@ -418,7 +418,7 @@
   }
  ],
  "accepted": [
-  "Hai via trên NRST: mọi hướng cùng lớp quanh chip đã dùng cho nguồn (bắc), SWIM (đông) và PWM (nam).",
+  "Một via trên NRST: mọi hướng cùng lớp quanh chip đã dùng cho nguồn (bắc), SWIM (đông) và PWM (nam).",
   "D2 cách chân D của Q2 4.7 mm: hai diode SMA không xếp được cạnh nhau trong bước 2.0 mm của connector nên phải xếp dọc."
  ],
  "unverified": [

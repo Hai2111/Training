@@ -50,6 +50,8 @@ Làm theo thứ tự này; mỗi bước chỉ được dùng tự do mà bướ
 | **Chân xuyên lỗ làm via** | pad GND dán nằm cạnh chân vỏ/chân header | T01: pad GND của USB-C nối sang chân vỏ | 0 via thêm |
 | Via GND **ngay cạnh pad** | mọi pad GND dán không nằm trên đường hồi bằng track | mọi thiết kế | 1.0–1.6 mm từ tâm pad |
 
+Bảng trên là các kỹ thuật của 8 thiết kế đầu tiên. Toàn bộ 19 bài toán đi dây gặp ở 50 thiết kế, kèm cách giải và nơi dùng, ở [`refdesigns/PROBLEMS.md`](../refdesigns/PROBLEMS.md).
+
 Quy tắc hình học:
 
 - Không gập 90°. Dùng `d:` / `s:` hoặc `ne/nw/se/sw` để vát 45°. Bộ chấm đếm góc ≥ 90° (`R_CORNER`).

@@ -171,10 +171,10 @@ def nmos_channel(d, qx, qy, Q, RS, RP, pwm, gate):
 
 
 def stm8_nrst_bcu(d, ux, uy, U="U1", J2="J2"):
-    """NRST nhảy qua B.Cu: via dưới thân chip tại đầu trong của chân 4, via thứ hai phía E chip, rồi thẳng tới chân 3 của header."""
-    d.r("NRST", f"{U}.4", f"x={ux - 1.5}", "via", f"s:{ux + 5.0},{uy + 0.915}", "via", "layer=F.Cu", f"{J2}.3",
-        why="NRST ở cột trái còn header nạp ở cạnh E; phía nam chip dành cho các đường PWM và phía bắc cho nguồn, nên NRST nhảy 6.9 mm qua B.Cu dưới thân chip.")
-    d.accept("Hai via trên NRST: mọi hướng cùng lớp quanh chip đã dùng cho nguồn (bắc), SWIM (đông) và PWM (nam).")
+    """NRST nhảy qua B.Cu: một via dưới thân chip tại đầu trong của chân 4, rồi B.Cu đi thẳng tới chân xuyên lỗ số 3 của header."""
+    d.r("NRST", f"{U}.4", f"x={ux - 1.5}", "via", f"d:{J2}.3",
+        why="NRST ở cột trái còn header nạp ở cạnh E; phía nam chip dành cho các đường PWM và phía bắc cho nguồn, nên NRST xuống B.Cu dưới thân chip. Đầu kia là chân xuyên lỗ của header nên không cần via thứ hai.")
+    d.accept("Một via trên NRST: mọi hướng cùng lớp quanh chip đã dùng cho nguồn (bắc), SWIM (đông) và PWM (nam).")
 
 
 def rs485_block(d, ux, uy, U="U1", C="C1", J="J2", RT="R1", RU="R2", RD="R3", DA=None, DB=None, vcc="+3V3"):

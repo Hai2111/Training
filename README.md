@@ -94,5 +94,5 @@ Bổ sung độc lập, không sửa `dataset/`, `tools/`, `projects/`:
 - [refkit/README.md](refkit/README.md): công cụ layout viết tay, hệ chấm điểm ba tầng, tự kiểm bằng đột biến.
 - [refkit/HAND_LAYOUT.md](refkit/HAND_LAYOUT.md): cách layout bằng tay và cú pháp `plan.json`.
 - [refkit/EVALUATION.md](refkit/EVALUATION.md): đánh giá repo, lỗi của dataset và của `tools/score.py`.
-- [refdesigns/README.md](refdesigns/README.md): 8 thiết kế tham chiếu đã qua DRC native của KiCad 10.0.4.
+- [refdesigns/CATALOG.md](refdesigns/CATALOG.md): 50 thiết kế tham chiếu đã qua DRC native của KiCad 10.0.4; [refdesigns/PROBLEMS.md](refdesigns/PROBLEMS.md): các bài toán đi dây và cách giải.
 - [evidence/external/README.md](evidence/external/README.md): số đo từ CAD gốc của 12 thiết kế bên ngoài.

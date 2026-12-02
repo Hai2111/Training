@@ -3,7 +3,7 @@
  "topology": "T33",
  "name": "stm8_nmos_2ch_flyback",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "775bdc5f4accc18847983620ed4e6188a48b7f6775c0f173c418a4f8c9c039c6",
+ "pcb_sha256": "5a62dd2b0461f9b3f1ec53c9212f601b282936107eb054a212035d6f9a50b342",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,23 +11,14 @@
   "L2_routing": true
  },
  "score": {
-  "total": 94.9,
+  "total": 96.7,
   "placement": 96.8,
-  "routing": 93.3,
-  "before_hard_cap": 94.9
+  "routing": 96.6,
+  "before_hard_cap": 96.7
  },
  "hard_count": 0,
  "gates": [],
  "findings": [
-  {
-   "check": "R_VIA",
-   "severity": "SOFT",
-   "group": "routing",
-   "lost": 6,
-   "msg": "2 via trên net tín hiệu, 0 via trên net nguồn",
-   "fix": "ưu tiên đi cùng lớp; chỉ đổi lớp khi có lợi ích cụ thể về thoát pad hoặc đường hồi",
-   "value": 2
-  },
   {
    "check": "P_SAT_GAP",
    "severity": "SOFT",
@@ -38,6 +29,15 @@
    "ref": "D2",
    "target": "Q2.3",
    "value": 4.72
+  },
+  {
+   "check": "R_VIA",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 3,
+   "msg": "1 via trên net tín hiệu, 0 via trên net nguồn",
+   "fix": "ưu tiên đi cùng lớp; chỉ đổi lớp khi có lợi ích cụ thể về thoát pad hoặc đường hồi",
+   "value": 1
   },
   {
    "check": "R_DETOUR",
@@ -110,8 +110,8 @@
   "area_ratio": 2.35,
   "suggested_area_mm2": 900,
   "area_vs_suggested": 0.68,
-  "tracks": 52,
-  "vias": 8,
+  "tracks": 51,
+  "vias": 7,
   "track_len_mm": 127.9,
   "routed": true,
   "thin_tracks": 0,
@@ -133,8 +133,8 @@
    "LOAD2": 1.03
   },
   "vias_by_class": {
-   "sensitive": 2,
-   "gnd": 6
+   "gnd": 6,
+   "sensitive": 1
   },
   "sharp_corners": 0,
   "ground_zone_layers": [
@@ -155,7 +155,7 @@
    "area_mm2": 1.0,
    "hpwl_mm": 1.0,
    "track_len_mm": 1.0,
-   "vias": "8 / 8"
+   "vias": "7 / 7"
   }
  }
 }
