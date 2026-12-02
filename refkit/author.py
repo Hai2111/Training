@@ -42,6 +42,13 @@ class Design:
         self.routes.append({"net": net, "layer": layer, "width": w, "path": tokens, "why": why})
         return self
 
+    def pair(self, net_p, net_n, start_p, start_n, *path, tail_p=(), tail_n=(), w=0.25, gap=0.25, why="", layer="F.Cu"):
+        """Cặp vi sai: một đường tâm đi từ trung điểm của hai điểm đầu; hai track song song khe `gap`, rồi mỗi net tự đi nốt đoạn `tail` tới pad của nó."""
+        clean = lambda tokens: [[r3(token[0]), r3(token[1])] if isinstance(token, (list, tuple)) else token for token in tokens]
+        self.routes.append({"pair": [net_p, net_n], "layer": layer, "width": w, "gap": gap, "from": clean([start_p, start_n]), "path": clean(path),
+                            "tails": [clean(tail_p), clean(tail_n)], "why": why})
+        return self
+
     def gv(self, *path, w=0.4, why="Via GND ngay cạnh pad, xuống mặt hồi B.Cu."):
         return self.r("GND", *path, "via", w=w, why=why)
 

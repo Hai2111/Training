@@ -254,41 +254,43 @@
    "layer": "F.Cu",
    "width": 0.25,
    "path": [
-    "J1.A7",
-    "y=8.6",
-    "se 0.2",
+    [
+     7.05,
+     8.8
+    ],
     "x=7.85",
     "ne 0.2",
     "J1.B7"
    ],
-   "why": "Hai pad D- nối bằng chữ U phía nam (đáy chữ U cách hàng pad 0.38 mm); hai chữ U lồng nhau thay cho cặp via."
+   "why": "Pad D- thứ hai (B7) nối vào đường D- bằng một nhánh vuông góc ở phía nam hàng pad (cách hàng pad 0.38 mm), đi dưới pad D+ A6; cùng với chữ U của D+ thay cho cặp via."
   },
   {
-   "net": "USB_DP",
+   "pair": [
+    "USB_DP",
+    "USB_DN"
+   ],
    "layer": "F.Cu",
    "width": 0.25,
-   "path": [
+   "gap": 0.25,
+   "from": [
     "J1.B6",
-    "y=18.035",
-    "sw 0.3",
-    "U1.5"
+    "J1.A7"
    ],
-   "why": "D+ thẳng xuống dưới thân chip rồi rẽ vào chân 5."
-  },
-  {
-   "net": "USB_DN",
-   "layer": "F.Cu",
-   "width": 0.25,
    "path": [
-    [
-     7.3,
-     8.8
-    ],
-    "y=19.305",
-    "sw 0.3",
-    "U1.6"
+    "y=18.035"
    ],
-   "why": "D- song song D+ cách 0.75 mm, rẽ vào chân 6."
+   "tails": [
+    [
+     "sw 0.3",
+     "U1.5"
+    ],
+    [
+     "y=19.305",
+     "sw 0.3",
+     "U1.6"
+    ]
+   ],
+   "why": "Cặp D+/D- rời hai pad kề nhau B6/A7 (bước 0.5 mm) và đi như một cặp: hai track 0.25 mm song song, khe 0.25 mm, thẳng xuống dưới thân chip. Hàng chân nằm dọc ngay bên cạnh cặp nên D+ (track phía W) rẽ vào chân 5 trước, D- đi tiếp 1.27 mm rồi rẽ vào chân 6."
   },
   {
    "net": "CC2",

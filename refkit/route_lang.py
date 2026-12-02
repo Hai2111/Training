@@ -18,6 +18,9 @@ Một tuyến (route) là danh sách token đọc từ trái sang phải, bắt 
   "w=0.5"          đổi bề rộng từ điểm hiện tại
   "layer=B.Cu"     đổi lớp không qua via (chỉ hợp lệ trên chân xuyên lỗ)
 
+Cặp vi sai không viết thành hai tuyến rời: viết MỘT đường tâm, expand_pair() sinh hai track song song khe không đổi, gập cùng lúc
+(cùng hình học với công cụ Route Differential Pair của KiCad, nhưng mọi toạ độ vẫn do người viết quyết định). Xem expand_pair().
+
 Không có token nào "tự tìm đường": mọi toạ độ do người viết quyết định. Module này là Python
 thuần để kiểm thử được mà không cần KiCad.
 """
@@ -177,3 +180,109 @@ def expand(path, pads, layer="F.Cu", width=0.25, boxes=None):
             go(pad_point(token, pads))
     close()
     return tracks, vias
+
+
+_UNITS = {(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)}
+
+
+def _unit(start, end):
+    """Hướng của đoạn start-end trong tám hướng (bội số 45°); báo lỗi nếu đoạn lệch khỏi tám hướng đó."""
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    if abs(dx) < 1e-6 and abs(dy) < 1e-6:
+        raise RouteError("cặp vi sai: đường tâm có hai điểm trùng nhau")
+    if abs(dx) > 1e-6 and abs(dy) > 1e-6 and abs(abs(dx) - abs(dy)) > 1e-4:
+        raise RouteError(f"cặp vi sai: đoạn tâm {start} -> {end} không nằm trên bội số 45°")
+    sign = lambda value: 0 if abs(value) < 1e-6 else (1 if value > 0 else -1)
+    return (sign(dx), sign(dy))
+
+
+def offset_pair(centre, pitch):
+    """Hai đường song song với đường tâm `centre`, mỗi đường cách tâm pitch/2: trả về (bên +, bên -).
+
+    Bên + nằm về phía pháp tuyến (-uy, ux) của đoạn đầu. Mỗi đỉnh của đường con là giao của hai đường song song kề nhau: tại chỗ gập, mỗi đoạn
+    kề nó dài thêm pitch/2 * tan(góc gập / 2) ở đường phía ngoài và ngắn đi chừng đó ở đường phía trong, nên một chỗ gập 45° làm hai đường lệch
+    nhau 2 * pitch * tan(22.5°) = 0.83 * pitch (0.41 mm với bước 0.5 mm). Công cụ cặp vi sai nào cũng vậy; muốn bù thì gập ngược lại ở chỗ khác.
+    Toạ độ làm tròn tới 0.1 µm nhưng mỗi đoạn giữ ĐÚNG hướng của đoạn tâm tương ứng (ngang, dọc, hoặc chéo với |dx| = |dy| tới từng chữ số):
+    DRC của KiCad chỉ tính hai đoạn là ghép cặp khi hai đường thẳng chứa chúng không cắt nhau (refkit/diffpair.py). Sai số làm tròn không
+    cộng dồn: mỗi đỉnh được tính lại từ vị trí chính xác của nó.
+    """
+    half = pitch / 2
+    units = [_unit(start, end) for start, end in zip(centre, centre[1:])]
+    normals = [(-unit[1] / math.hypot(*unit), unit[0] / math.hypot(*unit)) for unit in units]
+    for before, after in zip(normals, normals[1:]):
+        if before[0] * after[0] + before[1] * after[1] < -1e-6:
+            raise RouteError("cặp vi sai: đường tâm gập quá 90° tại một điểm")
+    sides = []
+    for side in (1, -1):
+        exact = []
+        for index, point in enumerate(centre):
+            before, after = normals[max(index - 1, 0)], normals[min(index, len(normals) - 1)]
+            scale = side * half / (1 + before[0] * after[0] + before[1] * after[1])
+            exact.append((point[0] + scale * (before[0] + after[0]), point[1] + scale * (before[1] + after[1])))
+        here = (round(exact[0][0], 4), round(exact[0][1], 4))
+        points = [here]
+        for index, unit in enumerate(units):
+            target = exact[index + 1]
+            following = units[index + 1] if index + 1 < len(units) else None
+            if unit[1] == 0:
+                step = round((target[0] - here[0]) * unit[0], 4)
+            elif unit[0] == 0:
+                step = round((target[1] - here[1]) * unit[1], 4)
+            elif following is not None and following[0] == 0:          # đoạn sau đi dọc: hoành độ phải đúng
+                step = round((target[0] - here[0]) * unit[0], 4)
+            elif following is None or following[1] == 0:                # đoạn sau đi ngang (hoặc hết): tung độ phải đúng
+                step = round((target[1] - here[1]) * unit[1], 4)
+            else:
+                step = round(((target[0] - here[0]) * unit[0] + (target[1] - here[1]) * unit[1]) / 2, 4)
+            if step * math.hypot(*unit) < 0.12:
+                raise RouteError(f"cặp vi sai: đoạn thứ {index + 1} của đường tâm quá ngắn cho bước cặp {pitch} mm")
+            here = (round(here[0] + unit[0] * step, 4), round(here[1] + unit[1] * step, 4))
+            points.append(here)
+        sides.append(points)
+    return sides[0], sides[1]
+
+
+def expand_pair(route, pads, boxes=None):
+    """Một cặp vi sai viết bằng MỘT đường tâm: trả về [(net, tracks, vias), (net, tracks, vias)].
+
+    route: {"pair": [net P, net N], "from": [điểm đầu của P, điểm đầu của N], "path": [token của đường tâm...],
+            "tails": [[token nối tiếp của P...], [token nối tiếp của N...]], "width": 0.25, "gap": 0.25, "layer": "F.Cu"}
+    Hai điểm đầu phải cách nhau đúng width + gap và nằm vuông góc với hướng đi đầu tiên; đường tâm bắt đầu ở trung điểm của chúng.
+    Hai track chạy song song, khe không đổi, gập cùng lúc. "tails" là phần mỗi net tự đi tiếp từ cuối đoạn ghép cặp tới pad của nó.
+    """
+    width, gap, layer = route.get("width", 0.25), route.get("gap", 0.25), route.get("layer", "F.Cu")
+    pitch = width + gap
+    starts = [target_point(spec, pads) for spec in route["from"]]
+    if abs(math.dist(*starts) - pitch) > 2e-3:
+        raise RouteError(f"cặp vi sai: hai điểm đầu cách nhau {math.dist(*starts):.3f} mm, không bằng bề rộng + khe = {pitch:.3f} mm")
+    middle = (round((starts[0][0] + starts[1][0]) / 2, 4), round((starts[0][1] + starts[1][1]) / 2, 4))
+    tracks, vias = expand([list(middle)] + list(route["path"]), pads, layer, width, boxes)
+    if vias or len(tracks) != 1:
+        raise RouteError("cặp vi sai: đường tâm không được đổi lớp, đổi bề rộng hay đặt via")
+    centre = tracks[0]["points"]
+    plus, minus = offset_pair(centre, pitch)
+    order = (plus, minus) if math.dist(plus[0], starts[0]) <= math.dist(minus[0], starts[0]) else (minus, plus)
+    if math.dist(order[0][0], starts[0]) > 2e-3 or math.dist(order[1][0], starts[1]) > 2e-3:
+        raise RouteError("cặp vi sai: hai điểm đầu không nằm vuông góc với hướng đi đầu tiên của đường tâm")
+    tails = route.get("tails") or [[], []]
+    out = []
+    for net, points, tail in zip(route["pair"], order, tails):
+        own_tracks, own_vias = [{"layer": layer, "width": width, "points": list(points)}], []
+        if tail:
+            more, own_vias = expand([list(points[-1])] + list(tail), pads, layer, width, boxes)
+            if more and more[0]["layer"] == layer and more[0]["width"] == width:
+                own_tracks[0]["points"] += more[0]["points"][1:]
+                more = more[1:]
+            own_tracks += more
+        for track in own_tracks:                         # bỏ điểm thừa nằm giữa hai đoạn thẳng hàng cùng hướng
+            kept = track["points"][:1]
+            for point, after in zip(track["points"][1:], track["points"][2:] + [None]):
+                if after is not None:
+                    first = (point[0] - kept[-1][0], point[1] - kept[-1][1])
+                    second = (after[0] - point[0], after[1] - point[1])
+                    if abs(first[0] * second[1] - first[1] * second[0]) < 1e-9 and first[0] * second[0] + first[1] * second[1] > 0:
+                        continue
+                kept.append(point)
+            track["points"] = kept
+        out.append((net, own_tracks, own_vias))
+    return out

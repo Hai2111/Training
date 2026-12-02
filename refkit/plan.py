@@ -16,7 +16,9 @@ plan.json:
    "placement": {"J1": {"at": [7, 3.4], "rot": 0, "why": "..."}, ...},
    "zones": [{"net": "GND", "layers": ["B.Cu"], "solid": false, "rect": [x1, y1, x2, y2], "why": "..."}],   "rect" tuỳ chọn
    "silk_refs": false                               tuỳ chọn: true để in refdes lên silkscreen
-   "routes": [{"net": "CC1", "layer": "F.Cu", "width": 0.25, "path": ["J1.A5", "s 1.0", "d:R1.1"], "why": "..."}]}
+   "routes": [{"net": "CC1", "layer": "F.Cu", "width": 0.25, "path": ["J1.A5", "s 1.0", "d:R1.1"], "why": "..."},
+              {"pair": ["USB_DP", "USB_DN"], "from": ["J1.B6", "J1.A7"], "path": ["y=18.0"], "tails": [["sw 0.3", "U1.5"], ["y=19.3", "sw 0.3", "U1.6"]],
+               "width": 0.25, "gap": 0.25, "why": "..."}]}                cặp vi sai: một đường tâm, hai track song song (route_lang.expand_pair)
 """
 import argparse
 import json
@@ -25,7 +27,7 @@ import sys
 
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from refkit import route_lang
+from refkit import diffpair, route_lang
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_RULES = {
@@ -36,6 +38,10 @@ DEFAULT_CLASSES = {
     "Default": {"clearance": 0.2, "track_width": 0.25, "via_diameter": 0.6, "via_drill": 0.3},
     "Power": {"clearance": 0.2, "track_width": 0.5, "via_diameter": 0.6, "via_drill": 0.3},
 }
+# Net class của các cặp vi sai mà KiCad nhận ra theo tên net (…P/…N, …+/…-): "DP Width" / "DP Gap" là số mà công cụ Route Differential Pair
+# (menu Route, phím 6) của KiCad lấy khi vẽ cặp bằng tay trên board này. Cặp mang tên khác (RS485_A/RS485_B) thì công cụ đó không nhận, nên không gán.
+PAIR_CLASS = {"clearance": 0.2, "track_width": 0.25, "via_diameter": 0.6, "via_drill": 0.3,
+              "diff_pair_width": 0.25, "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25}
 
 
 def load_dataset():
@@ -61,11 +67,15 @@ def pad_nets(topology, components):
 def write_project(path, topology, plan):
     rules = {**DEFAULT_RULES, **plan.get("rules", {})}
     sheet = {"wire_width": 6, "bus_width": 12}
-    classes = [{"name": name, **values, **sheet} for name, values in {**DEFAULT_CLASSES, **plan.get("net_classes", {})}.items()]
+    diff = [net["name"] for net in topology["nets"] if net["class"] == "diff"]
+    paired = [name for name in diff if (diffpair.complement(name) or (None,))[0] in diff]
+    known = {**DEFAULT_CLASSES, **({"DiffPair": PAIR_CLASS} if paired else {}), **plan.get("net_classes", {})}
+    classes = [{"name": name, **values, **sheet} for name, values in known.items()]
     power = [net["name"] for net in topology["nets"] if net["class"] in ("power", "gnd")]
     project = {"board": {"design_settings": {"rules": rules}},
                "net_settings": {"classes": classes, "netclass_assignments": None,
-                                "netclass_patterns": [{"netclass": "Power", "pattern": name} for name in power]}}
+                                "netclass_patterns": [{"netclass": "Power", "pattern": name} for name in power]
+                                                     + [{"netclass": "DiffPair", "pattern": name} for name in paired]}}
     with open(path, "w", encoding="utf-8") as handle:
         json.dump(project, handle, indent=2)
 
@@ -146,13 +156,21 @@ def build(topology, components, plan, out_path, stage="route", fp_dir=None, show
     counts = {"tracks": 0, "vias": 0, "zones": 0}
     if stage == "route":
         layer_id = {"F.Cu": pcbnew.F_Cu, "B.Cu": pcbnew.B_Cu}
+        expanded = []                                        # [(route, net, tracks, vias)]; một route "pair" cho hai net
         for index, route in enumerate(plan.get("routes", [])):
-            if route["net"] not in nets:
-                raise SystemExit(f"route #{index}: net {route['net']} không có trong topology")
+            names = route["pair"] if "pair" in route else [route["net"]]
+            for name in names:
+                if name not in nets:
+                    raise SystemExit(f"route #{index}: net {name} không có trong topology")
             try:
-                tracks, vias = route_lang.expand(route["path"], pads, route.get("layer", "F.Cu"), route.get("width", 0.25), boxes)
+                if "pair" in route:
+                    expanded += [(route, name, tracks, vias) for name, tracks, vias in route_lang.expand_pair(route, pads, boxes)]
+                else:
+                    tracks, vias = route_lang.expand(route["path"], pads, route.get("layer", "F.Cu"), route.get("width", 0.25), boxes)
+                    expanded.append((route, route["net"], tracks, vias))
             except route_lang.RouteError as error:
-                raise SystemExit(f"route #{index} ({route['net']}): {error}")
+                raise SystemExit(f"route #{index} ({' / '.join(names)}): {error}")
+        for route, name, tracks, vias in expanded:
             for track in tracks:
                 for start, end in zip(track["points"], track["points"][1:]):
                     segment = pcbnew.PCB_TRACK(board)
@@ -160,7 +178,7 @@ def build(topology, components, plan, out_path, stage="route", fp_dir=None, show
                     segment.SetEnd(at(*end))
                     segment.SetWidth(mm(track["width"]))
                     segment.SetLayer(layer_id[track["layer"]])
-                    segment.SetNet(nets[route["net"]])
+                    segment.SetNet(nets[name])
                     board.Add(segment)
                     counts["tracks"] += 1
             for point in vias:
@@ -174,7 +192,7 @@ def build(topology, components, plan, out_path, stage="route", fp_dir=None, show
                 except TypeError:
                     via.SetWidth(mm(size))
                 via.SetDrill(mm(drill))
-                via.SetNet(nets[route["net"]])
+                via.SetNet(nets[name])
                 board.Add(via)
                 counts["vias"] += 1
         inset = plan.get("zone_inset", 0.0)

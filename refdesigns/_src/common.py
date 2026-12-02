@@ -118,7 +118,8 @@ def usb_esd(d, cx, J="J1", RA="R1", RB="R2", C="C1", D="D1", U="U1", net="VBUS")
     d.r(net, f"{J}.A4", "y=9.35", "se 0.4", f"{D}.1", f"{C}.1", w=0.4, why="Nhánh VBUS ra phía E: xuống, vát 45°, rồi một đoạn thẳng qua pad TVS tới pad tụ bulk.")
     d.r(net, [cx + 2.45, 9.0], "via", f"s:{ux},{uy - 2.25}", "via", "layer=F.Cu", f"{U}.5", w=0.4,
         why="Chân VBUS của IC ESD nằm giữa D+ và D-: không có đường cùng lớp, phải nhảy 3.0 mm qua B.Cu bằng hai via; via đầu nằm trên đoạn VBUS đi xuống, ngay dưới pad.")
-    d.gv(f"{U}.2", "s 1.1625", w=0.3, why="Chân GND của IC ESD: via ngay dưới pad, giữa hai đường dữ liệu đi ra.")
+    d.gv(f"{U}.2", f"y={round(uy + 0.05, 4)}", w=0.3,
+         why="Chân GND của IC ESD: via nằm dưới thân IC, giữa pad GND (khe 0.13 mm) và pad VBUS (khe 0.23 mm), để trục giữa hai đường dữ liệu phía sau IC trống cho cặp D+/D- chụm lại.")
     d.gv(f"{D}.2", "s 0.9", w=0.3, why="Anode TVS xuống mặt GND.")
     d.gv(f"{RB}.2", "s 0.975")
     d.gv(f"{RA}.2", "s 0.975")
@@ -241,6 +242,9 @@ def rs485_block(d, ux, uy, U="U1", C="C1", J="J2", RT="R1", RU="R2", RD="R3", DA
     d.r("RS485_B", *b_path, w=0.3, why="B: ảnh gương của A nên hai net dài bằng nhau.")
     d.r("RS485_A", [ux - 6.075, uy - 1.0], f"{RT}.1", w=0.3, why="Nhánh 1.0 mm từ đường A xuống pad 1 của 120R, vào pad từ phía trên theo trục pad.")
     d.r("RS485_B", [ux - 4.425, uy + 1.0], f"{RT}.2", w=0.3, why="Nhánh 1.0 mm từ đường B lên pad 2 của 120R, vào pad từ phía dưới theo trục pad.")
+    d.accept("RS485_A/RS485_B không đi sát nhau như một cặp: hai đường song song, khe 1.7 mm, hai bên điện trở đầu cuối 120R nằm ngang giữa chúng "
+             "(connector bước 2.0 mm, chân IC bước 1.27 mm); chúng là ảnh gương của nhau nên lệch chiều dài 0.00 mm. "
+             "KiCad không coi hai net này là cặp vi sai vì tên không có hậu tố P/N hay +/-.")
     if DA:
         d.at(DA, ux - 8.75, uy - 1.485, 90, "TVS của A đứng ngay sau connector: cathode trên đường A, khe 1.7 mm; xung gặp TVS trước mọi linh kiện khác.")
         d.at(DB, ux - 8.75, uy + 1.485, -90, "TVS của B, đối xứng.")
@@ -255,17 +259,20 @@ def rs485_block(d, ux, uy, U="U1", C="C1", J="J2", RT="R1", RU="R2", RD="R3", DA
     return {"trunk_y": uy + trunk_y, "bias": f"{RU}.1", "bias_x": ux - 7.5, "DI": f"{U}.4", "DE": f"{U}.3", "RE": f"{U}.2", "RO": f"{U}.1"}
 
 
-def ch340_r180(d, chip_x, cy, U, J2, dp_path, dn_path, tx="UART_TX", rx="UART_RX"):
+def ch340_r180(d, chip_x, cy, U, J2, start_p, start_n, *path, tx="UART_TX", rx="UART_RX"):
     """CH340C xoay 180° đặt dưới connector USB: chân 1-8 ở cột E, VCC (chân 16) ở góc dưới W.
 
-    Cặp D+/D- đi dưới thân chip và vào chân 5/6 từ đầu trong của pad: làn E (D-) rẽ vào chân 6 ở trên, làn W (D+) đi tiếp xuống chân 5.
+    start_p, start_n: hai điểm đầu của cặp D+/D- (cách nhau 0.5 mm, D+ ở phía W); path: token thêm cho đường tâm trước khi vào gầm chip.
+    Cặp đi dưới thân chip như một cặp, gập 45° sang E tại đường giữa chân 6 và chân 5, rồi tách đối xứng vào đầu trong của hai pad.
     TXD/RXD ra phía E rồi xuống connector UART ở cạnh S.
     """
     yj = cy + 7.5
     d.at(U, chip_x, cy, 180, "CH340C xoay 180°: UD+/UD- ở cột E nhận cặp dữ liệu từ dưới thân chip đúng thứ tự (D+ làn W -> chân dưới, D- làn E -> chân trên), không via.")
     d.at(J2, chip_x + 2.05, yj, 0, "Cạnh S; GND, TX, RX từ W sang E, khớp TXD (trong) / RXD (ngoài) đi xuống ở phía E chip.")
-    d.r("USB_DP", *dp_path, f"y={cy - 0.935}", "se 0.3", f"{U}.5", why="D+ theo làn W dưới thân chip xuống chân 5.")
-    d.r("USB_DN", *dn_path, f"y={cy - 2.205}", "se 0.3", f"{U}.6", why="D- theo làn E, rẽ vào chân 6.")
+    d.pair("USB_DP", "USB_DN", start_p, start_n, *path, f"y={round(cy - 1.77, 4)}", "se 0.5", f"x={round(chip_x + 0.915, 4)}",
+           tail_p=["se 0.385", f"{U}.5"], tail_n=["ne 0.385", f"{U}.6"],
+           why="Cặp D+/D- đi như một cặp (hai track 0.25 mm, khe 0.25 mm) dưới thân chip, gập 45° sang E tại đường giữa chân 6 và chân 5, "
+               "rồi tách đối xứng: mỗi track chéo ra 0.385 mm và vào đầu trong của pad theo trục pad (0.2 mm thẳng trước mép pad). D- ở phía trong chỗ gập nên vào chân 6 (trên), D+ vào chân 5.")
     d.gv(f"{U}.1", f"x={chip_x + 0.9}", why="Chân GND của CH340C: via dưới thân chip ngay tại đầu trong của pad.")
     d.r(tx, f"{U}.2", f"x={chip_x + 3.75}", "se 0.3", f"{J2}.2", why="TXD ra E, gập xuống thẳng chân 2 của connector.")
     d.r(rx, f"{U}.3", f"x={chip_x + 4.25}", "se 0.3", f"y={yj - 2.7}", "se 1.5", f"{J2}.3",
@@ -340,9 +347,11 @@ def usb_ch340_r0(d, cx, cy=17.7, J="J1", RA="R1", RB="R2", C="C1", U="U1", CV3="
     d.at(U, chip_x, cy, 0, "CH340C ngay dưới connector: cặp D+/D- đi thẳng xuống, chui dưới thân SOIC và rẽ vào chân 5/6 từ đầu trong của pad.")
     d.at(CV3, chip_x + v3_dx, cy + 0.14, -90, "Tụ 100n của V3: pad 1 thẳng hàng chân 4.")
     d.r("USB_DP", f"{J}.B6", "y=6.7", "ne 0.2", f"x={cx + 0.05}", "se 0.2", f"{J}.A6", why="Hai pad D+ nối bằng chữ U phía bắc hàng pad, dưới thân connector.")
-    d.r("USB_DN", f"{J}.A7", "y=8.6", "se 0.2", f"x={cx + 0.55}", "ne 0.2", f"{J}.B7", why="Hai pad D- nối bằng chữ U phía nam (đáy chữ U cách hàng pad 0.38 mm); hai chữ U lồng nhau thay cho cặp via.")
-    d.r("USB_DP", f"{J}.B6", f"y={cy + 0.335}", "sw 0.3", f"{U}.5", why="D+ thẳng xuống dưới thân chip rồi rẽ vào chân 5.")
-    d.r("USB_DN", [cx, 8.8], f"y={cy + 1.605}", "sw 0.3", f"{U}.6", why="D- song song D+ cách 0.75 mm, rẽ vào chân 6.")
+    d.r("USB_DN", [cx - 0.25, 8.8], f"x={cx + 0.55}", "ne 0.2", f"{J}.B7",
+        why="Pad D- thứ hai (B7) nối vào đường D- bằng một nhánh vuông góc ở phía nam hàng pad (cách hàng pad 0.38 mm), đi dưới pad D+ A6; cùng với chữ U của D+ thay cho cặp via.")
+    d.pair("USB_DP", "USB_DN", f"{J}.B6", f"{J}.A7", f"y={cy + 0.335}", tail_p=["sw 0.3", f"{U}.5"], tail_n=[f"y={cy + 1.605}", "sw 0.3", f"{U}.6"],
+           why="Cặp D+/D- rời hai pad kề nhau B6/A7 (bước 0.5 mm) và đi như một cặp: hai track 0.25 mm song song, khe 0.25 mm, thẳng xuống dưới thân chip. "
+               "Hàng chân nằm dọc ngay bên cạnh cặp nên D+ (track phía W) rẽ vào chân 5 trước, D- đi tiếp 1.27 mm rồi rẽ vào chân 6.")
     d.r("CC2", f"{J}.B5", f"{RB}.1", why="Thẳng.")
     d.r("CC1", f"{J}.A5", "y=8.75", "sw 0.3", f"{RA}.1",
         why="Thẳng xuống qua khỏi chữ U của D- rồi mới chéo 0.3 mm sang cột điện trở (cách đoạn vát của D- 0.21 mm), 0.18 mm thẳng vào pad theo trục pad.")

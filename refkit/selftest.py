@@ -10,6 +10,7 @@ cho điểm cao thiết kế đúng mà không hạ được thiết kế sai th
 import copy
 import glob
 import json
+import math
 import os
 import shutil
 import sys
@@ -17,10 +18,11 @@ import tempfile
 
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from refkit import board as board_model, geometry, mutate, route_lang, score as scoring, sexpr
+from refkit import board as board_model, diffpair, geometry, mutate, route_lang, score as scoring, sexpr
 
 ROOT = scoring.ROOT
 DESIGN = os.path.join(ROOT, "refdesigns", "T10_ldo_ap2112k")
+PAIRED = os.path.join(ROOT, "refdesigns", "T24_ch340c_usb_uart")
 CASES = [
     # (tên, kiểu đột biến, tham số, các check phải xuất hiện, trạng thái phải có)
     ("tụ vào dời xa 6 mm", "far_satellite", {"ref": "C1"}, {"P_SAT_GAP", "G_UNROUTED", "G_DRC_STALE"}, "FAIL"),
@@ -73,6 +75,66 @@ def main():
             expect(name, False)
         except route_lang.RouteError:
             expect(name, True)
+
+    print("route_lang: cặp vi sai viết bằng một đường tâm")
+    pads = {"J1.A": [(5.0, 2.0)], "J1.B": [(5.5, 2.0)], "J1.C": [(5.75, 2.0)], "J1.D": [(5.0, 2.5)], "U1.5": [(13.0, 8.635)], "U1.6": [(13.0, 7.365)]}
+    route = {"pair": ["P", "N"], "from": ["J1.A", "J1.B"], "path": ["y=6.0", "se 2.0", "x=12.0"],
+             "tails": [["se 0.385", "U1.5"], ["ne 0.385", "U1.6"]], "width": 0.25, "gap": 0.25}
+    (first, tracks_p, _), (second, tracks_n, _) = route_lang.expand_pair(route, pads)
+    points_p, points_n = tracks_p[0]["points"], tracks_n[0]["points"]
+    expect("hai track bắt đầu đúng ở hai pad, mỗi net một track liền", (first, second) == ("P", "N") and points_p[0] == (5.0, 2.0) and points_n[0] == (5.5, 2.0)
+           and len(tracks_p) == len(tracks_n) == 1, f"{points_p} {points_n}")
+    exact = all(round(abs(b[0] - a[0]), 4) == 0 or round(abs(b[1] - a[1]), 4) == 0 or round(abs(b[0] - a[0]) - abs(b[1] - a[1]), 4) == 0
+                for points in (points_p, points_n) for a, b in zip(points, points[1:]))
+    expect("mọi đoạn nằm đúng ngang, dọc hoặc chéo 45° sau khi làm tròn", exact, f"{points_p} {points_n}")
+    expect("đoạn dọc và đoạn ngang của hai track cách nhau đúng bề rộng + khe",
+           points_p[1][0] == 5.0 and points_n[1][0] == 5.5 and round(points_p[2][1] - points_n[2][1], 4) == 0.5, f"{points_p[:4]} {points_n[:4]}")
+    outer = sum(math.dist(a, b) for a, b in zip(points_p[:4], points_p[1:4])) - sum(math.dist(a, b) for a, b in zip(points_n[:4], points_n[1:4]))
+    expect("mỗi chỗ gập 45° làm track phía ngoài dài hơn track phía trong 2 x bước x tan(22.5°); ở đây hai chỗ gập cùng chiều",
+           abs(outer - 2 * 2 * 0.5 * math.tan(math.radians(22.5))) < 2e-3, f"{outer:.4f} mm")
+    expect("đuôi của từng net nối tiếp vào chính track đó và kết thúc ở pad", points_p[-1] == (13.0, 8.635) and points_n[-1] == (13.0, 7.365), f"{points_p[-3:]} {points_n[-3:]}")
+    for name, change in (("hai điểm đầu không cách nhau bề rộng + khe -> lỗi", {"from": ["J1.A", "J1.C"]}),
+                         ("hai điểm đầu không vuông góc với hướng đi đầu tiên -> lỗi", {"from": ["J1.A", "J1.D"]}),
+                         ("đường tâm đặt via -> lỗi", {"path": ["y=6.0", "via", "y=8.0"]})):
+        try:
+            route_lang.expand_pair({**route, **change}, pads)
+            expect(name, False)
+        except route_lang.RouteError:
+            expect(name, True)
+
+    print("diffpair: phép đo cặp vi sai của DRC KiCad viết lại bằng Python")
+    expect("KiCad nhận cặp theo hậu tố tên net", diffpair.complement("USB_DP") == ("USB_DN", 1) and diffpair.complement("/D-") == ("/D+", -1)
+           and diffpair.complement("TX_P2") == ("TX_N2", 1) and diffpair.complement("RS485_A") is None)
+    paired = os.path.join(PAIRED, "board.kicad_pcb")
+    measured = diffpair.coupling(board_model.Board(paired), "USB_DP", "USB_DN")
+    expect("T24: hơn nửa chiều dài cặp USB đi cặp ở khe 0.25 mm", measured["gap_mm"] == 0.25 and measured["tight_pct"] > 50, f"{measured['tight_mm']} / {measured['total_mm']} mm, khe {measured['gap_mm']}")
+    with open(os.path.join(PAIRED, "pairs.json"), encoding="utf-8") as handle:
+        saved = json.load(handle)
+    said = saved["pairs"][0]["kicad"]
+    expect("T24: chiều dài không ghép cặp bằng con số DRC của KiCad ghi trong pairs.json", not diffpair.verify(paired, saved) and abs(said["uncoupled_mm"] - measured["uncoupled_mm"]) <= 0.002,
+           f"KiCad {said['uncoupled_mm']} mm, Python {measured['uncoupled_mm']} mm")
+    work = tempfile.mkdtemp(prefix="refkit-selftest-")
+    try:
+        tree = sexpr.load(paired)
+        longest = max((node for node in sexpr.children(tree, "segment") if mutate._net_name(node) == "USB_DN"),
+                      key=lambda node: math.dist(sexpr.numbers(node, "start"), sexpr.numbers(node, "end")))
+        for end in ("start", "end"):
+            sexpr.child(longest, end)[1] = f"{float(sexpr.child(longest, end)[1]) + 0.3:g}"
+        apart = os.path.join(work, "apart.kicad_pcb")
+        sexpr.save(tree, apart)
+        split = diffpair.coupling(board_model.Board(apart), "USB_DP", "USB_DN")
+        gaps = sorted({round(section["gap_mm"], 3) for section in split["sections"]})
+        expect("dời track USB_DN ra xa 0.3 mm -> hết đi cặp; pad của connector chen giữa hai đầu track nên KiCad cũng không tính là song song",
+               split["tight_mm"] == 0 and 0.55 not in gaps, f"đi cặp {split['tight_mm']} mm; khe {gaps}")
+        top = min(("start", "end"), key=lambda end: float(sexpr.child(longest, end)[2]))
+        sexpr.child(longest, top)[2] = "9"
+        sexpr.save(tree, apart)
+        split = diffpair.coupling(board_model.Board(apart), "USB_DP", "USB_DN")
+        expect("cho track đó bắt đầu bên dưới hàng pad -> thành đoạn song song khe 0.55 mm, vẫn không phải đi cặp",
+               split["tight_mm"] == 0 and any(abs(section["gap_mm"] - 0.55) < 1e-3 and section["len_mm"] > 8 for section in split["sections"]),
+               f"đi cặp {split['tight_mm']} mm; khe {sorted({round(section['gap_mm'], 3) for section in split['sections']})}")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
     print("sexpr")
     board = os.path.join(DESIGN, "board.kicad_pcb")

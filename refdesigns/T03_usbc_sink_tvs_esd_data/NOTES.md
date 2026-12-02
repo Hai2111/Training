@@ -13,12 +13,12 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 94.0 · bố trí 100.0 · đi dây 89.0 |
 | Board | 12.8 x 15.3 mm = 195.8 mm² (dataset gợi ý 225 mm²; tổng courtyard 130.4 mm²) |
-| Track / via | 42 đoạn, 49.3 mm / 7 via ({'gnd': 5, 'power': 2}) |
+| Track / via | 42 đoạn, 49.2 mm / 7 via ({'gnd': 5, 'power': 2}) |
 | Giao cắt ratsnest / HPWL | 4 / 53.3 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
 | Track vào pad | 36 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 2 cảnh báo {'warning:silk_edge_clearance': 2} |
-| DRC thuộc đúng file này | có (SHA256 `9b2b880e7fe2653f…`, chạy 2026-12-02T06:21:56Z) |
+| DRC thuộc đúng file này | có (SHA256 `9ef61f84f3c9af39…`, chạy 2026-12-02T08:44:01Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -58,7 +58,7 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | VBUS | F.Cu | 0.25 | `J1.A9 → y=6.83 → ne 0.93 → x=7.720000000000001 → se 0.93 → J1.A4` | Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị (như T24). Rộng 0.25 mm (IPC-2221: ~0.9 A cho 10 °C) để chỗ gập nằm cách mép pad 0.14 mm (không đoạn chéo nào lấn vào pad) mà vẫn cách lỗ định vị 0.28 mm. |
 | VBUS | F.Cu | 0.4 | `J1.A4 → y=9.35 → se 0.4 → D1.1 → C1.1` | Nhánh VBUS ra phía E: xuống, vát 45°, rồi một đoạn thẳng qua pad TVS tới pad tụ bulk. |
 | VBUS | F.Cu | 0.4 | `[8.65, 9.0] → via → s:6.0,9.95 → via → layer=F.Cu → U1.5` | Chân VBUS của IC ESD nằm giữa D+ và D-: không có đường cùng lớp, phải nhảy 3.0 mm qua B.Cu bằng hai via; via đầu nằm trên đoạn VBUS đi xuống, ngay dưới pad. |
-| GND | F.Cu | 0.3 | `U1.2 → s 1.1625 → via` | Chân GND của IC ESD: via ngay dưới pad, giữa hai đường dữ liệu đi ra. |
+| GND | F.Cu | 0.3 | `U1.2 → y=12.25 → via` | Chân GND của IC ESD: via nằm dưới thân IC, giữa pad GND (khe 0.13 mm) và pad VBUS (khe 0.23 mm), để trục giữa hai đường dữ liệu phía sau IC trống cho cặp D+/D- chụm lại. |
 | GND | F.Cu | 0.3 | `D1.2 → s 0.9 → via` | Anode TVS xuống mặt GND. |
 | GND | F.Cu | 0.4 | `R2.2 → s 0.975 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
 | GND | F.Cu | 0.4 | `R1.2 → s 0.975 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
@@ -80,7 +80,7 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 
 Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: VBUS ×1.33, CC1 ×1.21, CC2 ×1.08, USB_DP ×1.2, USB_DN ×1.32.
 
-Cặp vi sai USB_DP/USB_DN: 7.98 mm / 8.8 mm, lệch 0.82 mm (1 mm ≈ 6 ps trên FR-4; USB full-speed 12 Mbit/s có bit 83 ns). Trở kháng không kiểm soát được trên board 2 lớp 1.6 mm.
+Cặp vi sai USB_DP/USB_DN: 7.98 mm / 8.8 mm, lệch 0.82 mm (1 mm ≈ 6 ps trên FR-4; USB full-speed 12 Mbit/s có bit 83 ns). Trở kháng không kiểm soát được trên board 2 lớp 1.6 mm. Hai net đi cặp 1.0 mm = 11.4 % chiều dài, khe 0.25 mm (đoạn song song có khe ≤ 0.3 mm theo phép đo cặp vi sai của DRC KiCad, `refkit/diffpair.py`). DRC của KiCad 10.0.4 trên chính file này, luật dò khe 0–0.3 mm: không ghép cặp 7.7932 mm trên 8.7982 mm, skew -0.8193 mm (`pairs.json`).
 
 ## Điểm bị trừ và lý do chấp nhận
 
@@ -90,6 +90,7 @@ Cặp vi sai USB_DP/USB_DN: 7.98 mm / 8.8 mm, lệch 0.82 mm (1 mm ≈ 6 ps trê
 - **R_DETOUR** (−0.08): net USB_DN: track 8.8 mm so với cây ngắn nhất 6.6 mm (x1.32).
 
 - Hai via trên VBUS cho chân 5 của USBLC6: chân này bị kẹp giữa hai đường dữ liệu.
+- Cặp D+/D- không có đoạn nào đi cặp ngoài 1.0 mm ở hai pad kề nhau của connector: IC ESD đứng cách connector 2 mm, hai kênh của nó cách nhau 1.9 mm, và cặp kết thúc ngay ở đó.
 
 ## Chưa kiểm chứng
 

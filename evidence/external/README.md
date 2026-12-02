@@ -2,7 +2,7 @@
 
 Mục đích: ngưỡng chấm trong `refkit/limits.json` và các quyết định trong `refdesigns/` phải dựa trên **CAD gốc đo được**, không dựa trên ảnh sản phẩm hay cảm tính.
 Mọi con số dưới đây do `refkit/measure_ref.py` đo trực tiếp trên file `.kicad_pcb` của bên thứ ba, đúng commit ghi trong `sources.json`.
-CAD của họ **không** được chép vào repo này; chỉ có số đo (`*.measure.json`), URL, commit, SHA256 và giấy phép. Đo lại: `python -m refkit.fetch_refs --check`.
+CAD của họ **không** được chép vào repo này; chỉ có số đo (`*.measure.json`, `geometry.json`, `pairs.json`), URL, commit, SHA256 và giấy phép. Đo lại: `python -m refkit.fetch_refs --check`.
 
 ## Nguồn
 
@@ -123,6 +123,42 @@ n = 4, nhỏ nhất 0.53, trung vị 0.78, lớn nhất 2.98 mm.
 | nrfmicro | DATA+ / DATA- | 39.16 / 36.71 | 2.45 mm | [0.2] | 2 / 2 |
 | ESP32-POE | /D+ / /D- | 15.76 / 15.76 | 0.0 mm | [0.20066, 0.254, 0.3048] | 1 / 1 |
 
+### Hai net của cặp có đi sát nhau không
+
+Lệch chiều dài không nói hai net có đi như một cặp hay không. `refkit/diffpair.py` đo việc đó bằng đúng phép kiểm cặp vi sai trong DRC của KiCad 10.0.4, viết lại bằng Python thuần:
+với mỗi đoạn track của net dương, lấy mọi đoạn của net âm trên cùng lớp mà song song với nó, có hình chiếu chung và không có đồng khác chen giữa; khe là khoảng cách đồng–đồng giữa hai đoạn.
+"Đi cặp" là tổng chiều dài các đoạn có khe ≤ 0.3 mm, so với net dài hơn. Số liệu gốc ở `pairs.json`; đo lại bằng `python -m refkit.fetch_refs --check`.
+
+| Board | Cặp net | Loại | Dài (mm) | Đi cặp, khe ≤ 0.3 mm | Khe chính (mm) | Song song nhưng xa hơn (từ 0.5 mm; khe tính bằng mm) | Không ghép cặp: Python / DRC KiCad (mm) |
+|---|---|---|---|---|---|---|---|
+| ez-uart-adapter | /UD+ / /UD- | USB | 18.40 | 13.57 mm = 73.7 % | 0.25 | — | 4.8380 / 4.8380 |
+| ez-uart-adapter | /USB_D+ / /USB_D- | USB | 5.99 | 0.88 mm = 14.7 % | 0.3 | — | 5.1111 / 5.1111 |
+| esp32-s3-devkit | USB_DP / USB_DN | USB | 43.18 | 3.13 mm = 7.2 % | 0.244 | 1.01 mm ở 1.01, 15.2 mm ở 1.05, 5.1 mm ở 2.72 | 40.0572 / 40.0572 |
+| RP2040-designguide | /D_+ / /D_- | USB | 7.84 | 6.81 mm = 86.8 % | 0.2 | — | 1.0325 / 1.0325 |
+| RP2040-designguide | D_P / D_N | USB | 12.98 | 9.59 mm = 73.9 % | 0.284 | — | 3.3898 / 3.3898 |
+| RP2040-designguide | D_USB_P / D_USB_N | USB | 6.46 | 1.03 mm = 15.9 % | 0.246 | 0.87 mm ở 1.54 | 5.4290 / 5.4290 |
+| ESP32-S3-DevKit-LiPo | /UD+ / /UD- | USB | 8.82 | 4.69 mm = 53.2 % | 0.297 | 0.77 mm ở 0.32 | 4.1296 / 4.1296 |
+| stm8s001rs485 | /A / /B | RS-485 | 15.16 | 4.72 mm = 31.1 % | 0.152 | 0.67 mm ở 0.44, 0.65 mm ở 0.91 | KiCad không nhận tên cặp |
+| RS-485-FW | Net-(J3-Pad3) / Net-(J3-Pad2) | RS-485 | 48.21 | 0 | — | 0.76 mm ở 0.48, 2.1 mm ở 1.01, 4.51 mm ở 1.02, 23.24 mm ở 1.40, 2.52 mm ở 2.29, 7.05 mm ở 3.25 | KiCad không nhận tên cặp |
+| RS-485-Transceiver-breakout | A / B | RS-485 | 35.48 | 0 | — | 0.83 mm ở 0.97, 1.02 mm ở 3.60, 5.37 mm ở 5.99 | KiCad không nhận tên cặp |
+| nrfmicro | DATA+ / DATA- | USB | 39.16 | 22.02 mm = 56.2 % | 0.2 | 3.2 mm ở 1.06, 0.73 mm ở 1.61 | 17.1346 / 17.1346 |
+| ESP32-POE | /D+ / /D- | USB | 15.76 | 12.51 mm = 79.3 % | 0.229 | 0.91 mm ở 0.35 | 3.2567 / 3.2567 |
+| ESP32-POE | /RD+ / /RD- | Ethernet | 13.32 | 3.47 mm = 26.0 % | 0.152 | 0.79 mm ở 0.36, 0.65 mm ở 0.51, 0.64 mm ở 0.64 | 9.8571 / 9.8571 |
+| ESP32-POE | /TD+ / /TD- | Ethernet | 25.54 | 13.99 mm = 54.8 % | 0.155 | 0.86 mm ở 0.65, 0.64 mm ở 0.76 | 11.5482 / 11.5482 |
+
+Cột cuối là phép thử của chính phép đo: với 11 cặp KiCad nhận ra theo tên, `kicad-cli pcb drc` (10.0.4) được chạy trên cùng file với luật dò `diff_pair_gap (min 0mm) (max 0.3mm)` và
+`diff_pair_uncoupled (max 0.0001mm)`, và con số "actual" nó in ra bằng con số của Python ở cả 11 cặp. Ba cặp RS-485 mang tên net KiCad không coi là cặp vi sai (`A`/`B`, tên tự sinh),
+nên KiCad không đo được; chúng được khai trong `sources.json` mục `pairs` và chỉ có số của Python.
+
+Đọc bảng:
+
+- **9 cặp USB**: khe chính của đoạn đi cặp là 0.20–0.30 mm ở cả 9. Phần chiều dài đi cặp trải từ 7.2 đến 86.8 %, trung vị 56.2 %. Trong ba cặp dưới 16 %, hai cặp là đoạn 6 mm từ connector tới IC ESD
+  (`/USB_D±` của ez-uart-adapter 14.7 %; `D_USB_P/N` của RP2040-designguide 15.9 %, cùng connector HRO TYPE-C-31-M-12 và cùng USBLC6-2SC6 với thiết kế ở nhánh này), cặp còn lại đi tách hẳn nhau
+  (devkit ESP32-S3 của HeyPCB: 15.2 mm ở khe 1.05 mm, qua ba lớp). Ngay sau IC ESD, chính hai board đầu đi cặp 73.7 % (`/UD±`) và 73.9 % rồi 86.8 % (`D_P/N`, `/D_±`).
+- **2 cặp Ethernet** (ESP32-POE): khe 0.15 mm, đi cặp 26.0 và 54.8 %.
+- **3 cặp RS-485**: 0 %, 0 % và 31.1 %. Hai board đi A/B song song nhưng cách nhau từ 1.0 mm trở lên (RS-485-FW: 23.2 mm ở khe 1.4 mm); một board (stm8s001rs485) đi sát ở khe 0.15 mm.
+- Vì vậy `refkit/limits.json` lấy 0.3 mm làm ngưỡng "đi cặp" (`diff_tight_gap_mm`), còn phần trăm đi cặp chỉ được **ghi** vào `metrics.diff_pairs`, không trừ điểm: board thật trải gần hết thang đo.
+
 ## Bề rộng track, via và mặt GND
 
 | Board | Nguồn: min / trung vị theo chiều dài / max (mm) | Tín hiệu: min / trung vị / max | Via phổ biến (đk/khoan) | Via trên GND / tổng | Zone GND |
@@ -149,9 +185,9 @@ n = 4, nhỏ nhất 0.53, trung vị 0.78, lớn nhất 2.98 mm.
 | T10 | 0.83–1.03 mm | 2.16 mm | — | 0.5 mm | 2 / 2 | — |
 | T14 | 0.83–1.3 mm | 2.96 mm | 0.8–0.8 mm | 0.4 mm | 4 / 4 | — |
 | T18 | 1.23–1.23 mm | 2.77 mm | 1.37–3.76 mm | 0.4 mm | 2 / 2 | — |
-| T24 | 0.88–1.26 mm | 3.04 mm | 0.8–0.8 mm | 0.4 mm | 6 / 6 | 0.74 mm |
+| T24 | 0.88–1.26 mm | 3.04 mm | 0.8–0.8 mm | 0.4 mm | 6 / 6 | 0.61 mm; đi cặp 10.34 / 15.70 mm = 65.9 %, khe 0.25 mm |
 | T29 | — | — | 0.6–1.23 mm | 0.8 mm | 1 / 1 | — |
-| T38 | 0.82–0.82 mm | 1.6 mm | 0.58–5.26 mm | 0.5 mm | 2 / 2 | 0.0 mm |
+| T38 | 0.82–0.82 mm | 1.6 mm | 0.58–5.26 mm | 0.5 mm | 2 / 2 | 0.0 mm; đi cặp 0 %, song song 6.43 mm ở khe 1.7 mm |
 
 Ghi chú: phép đo chung này xếp tụ bulk 10u ở VBUS của USB-C vào cột tụ nguồn (đường đồng 2.96 mm ở T01/T14); điện trở xa nhất ở T18 (3.76 mm) và T38 (5.26 mm) là R kéo NRST nhìn từ header nạp và R bias nhìn từ header MCU, không phải vệ tinh có pad đích. Bảng đo lại sau lần soát cách track vào pad: tụ của T01, T09, T14, T18 xa chân hơn trước 0.35–0.55 mm vì khe giữa hai mép pad phải đủ chỗ cho một đoạn chéo nằm ngoài pad.
 
@@ -222,7 +258,8 @@ Giới hạn của phép đo này: trừ `pad_entry`, các phép kiểm coi pad 
 2. **Đường đồng mới là thứ quyết định, không phải khoảng cách thẳng.** Tụ cách chân 1 mm vẫn có thể cách 9–12 mm theo đồng (AMS1117 của TLDR: khe 3.84, đồng 9.53 mm). `refkit` chấm riêng `R_DECOUPLE_PATH`.
 3. **Via trên board 2 lớp nhỏ chủ yếu là via GND** (64–90%). `refkit` không trừ điểm via GND, trừ 3 điểm mỗi via tín hiệu.
 4. **Net nguồn rộng hơn net tín hiệu ở 7/11 board**, trung vị 0.38–1.02 mm. `refkit` coi dưới 0.4 mm quá 2 mm chiều dài là điểm trừ, không phải lỗi HARD.
-5. **Cặp USB** (9 cặp ở 6 board): rộng 0.2–0.3 mm, lệch chiều dài dưới 1 mm ở 7/9 cặp, và 6/9 cặp không có via nào.
+5. **Cặp USB** (9 cặp ở 6 board): rộng 0.2–0.3 mm, lệch chiều dài dưới 1 mm ở 7/9 cặp, và 6/9 cặp không có via nào. Khe của đoạn đi cặp 0.20–0.30 mm; phần chiều dài đi cặp 7.2–86.8 %, trung vị 56.2 %.
+   `refkit` viết cặp bằng một đường tâm với khe 0.25 mm và đo lại bằng phép kiểm của DRC KiCad; 6 thiết kế USB + CH340C của nhánh này đi cặp 28.8–65.9 %. Phần trăm đi cặp không bị trừ điểm.
 6. **GND**: 10/12 board có zone GND. Trong 9 board 2 lớp: 5 đổ cả hai mặt, 2 chỉ đổ B.Cu, 2 không có zone gán net GND. Mọi thiết kế trong `refdesigns/` đổ GND hai mặt; 37/50 không có via nào trên net tín hiệu hay nguồn, 13 thiết kế còn lại đặt tổng cộng 23 via ngoài GND.
 7. **Hình học track.** Đoạn lệch khỏi bội số 45° gần như không tồn tại ở board thật (1 trên 6750 đoạn, 11/12 board không có), nên `refkit` trừ điểm nó (`R_OFF_ANGLE`). Mẩu track ngắn, track đè, đầu track lệch tâm pad, via trên pad thì có ở 6–12 trên 12 board: `refkit` chỉ ghi các số đó vào `metrics.geometry`, và chỉ bộ thiết kế tham chiếu của nhánh này tự buộc mình phải bằng 0.
 8. **Track vào pad.** Ở 12 board ngoài chỉ 64.9 % chỗ track cắt mép pad là vuông góc và đúng trục (47.3–91.1 % tuỳ board), và 7/12 board có via nằm trên hoặc sát pad dưới 0.1 mm. `refkit` không trừ điểm việc này; nó ghi `metrics.pad_entry` và buộc riêng 50 thiết kế tham chiếu phải đạt 100 %.

@@ -23,6 +23,8 @@ def T22():
     d.r("IO0", "U3.27", "SW1.1#1", "SW1.1#2", why="Thẳng xuống pad nút, rồi nối sang pad cùng số dưới thân nút.")
     d.gv("SW1.2#1", "e 1.3", why="Via GND của nút BOOT.")
     d.zone()
+    d.accept("Cặp D+/D- không đi cặp được sau IC ESD: hai kênh của USBLC6 cách nhau 1.9 mm, từ đó tới chân IO19/IO20 (bước 1.27 mm) chỉ còn 2.2 mm. "
+             "Phần đi cặp là 1.0 mm ở hai pad kề nhau của connector, 8.6 % chiều dài.")
     d.unverify("Topology T22 không có connector ra cho +3V3.")
     return d
 

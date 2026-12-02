@@ -6,6 +6,8 @@ def T03():
     d = Design("T03", 12.8, 15.3, "193 mm2 (gợi ý 225).")
     usb_esd(d, 6.2)
     d.zone()
+    d.accept("Cặp D+/D- không có đoạn nào đi cặp ngoài 1.0 mm ở hai pad kề nhau của connector: IC ESD đứng cách connector 2 mm, hai kênh của nó cách nhau 1.9 mm, "
+             "và cặp kết thúc ngay ở đó.")
     d.unverify("Topology T03 không có nơi nhận D+/D-: cặp dữ liệu kết thúc tại chân 1 và 3 của IC ESD.")
     return d
 

@@ -225,10 +225,10 @@
    "width": 0.3,
    "path": [
     "U1.2",
-    "s 1.1625",
+    "y=12.25",
     "via"
    ],
-   "why": "Chân GND của IC ESD: via ngay dưới pad, giữa hai đường dữ liệu đi ra."
+   "why": "Chân GND của IC ESD: via nằm dưới thân IC, giữa pad GND (khe 0.13 mm) và pad VBUS (khe 0.23 mm), để trục giữa hai đường dữ liệu phía sau IC trống cho cặp D+/D- chụm lại."
   },
   {
    "net": "GND",
@@ -302,11 +302,10 @@
    "width": 0.25,
    "path": [
     "U1.1",
-    "y=18.565",
-    "se 0.3",
-    "U2.5"
+    "y=14.2",
+    "se 0.7"
    ],
-   "why": "D+ theo làn W dưới thân chip xuống chân 5."
+   "why": "D+ rời chân 1 của IC ESD thẳng 0.2 mm rồi chéo 0.7 mm vào trong: hai đường dữ liệu chụm lại đối xứng quanh trục IC."
   },
   {
    "net": "USB_DN",
@@ -314,13 +313,45 @@
    "width": 0.25,
    "path": [
     "U1.3",
-    "y=15.2",
-    "sw 1.15",
-    "y=17.295",
-    "se 0.3",
-    "U2.6"
+    "y=14.2",
+    "sw 0.7"
    ],
-   "why": "D- theo làn E, rẽ vào chân 6."
+   "why": "D- đối xứng với D+ qua trục IC; sau đoạn chéo hai track cách nhau đúng bước cặp 0.5 mm."
+  },
+  {
+   "pair": [
+    "USB_DP",
+    "USB_DN"
+   ],
+   "layer": "F.Cu",
+   "width": 0.25,
+   "gap": 0.25,
+   "from": [
+    [
+     6.35,
+     14.9
+    ],
+    [
+     6.85,
+     14.9
+    ]
+   ],
+   "path": [
+    "y=17.73",
+    "se 0.5",
+    "x=7.565"
+   ],
+   "tails": [
+    [
+     "se 0.385",
+     "U2.5"
+    ],
+    [
+     "ne 0.385",
+     "U2.6"
+    ]
+   ],
+   "why": "Cặp D+/D- đi như một cặp (hai track 0.25 mm, khe 0.25 mm) dưới thân chip, gập 45° sang E tại đường giữa chân 6 và chân 5, rồi tách đối xứng: mỗi track chéo ra 0.385 mm và vào đầu trong của pad theo trục pad (0.2 mm thẳng trước mép pad). D- ở phía trong chỗ gập nên vào chân 6 (trên), D+ vào chân 5."
   },
   {
    "net": "GND",
@@ -407,7 +438,7 @@
  ],
  "accepted": [
   "Hai via trên VBUS cho chân 5 của USBLC6: chân này bị kẹp giữa hai đường dữ liệu.",
-  "D- hội tụ về cách D+ 0.75 mm ngay dưới IC ESD để hai net vào CH340C lệch nhau dưới 1 mm."
+  "Cặp D+/D- chỉ ghép được 3.6 mm sau IC ESD: hai kênh của USBLC6 cách nhau 1.9 mm, và từ connector tới IC chỉ có 2 mm."
  ],
  "unverified": [
   "Đồng F.Cu dưới thân connector USB-C (chữ U của D- và tuyến VBUS 0.25 mm): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12."

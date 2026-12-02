@@ -23,11 +23,11 @@ TECHNIQUE = {
     "T21": "Anten nhô khỏi mép board; cột 100n/tụ EN sát chân, cột 10u/R kéo ở ngoài",
     "T22": "Module xoay -90° để anten xa USB; D- thẳng một đường từ pad USB qua IC ESD xuống chân IO19",
     "T23": "Mỗi net UART một via, đầu kia của đoạn B.Cu là chân xuyên lỗ của header",
-    "T24": "Cặp USB chui dưới thân SOIC-16 vào đầu trong của pad",
-    "T25": "CH340C xoay 180° để nhận cặp USB đúng thứ tự sau IC ESD",
+    "T24": "Cặp USB đi cặp (khe 0.25 mm) từ hai pad kề nhau của connector xuống dưới thân SOIC-16, lần lượt rẽ vào đầu trong của pad chân 5 và 6",
+    "T25": "CH340C xoay 180° để nhận cặp USB đúng thứ tự; sau IC ESD hai đường chụm lại, đi cặp rồi toả đối xứng vào chân 5 và 6",
     "T26": "R 1k vắt ngang đường UART kia: hai net đổi chỗ không cần via",
     "T27": "Chỉ ra chỗ bắt chéo bắt buộc (TXD/RXD), đặt jumper B.Cu 3 mm ngay cạnh chip",
-    "T28": "V3 nối VCC bằng track dưới thân SOIC",
+    "T28": "V3 nối VCC bằng track dưới thân SOIC; cặp USB đi cặp dưới thân chip, gập 45° rồi toả đối xứng vào chân 5 và 6",
     "T30": "PWM chui dưới thân TSSOP xuống kênh MOSFET",
     "T31": "PWM thứ ba chạy ngang dưới thân bốn điện trở 0603",
     "T32": "Bốn kênh lặp lại cách nhau 3.6 mm, cùng thứ tự với chân connector",
@@ -42,6 +42,47 @@ TECHNIQUE = {
     "T49": "Trunk +3V3 thắt 0.3 mm chui giữa hai pad của R cầu chia",
     "T50": "Ghép các khối đã kiểm: USB+LDO, RS-485, microSD, lõi ESP32",
 }
+
+
+PAIR_NOTE = {
+    "T03": "Topology không có nơi nhận D+/D-: cặp kết thúc ở IC ESD, hai kênh của IC cách nhau 1.9 mm. Phần đi cặp là 1 mm ở hai pad kề nhau của connector",
+    "T22": "Sau IC ESD chỉ còn 2.2 mm tới chân IO19/IO20 (bước chân module 1.27 mm): không có đoạn nào để chụm lại",
+    "T24": "Đi cặp một đoạn thẳng 10.3 mm từ hai pad kề nhau B6/A7 xuống dưới thân chip; D+ rẽ vào chân 5, D- đi tiếp 1.27 mm rồi rẽ vào chân 6",
+    "T25": "IC ESD tách hai đường ra 1.9 mm; sau đó chúng chụm lại, đi cặp 3.6 mm, toả đối xứng vào chân 5/6",
+    "T26": "Cùng khối USB + CH340C với T24",
+    "T27": "Cùng khối USB + CH340C với T24",
+    "T28": "Đi cặp ngay từ hai pad kề nhau A6/B7: xuống dưới thân chip, gập 45° rồi toả đối xứng vào chân 5/6",
+    "T37": "Cùng khối USB + CH340C với T24",
+    "T38": "A và B là ảnh gương của nhau: song song, khe 1.7 mm, hai bên điện trở đầu cuối 120 Ω; chụm về khe 0.97 mm ở chân 6/7 của SP3485",
+    "T39": "Như T38, thêm hai TVS ngay sau connector",
+    "T40": "Như T39",
+    "T50": "Như T39",
+}
+
+
+def pair_rows(rows):
+    """Bảng cặp vi sai: số đo từ score.json (metrics.diff_pairs) và con số DRC của KiCad từ pairs.json."""
+    lines = ["## Cặp vi sai", "",
+             "Công cụ Route Differential Pair của KiCad (menu Route, phím 6) chỉ chạy tương tác bằng chuột; `kicad-cli`, pcbnew Python và IPC API không gọi được nó. "
+             "Ở đây cặp được viết bằng một đường tâm trong `plan.json` (`refkit/route_lang.py`, `expand_pair`): hai track song song, khe không đổi, gập cùng lúc. "
+             "Kết quả được đo lại bằng đúng phép đo cặp vi sai của DRC KiCad (`python -m refkit.diffpair`), và với các cặp KiCad nhận ra theo tên net thì bằng chính "
+             "`kicad-cli pcb drc` với luật dò `diff_pair_gap` / `diff_pair_uncoupled` / `skew` (`pairs.json` của từng thiết kế).", "",
+             "- *Đi cặp*: tổng chiều dài hai net chạy song song với khe đồng–đồng ≤ 0.3 mm, so với net dài hơn. Ngưỡng 0.3 mm lấy từ 9 cặp USB trên 6 board ngoài "
+             "(khe chính 0.20–0.30 mm; đi cặp 7–87 % chiều dài, trung vị 56 %): `evidence/external/pairs.json`.",
+             "- *DRC KiCad*: chiều dài không ghép cặp và skew do KiCad 10.0.4 in ra trên chính file board; `refkit.reference check` kiểm rằng phép đo Python cho cùng con số.",
+             "- KiCad chỉ coi hai net là cặp vi sai khi tên có hậu tố `+`/`-` hoặc `P`/`N`. `RS485_A`/`RS485_B` (tên do dataset đặt) không được nhận, "
+             "nên công cụ cặp vi sai và các ràng buộc `diff_pair_*` của KiCad không áp dụng cho bốn thiết kế RS-485.", "",
+             "| ID | Cặp | Dài (mm) | Lệch (mm) | Đi cặp | Khe (mm) | DRC KiCad: không ghép cặp / skew (mm) | Cách đi |", "|---|---|---|---|---|---|---|---|"]
+    for row in rows.values():
+        saved = os.path.join(ROOT, "refdesigns", row["folder"], "pairs.json")
+        asked = {tuple(item["nets"]): item.get("kicad") for item in load(saved)["pairs"]} if os.path.exists(saved) else {}
+        for pair in row["pairs"]:
+            said = asked.get(tuple(pair["nets"]))
+            coupled = "0" if pair["gap_mm"] is None else f"{pair['tight_mm']} mm = {pair['tight_pct']} %"
+            kicad = f"{said['uncoupled_mm']} / {said['skew_mm']}" if said else "KiCad không nhận tên cặp"
+            lines.append(f"| [{row['topology']['id']}]({row['folder']}/NOTES.md) | {pair['nets'][0]} / {pair['nets'][1]} | {pair['len_mm'][0]} / {pair['len_mm'][1]} | {pair['mismatch_mm']} | "
+                         f"{coupled} | {'—' if pair['gap_mm'] is None else pair['gap_mm']} | {kicad} | {PAIR_NOTE.get(row['topology']['id'], '')} |")
+    return lines + [""]
 
 
 def load(path):
@@ -72,7 +113,7 @@ def main():
             "parts": len(topology["parts"]), "nets": len(topology["nets"]),
             "technique": TECHNIQUE.get(topology["id"]) or fallback(plan["board"].get("why", "")),
             "accepted": len(plan.get("accepted", [])), "unverified": len(plan.get("unverified", [])),
-            "geometry": metrics.get("geometry", {}), "pad_entry": metrics.get("pad_entry", {}),
+            "geometry": metrics.get("geometry", {}), "pad_entry": metrics.get("pad_entry", {}), "pairs": metrics.get("diff_pairs", []),
         }
     scores = [row["score"]["total"] for row in rows.values()]
     passed = sum(1 for row in rows.values() if row["status"] == "PASS")
@@ -108,6 +149,7 @@ def main():
                          f"{row['board'][0]} x {row['board'][1]} | {suggested} | {row['score']['total']} | {row['vias']} | {row['crossings']} | "
                          f"{row['accepted']} / {row['unverified']} | {row['technique']} |")
         lines.append("")
+    lines += pair_rows(rows)
     with open(os.path.join(ROOT, "refdesigns", "CATALOG.md"), "w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(lines))
     print(f"{passed}/{len(rows)} PASS; điểm {min(scores)}..{max(scores)}")

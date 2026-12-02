@@ -82,6 +82,10 @@
   "max": 4.0,
   "evidence": "USB D+/D- trên tham chiếu (9 cặp, 6 board): lệch 0.00–0.93 mm ở 7 cặp, 2.45 và 2.81 mm ở 2 cặp (nrfmicro, Olimex S3)"
  },
+ "diff_tight_gap_mm": {
+  "max": 0.3,
+  "evidence": "khe chính của đoạn đi cặp ở 9 cặp USB trên 6 board ngoài: 0.20–0.30 mm; phần chiều dài đi cặp 7–87 %, trung vị 56 % (evidence/external/pairs.json, đo bằng refkit/diffpair.py, khớp DRC của KiCad 10.0.4 ở cả 11 cặp). Chỉ dùng để tính metrics.diff_pairs[].tight_mm, không trừ điểm"
+ },
  "ground_tie_mm": {
   "good": 2.0,
   "max": 4.0,

@@ -193,10 +193,10 @@
    "width": 0.3,
    "path": [
     "U1.2",
-    "s 1.1625",
+    "y=12.25",
     "via"
    ],
-   "why": "Chân GND của IC ESD: via ngay dưới pad, giữa hai đường dữ liệu đi ra."
+   "why": "Chân GND của IC ESD: via nằm dưới thân IC, giữa pad GND (khe 0.13 mm) và pad VBUS (khe 0.23 mm), để trục giữa hai đường dữ liệu phía sau IC trống cho cặp D+/D- chụm lại."
   },
   {
    "net": "GND",
@@ -266,7 +266,8 @@
   }
  ],
  "accepted": [
-  "Hai via trên VBUS cho chân 5 của USBLC6: chân này bị kẹp giữa hai đường dữ liệu."
+  "Hai via trên VBUS cho chân 5 của USBLC6: chân này bị kẹp giữa hai đường dữ liệu.",
+  "Cặp D+/D- không có đoạn nào đi cặp ngoài 1.0 mm ở hai pad kề nhau của connector: IC ESD đứng cách connector 2 mm, hai kênh của nó cách nhau 1.9 mm, và cặp kết thúc ngay ở đó."
  ],
  "unverified": [
   "Đồng F.Cu dưới thân connector USB-C (chữ U của D- và tuyến VBUS 0.25 mm): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12.",

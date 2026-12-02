@@ -12,6 +12,8 @@ Ba tầng:
                       refdesigns/baselines.json), mật độ.
   3. ĐI DÂY (0–100)   bề rộng net nguồn, đường đồng tụ decoupling -> chân nguồn, đường vòng,
                       via, góc vuông, đoạn lệch khỏi bội số 45°, cặp vi sai, nối đất, đầu track hở.
+                      metrics["diff_pairs"] ghi thêm phần chiều dài hai net thật sự đi cặp (phép đo của DRC KiCad,
+                      refkit/diffpair.py): tight_mm, tight_pct, gap_mm. Chỉ để đọc, không trừ điểm.
                       metrics["geometry"] ghi đủ các phép kiểm hình học của refkit/geometry.py;
                       metrics["pad_entry"] ghi tỉ lệ chỗ track vào pad vuông góc, đúng trục (không trừ điểm).
 
@@ -30,10 +32,10 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from refkit import board as model
-from refkit import geometry
+from refkit import diffpair, geometry
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "refkit.score 1.1"
+VERSION = "refkit.score 1.2"
 LDO_PARTS = ("AMS1117", "AP2112")
 
 
@@ -410,7 +412,14 @@ class Scorer:
                 length = {n["name"]: sum(math.dist(s["a"], s["b"]) for s in segments if s["net"] == pcb_name[n["name"]]) for n in (a, b)}
                 layers = {n["name"]: {s["layer"] for s in segments if s["net"] == pcb_name[n["name"]]} for n in (a, b)}
                 mismatch = abs(length[a["name"]] - length[b["name"]])
-                self.metrics.setdefault("diff_pairs", []).append({"nets": [a["name"], b["name"]], "len_mm": [round(v, 2) for v in length.values()], "mismatch_mm": round(mismatch, 2)})
+                named = diffpair.complement(pcb_name[a["name"]])             # cực tính theo tên net như KiCad; không có hậu tố thì giữ thứ tự của topology
+                plus, minus = (b, a) if named and named[1] < 0 else (a, b)
+                coupled = diffpair.coupling(board, pcb_name[plus["name"]], pcb_name[minus["name"]], lim["diff_tight_gap_mm"]["max"])
+                self.metrics.setdefault("diff_pairs", []).append({
+                    "nets": [a["name"], b["name"]], "len_mm": [round(v, 2) for v in length.values()], "mismatch_mm": round(mismatch, 2),
+                    "tight_mm": round(coupled["tight_mm"], 2), "tight_pct": coupled["tight_pct"],
+                    "gap_mm": None if coupled["gap_mm"] is None else round(coupled["gap_mm"], 3),
+                    "kicad_pair": bool(named and named[0] == pcb_name[b["name"]])})
                 severity = ramp(mismatch, lim["diff_mismatch_mm"]["good"], lim["diff_mismatch_mm"]["max"])
                 if layers[a["name"]] != layers[b["name"]]:
                     severity = max(severity, 0.5)

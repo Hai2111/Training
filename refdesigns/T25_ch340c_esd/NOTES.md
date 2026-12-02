@@ -13,12 +13,12 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 95.9 · bố trí 100.0 · đi dây 92.6 |
 | Board | 14.2 x 30.5 mm = 433.1 mm² (dataset gợi ý 400 mm²; tổng courtyard 263.8 mm²) |
-| Track / via | 66 đoạn, 103.9 mm / 10 via ({'power': 2, 'gnd': 8}) |
+| Track / via | 72 đoạn, 102.9 mm / 10 via ({'power': 2, 'gnd': 8}) |
 | Giao cắt ratsnest / HPWL | 5 / 113.2 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
 | Track vào pad | 54 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 8 cảnh báo {'warning:silk_edge_clearance': 8} |
-| DRC thuộc đúng file này | có (SHA256 `87435edba44c608e…`, chạy 2026-12-02T06:53:54Z) |
+| DRC thuộc đúng file này | có (SHA256 `aeb82889fcb151f4…`, chạy 2026-12-02T08:47:28Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -64,15 +64,16 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | +5V | F.Cu | 0.25 | `J1.A9 → y=6.83 → ne 0.93 → x=8.32 → se 0.93 → J1.A4` | Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị (như T24). Rộng 0.25 mm (IPC-2221: ~0.9 A cho 10 °C) để chỗ gập nằm cách mép pad 0.14 mm (không đoạn chéo nào lấn vào pad) mà vẫn cách lỗ định vị 0.28 mm. |
 | +5V | F.Cu | 0.4 | `J1.A4 → y=9.35 → se 0.4 → D1.1 → C1.1` | Nhánh VBUS ra phía E: xuống, vát 45°, rồi một đoạn thẳng qua pad TVS tới pad tụ bulk. |
 | +5V | F.Cu | 0.4 | `[9.25, 9.0] → via → s:6.6,9.95 → via → layer=F.Cu → U1.5` | Chân VBUS của IC ESD nằm giữa D+ và D-: không có đường cùng lớp, phải nhảy 3.0 mm qua B.Cu bằng hai via; via đầu nằm trên đoạn VBUS đi xuống, ngay dưới pad. |
-| GND | F.Cu | 0.3 | `U1.2 → s 1.1625 → via` | Chân GND của IC ESD: via ngay dưới pad, giữa hai đường dữ liệu đi ra. |
+| GND | F.Cu | 0.3 | `U1.2 → y=12.25 → via` | Chân GND của IC ESD: via nằm dưới thân IC, giữa pad GND (khe 0.13 mm) và pad VBUS (khe 0.23 mm), để trục giữa hai đường dữ liệu phía sau IC trống cho cặp D+/D- chụm lại. |
 | GND | F.Cu | 0.3 | `D1.2 → s 0.9 → via` | Anode TVS xuống mặt GND. |
 | GND | F.Cu | 0.4 | `R2.2 → s 0.975 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
 | GND | F.Cu | 0.4 | `R1.2 → s 0.975 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
 | GND | F.Cu | 0.5 | `C1.2 → s 1.05 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
 | GND | F.Cu | 0.4 | `J1.A12 → x=J1.SH#3 → J1.SH#3` | Pad GND trái ra ngang theo trục pad sang chân vỏ, rồi lên tâm chân vỏ. |
 | GND | F.Cu | 0.4 | `J1.A1 → x=J1.SH#1 → J1.SH#1` | Pad GND phải ra ngang theo trục pad sang chân vỏ, rồi lên tâm chân vỏ. |
-| USB_DP | F.Cu | 0.25 | `U1.1 → y=18.565 → se 0.3 → U2.5` | D+ theo làn W dưới thân chip xuống chân 5. |
-| USB_DN | F.Cu | 0.25 | `U1.3 → y=15.2 → sw 1.15 → y=17.295 → se 0.3 → U2.6` | D- theo làn E, rẽ vào chân 6. |
+| USB_DP | F.Cu | 0.25 | `U1.1 → y=14.2 → se 0.7` | D+ rời chân 1 của IC ESD thẳng 0.2 mm rồi chéo 0.7 mm vào trong: hai đường dữ liệu chụm lại đối xứng quanh trục IC. |
+| USB_DN | F.Cu | 0.25 | `U1.3 → y=14.2 → sw 0.7` | D- đối xứng với D+ qua trục IC; sau đoạn chéo hai track cách nhau đúng bước cặp 0.5 mm. |
+| USB_DP + USB_DN | F.Cu | 0.25, khe 0.25 | `cặp từ [6.35, 14.9] và [6.85, 14.9]; đường tâm: y=17.73 → se 0.5 → x=7.565; rồi USB_DP: se 0.385 → U2.5 | USB_DN: ne 0.385 → U2.6` | Cặp D+/D- đi như một cặp (hai track 0.25 mm, khe 0.25 mm) dưới thân chip, gập 45° sang E tại đường giữa chân 6 và chân 5, rồi tách đối xứng: mỗi track chéo ra 0.385 mm và vào đầu trong của pad theo trục pad (0.2 mm thẳng trước mép pad). D- ở phía trong chỗ gập nên vào chân 6 (trên), D+ vào chân 5. |
 | GND | F.Cu | 0.4 | `U2.1 → x=7.55 → via` | Chân GND của CH340C: via dưới thân chip ngay tại đầu trong của pad. |
 | UART_TX | F.Cu | 0.25 | `U2.2 → x=10.399999999999999 → se 0.3 → J2.2` | TXD ra E, gập xuống thẳng chân 2 của connector. |
 | UART_RX | F.Cu | 0.25 | `U2.3 → x=10.899999999999999 → se 0.3 → y=24.3 → se 1.5 → J2.3` | RXD song song phía ngoài TXD, cách 0.25 mm, chéo 1.5 mm sang cột chân 3 rồi 0.3 mm thẳng xuống chân. |
@@ -93,18 +94,18 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 | 0.4 mm | 1.23 A |
 | 0.5 mm | 1.45 A |
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.29, CC1 ×1.21, CC2 ×1.08, USB_DP ×1.27, USB_DN ×1.44, V3 ×1.0, UART_TX ×1.24, UART_RX ×1.22.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.29, CC1 ×1.21, CC2 ×1.08, USB_DP ×1.21, USB_DN ×1.43, V3 ×1.0, UART_TX ×1.24, UART_RX ×1.22.
 
-Cặp vi sai USB_DP/USB_DN: 16.81 mm / 16.08 mm, lệch 0.72 mm (1 mm ≈ 6 ps trên FR-4; USB full-speed 12 Mbit/s có bit 83 ns). Trở kháng không kiểm soát được trên board 2 lớp 1.6 mm.
+Cặp vi sai USB_DP/USB_DN: 15.97 mm / 15.96 mm, lệch 0.01 mm (1 mm ≈ 6 ps trên FR-4; USB full-speed 12 Mbit/s có bit 83 ns). Trở kháng không kiểm soát được trên board 2 lớp 1.6 mm. Hai net đi cặp 4.59 mm = 28.8 % chiều dài, khe 0.25 mm (đoạn song song có khe ≤ 0.3 mm theo phép đo cặp vi sai của DRC KiCad, `refkit/diffpair.py`). DRC của KiCad 10.0.4 trên chính file này, luật dò khe 0–0.3 mm: không ghép cặp 11.3743 mm trên 15.9671 mm, skew -0.0092 mm (`pairs.json`). Ước lượng IPC-2141 cho hai track 0.25 mm, khe 0.25 mm trên lõi 1.5 mm (εr 4.5): mỗi track 130 Ω, vi sai 154 Ω; chuẩn USB là 90 Ω. Đây là ước lượng ngoài vùng chính xác của công thức, chồng lớp thật chưa biết.
 
 ## Điểm bị trừ và lý do chấp nhận
 
 - **R_VIA** (−4): 0 via trên net tín hiệu, 2 via trên net nguồn.
 - **R_POWER_WIDTH** (−3.14): net nguồn +5V: 7.4 mm track hẹp hơn 0.4 mm.
-- **R_DETOUR** (−0.29): net USB_DN: track 16.1 mm so với cây ngắn nhất 11.2 mm (x1.44).
+- **R_DETOUR** (−0.26): net USB_DN: track 16.0 mm so với cây ngắn nhất 11.2 mm (x1.43).
 
 - Hai via trên VBUS cho chân 5 của USBLC6: chân này bị kẹp giữa hai đường dữ liệu.
-- D- hội tụ về cách D+ 0.75 mm ngay dưới IC ESD để hai net vào CH340C lệch nhau dưới 1 mm.
+- Cặp D+/D- chỉ ghép được 3.6 mm sau IC ESD: hai kênh của USBLC6 cách nhau 1.9 mm, và từ connector tới IC chỉ có 2 mm.
 
 ## Chưa kiểm chứng
 

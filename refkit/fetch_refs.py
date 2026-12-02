@@ -4,9 +4,14 @@
     python -m refkit.fetch_refs [--dir ext] [--check]
 
 Đọc evidence/external/sources.json. Với mỗi nguồn: lấy đúng commit, chỉ checkout file .kicad_pcb
-đã ghi, kiểm SHA256, chạy refkit/measure_ref.py và refkit/geometry.py. --check so kết quả đo với các file
-*.measure.json và geometry.json đã commit. CAD của bên ngoài KHÔNG được chép vào repo này: chỉ lưu số đo,
+đã ghi, kiểm SHA256, chạy refkit/measure_ref.py, refkit/geometry.py và refkit/diffpair.py. --check so kết quả đo với các file
+*.measure.json, geometry.json và pairs.json đã commit. CAD của bên ngoài KHÔNG được chép vào repo này: chỉ lưu số đo,
 URL, commit và giấy phép.
+
+    python -m refkit.fetch_refs --kicad-cli "C:\\Program Files\\KiCad\\10.0\\bin\\kicad-cli.exe"
+
+ghi thêm vào pairs.json con số DRC của chính KiCad cho từng cặp vi sai (xem refkit/diffpair.py). Không có --kicad-cli thì
+số của KiCad đã lưu được giữ nguyên, và --check vẫn kiểm rằng phép đo Python khớp với chúng.
 """
 import argparse
 import json
@@ -17,7 +22,7 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from refkit import board as model
-from refkit import geometry, measure_ref
+from refkit import diffpair, geometry, measure_ref
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVIDENCE = os.path.join(ROOT, "evidence", "external")
@@ -69,10 +74,55 @@ def geometry_evidence(fetched):
             "boards": boards}
 
 
+PAIR_KEYS = ("nets", "kicad_recognises", "len_mm", "mismatch_mm", "total_mm", "tight_mm", "tight_pct", "gap_mm", "uncoupled_mm", "arcs")
+
+
+def pair_evidence(fetched, saved=None, cli=None):
+    """fetched -> nội dung evidence/external/pairs.json: mọi cặp vi sai của từng board, đo bằng refkit/diffpair.py.
+
+    Trả về (nội dung, danh sách chỗ phép đo Python khác con số DRC của KiCad ghi kèm).
+    """
+    boards, wrong = {}, []
+    for source, pcb in fetched:
+        name = source["repo"].rsplit("github.com/", 1)[1].replace("/", "__")
+        made = diffpair.record(pcb, source.get("pairs", []), kicad=bool(cli), cli=cli)
+        if not made["pairs"]:
+            continue
+        before = ((saved or {}).get("boards", {}).get(name) or {})
+        kept = {tuple(item["nets"]): item.get("kicad") for item in before.get("pairs", [])} if before.get("pcb_sha256") == made["pcb_sha256"] else {}
+        pairs, segments = [], model.Board(pcb).segments
+        for item in made["pairs"]:
+            said = item.get("kicad") or kept.get(tuple(item["nets"]))
+            wide = {}
+            for section in item["sections"]:
+                if section["gap_mm"] > item["tight_gap_max_mm"] + diffpair.DRC_EPSILON_NM / 1e6:
+                    key = f"{section['gap_mm']:.2f}"
+                    wide[key] = wide.get(key, 0.0) + section["len_mm"]
+            tracks = [segment for segment in segments if segment["net"] in item["nets"]]
+            entry = {**{key: item[key] for key in PAIR_KEYS}, "width_mm": sorted({segment["w"] for segment in tracks}),
+                     "layers": sorted({segment["layer"] for segment in tracks}), "parallel_but_wide_mm": {gap: round(length, 2) for gap, length in sorted(wide.items(), key=lambda pair: float(pair[0])) if round(length, 2)}}
+            if said:
+                entry["kicad"] = said
+                wrong += [f"{name} {'/'.join(item['nets'])}: {text}" for text in diffpair.disagreements({**item, "kicad": said})]
+            pairs.append(entry)
+        boards[name] = {"repo": source["repo"], "commit": source["commit"], "pcb": source["pcb"], "pcb_sha256": source["pcb_sha256"], "pairs": pairs}
+        version = made.get("kicad_cli_version") or before.get("kicad_cli_version")
+        if version and any("kicad" in item for item in pairs):
+            boards[name]["kicad_cli_version"] = version
+    note = ("Cặp vi sai trên các board tham chiếu ngoài của sources.json (python -m refkit.diffpair <board.kicad_pcb> [--pair P N] [--kicad]). "
+            "'tight_mm' là chiều dài hai net chạy song song với khe đồng-đồng <= tight_gap_max_mm theo phép đo của DRC KiCad, viết lại bằng Python thuần; "
+            "'total_mm' = max(dài P, dài N); 'parallel_but_wide_mm' = {khe: chiều dài} của các đoạn song song xa hơn ngưỡng đó. "
+            "'kicad' (nếu có) là con số chính KiCad in ra khi chạy `kicad-cli pcb drc` với luật dò khe 0..tight_gap_max_mm trên cùng file: "
+            "uncoupled_mm của hai phía phải bằng nhau. Cặp có kicad_recognises = false mang tên net KiCad không coi là cặp vi sai "
+            "(RS-485 A/B), khai trong sources.json mục 'pairs'; KiCad không đo được chúng.")
+    return {"_note": note, "tool": "refkit/diffpair.py", "tight_gap_max_mm": diffpair.TIGHT_GAP_MM, "boards": boards}, wrong
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dir", default=os.path.join(ROOT, "ext"), help="thư mục tạm chứa các repo tải về (không commit)")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--kicad-cli", help="đo thêm cặp vi sai bằng DRC của KiCad và ghi vào pairs.json")
     args = parser.parse_args()
     with open(os.path.join(EVIDENCE, "sources.json"), encoding="utf-8") as handle:
         sources = json.load(handle)["sources"]
@@ -105,6 +155,25 @@ def main():
     print(f"{'ok  ' if same_shapes else 'KHÁC'} geometry.json: {shapes['total']['segments']} đoạn trên {shapes['total']['boards']} board, {shapes['total']['findings']}")
     if not same_shapes:
         failed.append("geometry.json")
+    target = os.path.join(EVIDENCE, "pairs.json")
+    saved = None
+    if os.path.exists(target):
+        with open(target, encoding="utf-8") as handle:
+            saved = json.load(handle)
+    pairs, wrong = pair_evidence(fetched, saved, None if args.check else args.kicad_cli)
+    same_pairs = True
+    if args.check:
+        same_pairs = saved == json.loads(json.dumps(pairs))
+    else:
+        with open(target, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(json.dumps(pairs, indent=1, ensure_ascii=False) + "\n")
+    count = sum(len(item["pairs"]) for item in pairs["boards"].values())
+    asked = sum(1 for item in pairs["boards"].values() for pair in item["pairs"] if "kicad" in pair)
+    print(f"{'ok  ' if same_pairs and not wrong else 'KHÁC'} pairs.json: {count} cặp trên {len(pairs['boards'])} board; {asked} cặp có số đo của DRC KiCad, {len(wrong)} chỗ không khớp")
+    for text in wrong:
+        print("     " + text)
+    if not same_pairs or wrong:
+        failed.append("pairs.json")
     sys.exit(1 if failed else 0)
 
 

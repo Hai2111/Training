@@ -10,6 +10,8 @@ Mỗi thư mục refdesigns/Txx_<tên>/ gồm:
   board.kicad_pro    luật thiết kế đã dùng
   drc.json           DRC native của KiCad;  drc.meta.json: SHA256 của board lúc chạy DRC
   score.json         kết quả refkit/score.py (metrics.geometry: kiểm hình học từng net; metrics.pad_entry: cách track vào pad; đều từ refkit/geometry.py)
+  pairs.json         chỉ ở thiết kế có cặp vi sai KiCad nhận ra theo tên net: số đo cặp của refkit/diffpair.py kèm con số DRC của chính KiCad
+                     (python -m refkit.diffpair board.kicad_pcb --kicad --json pairs.json); `check` kiểm rằng hai bên khớp nhau trên đúng file board này
   board.png          ảnh hai lớp đồng
   NOTES.md           sinh tự động từ các file trên
 """
@@ -21,7 +23,7 @@ import sys
 
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from refkit import geometry
+from refkit import diffpair, geometry
 from refkit import score as scoring
 
 ROOT = scoring.ROOT
@@ -32,6 +34,12 @@ def carries(width_mm, rise=10.0, copper_um=35.0):
     """Dòng (A) theo công thức đồ thị IPC-2221 cho dây dẫn lớp ngoài. Ước lượng."""
     area_mil2 = (width_mm / 0.0254) * (copper_um / 25.4)
     return 0.048 * rise ** 0.44 * area_mil2 ** 0.725
+
+
+def pair_impedance(width_mm, gap_mm, height=1.5, relative=4.5, copper=0.035):
+    """(Z0 của một track, Zdiff của cặp) theo công thức gần đúng IPC-2141 cho microstrip ghép cạnh. Ước lượng thô: board 2 lớp 1.6 mm (lõi ~1.5 mm, εr ~4.5)."""
+    single = 87.0 / math.sqrt(relative + 1.41) * math.log(5.98 * height / (0.8 * width_mm + copper))
+    return single, 2 * single * (1 - 0.48 * math.exp(-0.96 * gap_mm / height))
 
 
 def designs():
@@ -93,6 +101,11 @@ def notes(topology, folder, plan, report):
     widths = set()
     klass = {net["name"]: net["class"] for net in topology["nets"]}
     for route in plan.get("routes", []):
+        if "pair" in route:                              # cặp vi sai: một đường tâm, hai track song song
+            path = ("cặp từ " + " và ".join(str(token) for token in route["from"]) + "; đường tâm: " + " → ".join(str(token) for token in route["path"])
+                    + "; rồi " + " | ".join(f"{name}: " + (" → ".join(str(token) for token in tail) or "hết") for name, tail in zip(route["pair"], route["tails"])))
+            lines.append(f"| {' + '.join(route['pair'])} | {route.get('layer', 'F.Cu')} | {route.get('width', 0.25)}, khe {route.get('gap', 0.25)} | `{path}` | {route.get('why', '')} |")
+            continue
         if klass.get(route["net"]) in ("power", "gnd"):
             widths.add(route.get("width", 0.25))
         path = " → ".join(str(token) for token in route["path"])
@@ -106,9 +119,34 @@ def notes(topology, folder, plan, report):
     ratios = metrics.get("detour_ratio", {})
     if ratios:
         lines += ["", "Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: " + ", ".join(f"{net} ×{ratio}" for net, ratio in ratios.items()) + "."]
+    saved = {}
+    if os.path.exists(os.path.join(folder, "pairs.json")):
+        with open(os.path.join(folder, "pairs.json"), encoding="utf-8") as handle:
+            record = json.load(handle)
+        saved = {tuple(item["nets"]): (item, record.get("kicad_cli_version")) for item in record["pairs"]}
+    tight = scoring.load_limits()["diff_tight_gap_mm"]["max"]
     for pair in metrics.get("diff_pairs", []):
-        lines += ["", f"Cặp vi sai {pair['nets'][0]}/{pair['nets'][1]}: {pair['len_mm'][0]} mm / {pair['len_mm'][1]} mm, lệch {pair['mismatch_mm']} mm "
-                      "(1 mm ≈ 6 ps trên FR-4; USB full-speed 12 Mbit/s có bit 83 ns). Trở kháng không kiểm soát được trên board 2 lớp 1.6 mm."]
+        speed = "USB full-speed 12 Mbit/s có bit 83 ns" if pair["nets"][0].startswith("USB") else "SP3485 chạy tối đa 10 Mbit/s, bit 100 ns"
+        text = (f"Cặp vi sai {pair['nets'][0]}/{pair['nets'][1]}: {pair['len_mm'][0]} mm / {pair['len_mm'][1]} mm, lệch {pair['mismatch_mm']} mm "
+                f"(1 mm ≈ 6 ps trên FR-4; {speed}). Trở kháng không kiểm soát được trên board 2 lớp 1.6 mm.")
+        if pair.get("gap_mm") is None:
+            text += f" Hai net không có đoạn nào đi cặp với khe ≤ {tight} mm (phép đo cặp vi sai của DRC KiCad, `refkit/diffpair.py`)."
+        else:
+            text += (f" Hai net đi cặp {pair['tight_mm']} mm = {pair['tight_pct']} % chiều dài, khe {pair['gap_mm']} mm "
+                     f"(đoạn song song có khe ≤ {tight} mm theo phép đo cặp vi sai của DRC KiCad, `refkit/diffpair.py`).")
+        item, version = saved.get(tuple(pair["nets"]), saved.get(tuple(reversed(pair["nets"])), (None, None)))
+        if item and "kicad" in item:
+            text += (f" DRC của KiCad {version} trên chính file này, luật dò khe 0–{tight} mm: không ghép cặp {item['kicad']['uncoupled_mm']} mm "
+                     f"trên {item['total_mm']} mm, skew {item['kicad']['skew_mm']} mm (`pairs.json`).")
+        drawn = next((route for route in plan.get("routes", []) if set(route.get("pair", [])) == set(pair["nets"])), None)
+        if drawn:
+            single, both = pair_impedance(drawn.get("width", 0.25), drawn.get("gap", 0.25))
+            text += (f" Ước lượng IPC-2141 cho hai track {drawn.get('width', 0.25)} mm, khe {drawn.get('gap', 0.25)} mm trên lõi 1.5 mm (εr 4.5): mỗi track {single:.0f} Ω, "
+                     f"vi sai {both:.0f} Ω; chuẩn USB là 90 Ω. Đây là ước lượng ngoài vùng chính xác của công thức, chồng lớp thật chưa biết.")
+        if not pair.get("kicad_pair"):
+            text += (" KiCad không coi hai net này là cặp vi sai (tên không có hậu tố +/− hay P/N), nên công cụ Route Differential Pair "
+                     "và các ràng buộc diff_pair_* của KiCad không áp dụng cho chúng.")
+        lines += ["", text]
     if report["findings"]:
         lines += ["", "## Điểm bị trừ và lý do chấp nhận", ""]
         lines += [f"- **{item['check']}** (−{item['lost']}): {item['msg']}." for item in report["findings"]]
@@ -159,6 +197,30 @@ def build():
     return files, reports
 
 
+def paired_nets(topology):
+    """Các net lớp diff của topology mà KiCad cũng nhận là cặp vi sai theo tên (USB_DP/USB_DN có, RS485_A/RS485_B không)."""
+    diff = [net["name"] for net in topology["nets"] if net["class"] == "diff"]
+    return [name for name in diff if (diffpair.complement(name) or (None,))[0] in diff]
+
+
+def pair_problems(reports):
+    """Thiết kế có net lớp diff mà KiCad nhận là cặp vi sai phải kèm pairs.json của đúng file board, và phép đo Python phải khớp con số DRC KiCad ghi trong đó."""
+    out = []
+    _, topologies = scoring.load_dataset()
+    for topology_id, (folder, _) in reports.items():
+        pcb, saved = os.path.join(folder, "board.kicad_pcb"), os.path.join(folder, "pairs.json")
+        if not paired_nets(topologies[topology_id]):
+            if os.path.exists(saved):
+                out.append(f"{topology_id}: có pairs.json nhưng topology không có cặp vi sai nào KiCad nhận ra")
+            continue
+        if not os.path.exists(saved):
+            out.append(f"{topology_id}: thiếu pairs.json (python -m refkit.diffpair {os.path.relpath(pcb, ROOT)} --kicad --json ...)")
+            continue
+        with open(saved, encoding="utf-8") as handle:
+            out += [f"{topology_id}: {text}" for text in diffpair.verify(pcb, json.load(handle))]
+    return out
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "check"
     files, reports = build()
@@ -175,13 +237,16 @@ def main():
     bad = [topology_id for topology_id, (_, report) in reports.items() if report["status"] != "PASS"]
     rough = [topology_id for topology_id, (_, report) in reports.items()
              if sum(report["metrics"].get("geometry", {}).get(name, 0) for name in geometry.BLOCKING)]
+    unpaired = pair_problems(reports)
     if stale:
         print("KHÔNG KHỚP với file đã commit:", stale)
     if bad:
         print("Thiết kế tham chiếu không PASS:", bad)
     if rough:
         print("Thiết kế tham chiếu còn lỗi hình học chặn (python -m refkit.geometry <board>):", rough)
-    sys.exit(1 if stale or bad or rough else 0)
+    for text in unpaired:
+        print("Cặp vi sai:", text)
+    sys.exit(1 if stale or bad or rough or unpaired else 0)
 
 
 if __name__ == "__main__":

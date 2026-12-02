@@ -9,7 +9,7 @@ kiểm bằng DRC native của KiCad và chấm bằng `refkit/score.py`. Xem `N
 |---|---|---|---|---|---|---|---|---|
 | T01 | usbc_sink_5v | 1 | [T01_usbc_sink_5v](T01_usbc_sink_5v/NOTES.md) | **PASS** | 99.6 | 13.0 x 13.0 | 22.7 / 2 | 0 / 0 |
 | T02 | usbc_sink_tvs | 1 | [T02_usbc_sink_tvs](T02_usbc_sink_tvs/NOTES.md) | **PASS** | 100.0 | 13.0 x 13.0 | 25.5 / 2 | 0 / 0 |
-| T03 | usbc_sink_tvs_esd_data | 1 | [T03_usbc_sink_tvs_esd_data](T03_usbc_sink_tvs_esd_data/NOTES.md) | **PASS** | 94.0 | 12.8 x 15.3 | 49.3 / 7 | 0 / 0 |
+| T03 | usbc_sink_tvs_esd_data | 1 | [T03_usbc_sink_tvs_esd_data](T03_usbc_sink_tvs_esd_data/NOTES.md) | **PASS** | 94.0 | 12.8 x 15.3 | 49.2 / 7 | 0 / 0 |
 | T04 | jst2_schottky_input | 1 | [T04_jst2_schottky_input](T04_jst2_schottky_input/NOTES.md) | **PASS** | 100.0 | 15.5 x 7.4 | 18.6 / 1 | 0 / 0 |
 | T05 | jst2_pmos_reverse_polarity | 1 | [T05_jst2_pmos_reverse_polarity](T05_jst2_pmos_reverse_polarity/NOTES.md) | **PASS** | 100.0 | 13.0 x 7.8 | 14.9 / 1 | 0 / 0 |
 | T06 | usbc_jst_diode_oring | 2 | [T06_usbc_jst_diode_oring](T06_usbc_jst_diode_oring/NOTES.md) | **PASS** | 100.0 | 13.5 x 23.5 | 39.1 / 3 | 0 / 0 |
@@ -30,11 +30,11 @@ kiểm bằng DRC native của KiCad và chấm bằng `refkit/score.py`. Xem `N
 | T21 | esp32s3_min | 2 | [T21_esp32s3_min](T21_esp32s3_min/NOTES.md) | **PASS** | 95.5 | 27.4 x 26.6 | 32.1 / 3 | 0 / 0 |
 | T22 | esp32s3_native_usb | 3 | [T22_esp32s3_native_usb](T22_esp32s3_native_usb/NOTES.md) | **PASS** | 94.8 | 22.93 x 40.9 | 114.3 / 12 | 0 / 0 |
 | T23 | esp32s3_uart_header | 2 | [T23_esp32s3_uart_header](T23_esp32s3_uart_header/NOTES.md) | **PASS** | 91.8 | 28.2 x 26.6 | 89.0 / 5 | 0 / 0 |
-| T24 | ch340c_usb_uart | 2 | [T24_ch340c_usb_uart](T24_ch340c_usb_uart/NOTES.md) | **PASS** | 95.4 | 13.5 x 28.6 | 97.6 / 6 | 0 / 0 |
-| T25 | ch340c_esd | 2 | [T25_ch340c_esd](T25_ch340c_esd/NOTES.md) | **PASS** | 95.9 | 14.2 x 30.5 | 103.9 / 10 | 0 / 0 |
-| T26 | ch340c_stm8 | 3 | [T26_ch340c_stm8](T26_ch340c_stm8/NOTES.md) | **PASS** | 96.1 | 17.9 x 33.7 | 171.6 / 10 | 0 / 0 |
-| T27 | ch340c_esp32_autoprog | 3 | [T27_ch340c_esp32_autoprog](T27_ch340c_esp32_autoprog/NOTES.md) | **PASS** | 89.8 | 23.65 x 45.0 | 299.3 / 15 | 0 / 0 |
-| T28 | ch340c_3v3_supply | 2 | [T28_ch340c_3v3_supply](T28_ch340c_3v3_supply/NOTES.md) | **PASS** | 98.2 | 18.3 x 28.6 | 111.5 / 7 | 0 / 0 |
+| T24 | ch340c_usb_uart | 2 | [T24_ch340c_usb_uart](T24_ch340c_usb_uart/NOTES.md) | **PASS** | 95.4 | 13.5 x 28.6 | 97.5 / 6 | 0 / 0 |
+| T25 | ch340c_esd | 2 | [T25_ch340c_esd](T25_ch340c_esd/NOTES.md) | **PASS** | 95.9 | 14.2 x 30.5 | 102.9 / 10 | 0 / 0 |
+| T26 | ch340c_stm8 | 3 | [T26_ch340c_stm8](T26_ch340c_stm8/NOTES.md) | **PASS** | 96.1 | 17.9 x 33.7 | 171.5 / 10 | 0 / 0 |
+| T27 | ch340c_esp32_autoprog | 3 | [T27_ch340c_esp32_autoprog](T27_ch340c_esp32_autoprog/NOTES.md) | **PASS** | 89.8 | 23.65 x 45.0 | 299.2 / 15 | 0 / 0 |
+| T28 | ch340c_3v3_supply | 2 | [T28_ch340c_3v3_supply](T28_ch340c_3v3_supply/NOTES.md) | **PASS** | 98.2 | 18.3 x 28.6 | 111.3 / 7 | 0 / 0 |
 | T29 | nmos_lowside_1ch | 1 | [T29_nmos_lowside_1ch](T29_nmos_lowside_1ch/NOTES.md) | **PASS** | 100.0 | 16.3 x 9.6 | 29.6 / 1 | 0 / 0 |
 | T30 | stm8_nmos_2ch | 2 | [T30_stm8_nmos_2ch](T30_stm8_nmos_2ch/NOTES.md) | **PASS** | 98.2 | 20.5 x 23.2 | 109.7 / 7 | 0 / 0 |
 | T31 | stm8_nmos_rgb3 | 3 | [T31_stm8_nmos_rgb3](T31_stm8_nmos_rgb3/NOTES.md) | **PASS** | 98.2 | 21.5 x 24.0 | 138.9 / 9 | 0 / 0 |
@@ -43,7 +43,7 @@ kiểm bằng DRC native của KiCad và chấm bằng `refkit/score.py`. Xem `N
 | T34 | npn_buzzer | 1 | [T34_npn_buzzer](T34_npn_buzzer/NOTES.md) | **PASS** | 100.0 | 23.9 x 12.75 | 42.6 / 0 | 0 / 0 |
 | T35 | stm8_led_x4 | 2 | [T35_stm8_led_x4](T35_stm8_led_x4/NOTES.md) | **PASS** | 98.8 | 27.3 x 11.7 | 114.6 / 6 | 0 / 0 |
 | T36 | pmos_highside_switch | 1 | [T36_pmos_highside_switch](T36_pmos_highside_switch/NOTES.md) | **PASS** | 100.0 | 17.5 x 9.6 | 35.1 / 0 | 0 / 0 |
-| T37 | stm8_rgb_full | 3 | [T37_stm8_rgb_full](T37_stm8_rgb_full/NOTES.md) | **PASS** | 94.1 | 22.6 x 44.8 | 291.3 / 18 | 0 / 0 |
+| T37 | stm8_rgb_full | 3 | [T37_stm8_rgb_full](T37_stm8_rgb_full/NOTES.md) | **PASS** | 94.1 | 22.6 x 44.8 | 291.2 / 18 | 0 / 0 |
 | T38 | rs485_sp3485 | 2 | [T38_rs485_sp3485](T38_rs485_sp3485/NOTES.md) | **PASS** | 98.8 | 22.75 x 13.9 | 73.7 / 2 | 0 / 0 |
 | T39 | rs485_tvs | 2 | [T39_rs485_tvs](T39_rs485_tvs/NOTES.md) | **PASS** | 98.8 | 23.75 x 13.9 | 78.3 / 3 | 0 / 0 |
 | T40 | esp32_rs485 | 3 | [T40_esp32_rs485](T40_esp32_rs485/NOTES.md) | **PASS** | 96.4 | 39.95 x 26.6 | 105.5 / 6 | 0 / 0 |

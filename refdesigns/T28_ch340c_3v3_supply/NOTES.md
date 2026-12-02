@@ -13,12 +13,12 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 98.2 · bố trí 100.0 · đi dây 96.7 |
 | Board | 18.3 x 28.6 mm = 523.4 mm² (dataset gợi ý 400 mm²; tổng courtyard 265.6 mm²) |
-| Track / via | 71 đoạn, 111.5 mm / 7 via ({'gnd': 7}) |
+| Track / via | 75 đoạn, 111.3 mm / 7 via ({'gnd': 7}) |
 | Giao cắt ratsnest / HPWL | 1 / 120.6 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
 | Track vào pad | 52 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 2 cảnh báo {'warning:silk_edge_clearance': 2} |
-| DRC thuộc đúng file này | có (SHA256 `138843fdb6e54cd3…`, chạy 2026-12-02T07:50:50Z) |
+| DRC thuộc đúng file này | có (SHA256 `2cffd4186323118f…`, chạy 2026-12-02T08:47:34Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -28,7 +28,7 @@ Board: 523 mm2 (gợi ý 400: không khả thi, courtyard 276 mm2 = 69%). Khối
 |---|---|---|---|---|
 | J1 | USB_C_16P USB-C 16P | 7.0, 3.65 | 180° | Miệng USB-C ra cạnh N. |
 | R2 | R_0603 5.1k | 5.25, 10.45 | -90° | CC2: thẳng dưới pad B5, khe 0.8 mm. |
-| R1 | R_0603 5.1k | 8.25, 10.675 | -90° | CC1: thẳng dưới pad A5, hạ thấp 0.2 mm để nhường chỗ cho D- chéo qua; khe 1.03 mm. |
+| R1 | R_0603 5.1k | 8.25, 10.675 | -90° | CC1: thẳng dưới pad A5, hạ thấp 0.2 mm để nhường chỗ cho chỗ gập của cặp D+/D-; khe 1.03 mm. |
 | C1 | C_0805 10u | 2.8, 10.4 | 180° | Tụ bulk nằm ngang dưới pad VBUS trái: pad 1 lệch 0.8 mm về W (courtyard không chạm điện trở CC2), mép trên pad cách pad connector 1.26 mm, vừa đủ cho đoạn chéo của +5V; pad GND quay ra mép W. |
 | U2 | CH340C CH340C | 7.25, 17.7 | 180° | CH340C xoay 180°: UD+/UD- ở cột E nhận cặp dữ liệu từ dưới thân chip đúng thứ tự (D+ làn W -> chân dưới, D- làn E -> chân trên), không via. |
 | J2 | JST_PH_3 UART | 9.3, 25.2 | 0° | Cạnh S; GND, TX, RX từ W sang E, khớp TXD (trong) / RXD (ngoài) đi xuống ở phía E chip. |
@@ -55,9 +55,8 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | Net | Lớp | Rộng | Tuyến | Vì sao |
 |---|---|---|---|---|
 | USB_DN | F.Cu | 0.25 | `J1.A7 → y=6.7 → ne 0.2 → x=7.55 → se 0.2 → J1.B7` | Hai pad D- nối bằng chữ U phía bắc hàng pad, dưới thân connector. |
-| USB_DP | F.Cu | 0.25 | `J1.B6 → y=8.7 → se 0.2 → x=7.05 → ne 0.2 → J1.A6` | Hai pad D+ nối bằng chữ U phía nam (ngược với T24) để hai net vào CH340C xoay 180° dài gần bằng nhau. |
-| USB_DP | F.Cu | 0.25 | `[6.5, 8.9] → y=16.765 → se 0.3 → U2.5` | D+ theo làn W dưới thân chip xuống chân 5. |
-| USB_DN | F.Cu | 0.25 | `J1.B7 → y=8.95 → sw 0.5 → y=15.495 → se 0.3 → U2.6` | D- theo làn E, rẽ vào chân 6. |
+| USB_DP | F.Cu | 0.25 | `J1.B6 → y=8.6 → se 0.2 → [7.25, 8.8]` | Pad D+ thứ hai (B6) nối vào đường D+ bằng một nhánh ở phía nam hàng pad, đi dưới pad D- A7 (ngược với T24): chữ U dài nằm bên D-, bù cho D+ là track phía ngoài ở chỗ cặp gập sang E. |
+| USB_DP + USB_DN | F.Cu | 0.25, khe 0.25 | `cặp từ J1.A6 và J1.B7; đường tâm: y=8.95 → sw 0.4 → y=15.93 → se 0.5 → x=8.165; rồi USB_DP: se 0.385 → U2.5 | USB_DN: ne 0.385 → U2.6` | Cặp D+/D- đi như một cặp (hai track 0.25 mm, khe 0.25 mm) dưới thân chip, gập 45° sang E tại đường giữa chân 6 và chân 5, rồi tách đối xứng: mỗi track chéo ra 0.385 mm và vào đầu trong của pad theo trục pad (0.2 mm thẳng trước mép pad). D- ở phía trong chỗ gập nên vào chân 6 (trên), D+ vào chân 5. |
 | GND | F.Cu | 0.4 | `U2.1 → x=8.15 → via` | Chân GND của CH340C: via dưới thân chip ngay tại đầu trong của pad. |
 | UART_TX | F.Cu | 0.25 | `U2.2 → x=11.0 → se 0.3 → J2.2` | TXD ra E, gập xuống thẳng chân 2 của connector. |
 | UART_RX | F.Cu | 0.25 | `U2.3 → x=11.5 → se 0.3 → y=22.5 → se 1.5 → J2.3` | RXD song song phía ngoài TXD, cách 0.25 mm, chéo 1.5 mm sang cột chân 3 rồi 0.3 mm thẳng xuống chân. |
@@ -91,17 +90,16 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 | 0.4 mm | 1.23 A |
 | 0.5 mm | 1.45 A |
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.38, CC1 ×1.0, CC2 ×1.0, USB_DP ×1.35, USB_DN ×1.47, +3V3 ×1.57, UART_TX ×1.24, UART_RX ×1.22.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.38, CC1 ×1.0, CC2 ×1.0, USB_DP ×1.29, USB_DN ×1.51, +3V3 ×1.57, UART_TX ×1.24, UART_RX ×1.22.
 
-Cặp vi sai USB_DP/USB_DN: 14.39 mm / 13.76 mm, lệch 0.63 mm (1 mm ≈ 6 ps trên FR-4; USB full-speed 12 Mbit/s có bit 83 ns). Trở kháng không kiểm soát được trên board 2 lớp 1.6 mm.
+Cặp vi sai USB_DP/USB_DN: 13.79 mm / 14.13 mm, lệch 0.34 mm (1 mm ≈ 6 ps trên FR-4; USB full-speed 12 Mbit/s có bit 83 ns). Trở kháng không kiểm soát được trên board 2 lớp 1.6 mm. Hai net đi cặp 8.84 mm = 62.6 % chiều dài, khe 0.25 mm (đoạn song song có khe ≤ 0.3 mm theo phép đo cặp vi sai của DRC KiCad, `refkit/diffpair.py`). DRC của KiCad 10.0.4 trên chính file này, luật dò khe 0–0.3 mm: không ghép cặp 5.2894 mm trên 14.1337 mm, skew -0.3394 mm (`pairs.json`). Ước lượng IPC-2141 cho hai track 0.25 mm, khe 0.25 mm trên lõi 1.5 mm (εr 4.5): mỗi track 130 Ω, vi sai 154 Ω; chuẩn USB là 90 Ω. Đây là ước lượng ngoài vùng chính xác của công thức, chồng lớp thật chưa biết.
 
 ## Điểm bị trừ và lý do chấp nhận
 
 - **R_POWER_WIDTH** (−2.17): net nguồn +5V: 7.4 mm track hẹp hơn 0.4 mm.
 - **R_DETOUR** (−0.56): net +3V3: track 31.9 mm so với cây ngắn nhất 20.3 mm (x1.57).
-- **R_DETOUR** (−0.36): net USB_DN: track 13.8 mm so với cây ngắn nhất 9.3 mm (x1.47).
+- **R_DETOUR** (−0.45): net USB_DN: track 14.1 mm so với cây ngắn nhất 9.3 mm (x1.51).
 - **R_DETOUR** (−0.16): net +5V: track 19.3 mm so với cây ngắn nhất 14.0 mm (x1.38).
-- **R_DETOUR** (−0.1): net USB_DP: track 14.4 mm so với cây ngắn nhất 10.7 mm (x1.35).
 
 ## Chưa kiểm chứng
 

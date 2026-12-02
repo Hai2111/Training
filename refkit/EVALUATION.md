@@ -61,10 +61,10 @@ Mỗi dòng đã được chạy thử; cột "Phép thử" nói cách lặp l�
 
 | Thành phần | Nội dung | Trạng thái |
 |---|---|---|
-| `refkit/` | Bộ đọc `.kicad_pcb` thuần Python (KiCad 5–10), bộ chấm ba tầng, ngôn ngữ layout viết tay và trình biên dịch, chạy DRC có gắn SHA256, sinh board hỏng cho L4, kiểm hình học, cách track vào pad và tô sáng từng net (`refkit/geometry.py`), tự kiểm bằng đột biến | 9/9 phép đột biến của bộ chấm và 6/6 board hỏng hình học (4 kiểu vào pad sai) bị bắt đúng lỗi; `python -m refkit.selftest` |
-| `evidence/external/` | Số đo trên CAD gốc của 12 thiết kế bên ngoài, ghim commit, đo lại được | `python -m refkit.fetch_refs --check` khớp 12/12 |
-| `refdesigns/` | 50 thiết kế tham chiếu viết tay, một cho mỗi topology; danh sách ở `refdesigns/CATALOG.md`, cách giải ở `refdesigns/PROBLEMS.md` | 50/50 DRC native KiCad 10.0.4: 0 lỗi, 0 chưa nối; 50/50 không còn lỗi hình học chặn, 1717/1717 chỗ track cắt mép pad là vuông góc và đúng trục (`python -m refkit.geometry "refdesigns/*/board.kicad_pcb"`) |
-| `.github/workflows/refkit.yml` | CI chạy tự kiểm, chấm lại thiết kế tham chiếu và kiểm hình học từng net | đã chạy trên GitHub (ubuntu, Python 3.12) cho commit fdaac4d: đạt |
+| `refkit/` | Bộ đọc `.kicad_pcb` thuần Python (KiCad 5–10), bộ chấm ba tầng, ngôn ngữ layout viết tay và trình biên dịch, chạy DRC có gắn SHA256, sinh board hỏng cho L4, kiểm hình học, cách track vào pad và tô sáng từng net (`refkit/geometry.py`), cặp vi sai viết bằng một đường tâm và đo bằng phép kiểm của DRC KiCad (`refkit/diffpair.py`), tự kiểm bằng đột biến | 9/9 phép đột biến của bộ chấm và 6/6 board hỏng hình học (4 kiểu vào pad sai) bị bắt đúng lỗi; phép đo cặp vi sai khớp `kicad-cli pcb drc` ở 19/19 cặp (8 tham chiếu, 11 ngoài); `python -m refkit.selftest` |
+| `evidence/external/` | Số đo trên CAD gốc của 12 thiết kế bên ngoài, ghim commit, đo lại được; 14 cặp vi sai trên 9 board (`pairs.json`) | `python -m refkit.fetch_refs --check` khớp 12/12 |
+| `refdesigns/` | 50 thiết kế tham chiếu viết tay, một cho mỗi topology; danh sách ở `refdesigns/CATALOG.md`, cách giải ở `refdesigns/PROBLEMS.md` | 50/50 DRC native KiCad 10.0.4: 0 lỗi, 0 chưa nối; 50/50 không còn lỗi hình học chặn, 1717/1717 chỗ track cắt mép pad là vuông góc và đúng trục (`python -m refkit.geometry "refdesigns/*/board.kicad_pcb"`); cặp USB đi cặp 28.8–65.9 % chiều dài ở 6 thiết kế nối tới CH340C |
+| `.github/workflows/refkit.yml` | CI chạy tự kiểm, chấm lại thiết kế tham chiếu và kiểm hình học từng net | đã chạy trên GitHub (ubuntu, Python 3.12); đạt ở commit `ed14abf` và các commit trước của nhánh |
 
 Ngoài file thêm mới, nhánh này sửa đúng ba file có sẵn: `tools/build_dataset.py` và `dataset/components.json` (commit `d3ff126`: map chân của `BTN_6x6` và vỏ `MICROSD`, xem `refdesigns/PROBLEMS.md` mục A1; chủ repo cần duyệt lại), và mục 6 của `README.md` ở gốc. Không sửa `projects/`.
 
@@ -76,3 +76,4 @@ Ngoài file thêm mới, nhánh này sửa đúng ba file có sẵn: `tools/buil
 4. Thêm dòng tải vào topology để chấm bề rộng track theo dòng thay cho ngưỡng cố định 0.4 mm.
 5. Đối chiếu pinout `verify: true` với datasheet đúng MPN. Phiên này chưa đọc datasheet nào.
 6. Thống nhất `AGENTS.md`/`CLAUDE.md` trên `main` và quyết định nhánh nào là hiện hành.
+7. Quyết định có trừ điểm cặp vi sai không đi sát nhau hay không (hiện chỉ ghi vào `metrics.diff_pairs`), và có đổi tên `RS485_A`/`RS485_B` thành tên KiCad nhận là cặp vi sai hay không (`refdesigns/PROBLEMS.md` mục F).

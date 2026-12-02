@@ -12,6 +12,8 @@ Số liệu tổng (đọc từ `score.json` của 50 thiết kế):
 - 50/50 không còn lỗi hình học chặn khi tô sáng và kiểm từng net (`python -m refkit.geometry`, xem A11, A12 và mục D, E). Trước lần soát đầu: 131 lỗi ở 37/50 board, dù cả 50 đều PASS.
   Trước lần soát thứ hai (cách track vào pad): 356 chỗ ở 49/50 board, dù cả 50 đã qua lần soát đầu.
 - 1717 chỗ trục track cắt mép một pad chữ nhật hoặc ô-van cùng net: cả 1717 vuông góc với mép và đúng trục pad (12 board tham chiếu ngoài: 64.9 % của 2072 chỗ).
+- Cặp USB ở 6 thiết kế nối tới CH340C đi cặp 28.8–65.9 % chiều dài với khe 0.25 mm, đo bằng phép kiểm cặp vi sai của DRC KiCad (9 cặp USB ở board ngoài: 7.2–86.8 %, trung vị 56.2 %).
+  Trước lần soát thứ ba: 5.7–8.9 %, dù cả 50 đã qua hai lần soát trước (mục F).
 
 ## A. Bài toán về đề bài và công cụ
 
@@ -27,6 +29,7 @@ Số liệu tổng (đọc từ `score.json` của 50 thiết kế):
 | A8 | Nút nhấn có hai pad cùng số, thông nhau bên trong nhưng DRC đòi có đồng | Nối hai pad bằng một track dưới thân nút | T20, T21, T46 |
 | A10 | Tụ treo trên nhánh cụt: đường nguồn đi thẳng rồi rẽ một nhánh vào tụ, hoặc vào chân IC trước rồi mới ra tụ. Bộ chấm chỉ đo chiều dài tụ–chân nên không thấy (chủ repo phát hiện ở T06) | Sửa khối USB (tụ bulk nằm ngay trên đường VBUS đi xuống), khối RS-485 và T28 (nguồn ra khỏi gầm chip, gặp pad tụ rồi mới vào chân VCC). Bộ chấm ghi thêm `cap_stub_mm` cho từng tụ: 0 nghĩa là dòng đi xuyên qua pad tụ. Chưa trừ điểm vì chưa có ngưỡng đo từ tham chiếu ngoài | T01, T02, T06, T13–T15, T28, T38–T40, T50; `refkit/score.py` |
 | A9 | Báo cáo DRC cũ bị dùng cho board mới | `drc.meta.json` lưu SHA256 của board; lệch thì cổng `G_DRC_STALE` | `refkit/drc.py` |
+| A13 | Hai net của cặp vi sai được vẽ như hai track rời; công cụ Route Differential Pair của KiCad chỉ chạy tương tác nên `plan.json` không gọi được; bộ chấm chỉ đo lệch chiều dài nên không thấy (chủ repo chỉ ra ở T25) | Route `"pair"` viết cặp bằng một đường tâm; net class `DiffPair` trong `.kicad_pro`; `refkit/diffpair.py` chép lại phép đo cặp vi sai của DRC KiCad và so với chính `kicad-cli` (`pairs.json`); `metrics.diff_pairs` ghi phần chiều dài đi cặp. Vẽ lại 6 thiết kế, đi cặp 5.7–8.9 % → 28.8–65.9 % (mục F) | T24–T28, T37; `refkit/route_lang.py`, `refkit/diffpair.py`, `refkit/score.py` |
 | A12 | Track tới đúng tâm pad nhưng **vào pad sai cách**: đâm chéo qua góc pad, đi thẳng vào pad lệch khỏi trục, chỗ gập nằm sát mép pad nên đồng của đoạn chéo lấn vào pad, via nằm sát cạnh pad (chủ repo chỉ ra ở T22). Lần soát A11 chỉ hỏi track có tới tâm pad không nên đã chấp nhận hết: 356 chỗ ở 49/50 board | Phép kiểm chặn `pad_entry` (đo ở mọi chỗ trục track cắt mép pad) và `via_on_pad` tính cả via cách pad dưới 0.1 mm. Token `z:` của `plan.json` đặt đoạn chéo vào giữa khe hai mép pad và báo lỗi khi khe không đủ. Xếp lại 14 khối dùng chung cho tâm pad thẳng hàng; 14 board to ra 0.1–2.0 mm (mục E). Bộ chấm ghi `metrics.pad_entry` nhưng không trừ điểm: cả 12 board ngoài đều có lỗi này | cả 50 thiết kế; `refkit/geometry.py`, `refkit/route_lang.py`, `refdesigns/_src/` |
 | A11 | DRC sạch và điểm cao không thấy đi dây vụng: đoạn xiên 0.6–7.6°, mẩu track 0.03–0.08 mm, track vẽ đè lên chính nó, đầu track dừng lệch tâm pad, via đè lên pad. Trước đó chỉ kiểm bằng DRC, điểm số và ảnh cả board; chưa lần nào tô sáng từng net (chủ repo chỉ ra ở T21) | `refkit/geometry.py`: bảy phép kiểm chặn (nay là tám, xem A12) và ba phép chỉ để xem xét cho từng net, kèm ảnh tô sáng từng net. Sửa hết 131 lỗi chặn ở 37 board (mục D). `refkit.reference check`, `refkit.selftest` và CI từ chối thiết kế tham chiếu còn lỗi chặn. Bộ chấm ghi mọi số vào `metrics.geometry` và trừ điểm riêng đoạn lệch góc (`R_OFF_ANGLE`), vì chỉ mục đó hiếm ở board thật: 1 đoạn trên 6750 ở 12 board ngoài | cả 50 thiết kế; `refkit/geometry.py`, `refkit/score.py`, `evidence/external/geometry.json` |
 
@@ -40,7 +43,7 @@ SOIC rộng 3 mm, dưới thân TSSOP-20 rộng 4.2 mm: đều đủ cho một h
 | B1 | USB-C 16 chân có hai pad D+ và hai pad D- xen kẽ nhau | Hai chữ U lồng nhau: một net nối phía bắc hàng pad (dưới thân connector), net kia nối phía nam. Không via. Net đi tiếp tách khỏi chữ U tại một điểm gập; không bắt đầu lại từ pad rồi vẽ đè lên nhánh của chữ U | T03, T22, T24–T28, T37 |
 | B2 | Hai pad VBUS nằm hai đầu hàng pad | Track 0.4 mm chui giữa hai pad của hai điện trở CC, hoặc track 0.25 mm dưới thân connector giữa hai chốt định vị | T01, T02, T06, T13, T15, T50 / T24–T28 |
 | B3 | Chân VBUS của USBLC6 kẹt giữa D+ và D- | Không có đường cùng lớp: hai via, đoạn B.Cu 3.0 mm. Chấp nhận | T03, T22, T25 |
-| B4 | Cặp USB phải vào hai chân giữa hàng của CH340C | Cặp đi thẳng xuống, chui dưới thân SOIC-16 và rẽ vào đầu trong của pad | T24–T28, T37 |
+| B4 | Cặp USB phải vào hai chân giữa hàng của CH340C | Cặp đi như một cặp (hai track 0.25 mm, khe 0.25 mm, viết bằng một đường tâm) xuống dưới thân SOIC-16 và vào đầu trong của pad. Chip không xoay: hàng chân nằm dọc cạnh cặp, D+ rẽ vào chân 5 trước, D- đi tiếp 1.27 mm rồi rẽ vào chân 6. Chip xoay 180°: cặp gập 45° rồi toả đối xứng vào hai chân (mục F) | T24–T28, T37 |
 | B5 | CH340C chạy 3.3 V: V3 và VCC ở hai cột chân đối diện | Chip xoay 180°: nối dưới thân SOIC (T28). Chip không xoay: cặp USB chắn đường, phải nhảy 6.4 mm qua B.Cu (T27) | T28, T27 |
 | B6 | STM8: chân PWM hay UART nằm ở cột chân quay lưng lại nơi cần đến | Vào đầu trong của pad, chạy theo làn dưới thân TSSOP rồi ra ở đầu chip | T26, T30–T33, T37 |
 | B7 | NRST phải sang header SWIM ở phía bên kia chip | Chui dưới thân chip (T18). Khi các hướng đã kín: một via dưới thân chip, đoạn B.Cu kết thúc ngay ở chân xuyên lỗ của header | T18 / T26, T30–T33, T37 |
@@ -65,8 +68,9 @@ SOIC rộng 3 mm, dưới thân TSSOP-20 rộng 4.2 mm: đều đủ cho một h
   tụ bulk ở pad VBUS trái trong khi tải lấy từ pad VBUS phải, 3.04 mm (T24, T27, T28, T37);
   tụ bulk ở cuối nhánh sau TVS, 1.55 mm (T03, T25); tụ V3 của T27 (0.95 mm).
   Hai số đầu dài hơn trước lần soát cách vào pad (2.4 và 2.83 mm): tụ phải lùi ra để đường GND sang chân IC có chỗ cho một đoạn chéo nằm ngoài pad.
-- **Cặp USB không đi sát nhau.** Bộ chấm chỉ đo lệch chiều dài (0.56–0.82 mm ở 8 thiết kế). Phần chiều dài có đoạn net kia song song, cùng lớp, cách tâm–tâm không quá 0.8 mm:
-  69–77 % ở các bài USB nối thẳng CH340C (T24, T26, T27, T37), 59–68 % ở T28, và chỉ 14–33 % ở các bài qua IC ESD (T03, T22, T25) vì hai chân của USBLC6 cách nhau 1.9 mm. Chưa có phép chấm nào cho việc này.
+- **Cặp vi sai chưa đi cặp hết.** Sau lần soát thứ ba (mục F), cặp USB đi cặp 65.9 % chiều dài ở T24, T26, T27, T37, 62.6 % ở T28, 28.8 % ở T25; T03 và T22 vẫn 11.4 % và 8.6 %
+  vì IC ESD đứng ngay sau connector và hai kênh của nó cách nhau 1.9 mm. A/B của bốn bài RS-485 đi đối xứng nhưng cách nhau 1.7 mm. Lệch chiều dài 0.00–0.82 mm ở 12 thiết kế.
+  Bộ chấm ghi phần đi cặp vào `metrics.diff_pairs` nhưng chưa trừ điểm.
 - **Tụ 10u xa chân nguồn.** Ở các bài ESP32 và microSD, tụ 10u cách chân 2.2–2.65 mm (ngưỡng 1.5): chỗ sát chân dành cho tụ 100n. Bị trừ điểm, đã khai ở `accepted`.
 - **Đường dài.** T27: UART0 và IO0 dài 35–50 mm vì vòng quanh module tới hàng chân phía nam.
 - **Đi đúng bằng luật khe hở.** T43 (CLK giữa pad của tụ 10u và tụ 100n) và T49 (VIN_ADC giữa hai pad của tụ EN) có khe hở đúng 0.2 mm ở mỗi bên, không còn dư. DRC native chấp nhận; đã khai ở `accepted`.
@@ -156,3 +160,68 @@ Cái giá, đo trên 50 board:
 ![T22 trước và sau](../refkit/img/pad_entry_T22.png)
 
 ![T32 trước và sau](../refkit/img/pad_entry_T32.png)
+
+## F. Cặp vi sai (lần soát thứ ba)
+
+Chủ repo chỉ vào cặp D+/D− của T25 và hỏi vì sao không dùng công cụ đi cặp vi sai của KiCad. Câu trả lời có hai phần.
+
+**Công cụ đó không gọi được từ `plan.json`.** Route → Route Differential Pair (phím 6) chỉ chạy tương tác bằng chuột. Trên KiCad 10.0.4: `kicad-cli pcb` chỉ có `drc`, `export`, `import`, `render`,
+`upgrade`; `pcbnew` Python không lộ bộ định tuyến; IPC API chỉ có `RunAction` để bật một công cụ trong cửa sổ đang mở, bật xong vẫn phải có người đưa chuột.
+
+**Nhưng cặp cũ đúng là không được vẽ như một cặp.** D+ và D− là hai route rời, mỗi route tự chọn điểm gập. Ở các bài USB nối thẳng CH340C chúng song song 9.2 mm nhưng khe 0.5 mm, gấp đôi bề rộng track;
+ở T25 chúng rời IC ESD theo hai đường khác hẳn nhau. Bộ chấm chỉ đo lệch chiều dài nên không thấy gì: điểm của cả 8 thiết kế **không đổi một phần mười nào** trước và sau khi sửa.
+
+Đã làm:
+
+| Việc | Ở đâu |
+|---|---|
+| Route `"pair"`: cặp viết bằng **một** đường tâm; hai track song song, khe không đổi, gập cùng lúc, mỗi net một đuôi toả ra chân của nó | `refkit/route_lang.py` (`offset_pair`, `expand_pair`), `refkit/plan.py`, `refkit/author.py` (`Design.pair`) |
+| Net class `DiffPair` (DP Width 0.25, DP Gap 0.25 mm) cho các cặp KiCad nhận ra theo tên: ai mở board và bấm phím 6 sẽ được đúng bề rộng và khe đó | `board.kicad_pro` của T03, T22, T24–T28, T37 |
+| Phép đo: chép lại phép kiểm cặp vi sai trong DRC của KiCad 10.0.4 bằng Python thuần; `--kicad` chạy `kicad-cli pcb drc` với luật dò rồi so hai kết quả | `refkit/diffpair.py`; `pairs.json` của 8 thiết kế; `evidence/external/pairs.json` |
+| `refkit.reference check` và CI từ chối khi `pairs.json` không thuộc đúng file board, hoặc phép đo Python khác con số của KiCad | `refkit/reference.py`, `refkit/selftest.py` |
+| Bộ chấm ghi `tight_mm`, `tight_pct`, `gap_mm` cho từng cặp; không trừ điểm (xem dưới) | `refkit/score.py`, `metrics.diff_pairs` |
+| Vẽ lại khối USB + CH340C (cả hai cách xoay chip) và đoạn sau IC ESD của T25 bằng route `"pair"` | `refdesigns/_src/common.py` (`usb_ch340_r0`, `ch340_r180`), `_src/batch_e.py` |
+
+"Đi cặp" = tổng chiều dài hai net chạy song song, cùng lớp, khe đồng–đồng ≤ 0.3 mm, không có đồng khác chen giữa, so với net dài hơn (định nghĩa của DRC KiCad; ngưỡng 0.3 mm từ board ngoài):
+
+| Thiết kế | Dài (mm) | Trước (commit `ed14abf`) | Sau | DRC KiCad sau: không ghép cặp / skew (mm) | Lệch chiều dài (mm) |
+|---|---|---|---|---|---|
+| T24, T26, T27, T37 | 15.70 | 0.91 mm = 5.7 % (và 9.24 mm ở khe 0.5 mm) | **10.34 mm = 65.9 %**, khe 0.25 mm | 5.3571 / −0.6022 | 0.73 → 0.60 |
+| T28 | 14.13 | 1.29 mm = 8.9 % (và 6.05 mm ở khe 0.5 mm) | **8.84 mm = 62.6 %**, khe 0.25 mm | 5.2894 / −0.3394 | 0.63 → 0.34 |
+| T25 | 15.97 | 1.00 mm = 6.0 % | **4.59 mm = 28.8 %**, khe 0.25 mm | 11.3743 / −0.0092 | 0.72 → 0.01 |
+| T03 | 8.80 | 1.00 mm = 11.4 % | không đổi | 7.7932 / −0.8193 | 0.82 |
+| T22 | 11.71 | 1.00 mm = 8.6 % | không đổi | 10.7057 / −0.5584 | 0.56 |
+| 9 cặp USB ở 6 board ngoài | 5.99–43.18 | | 7.2–86.8 %, trung vị 56.2 %; khe chính 0.20–0.30 mm | khớp phép đo Python ở cả 9 | 0.00–2.82 |
+
+Kích thước board, số via và điểm của 8 thiết kế không đổi. Phép đo Python và DRC của KiCad cho cùng chiều dài không ghép cặp, tới 0.1 µm, ở 8 cặp của thiết kế tham chiếu và 11 cặp trên board ngoài (9 USB, 2 Ethernet).
+
+Cách vẽ:
+
+- **Chip không xoay** (T24, T26, T27, T37): cặp rời hai pad kề nhau B6/A7 của connector (bước 0.5 mm, đúng bằng bước cặp) và đi một đoạn thẳng 10.3 mm xuống dưới thân SOIC-16.
+  Hàng chân nằm dọc ngay cạnh cặp, nên D+ rẽ vào chân 5 trước, D− đi tiếp 1.27 mm rồi rẽ vào chân 6. Pad thứ hai của D− (B7) nối vào đường cặp bằng một nhánh ngắn phía nam hàng pad.
+- **Chip xoay 180°** (T28, T25): cặp gập 45° sang phía hàng chân tại đường giữa chân 5 và chân 6, rồi toả đối xứng 0.385 mm mỗi bên và vào đầu trong của hai pad theo trục pad.
+  Một chỗ gập 45° làm track phía ngoài dài hơn 0.41 mm; T28 bù bằng cách đặt chữ U dài của connector về phía net kia.
+- **Sau IC ESD** (T25): hai đường rời chân 1 và chân 3 của USBLC6 (cách nhau 1.9 mm), mỗi đường chéo vào trong 0.7 mm, gặp nhau ở đúng bước cặp rồi mới bắt đầu route `"pair"`.
+
+Không ghép được, đã khai ở `accepted` của từng thiết kế:
+
+- **T03, T22.** IC ESD đứng cách connector 2 mm, hai kênh của nó cách nhau 1.9 mm. T03 không có nơi nhận sau IC; T22 chỉ còn 2.2 mm tới chân IO19/IO20 của module (bước 1.27 mm).
+  Phần "đi cặp" 1.0 mm là hai pad kề nhau của connector. Board ngoài cũng vậy ở đúng đoạn này: connector → IC ESD đi cặp 14.7 % ở ez-uart-adapter và 15.9 % ở RP2040-designguide
+  (cùng connector HRO TYPE-C-31-M-12 và cùng USBLC6-2SC6); cặp USB của devkit ESP32-S3 (HeyPCB) 7.2 %.
+- **RS-485 (T38, T39, T40, T50).** A và B song song, khe 1.7 mm, hai bên điện trở đầu cuối 120 Ω nằm ngang giữa chúng; chúng là ảnh gương của nhau nên lệch 0.00 mm. Không đi sát nhau.
+  Ba board RS-485 ngoài: đi cặp 0 %, 0 % và 31.1 %. KiCad không coi `RS485_A`/`RS485_B` là cặp vi sai (tên phải có hậu tố `+`/`-` hoặc `P`/`N`), nên công cụ và các ràng buộc `diff_pair_*`
+  của nó không áp dụng; muốn dùng thì phải đổi tên net trong dataset.
+
+Chưa làm, cần chủ repo quyết:
+
+- **Trừ điểm cặp không đi sát.** Hiện chỉ ghi số. Ở board ngoài, 3 trong 9 cặp USB đi cặp dưới 16 % chiều dài, nên một ngưỡng cứng sẽ phạt cả thiết kế thật; cần một luật biết phần nào *có thể* ghép.
+- **Đổi tên net RS-485** trong `dataset/topologies.json` để KiCad nhận cặp.
+- **Trở kháng.** Hai track 0.25 mm khe 0.25 mm trên board 2 lớp 1.6 mm: ước lượng IPC-2141 cho 154 Ω vi sai, chuẩn USB là 90 Ω. Chồng lớp này không chỉnh được về 90 Ω.
+  Đường dài nhất 16 mm (trễ khoảng 0.1 ns) ngắn về điện so với cạnh 4–20 ns của USB full-speed nên chấp nhận được; không dùng cho high-speed.
+- **Skew thật.** Con số lệch ở trên là hiệu tổng đồng của hai net, kể cả chữ U của connector. Đường tín hiệu thật dùng pad nào còn tuỳ chiều cắm đầu USB-C; chưa tính riêng cho từng chiều.
+
+![T25 trước và sau](../refkit/img/cap-vi-sai-truoc-sau-T25.png)
+
+![T24 trước và sau](../refkit/img/cap-vi-sai-truoc-sau-T24.png)
+
+![T28 trước và sau](../refkit/img/cap-vi-sai-truoc-sau-T28.png)

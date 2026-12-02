@@ -14,15 +14,16 @@ Nhánh `vector/refkit-2026-12-01`, tách từ `restructure/topology-dataset` (43
 
 | Lệnh | Cần KiCad | Làm gì |
 |---|---|---|
-| `python.exe -m refkit.plan --topo T10 --plan P --out B [--stage place] [--pads]` | Python của KiCad (`pcbnew`) | Biên dịch `plan.json` viết tay thành `.kicad_pcb` + `.kicad_pro`, fill zone. Không tự tìm đường |
+| `python.exe -m refkit.plan --topo T10 --plan P --out B [--stage place] [--pads]` | Python của KiCad (`pcbnew`) | Biên dịch `plan.json` viết tay thành `.kicad_pcb` + `.kicad_pro`, fill zone. Không tự tìm đường. Cặp vi sai viết bằng một đường tâm (route `"pair"`); net class `DiffPair` ghi sẵn DP Width / DP Gap cho công cụ đi cặp của KiCad |
 | `python -m refkit.drc B` | `kicad-cli` | DRC native → `drc.json` và `drc.meta.json` (SHA256 của board lúc kiểm) |
 | `python -m refkit.score --topo T10 --pcb B --drc drc.json --out score.json` | không | Chấm ba tầng, in lỗi kèm gợi ý sửa |
+| `python -m refkit.diffpair B [--pair P N] [--kicad] [--json pairs.json]` | không; `--kicad` cần `kicad-cli` | Đo cặp vi sai bằng phép kiểm của DRC KiCad, viết lại bằng Python thuần: hai net đi cặp bao nhiêu mm, khe bao nhiêu, lệch bao nhiêu. `--kicad` chạy thêm `kicad-cli pcb drc` với luật dò trên một bản sao và so hai kết quả |
 | `python -m refkit.geometry B [--sheet nets.png] [--net EN --png en.png] [--overview all.png]` | không (ảnh cần Pillow) | Kiểm hình học từng net: đoạn lệch góc, mẩu vụn, track đè, đầu track lệch tâm pad, via trên hoặc sát pad, track vào pad chéo hay lệch trục; vẽ ảnh tô sáng từng net. Nhận nhiều board một lần (`"refdesigns/*/board.kicad_pcb"`) |
 | `python -m refkit.mutate --pcb B --kind far_satellite --ref C1 --out X` | không | Sinh board hỏng có chủ ý (đề L4): 13 kiểu, trong đó 4 kiểu làm hỏng cách track vào pad; xem `--list` |
 | `python -m refkit.measure_ref any.kicad_pcb [--link U1:J1]` | không | Đo khe hở, đường đồng, bề rộng, via, cặp vi sai trên board bất kỳ (KiCad 5–10) |
-| `python -m refkit.fetch_refs [--check]` | không (cần git, mạng) | Tải lại 12 thiết kế ngoài đúng commit và đo lại, kể cả kiểm hình học (`geometry.json`) |
-| `python -m refkit.reference rebuild` / `check` | không | Chấm lại `refdesigns/`, sinh `NOTES.md`, `baselines.json`, bảng tổng hợp; `check` từ chối thiết kế còn lỗi hình học chặn |
-| `python -m refkit.selftest` | không | Tự kiểm: ngôn ngữ tuyến (kể cả `z:`), đọc/ghi S-expression, kiểm hình học (6 board hỏng có chủ ý, trong đó 4 kiểu vào pad sai), 9 phép đột biến cho bộ chấm |
+| `python -m refkit.fetch_refs [--check] [--kicad-cli …]` | không (cần git, mạng) | Tải lại 12 thiết kế ngoài đúng commit và đo lại, kể cả kiểm hình học (`geometry.json`) và cặp vi sai (`pairs.json`) |
+| `python -m refkit.reference rebuild` / `check` | không | Chấm lại `refdesigns/`, sinh `NOTES.md`, `baselines.json`, bảng tổng hợp; `check` từ chối thiết kế còn lỗi hình học chặn, hoặc có `pairs.json` không khớp board hay không khớp con số DRC của KiCad |
+| `python -m refkit.selftest` | không | Tự kiểm: ngôn ngữ tuyến (kể cả `z:` và cặp vi sai), phép đo cặp vi sai (so với số của KiCad, và hai board bị tách cặp có chủ ý), đọc/ghi S-expression, kiểm hình học (6 board hỏng có chủ ý, trong đó 4 kiểu vào pad sai), 9 phép đột biến cho bộ chấm |
 
 `python.exe` là `C:\Program Files\KiCad\10.0\bin\python.exe`. Đã chạy trên KiCad 10.0.4, Windows.
 
@@ -68,6 +69,10 @@ Ba tầng, tách bạch "sai" với "chưa tốt":
 còn mẩu track ngắn, track đè, đầu track lệch tâm pad, via trên hoặc sát pad có ở 6–12 trên 12 board, và track vào pad chéo hay lệch trục có ở cả 12 board ([số đo](../evidence/external/README.md)).
 `metrics.pad_entry` ghi số chỗ trục track cắt mép pad cùng net và phần trăm chỗ vuông góc, đúng trục (12 board ngoài: 64.9 %). Bộ thiết kế tham chiếu thì buộc cả tám phép kiểm chặn phải bằng 0, tức là 100 %.
 
+`metrics.diff_pairs` ghi cho từng cặp: chiều dài hai net, lệch, và phần **đi cặp** (`tight_mm`, `tight_pct`, `gap_mm`): tổng các đoạn hai net song song, cùng lớp, khe đồng–đồng ≤ 0.3 mm,
+không có đồng khác chen giữa, theo đúng phép kiểm cặp vi sai của DRC KiCad (`refkit/diffpair.py`). `kicad_pair` cho biết KiCad có nhận hai tên net đó là một cặp không.
+Phần đi cặp **không bị trừ điểm**: ở 9 cặp USB trên 6 board ngoài nó trải từ 7.2 đến 86.8 % (trung vị 56.2 %), nên chưa có ngưỡng nào tách được thiết kế vụng khỏi thiết kế bị linh kiện ép.
+
 Điểm tổng = 0.45 × bố trí + 0.55 × đi dây. Trạng thái: `FAIL` · `PLACED` (chưa đi dây) · `ROUTED_UNVERIFIED` (chưa có DRC gắn với file) · `PASS`.
 
 Mọi ngưỡng nằm trong [limits.json](limits.json), mỗi ngưỡng có trường `evidence` ghi nó được đo ở đâu. Ba ngưỡng còn là kinh nghiệm, chưa có số đo: `area_ratio`, `detour_ratio`, `ground_tie_mm`.
@@ -101,5 +106,7 @@ Mọi board hỏng còn bị `G_DRC_STALE` vì `drc.json` cũ không còn thuộ
 - Chưa sinh schematic: `--schematic-parity` chưa dùng được, parity do `G_NET` đảm nhận.
 - `cap_stub_mm` (tụ treo trên nhánh cụt) mới chỉ được ghi vào `metrics`, chưa trừ điểm: chưa có ngưỡng đo từ thiết kế tham chiếu bên ngoài.
 - `refkit/geometry.py` coi pad là hình chữ nhật bao (riêng `pad_entry` xét pad tròn và ô-van theo đúng hình) và không biết ý đồ: nó không phân biệt via cố ý đặt trong pad lớn với via đặt nhầm, cũng không thấy một đường đi vòng vèo mà mọi đoạn đều đúng 45°. Ảnh tô sáng từng net là để người xem nốt phần đó.
-- Cặp vi sai mới chỉ được chấm theo lệch chiều dài; chưa có phép chấm nào cho việc hai net có đi sát nhau hay không.
+- Cặp vi sai chỉ bị trừ điểm theo lệch chiều dài. Phần chiều dài hai net đi sát nhau đã được đo (`metrics.diff_pairs`) nhưng chưa trừ điểm; trở kháng không được tính.
+- Công cụ Route Differential Pair của KiCad không gọi được từ dòng lệnh hay API; cặp trong `plan.json` là hình học tương đương do người viết quyết định, kiểm lại bằng DRC của KiCad, không phải sản phẩm của công cụ đó.
+- `refkit/diffpair.py` chưa xét cung tròn (KiCad ghép cung với cung đồng tâm) và coi pad là hình chữ nhật; không board nào trong bộ tham chiếu hay bằng chứng có cung trong cặp vi sai.
 - 50/50 topology có thiết kế tham chiếu. Điểm của chúng (89.4–100) không chứng minh thiết kế tối ưu, chỉ chứng minh chúng qua mọi phép kiểm hiện có.

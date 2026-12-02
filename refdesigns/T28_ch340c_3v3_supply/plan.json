@@ -28,7 +28,7 @@
     10.675
    ],
    "rot": -90,
-   "why": "CC1: thẳng dưới pad A5, hạ thấp 0.2 mm để nhường chỗ cho D- chéo qua; khe 1.03 mm."
+   "why": "CC1: thẳng dưới pad A5, hạ thấp 0.2 mm để nhường chỗ cho chỗ gập của cặp D+/D-; khe 1.03 mm."
   },
   "C1": {
    "at": [
@@ -119,42 +119,45 @@
    "width": 0.25,
    "path": [
     "J1.B6",
-    "y=8.7",
+    "y=8.6",
     "se 0.2",
-    "x=7.05",
-    "ne 0.2",
-    "J1.A6"
-   ],
-   "why": "Hai pad D+ nối bằng chữ U phía nam (ngược với T24) để hai net vào CH340C xoay 180° dài gần bằng nhau."
-  },
-  {
-   "net": "USB_DP",
-   "layer": "F.Cu",
-   "width": 0.25,
-   "path": [
     [
-     6.5,
-     8.9
-    ],
-    "y=16.765",
-    "se 0.3",
-    "U2.5"
+     7.25,
+     8.8
+    ]
    ],
-   "why": "D+ theo làn W dưới thân chip xuống chân 5."
+   "why": "Pad D+ thứ hai (B6) nối vào đường D+ bằng một nhánh ở phía nam hàng pad, đi dưới pad D- A7 (ngược với T24): chữ U dài nằm bên D-, bù cho D+ là track phía ngoài ở chỗ cặp gập sang E."
   },
   {
-   "net": "USB_DN",
+   "pair": [
+    "USB_DP",
+    "USB_DN"
+   ],
    "layer": "F.Cu",
    "width": 0.25,
-   "path": [
-    "J1.B7",
-    "y=8.95",
-    "sw 0.5",
-    "y=15.495",
-    "se 0.3",
-    "U2.6"
+   "gap": 0.25,
+   "from": [
+    "J1.A6",
+    "J1.B7"
    ],
-   "why": "D- theo làn E, rẽ vào chân 6."
+   "path": [
+    "y=8.95",
+    "sw 0.4",
+    "y=15.93",
+    "se 0.5",
+    "x=8.165"
+   ],
+   "tails": [
+    [
+     "se 0.385",
+     "U2.5"
+    ],
+    [
+     "ne 0.385",
+     "U2.6"
+    ]
+   ],
+   "why": "Cặp D+/D- đi như một cặp (hai track 0.25 mm, khe 0.25 mm) dưới thân chip, gập 45° sang E tại đường giữa chân 6 và chân 5, rồi tách đối xứng: mỗi track chéo ra 0.385 mm và vào đầu trong của pad theo trục pad (0.2 mm thẳng trước mép pad). D- ở phía trong chỗ gập nên vào chân 6 (trên), D+ vào chân 5."
   },
   {
    "net": "GND",

@@ -78,7 +78,9 @@ def T24():
     d.accept("R_POWER_WIDTH: tuyến nối hai pad VBUS chỉ rộng 0.25 mm vì phải lách giữa hai lỗ định vị của connector mà không lấn vào pad; IPC-2221 cho ~0.9 A, CH340C tiêu thụ cỡ chục mA. "
              "Dòng chính vào chân VCC đi từ pad VBUS phải bằng track 0.5 mm, không qua tuyến này.")
     d.accept("R_DETOUR trên UART_TX/RX: chân TXD/RXD ở phía trên cột trái còn connector UART ở cạnh S; hai track đi vòng mép W để không cắt cặp USB.")
-    d.unverify("Cặp D+/D- cách nhau 0.5 mm, không kiểm soát trở kháng (board 2 lớp 1.6 mm). Đủ cho USB full-speed của CH340C; không dùng cho high-speed.")
+    d.unverify("Cặp D+/D- rộng 0.25 mm, khe 0.25 mm trên board 2 lớp 1.6 mm: trở kháng vi sai ước lượng khoảng 150 Ω (IPC-2141), không phải 90 Ω của chuẩn USB, "
+               "và chồng lớp này không cho phép kiểm soát nó. Đường dài 15 mm (trễ khoảng 0.1 ns) ngắn về điện so với cạnh 4–20 ns của USB full-speed "
+               "nên dùng được cho CH340C; không dùng cho high-speed.")
     return d
 
 
