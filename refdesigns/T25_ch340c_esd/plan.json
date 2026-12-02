@@ -159,9 +159,9 @@
    "width": 0.25,
    "path": [
     "J1.B5",
-    "s:R2.1"
+    "z:R2.1"
    ],
-   "why": "Xuống rồi chéo sang điện trở bên trái."
+   "why": "Thẳng ra khỏi pad, một đoạn chéo 0.9 mm sang trái nằm giữa khe 1.8 mm, rồi thẳng xuống pad điện trở theo trục pad."
   },
   {
    "net": "CC1",
@@ -169,23 +169,25 @@
    "width": 0.25,
    "path": [
     "J1.A5",
-    "s:R1.1"
+    "y=10.0",
+    "se 0.625",
+    "R1.1"
    ],
-   "why": "Xuống rồi chéo sang điện trở bên phải."
+   "why": "Thẳng xuống dọc IC ESD, vát 45° rồi vào pad điện trở từ phía W theo trục pad (0.2 mm thẳng trước mép pad): đi chéo sớm hơn sẽ áp sát nhánh VBUS phía trên."
   },
   {
    "net": "+5V",
    "layer": "F.Cu",
-   "width": 0.35,
+   "width": 0.25,
    "path": [
     "J1.A9",
-    "y=6.9",
-    "ne 1.0",
-    "x=8.25",
-    "se 1.0",
+    "y=6.83",
+    "ne 0.93",
+    "x=8.32",
+    "se 0.93",
     "J1.A4"
    ],
-   "why": "Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị (như T24)."
+   "why": "Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị (như T24). Rộng 0.25 mm (IPC-2221: ~0.9 A cho 10 °C) để chỗ gập nằm cách mép pad 0.14 mm (không đoạn chéo nào lấn vào pad) mà vẫn cách lỗ định vị 0.28 mm."
   },
   {
    "net": "+5V",
@@ -278,11 +280,10 @@
    "width": 0.4,
    "path": [
     "J1.A12",
-    "n 0.3",
     "x=J1.SH#3",
     "J1.SH#3"
    ],
-   "why": "Pad GND trái sang chân vỏ, kết thúc ở tâm chân vỏ."
+   "why": "Pad GND trái ra ngang theo trục pad sang chân vỏ, rồi lên tâm chân vỏ."
   },
   {
    "net": "GND",
@@ -290,11 +291,10 @@
    "width": 0.4,
    "path": [
     "J1.A1",
-    "n 0.3",
     "x=J1.SH#1",
     "J1.SH#1"
    ],
-   "why": "Pad GND phải sang chân vỏ, kết thúc ở tâm chân vỏ."
+   "why": "Pad GND phải ra ngang theo trục pad sang chân vỏ, rồi lên tâm chân vỏ."
   },
   {
    "net": "USB_DP",
@@ -353,10 +353,11 @@
     "U2.3",
     "x=10.899999999999999",
     "se 0.3",
-    "y=25.5",
-    "d:J2.3"
+    "y=24.3",
+    "se 1.5",
+    "J2.3"
    ],
-   "why": "RXD song song phía ngoài TXD, cách 0.25 mm, rồi chéo vào chân 3."
+   "why": "RXD song song phía ngoài TXD, cách 0.25 mm, chéo 1.5 mm sang cột chân 3 rồi 0.3 mm thẳng xuống chân."
   },
   {
    "net": "+5V",
@@ -364,12 +365,12 @@
    "width": 0.4,
    "path": [
     "J1.A9",
-    "y=8.6",
-    "sw 1.75",
-    "s:C3.1",
+    "y=8.65",
+    "sw 2.15",
+    "C3.1",
     "U2.16"
    ],
-   "why": "VCC (chân 16) ở góc dưới W: +5V đi từ pad VBUS trái xuống dọc cạnh W, qua pad tụ rồi vào chân."
+   "why": "VCC (chân 16) ở góc dưới W: +5V rời pad VBUS trái thẳng theo trục pad, chéo 2.15 mm sang cột của tụ, xuống dọc cạnh W, vào pad tụ từ phía trên theo trục pad rồi sang chân 16."
   },
   {
    "net": "V3",
@@ -409,6 +410,6 @@
   "D- hội tụ về cách D+ 0.75 mm ngay dưới IC ESD để hai net vào CH340C lệch nhau dưới 1 mm."
  ],
  "unverified": [
-  "Đồng F.Cu dưới thân connector USB-C (chữ U của D- và tuyến VBUS 0.35 mm): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12."
+  "Đồng F.Cu dưới thân connector USB-C (chữ U của D- và tuyến VBUS 0.25 mm): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12."
  ]
 }

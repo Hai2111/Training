@@ -1,5 +1,5 @@
 """Đợt E: USB-UART CH340C."""
-from common import Design, usb_esd, ldo_ap2112, ch340_r180
+from common import Design, usb_esd, ldo_ap2112, ch340_r180, vbus_link, usb_shield_gnd
 
 
 def T25():
@@ -10,8 +10,8 @@ def T25():
     yj = ch340_r180(d, chip_x, cy, "U2", "J2", [front["dp"]], [front["dn"], "y=15.2", "sw 1.15"])
     d.at("C3", chip_x - 4.45, cy + 5.22, -90, "Tụ 100n của VCC đứng ở góc dưới W: pad 1 cùng tung độ chân 16, khe 0.53 mm; +5V gặp pad tụ trước khi vào chân.")
     d.at("C2", chip_x + 5.2, cy + 0.635, 0, "Tụ 100n của V3 thẳng hàng với chân 4, khe 0.58 mm.")
-    d.r("+5V", "J1.A9", "y=8.6", "sw 1.75", "s:C3.1", "U2.16", w=0.4,
-        why="VCC (chân 16) ở góc dưới W: +5V đi từ pad VBUS trái xuống dọc cạnh W, qua pad tụ rồi vào chân.")
+    d.r("+5V", "J1.A9", "y=8.65", "sw 2.15", "C3.1", "U2.16", w=0.4,
+        why="VCC (chân 16) ở góc dưới W: +5V rời pad VBUS trái thẳng theo trục pad, chéo 2.15 mm sang cột của tụ, xuống dọc cạnh W, vào pad tụ từ phía trên theo trục pad rồi sang chân 16.")
     d.r("V3", "U2.4", "C2.1", w=0.3, why="Thẳng.")
     d.gv("C3.2", "s 1.05")
     d.gv("C2.2", "s 1.0")
@@ -27,30 +27,29 @@ def T28():
     d.at("J1", cx, 3.65, 180, "Miệng USB-C ra cạnh N.")
     d.at("R2", cx - 1.75, 10.45, -90, "CC2: thẳng dưới pad B5, khe 0.8 mm.")
     d.at("R1", cx + 1.25, 10.675, -90, "CC1: thẳng dưới pad A5, hạ thấp 0.2 mm để nhường chỗ cho D- chéo qua; khe 1.03 mm.")
-    d.at("C1", cx - 3.9, 10.7, -90, "Tụ bulk dưới pad VBUS trái.")
+    d.at("C1", cx - 4.2, 10.4, 180, "Tụ bulk nằm ngang dưới pad VBUS trái: pad 1 lệch 0.8 mm về W (courtyard không chạm điện trở CC2), mép trên pad cách pad connector 1.26 mm, vừa đủ cho đoạn chéo của +5V; pad GND quay ra mép W.")
     d.r("USB_DN", "J1.A7", "y=6.7", "ne 0.2", f"x={cx + 0.55}", "se 0.2", "J1.B7", why="Hai pad D- nối bằng chữ U phía bắc hàng pad, dưới thân connector.")
     d.r("USB_DP", "J1.B6", "y=8.7", "se 0.2", f"x={cx + 0.05}", "ne 0.2", "J1.A6", why="Hai pad D+ nối bằng chữ U phía nam (ngược với T24) để hai net vào CH340C xoay 180° dài gần bằng nhau.")
     yj = ch340_r180(d, chip_x, cy, "U2", "J2", [[cx - 0.5, 8.9]], ["J1.B7", "y=8.95", "sw 0.5"])
     d.r("CC2", "J1.B5", "R2.1", why="Thẳng.")
     d.r("CC1", "J1.A5", "R1.1", why="Thẳng.")
-    d.r("+5V", "J1.A9", "y=6.9", "ne 1.0", f"x={cx + 1.45}", "se 1.0", "J1.A4", w=0.35, why="Nối hai pad VBUS phía bắc hàng pad, dưới thân connector (như T24).")
-    d.r("+5V", "J1.A9", "y=8.6", "d:C1.1", w=0.4, why="Pad VBUS trái xuống tụ bulk.")
-    ux, uy = cx + 6.4, 10.6
+    vbus_link(d, cx, net="+5V")
+    d.r("+5V", "J1.A9", "z:C1.1", w=0.4, why="Pad VBUS trái xuống tụ bulk: thẳng ra khỏi pad, một đoạn chéo 0.8 mm giữa khe 1.26 mm, rồi thẳng vào pad tụ từ phía trên theo trục pad.")
+    ux, uy = cx + 6.8, 10.6
     ldo_ap2112(d, ux, uy, U="U1", CI="C2", CO="C3")
     d.at("C3", ux + 3.1, uy - 1.725, 90, "Tụ ra của LDO: pad 1 cùng tung độ chân VOUT, pad GND quay LÊN để đường +3V3 đi tiếp xuống phía dưới không bị chắn; khe 0.83 mm.")
     d.routes = [route for route in d.routes if route["path"][0] != "C3.2"]
-    d.gv("C3.2", "e 1.0", w=0.5)
-    d.r("+5V", "J1.A4", "y=9.35", "se 0.3", "C2.1", "U1.1", w=0.5, why="Pad VBUS phải -> pad tụ vào -> chân VIN của LDO.")
+    d.gv("C3.2", "n 1.05", w=0.5)
+    d.r("+5V", "J1.A4", "y=9.35", "se 0.3", "C2.1", "U1.1", w=0.5, why="Pad VBUS phải -> vát 45° -> pad tụ vào (0.28 mm thẳng trước mép pad) -> chân VIN của LDO.")
     d.at("C4", chip_x - 5.2, cy + 4.445, 180, "Tụ 100n của VCC (chân 16, góc dưới W): pad 1 thẳng hàng với chân, khe 0.55 mm.")
     d.r("+3V3", "C3.1", f"y={cy + 0.335}", "sw 0.3", "U2.4", w=0.4, why="+3V3 từ tụ ra của LDO xuống dọc phía E rồi vào chân V3 (chân 4).")
-    d.r("+3V3", "U2.4", f"x={cx - 0.3}", "sw 0.3", f"y={cy + 5.1}", "sw 0.4", f"x={chip_x - 4.025}", "nw 0.4", "C4.1", "U2.16", w=0.4,
+    d.r("+3V3", "U2.4", f"x={cx - 0.3}", "sw 0.3", f"y={cy + 5.15}", "sw 0.4", f"x={chip_x - 4.025}", "nw 0.4", "C4.1", "U2.16", w=0.4,
         why="V3 nối VCC: từ đầu trong của chân 4 chui dưới thân SOIC (phía dưới chỗ cặp USB kết thúc), ra khỏi gầm chip ở đầu dưới, gặp pad tụ 100n TRƯỚC rồi mới vào chân 16. Không via, tụ không treo sau chân.")
     d.gv("C4.2", "s 1.05")
-    d.gv("R2.2", f"x={cx - 2.75}")
+    d.gv("R2.2", "s 0.975")
     d.gv("R1.2", "s 0.975")
-    d.gv("C1.2", f"x={cx - 5.15}", w=0.5)
-    d.r("GND", "J1.A12", "n 0.3", "x=J1.SH#3", "J1.SH#3", w=0.4, why="Pad GND trái sang chân vỏ, kết thúc ở tâm chân vỏ.")
-    d.r("GND", "J1.A1", "n 0.3", "x=J1.SH#1", "J1.SH#1", w=0.4, why="Pad GND phải sang chân vỏ, kết thúc ở tâm chân vỏ.")
+    d.gv("C1.2", "n 1.25", w=0.5, why="Via hồi của tụ bulk ngay phía trên pad GND, về phía chân vỏ connector.")
+    usb_shield_gnd(d)
     d.zone()
     d.unverify("Đồng F.Cu dưới thân connector USB-C: chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12.")
     return d

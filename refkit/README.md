@@ -17,12 +17,12 @@ Nhánh `vector/refkit-2026-12-01`, tách từ `restructure/topology-dataset` (43
 | `python.exe -m refkit.plan --topo T10 --plan P --out B [--stage place] [--pads]` | Python của KiCad (`pcbnew`) | Biên dịch `plan.json` viết tay thành `.kicad_pcb` + `.kicad_pro`, fill zone. Không tự tìm đường |
 | `python -m refkit.drc B` | `kicad-cli` | DRC native → `drc.json` và `drc.meta.json` (SHA256 của board lúc kiểm) |
 | `python -m refkit.score --topo T10 --pcb B --drc drc.json --out score.json` | không | Chấm ba tầng, in lỗi kèm gợi ý sửa |
-| `python -m refkit.geometry B [--sheet nets.png] [--net EN --png en.png] [--overview all.png]` | không (ảnh cần Pillow) | Kiểm hình học từng net: đoạn lệch góc, mẩu vụn, track đè, đầu track lệch tâm pad, via trên pad; vẽ ảnh tô sáng từng net. Nhận nhiều board một lần (`"refdesigns/*/board.kicad_pcb"`) |
-| `python -m refkit.mutate --pcb B --kind far_satellite --ref C1 --out X` | không | Sinh board hỏng có chủ ý (đề L4): 9 kiểu, xem `--list` |
+| `python -m refkit.geometry B [--sheet nets.png] [--net EN --png en.png] [--overview all.png]` | không (ảnh cần Pillow) | Kiểm hình học từng net: đoạn lệch góc, mẩu vụn, track đè, đầu track lệch tâm pad, via trên hoặc sát pad, track vào pad chéo hay lệch trục; vẽ ảnh tô sáng từng net. Nhận nhiều board một lần (`"refdesigns/*/board.kicad_pcb"`) |
+| `python -m refkit.mutate --pcb B --kind far_satellite --ref C1 --out X` | không | Sinh board hỏng có chủ ý (đề L4): 13 kiểu, trong đó 4 kiểu làm hỏng cách track vào pad; xem `--list` |
 | `python -m refkit.measure_ref any.kicad_pcb [--link U1:J1]` | không | Đo khe hở, đường đồng, bề rộng, via, cặp vi sai trên board bất kỳ (KiCad 5–10) |
 | `python -m refkit.fetch_refs [--check]` | không (cần git, mạng) | Tải lại 12 thiết kế ngoài đúng commit và đo lại, kể cả kiểm hình học (`geometry.json`) |
 | `python -m refkit.reference rebuild` / `check` | không | Chấm lại `refdesigns/`, sinh `NOTES.md`, `baselines.json`, bảng tổng hợp; `check` từ chối thiết kế còn lỗi hình học chặn |
-| `python -m refkit.selftest` | không | Tự kiểm: ngôn ngữ tuyến, đọc/ghi S-expression, kiểm hình học, 9 phép đột biến |
+| `python -m refkit.selftest` | không | Tự kiểm: ngôn ngữ tuyến (kể cả `z:`), đọc/ghi S-expression, kiểm hình học (6 board hỏng có chủ ý, trong đó 4 kiểu vào pad sai), 9 phép đột biến cho bộ chấm |
 
 `python.exe` là `C:\Program Files\KiCad\10.0\bin\python.exe`. Đã chạy trên KiCad 10.0.4, Windows.
 
@@ -64,8 +64,9 @@ Ba tầng, tách bạch "sai" với "chưa tốt":
 | `R_GND_ZONE`, `R_GND_TIE` | 10 | có zone GND; pad GND dán không nằm trên lớp có zone phải có via trong 2 mm |
 | `R_DANGLING` | −2 mỗi đầu | đầu track không chạm gì |
 
-`metrics.geometry` trong `score.json` ghi đủ mười phép kiểm của `refkit/geometry.py`. Chỉ `off_angle` bị trừ điểm: ở 12 board tham chiếu ngoài nó xuất hiện 1 lần trên 6750 đoạn,
-còn mẩu track ngắn, track đè, đầu track lệch tâm pad và via trên pad có ở 6–12 trên 12 board ([số đo](../evidence/external/README.md)). Bộ thiết kế tham chiếu thì buộc cả bảy phép kiểm chặn phải bằng 0.
+`metrics.geometry` trong `score.json` ghi đủ mười một phép kiểm của `refkit/geometry.py`. Chỉ `off_angle` bị trừ điểm: ở 12 board tham chiếu ngoài nó xuất hiện 1 lần trên 6750 đoạn,
+còn mẩu track ngắn, track đè, đầu track lệch tâm pad, via trên hoặc sát pad có ở 6–12 trên 12 board, và track vào pad chéo hay lệch trục có ở cả 12 board ([số đo](../evidence/external/README.md)).
+`metrics.pad_entry` ghi số chỗ trục track cắt mép pad cùng net và phần trăm chỗ vuông góc, đúng trục (12 board ngoài: 64.9 %). Bộ thiết kế tham chiếu thì buộc cả tám phép kiểm chặn phải bằng 0, tức là 100 %.
 
 Điểm tổng = 0.45 × bố trí + 0.55 × đi dây. Trạng thái: `FAIL` · `PLACED` (chưa đi dây) · `ROUTED_UNVERIFIED` (chưa có DRC gắn với file) · `PASS`.
 
@@ -99,6 +100,6 @@ Mọi board hỏng còn bị `G_DRC_STALE` vì `drc.json` cũ không còn thuộ
 - `plan.py` đặt linh kiện ở mặt trên; chưa hỗ trợ mặt dưới, cung tròn, zone không phải hình chữ nhật.
 - Chưa sinh schematic: `--schematic-parity` chưa dùng được, parity do `G_NET` đảm nhận.
 - `cap_stub_mm` (tụ treo trên nhánh cụt) mới chỉ được ghi vào `metrics`, chưa trừ điểm: chưa có ngưỡng đo từ thiết kế tham chiếu bên ngoài.
-- `refkit/geometry.py` coi pad là hình chữ nhật bao và không biết ý đồ: nó không phân biệt via cố ý đặt trong pad lớn với via đặt nhầm, cũng không thấy một đường đi vòng vèo mà mọi đoạn đều đúng 45°. Ảnh tô sáng từng net là để người xem nốt phần đó.
+- `refkit/geometry.py` coi pad là hình chữ nhật bao (riêng `pad_entry` xét pad tròn và ô-van theo đúng hình) và không biết ý đồ: nó không phân biệt via cố ý đặt trong pad lớn với via đặt nhầm, cũng không thấy một đường đi vòng vèo mà mọi đoạn đều đúng 45°. Ảnh tô sáng từng net là để người xem nốt phần đó.
 - Cặp vi sai mới chỉ được chấm theo lệch chiều dài; chưa có phép chấm nào cho việc hai net có đi sát nhau hay không.
-- 50/50 topology có thiết kế tham chiếu. Điểm của chúng (89.5–100) không chứng minh thiết kế tối ưu, chỉ chứng minh chúng qua mọi phép kiểm hiện có.
+- 50/50 topology có thiết kế tham chiếu. Điểm của chúng (89.4–100) không chứng minh thiết kế tối ưu, chỉ chứng minh chúng qua mọi phép kiểm hiện có.

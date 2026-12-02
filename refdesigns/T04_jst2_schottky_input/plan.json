@@ -66,16 +66,6 @@
   {
    "net": "GND",
    "layer": "F.Cu",
-   "width": 0.6,
-   "path": [
-    "J1.2",
-    "s:C1.2"
-   ],
-   "why": "Đường hồi chạy song song ngay dưới đường đi: vòng dòng hẹp."
-  },
-  {
-   "net": "GND",
-   "layer": "F.Cu",
    "width": 0.5,
    "path": [
     "C1.2",
@@ -83,6 +73,18 @@
     "via"
    ],
    "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.6,
+   "path": [
+    "J1.2",
+    "e 1.2",
+    "se 0.95",
+    "x=14.1"
+   ],
+   "why": "Đường hồi chạy song song ngay dưới đường đi (vòng dòng hẹp) và kết thúc ở via của tụ, thẳng dưới pad GND: chân JST cách nhau 2.0 mm còn pad 0805 cách nhau 1.9 mm, nên đi thẳng vào pad sẽ lệch trục 0.1 mm; vào qua via thì pad tụ chỉ có một track, đúng trục."
   }
  ],
  "unverified": [

@@ -1,10 +1,15 @@
 {
- "_note": "Kiểm hình học từng net (python -m refkit.geometry <board.kicad_pcb>) trên các board tham chiếu ngoài của sources.json, đúng commit và SHA256 ghi ở đó. 'segments' chỉ đếm đoạn thẳng (cung tròn không xét góc). Dùng để quyết định phép kiểm nào đủ căn cứ để trừ điểm: chỉ off_angle và acute_bend (acute_bend đã nằm trong R_CORNER). Các mục còn lại có ở phần lớn board thật nên refkit/score.py chỉ ghi vào metrics.geometry.",
+ "_note": "Kiểm hình học từng net (python -m refkit.geometry <board.kicad_pcb>) trên các board tham chiếu ngoài của sources.json, đúng commit và SHA256 ghi ở đó. 'segments' chỉ đếm đoạn thẳng (cung tròn không xét góc). Dùng để quyết định phép kiểm nào đủ căn cứ để trừ điểm: chỉ off_angle và acute_bend (acute_bend đã nằm trong R_CORNER). Các mục còn lại có ở phần lớn board thật nên refkit/score.py chỉ ghi vào metrics.geometry. 'pad_entry' của mỗi board: 'crossings' là số chỗ trục track cắt mép pad chữ nhật cùng net, 'clean_pct' là phần trăm chỗ cắt vuông góc và đúng trục pad; 'grazes' đếm riêng (đồng của track lấn vào pad mà trục track không vào pad). Mọi board ngoài đều có lỗi này, nên pad_entry là chuẩn riêng của thiết kế tham chiếu trong repo (bắt buộc bằng 0), không phải căn cứ để trừ điểm board được chấm.",
  "tool": "refkit/geometry.py",
  "thresholds": {
   "off_angle_deg": 0.5,
   "sliver_mm": 0.12,
-  "centre_mm": 0.06
+  "centre_mm": 0.06,
+  "entry_skew_deg": 1.0,
+  "long_edge_mm": 1.4,
+  "edge_margin_mm": 0.1,
+  "graze_mm": 0.005,
+  "via_pad_gap_mm": 0.1
  },
  "total": {
   "boards": 12,
@@ -16,7 +21,8 @@
    "acute_bend": 14,
    "off_centre": 218,
    "loose_end": 98,
-   "via_on_pad": 89,
+   "via_on_pad": 159,
+   "pad_entry": 1088,
    "acute_branch": 121,
    "wider_than_pad": 61,
    "loop": 53
@@ -29,9 +35,17 @@
    "off_centre": 12,
    "loose_end": 6,
    "via_on_pad": 7,
+   "pad_entry": 12,
    "acute_branch": 10,
    "wider_than_pad": 5,
    "loop": 9
+  },
+  "pad_entry": {
+   "crossings": 2072,
+   "diagonal": 493,
+   "off_axis": 235,
+   "grazes": 360,
+   "clean_pct": 64.9
   }
  },
  "boards": {
@@ -50,10 +64,18 @@
     "acute_bend": 0,
     "off_centre": 22,
     "loose_end": 7,
-    "via_on_pad": 5,
+    "via_on_pad": 6,
+    "pad_entry": 19,
     "acute_branch": 2,
     "wider_than_pad": 1,
     "loop": 2
+   },
+   "pad_entry": {
+    "crossings": 79,
+    "diagonal": 10,
+    "off_axis": 6,
+    "grazes": 3,
+    "clean_pct": 79.7
    },
    "off_angle": []
   },
@@ -73,9 +95,17 @@
     "off_centre": 1,
     "loose_end": 0,
     "via_on_pad": 0,
+    "pad_entry": 69,
     "acute_branch": 0,
     "wider_than_pad": 0,
     "loop": 1
+   },
+   "pad_entry": {
+    "crossings": 166,
+    "diagonal": 57,
+    "off_axis": 8,
+    "grazes": 4,
+    "clean_pct": 60.8
    },
    "off_angle": []
   },
@@ -95,9 +125,17 @@
     "off_centre": 15,
     "loose_end": 16,
     "via_on_pad": 0,
+    "pad_entry": 46,
     "acute_branch": 1,
     "wider_than_pad": 4,
     "loop": 1
+   },
+   "pad_entry": {
+    "crossings": 165,
+    "diagonal": 19,
+    "off_axis": 5,
+    "grazes": 22,
+    "clean_pct": 85.5
    },
    "off_angle": []
   },
@@ -116,10 +154,18 @@
     "acute_bend": 1,
     "off_centre": 20,
     "loose_end": 11,
-    "via_on_pad": 3,
+    "via_on_pad": 24,
+    "pad_entry": 260,
     "acute_branch": 51,
     "wider_than_pad": 3,
     "loop": 13
+   },
+   "pad_entry": {
+    "crossings": 368,
+    "diagonal": 99,
+    "off_axis": 39,
+    "grazes": 122,
+    "clean_pct": 62.5
    },
    "off_angle": []
   },
@@ -139,9 +185,17 @@
     "off_centre": 35,
     "loose_end": 9,
     "via_on_pad": 21,
+    "pad_entry": 82,
     "acute_branch": 7,
     "wider_than_pad": 36,
     "loop": 5
+   },
+   "pad_entry": {
+    "crossings": 295,
+    "diagonal": 33,
+    "off_axis": 21,
+    "grazes": 28,
+    "clean_pct": 81.7
    },
    "off_angle": []
   },
@@ -161,9 +215,17 @@
     "off_centre": 3,
     "loose_end": 0,
     "via_on_pad": 0,
+    "pad_entry": 8,
     "acute_branch": 1,
     "wider_than_pad": 0,
     "loop": 1
+   },
+   "pad_entry": {
+    "crossings": 56,
+    "diagonal": 1,
+    "off_axis": 4,
+    "grazes": 3,
+    "clean_pct": 91.1
    },
    "off_angle": []
   },
@@ -182,10 +244,18 @@
     "acute_bend": 0,
     "off_centre": 8,
     "loose_end": 0,
-    "via_on_pad": 9,
+    "via_on_pad": 12,
+    "pad_entry": 67,
     "acute_branch": 1,
     "wider_than_pad": 0,
     "loop": 1
+   },
+   "pad_entry": {
+    "crossings": 91,
+    "diagonal": 37,
+    "off_axis": 11,
+    "grazes": 19,
+    "clean_pct": 47.3
    },
    "off_angle": []
   },
@@ -205,9 +275,17 @@
     "off_centre": 4,
     "loose_end": 0,
     "via_on_pad": 0,
+    "pad_entry": 22,
     "acute_branch": 1,
     "wider_than_pad": 0,
     "loop": 0
+   },
+   "pad_entry": {
+    "crossings": 57,
+    "diagonal": 15,
+    "off_axis": 6,
+    "grazes": 1,
+    "clean_pct": 63.2
    },
    "off_angle": []
   },
@@ -227,9 +305,17 @@
     "off_centre": 1,
     "loose_end": 0,
     "via_on_pad": 0,
+    "pad_entry": 8,
     "acute_branch": 1,
     "wider_than_pad": 0,
     "loop": 0
+   },
+   "pad_entry": {
+    "crossings": 27,
+    "diagonal": 4,
+    "off_axis": 1,
+    "grazes": 3,
+    "clean_pct": 81.5
    },
    "off_angle": []
   },
@@ -249,9 +335,17 @@
     "off_centre": 3,
     "loose_end": 0,
     "via_on_pad": 24,
+    "pad_entry": 8,
     "acute_branch": 0,
     "wider_than_pad": 0,
     "loop": 0
+   },
+   "pad_entry": {
+    "crossings": 20,
+    "diagonal": 3,
+    "off_axis": 3,
+    "grazes": 2,
+    "clean_pct": 70.0
    },
    "off_angle": []
   },
@@ -270,10 +364,18 @@
     "acute_bend": 0,
     "off_centre": 24,
     "loose_end": 3,
-    "via_on_pad": 3,
+    "via_on_pad": 5,
+    "pad_entry": 53,
     "acute_branch": 2,
     "wider_than_pad": 0,
     "loop": 2
+   },
+   "pad_entry": {
+    "crossings": 123,
+    "diagonal": 31,
+    "off_axis": 13,
+    "grazes": 9,
+    "clean_pct": 64.2
    },
    "off_angle": []
   },
@@ -292,10 +394,18 @@
     "acute_bend": 9,
     "off_centre": 82,
     "loose_end": 52,
-    "via_on_pad": 24,
+    "via_on_pad": 67,
+    "pad_entry": 446,
     "acute_branch": 54,
     "wider_than_pad": 17,
     "loop": 27
+   },
+   "pad_entry": {
+    "crossings": 625,
+    "diagonal": 184,
+    "off_axis": 118,
+    "grazes": 144,
+    "clean_pct": 51.7
    },
    "off_angle": [
     {

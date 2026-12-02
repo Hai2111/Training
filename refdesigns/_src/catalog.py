@@ -72,17 +72,22 @@ def main():
             "parts": len(topology["parts"]), "nets": len(topology["nets"]),
             "technique": TECHNIQUE.get(topology["id"]) or fallback(plan["board"].get("why", "")),
             "accepted": len(plan.get("accepted", [])), "unverified": len(plan.get("unverified", [])),
-            "geometry": metrics.get("geometry", {}),
+            "geometry": metrics.get("geometry", {}), "pad_entry": metrics.get("pad_entry", {}),
         }
     scores = [row["score"]["total"] for row in rows.values()]
     passed = sum(1 for row in rows.values() if row["status"] == "PASS")
-    blocking = ("off_angle", "sliver", "retrace", "acute_bend", "off_centre", "loose_end", "via_on_pad")
+    blocking = ("off_angle", "sliver", "retrace", "acute_bend", "off_centre", "loose_end", "via_on_pad", "pad_entry")
     clean = sum(1 for row in rows.values() if not sum(row["geometry"].get(name, 0) for name in blocking))
+    crossings = sum(row["pad_entry"].get("crossings", 0) for row in rows.values())
+    faulty = sum(row["pad_entry"].get(name, 0) for row in rows.values() for name in ("diagonal", "off_axis"))
+    grazes = sum(row["pad_entry"].get("grazes", 0) for row in rows.values())
     lines = ["# Danh sách thiết kế tham chiếu", "",
              "Sinh bởi `python refdesigns/_src/catalog.py` từ `score.json` và `plan.json` của từng thiết kế.", "",
              f"**{passed} / {len(rows)} thiết kế PASS** (DRC native KiCad: 0 lỗi, 0 chưa nối). Điểm thấp nhất {min(scores)}, cao nhất {max(scores)}, "
              f"trung bình {sum(scores) / len(scores):.1f}. "
-             f"**{clean} / {len(rows)} không còn lỗi hình học chặn** khi kiểm từng net bằng `python -m refkit.geometry` (đoạn lệch góc, mẩu vụn, track đè, đầu track lệch tâm pad, via trên pad).", "",
+             f"**{clean} / {len(rows)} không còn lỗi hình học chặn** khi kiểm từng net bằng `python -m refkit.geometry` (đoạn lệch góc, mẩu vụn, track đè, đầu track lệch tâm pad, "
+             f"via trên hoặc sát pad, track vào pad chéo hay lệch trục). Trên cả {len(rows)} board có {crossings} chỗ trục track cắt mép pad chữ nhật hoặc ô-van: "
+             f"{crossings - faulty} chỗ vuông góc và đúng trục, {faulty} chỗ chéo hoặc lệch trục, {grazes} chỗ đồng của đoạn gập lấn vào pad.", "",
              "- *Điểm* chấm bằng `refkit/score.py` với chính thiết kế này làm mốc giao cắt ratsnest (`baselines.json`), nên `P_CROSS` không bị trừ. "
              "Điểm cao chỉ nói thiết kế qua mọi phép kiểm hiện có, không nói nó tối ưu.",
              "- *Via*: số via trên net tín hiệu và nguồn / số via GND.",

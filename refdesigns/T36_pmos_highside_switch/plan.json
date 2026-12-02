@@ -28,7 +28,7 @@
     3.45
    ],
    "rot": -90,
-   "why": "R kéo gate lên nguồn đứng ngay cạnh cột S/G: pad 1 ngang S, pad 2 ngang G; khe 0.75 mm."
+   "why": "R kéo gate lên nguồn đứng ngay cạnh cột S/G: pad 1 ngang S, pad 2 ngang G; khe 0.75 mm. Bước pad 0603 (1.65 mm) hẹp hơn bước chân SOT-23 (1.9 mm) 0.25 mm, chia đều 0.125 mm cho hai phía để tuyến tải chui đúng giữa hai pad của R."
   },
   "Q2": {
    "at": [
@@ -83,9 +83,9 @@
    "width": 0.4,
    "path": [
     "Q1.2",
-    "s:R1.1"
+    "z:R1.1"
    ],
-   "why": "Sang R kéo gate."
+   "why": "S sang R kéo gate: thẳng ra khỏi pad S, một đoạn chéo 0.125 mm nằm giữa khe 0.75 mm, thẳng vào pad R theo trục pad."
   },
   {
    "net": "LOAD_HS",
@@ -103,9 +103,9 @@
    "width": 0.25,
    "path": [
     "Q1.1",
-    "s:R1.2"
+    "z:R1.2"
    ],
-   "why": "G sang R kéo."
+   "why": "G sang R kéo: thẳng ra khỏi pad G, một đoạn chéo 0.125 mm giữa khe, thẳng vào pad R theo trục pad."
   },
   {
    "net": "HS_G",
@@ -123,9 +123,11 @@
    "width": 0.25,
    "path": [
     "J1.2",
-    "d:R2.1"
+    "x=3.2",
+    "se 1.175",
+    "R2.1"
    ],
-   "why": "Chéo xuống hàng R base."
+   "why": "Ra khỏi chân header theo phương ngang, chéo 45° rồi thẳng xuống pad R base theo trục pad."
   },
   {
    "net": "HS_B",
@@ -143,9 +145,11 @@
    "width": 0.5,
    "path": [
     "Q2.2",
-    "s:J2.2"
+    "x=14.3",
+    "ne 0.9",
+    "J2.2"
    ],
-   "why": "E sang chân GND của connector tải."
+   "why": "E sang phía dưới connector tải, vát 45° rồi lên thẳng chân GND theo trục chân."
   }
  ],
  "accepted": [

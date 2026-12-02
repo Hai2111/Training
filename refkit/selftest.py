@@ -62,6 +62,17 @@ def main():
     except route_lang.RouteError:
         expect("pad trùng số phải ghi #n", True)
     expect("pad thứ hai cùng số", route_lang.expand(["J1.SH#2", "s 1"], pads)[0][0]["points"][0] == (9.0, 0.0))
+    pads = {"U1.2": [(5.0, 5.6)], "C1.2": [(2.0, 5.0)], "C9.1": [(4.0, 5.0)]}
+    boxes = {"U1.2": [(4.3, 5.3, 5.7, 5.9)], "C1.2": [(1.55, 4.525, 2.45, 5.475)], "C9.1": [(3.55, 4.525, 4.45, 5.475)]}
+    tracks, _ = route_lang.expand(["U1.2", "z:C1.2"], pads, "F.Cu", 0.4, boxes=boxes)
+    expect("z: thẳng - chéo - thẳng, đoạn chéo nằm giữa khe hai mép pad",
+           tracks[0]["points"] == [(5.0, 5.6), (3.675, 5.6), (3.075, 5.0), (2.0, 5.0)], str(tracks[0]["points"]))
+    for name, path, sizes in (("z: khe không đủ chỗ cho đoạn chéo -> lỗi", ["U1.2", "z:C9.1"], boxes), ("z: thiếu kích thước pad -> lỗi", ["U1.2", "z:C1.2"], None)):
+        try:
+            route_lang.expand(path, pads, "F.Cu", 0.4, boxes=sizes)
+            expect(name, False)
+        except route_lang.RouteError:
+            expect(name, True)
 
     print("sexpr")
     board = os.path.join(DESIGN, "board.kicad_pcb")
@@ -83,6 +94,22 @@ def main():
         sexpr.save(tree, doubled)
         found = geometry.audit(board_model.Board(doubled))
         expect("vẽ đè một đoạn lên chính nó -> retrace", len(found["retrace"]) >= 1, str(geometry.summary(found)))
+        stats = geometry.entry_stats(board_model.Board(board), clean)
+        expect("T10: mọi chỗ track cắt mép pad đều vuông góc và đúng trục", stats["crossings"] > 0 and stats["clean_pct"] == 100.0, str(stats))
+        for name, kind, how in (("vào pad bằng đoạn chéo 45° -> pad_entry diagonal", "diagonal_entry", "diagonal"),
+                                ("dời đoạn vào pad sang ngang 0.15 mm -> pad_entry off_axis", "off_axis_entry", "off_axis"),
+                                ("chỗ gập cách mép pad 0.05 mm -> pad_entry grazes", "bend_at_pad", "grazes")):
+            broken = os.path.join(work, kind + ".kicad_pcb")
+            mutate.mutate(board, broken, kind, net="+5V")
+            found = geometry.audit(board_model.Board(broken))
+            kinds = sorted({item["how"] for item in found["pad_entry"]})
+            expect(name, how in kinds and not found["off_angle"] and not found["acute_bend"], f"{kinds} {geometry.summary(found)}")
+        stats = geometry.entry_stats(board_model.Board(os.path.join(work, "diagonal_entry.kicad_pcb")))
+        expect("đoạn chéo vào pad làm tỉ lệ vào pad đạt tụt dưới 100 %", stats["clean_pct"] < 100.0, str(stats))
+        close = os.path.join(work, "via_at_pad.kicad_pcb")
+        mutate.mutate(board, close, "via_at_pad", net="+5V")
+        found = geometry.audit(board_model.Board(close))
+        expect("via cách mép pad 0.04 mm -> via_on_pad", len(found["via_on_pad"]) == 1 and found["via_on_pad"][0]["gap_mm"] == 0.04, str(found["via_on_pad"]))
     finally:
         shutil.rmtree(work, ignore_errors=True)
     dirty = [os.path.basename(folder) for folder in sorted(glob.glob(os.path.join(ROOT, "refdesigns", "T[0-9][0-9]_*")))

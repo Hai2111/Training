@@ -3,7 +3,7 @@
  "topology": "T03",
  "name": "usbc_sink_tvs_esd_data",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "d4e757b7948f25a9b3766cc16f60a2e456ded66226dcc41ddf2b79406d2584ba",
+ "pcb_sha256": "9b2b880e7fe2653fde81490020301686bc96d44d6b008ecddbe771694c95da16",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -13,7 +13,7 @@
  "score": {
   "total": 94.0,
   "placement": 100.0,
-  "routing": 89.1,
+  "routing": 89.0,
   "before_hard_cap": 94.0
  },
  "hard_count": 0,
@@ -23,11 +23,11 @@
    "check": "R_POWER_WIDTH",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 6.76,
-   "msg": "net nguồn VBUS: 7.3 mm track hẹp hơn 0.4 mm",
+   "lost": 6.82,
+   "msg": "net nguồn VBUS: 7.4 mm track hẹp hơn 0.4 mm",
    "fix": "đi net VBUS rộng >= 0.4 mm; chỉ thắt cổ <= 2.0 mm khi vào pad nhỏ",
    "net": "VBUS",
-   "value": 7.3
+   "value": 7.4
   },
   {
    "check": "R_VIA",
@@ -42,20 +42,20 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.08,
-   "msg": "net USB_DN: track 8.8 mm so với cây ngắn nhất 6.6 mm (x1.32)",
+   "lost": 0.09,
+   "msg": "net VBUS: track 16.3 mm so với cây ngắn nhất 12.3 mm (x1.33)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
-   "net": "USB_DN",
-   "value": 1.32
+   "net": "VBUS",
+   "value": 1.33
   },
   {
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.07,
-   "msg": "net VBUS: track 16.2 mm so với cây ngắn nhất 12.3 mm (x1.32)",
+   "lost": 0.08,
+   "msg": "net USB_DN: track 8.8 mm so với cây ngắn nhất 6.6 mm (x1.32)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
-   "net": "VBUS",
+   "net": "USB_DN",
    "value": 1.32
   }
  ],
@@ -101,7 +101,7 @@
   "area_vs_suggested": 0.87,
   "tracks": 42,
   "vias": 7,
-  "track_len_mm": 48.8,
+  "track_len_mm": 49.3,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -110,8 +110,8 @@
    "C1": 1.55
   },
   "detour_ratio": {
-   "VBUS": 1.32,
-   "CC1": 1.08,
+   "VBUS": 1.33,
+   "CC1": 1.21,
    "CC2": 1.08,
    "USB_DP": 1.2,
    "USB_DN": 1.32
@@ -129,9 +129,17 @@
    "off_centre": 0,
    "loose_end": 0,
    "via_on_pad": 0,
+   "pad_entry": 0,
    "acute_branch": 0,
    "wider_than_pad": 0,
    "loop": 0
+  },
+  "pad_entry": {
+   "crossings": 36,
+   "diagonal": 0,
+   "off_axis": 0,
+   "grazes": 0,
+   "clean_pct": 100.0
   },
   "diff_pairs": [
    {

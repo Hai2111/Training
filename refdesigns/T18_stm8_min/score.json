@@ -3,7 +3,7 @@
  "topology": "T18",
  "name": "stm8_min",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "a565cc8a0cacb01a28e46e283f5e655c79e0f8193750632ce97f3ee6f490a1aa",
+ "pcb_sha256": "57a1c728b1401b9d1a4062651912b90a699be5bf49eb6f99499acd48a5c4e23a",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -18,39 +18,28 @@
  },
  "hard_count": 0,
  "gates": [],
- "findings": [
-  {
-   "check": "R_DETOUR",
-   "severity": "SOFT",
-   "group": "routing",
-   "lost": 0.01,
-   "msg": "net NRST: track 16.9 mm so với cây ngắn nhất 13.0 mm (x1.30)",
-   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
-   "net": "NRST",
-   "value": 1.3
-  }
- ],
+ "findings": [],
  "metrics": {
   "overlaps": 0,
   "satellites": {
    "C1": {
     "kind": "decoupling",
-    "gap_mm": 0.68,
+    "gap_mm": 1.23,
     "target": "U1.8"
    },
    "C2": {
     "kind": "decoupling",
-    "gap_mm": 0.74,
+    "gap_mm": 1.23,
     "target": "U1.9"
    },
    "R1": {
     "kind": "other",
-    "gap_mm": 0.58,
+    "gap_mm": 1.37,
     "target": "U1.4"
    }
   },
   "ratsnest_crossings": 1,
-  "hpwl_mm": 71.7,
+  "hpwl_mm": 73.0,
   "board_mm": [
    20.5,
    11.6
@@ -60,23 +49,23 @@
   "area_ratio": 1.87,
   "suggested_area_mm2": 225,
   "area_vs_suggested": 1.06,
-  "tracks": 24,
+  "tracks": 26,
   "vias": 2,
-  "track_len_mm": 54.7,
+  "track_len_mm": 56.4,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
   "decoupling_path_mm": {
-   "C1": 1.95,
-   "C2": 2.28
+   "C1": 2.44,
+   "C2": 2.77
   },
   "cap_stub_mm": {
    "C2": 0.0
   },
   "detour_ratio": {
    "+5V": 1.09,
-   "VCAP": 1.03,
-   "NRST": 1.3,
+   "VCAP": 1.0,
+   "NRST": 1.29,
    "SWIM": 1.07
   },
   "vias_by_class": {
@@ -91,9 +80,17 @@
    "off_centre": 0,
    "loose_end": 0,
    "via_on_pad": 0,
+   "pad_entry": 0,
    "acute_branch": 0,
    "wider_than_pad": 0,
    "loop": 0
+  },
+  "pad_entry": {
+   "crossings": 16,
+   "diagonal": 0,
+   "off_axis": 0,
+   "grazes": 0,
+   "clean_pct": 100.0
   },
   "ground_zone_layers": [
    "B.Cu",

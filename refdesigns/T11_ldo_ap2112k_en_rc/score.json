@@ -3,7 +3,7 @@
  "topology": "T11",
  "name": "ldo_ap2112k_en_rc",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "c19923fbf0b83ae43cfe0545bdc187c37656ad387068bfc95d255e2b2849b5da",
+ "pcb_sha256": "d1054f8a6f3df2e0f943b42ba245a6de72641c14b3accac70f32e0979d621e5d",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -24,7 +24,7 @@
   "satellites": {
    "C1": {
     "kind": "ldo_cap",
-    "gap_mm": 0.83,
+    "gap_mm": 1.03,
     "target": "U1.1"
    },
    "C2": {
@@ -54,24 +54,24 @@
   "area_ratio": 1.83,
   "suggested_area_mm2": 225,
   "area_vs_suggested": 0.42,
-  "tracks": 13,
+  "tracks": 16,
   "vias": 3,
-  "track_len_mm": 19.7,
+  "track_len_mm": 20.7,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
   "decoupling_path_mm": {
-   "C1": 1.96,
+   "C1": 2.16,
    "C2": 1.96
   },
   "cap_stub_mm": {
    "C1": 0.0,
-   "C3": 0.56
+   "C3": 0.0
   },
   "detour_ratio": {
-   "+5V": 1.02,
+   "+5V": 1.09,
    "+3V3": 1.0,
-   "EN_LDO": 0.98
+   "EN_LDO": 1.04
   },
   "vias_by_class": {
    "gnd": 3
@@ -85,9 +85,17 @@
    "off_centre": 0,
    "loose_end": 0,
    "via_on_pad": 0,
+   "pad_entry": 0,
    "acute_branch": 0,
    "wider_than_pad": 0,
    "loop": 0
+  },
+  "pad_entry": {
+   "crossings": 16,
+   "diagonal": 0,
+   "off_axis": 0,
+   "grazes": 0,
+   "clean_pct": 100.0
   },
   "ground_zone_layers": [
    "B.Cu",

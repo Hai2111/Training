@@ -3,7 +3,7 @@
  "topology": "T32",
  "name": "stm8_nmos_4ch",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "fb2f2f06d4d1c604868ce8a6efabca902f932b02f4999a41a814348fcb8eb1ef",
+ "pcb_sha256": "d5aee6ba91b6d2246823e75ebcd62cbf31cf8be56f78346af18413560b4d0e99",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 98.1,
+  "total": 98.2,
   "placement": 100.0,
-  "routing": 96.6,
-  "before_hard_cap": 98.1
+  "routing": 96.7,
+  "before_hard_cap": 98.2
  },
  "hard_count": 0,
  "gates": [],
@@ -32,11 +32,11 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.03,
-   "msg": "net PWM2: track 10.1 mm so với cây ngắn nhất 7.6 mm (x1.33)",
+   "lost": 0.01,
+   "msg": "net PWM2: track 10.5 mm so với cây ngắn nhất 8.0 mm (x1.31)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "PWM2",
-   "value": 1.33
+   "value": 1.31
   }
  ],
  "metrics": {
@@ -44,17 +44,17 @@
   "satellites": {
    "C1": {
     "kind": "decoupling",
-    "gap_mm": 0.68,
+    "gap_mm": 1.23,
     "target": "U1.8"
    },
    "C2": {
     "kind": "decoupling",
-    "gap_mm": 0.74,
+    "gap_mm": 1.23,
     "target": "U1.9"
    },
    "R1": {
     "kind": "other",
-    "gap_mm": 0.58,
+    "gap_mm": 1.37,
     "target": "U1.4"
    },
    "R2": {
@@ -64,7 +64,7 @@
    },
    "R3": {
     "kind": "gate",
-    "gap_mm": 1.27,
+    "gap_mm": 1.41,
     "target": "Q1.1"
    },
    "R4": {
@@ -74,7 +74,7 @@
    },
    "R5": {
     "kind": "gate",
-    "gap_mm": 1.27,
+    "gap_mm": 1.41,
     "target": "Q2.1"
    },
    "R6": {
@@ -84,7 +84,7 @@
    },
    "R7": {
     "kind": "gate",
-    "gap_mm": 1.27,
+    "gap_mm": 1.41,
     "target": "Q3.1"
    },
    "R8": {
@@ -94,51 +94,51 @@
    },
    "R9": {
     "kind": "gate",
-    "gap_mm": 1.27,
+    "gap_mm": 1.41,
     "target": "Q4.1"
    }
   },
   "ratsnest_crossings": 10,
-  "hpwl_mm": 172.9,
+  "hpwl_mm": 185.4,
   "board_mm": [
    25.1,
-   22.8
+   24.8
   ],
-  "area_mm2": 572.3,
+  "area_mm2": 622.5,
   "courtyard_area_mm2": 270.9,
-  "area_ratio": 2.11,
+  "area_ratio": 2.3,
   "suggested_area_mm2": 900,
-  "area_vs_suggested": 0.64,
-  "tracks": 67,
+  "area_vs_suggested": 0.69,
+  "tracks": 72,
   "vias": 11,
-  "track_len_mm": 161.4,
+  "track_len_mm": 174.9,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
   "decoupling_path_mm": {
-   "C1": 1.95,
-   "C2": 2.28
+   "C1": 2.44,
+   "C2": 2.77
   },
   "cap_stub_mm": {
    "C2": 0.0
   },
   "detour_ratio": {
    "+5V": 1.19,
-   "VCAP": 1.03,
+   "VCAP": 1.0,
    "NRST": 1.05,
    "SWIM": 1.0,
-   "PWM1": 1.22,
+   "PWM1": 1.21,
    "GATE1": 1.0,
-   "LOAD1": 1.05,
-   "PWM2": 1.33,
+   "LOAD1": 1.08,
+   "PWM2": 1.31,
    "GATE2": 1.0,
-   "LOAD2": 1.07,
-   "PWM3": 1.25,
+   "LOAD2": 1.05,
+   "PWM3": 1.28,
    "GATE3": 1.0,
-   "LOAD3": 1.07,
-   "PWM4": 1.08,
+   "LOAD3": 1.05,
+   "PWM4": 1.15,
    "GATE4": 1.0,
-   "LOAD4": 1.05
+   "LOAD4": 1.08
   },
   "vias_by_class": {
    "gnd": 10,
@@ -153,9 +153,17 @@
    "off_centre": 0,
    "loose_end": 0,
    "via_on_pad": 0,
+   "pad_entry": 0,
    "acute_branch": 0,
    "wider_than_pad": 0,
    "loop": 0
+  },
+  "pad_entry": {
+   "crossings": 59,
+   "diagonal": 0,
+   "off_axis": 0,
+   "grazes": 0,
+   "clean_pct": 100.0
   },
   "ground_zone_layers": [
    "B.Cu",

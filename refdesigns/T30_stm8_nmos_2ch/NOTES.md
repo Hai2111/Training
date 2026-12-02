@@ -11,45 +11,46 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Mục | Giá trị |
 |---|---|
 | Trạng thái | **PASS** |
-| Điểm | tổng 98.1 · bố trí 100.0 · đi dây 96.6 |
-| Board | 20.5 x 22.8 mm = 467.4 mm² (dataset gợi ý 400 mm²; tổng courtyard 212.6 mm²) |
-| Track / via | 44 đoạn, 105.6 mm / 7 via ({'sensitive': 1, 'gnd': 6}) |
-| Giao cắt ratsnest / HPWL | 7 / 114.5 mm |
-| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
+| Điểm | tổng 98.2 · bố trí 100.0 · đi dây 96.6 |
+| Board | 20.5 x 23.2 mm = 475.6 mm² (dataset gợi ý 400 mm²; tổng courtyard 212.6 mm²) |
+| Track / via | 48 đoạn, 109.7 mm / 7 via ({'gnd': 6, 'sensitive': 1}) |
+| Giao cắt ratsnest / HPWL | 7 / 117.9 mm |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
+| Track vào pad | 39 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `3a362435ce17c9cd…`, chạy 2026-12-02T05:32:50Z) |
+| DRC thuộc đúng file này | có (SHA256 `185af72453cbe51b…`, chạy 2026-12-02T06:48:06Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
-Board: 467 mm2 (gợi ý 400). Lõi STM8 ở trên, hai kênh MOSFET ngay dưới chip, connector tải ở cạnh S.
+Board: 476 mm2 (gợi ý 400). Lõi STM8 ở trên, hai kênh MOSFET ngay dưới chip, connector tải ở cạnh S.
 
 | Ref | Linh kiện | x, y (mm) | Góc | Vì sao |
 |---|---|---|---|---|
 | U1 | STM8S003F3 STM8S003F3P6 | 10.4, 6.1 | 0° | Chân 1 ở góc trên trái. Cột trái (NRST, VSS, VCAP, VDD) quay về header nguồn. |
-| C1 | C_0603 1u | 5.65, 7.1 | 90° | Tụ VCAP dọc trước chân 7-8: pad 1 ngang chân VCAP (khe 0.68 mm), pad GND ngang chân VSS. Tham chiếu TLDR STM8S003: 2.68 mm. |
-| C2 | C_0603 100n | 5.65, 10.1 | -90° | Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên chân 9 (khe 0.74 mm; tham chiếu 1.34). |
-| R1 | R_0603 10k | 5.05, 4.2 | 0° | R kéo NRST: pad 2 quay về chân 4 (khe 0.58 mm). |
-| J1 | HDR_2 5V | 1.9, 9.325 | 180° | Cạnh W, xoay 180°: nguồn (chân 1) ở dưới cùng tung độ pad 1 của tụ VDD, GND ở trên. |
+| C1 | C_0603 1u | 5.1, 6.95 | 90° | Tụ VCAP dọc trước chân 7-8: pad 1 ĐÚNG tung độ chân VCAP nên VCAP là một đoạn thẳng (khe 1.23 mm; tham chiếu TLDR STM8S003: 2.68 mm), pad GND ở phía trên. Khe 1.23 mm là chỗ để các đoạn chéo của GND và VDD nằm gọn giữa mép pad chân IC và mép pad tụ. |
+| C2 | C_0603 100n | 5.1, 9.95 | -90° | Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên, thấp hơn chân 9 0.8 mm (khe 1.23 mm; tham chiếu 1.34). |
+| R1 | R_0603 10k | 4.25, 4.1 | 0° | R kéo NRST nằm ngang phía trên cột tụ: pad 2 quay về chân 4 (khe 1.33 mm). |
+| J1 | HDR_2 5V | 1.9, 9.175 | 180° | Cạnh W, xoay 180°: nguồn (chân 1) ở dưới cùng tung độ pad 1 của tụ VDD, GND ở trên. |
 | J2 | HDR_4 SWIM | 18.6, 1.935 | 0° | Cạnh E: chân 2 (SWIM) ngang chân 18; nguồn ở trên cùng, NRST và GND ở dưới. |
-| Q1 | AO3400A AO3400A | 8.85, 15.1 | -90° | MOSFET xoay -90°: S và G ở hàng trên (phía điều khiển), D ở dưới quay về connector tải. |
-| R2 | R_0603 100 | 9.8, 11.6 | -90° | R nối tiếp gate đứng ngay trên chân G: pad 2 cách pad G 0.6 mm (tham chiếu 0.53–1.08). |
-| R3 | R_0603 10k | 7.9, 11.6 | 90° | R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.28 mm; pad GND ở trên. |
-| Q2 | AO3400A AO3400A | 12.45, 15.1 | -90° | MOSFET xoay -90°: S và G ở hàng trên (phía điều khiển), D ở dưới quay về connector tải. |
-| R4 | R_0603 100 | 13.4, 11.6 | -90° | R nối tiếp gate đứng ngay trên chân G: pad 2 cách pad G 0.6 mm (tham chiếu 0.53–1.08). |
-| R5 | R_0603 10k | 11.5, 11.6 | 90° | R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.28 mm; pad GND ở trên. |
-| J3 | JST_PH_3 LOAD | 7.65, 19.3 | 0° | Cạnh S; chân 1 (+5V) ở phía W, các chân tải theo đúng thứ tự kênh từ W sang E. |
+| Q1 | AO3400A AO3400A | 8.85, 15.5 | -90° | MOSFET xoay -90°: S và G ở hàng trên (phía điều khiển), D ở dưới quay về connector tải. |
+| R2 | R_0603 100 | 9.8, 12.0 | -90° | R nối tiếp gate đứng ngay trên chân G: pad 2 cách pad G 0.6 mm (tham chiếu 0.53–1.08). |
+| R3 | R_0603 10k | 7.75, 12.0 | 90° | R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên. Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad. |
+| Q2 | AO3400A AO3400A | 12.45, 15.5 | -90° | MOSFET xoay -90°: S và G ở hàng trên (phía điều khiển), D ở dưới quay về connector tải. |
+| R4 | R_0603 100 | 13.4, 12.0 | -90° | R nối tiếp gate đứng ngay trên chân G: pad 2 cách pad G 0.6 mm (tham chiếu 0.53–1.08). |
+| R5 | R_0603 10k | 11.35, 12.0 | 90° | R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên. Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad. |
+| J3 | JST_PH_3 LOAD | 7.65, 19.7 | 0° | Cạnh S; chân 1 (+5V) ở phía W, các chân tải theo đúng thứ tự kênh từ W sang E. Khoảng cách tới hàng MOSFET vừa đủ cho đoạn chéo dài nhất của các tuyến tải. |
 
 ## Vệ tinh so với ngưỡng có căn cứ ngoài
 
 | Ref | Loại | Pad đích | Khe đồng–đồng | Ngưỡng tốt / tối đa | Đường đồng tới chân |
 |---|---|---|---|---|---|
-| C1 | decoupling | U1.8 | 0.68 mm | 1.5 / 3.0 mm | 1.95 mm |
-| C2 | decoupling | U1.9 | 0.74 mm | 1.5 / 3.0 mm | 2.28 mm |
-| R1 | other | U1.4 | 0.58 mm | 3.0 / 6.0 mm |  |
+| C1 | decoupling | U1.8 | 1.23 mm | 1.5 / 3.0 mm | 2.44 mm |
+| C2 | decoupling | U1.9 | 1.23 mm | 1.5 / 3.0 mm | 2.77 mm |
+| R1 | other | U1.4 | 1.37 mm | 3.0 / 6.0 mm |  |
 | R2 | gate | Q1.1 | 0.6 mm | 1.5 / 3.0 mm |  |
-| R3 | gate | Q1.1 | 1.27 mm | 1.5 / 3.0 mm |  |
+| R3 | gate | Q1.1 | 1.41 mm | 1.5 / 3.0 mm |  |
 | R4 | gate | Q2.1 | 0.6 mm | 1.5 / 3.0 mm |  |
-| R5 | gate | Q2.1 | 1.27 mm | 1.5 / 3.0 mm |  |
+| R5 | gate | Q2.1 | 1.41 mm | 1.5 / 3.0 mm |  |
 
 Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/README.md`.
 
@@ -57,30 +58,30 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 
 | Net | Lớp | Rộng | Tuyến | Vì sao |
 |---|---|---|---|---|
-| +5V | F.Cu | 0.5 | `J1.1 → C2.1` | Nguồn vào thẳng tới pad tụ 100n. |
-| +5V | F.Cu | 0.3 | `U1.9 → x=6.6000000000000005 → w=0.4 → d:C2.1` | Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào đúng tâm pad tụ. |
-| +5V | F.Cu | 0.4 | `[4.225, 9.325] → R1.1` | Nhánh lên R kéo NRST, đi ngoài hai tụ, thẳng trục pad 1 của R. |
-| VCAP | F.Cu | 0.25 | `U1.8 → s:C1.1` | 1.9 mm, không nhánh, không via. |
-| GND | F.Cu | 0.25 | `U1.7 → x=6.4 → d:C1.2` | VSS về thẳng pad GND của tụ VCAP. |
+| +5V | F.Cu | 0.5 | `J1.1 → C2.1` | Nguồn vào thẳng tới pad tụ 100n, vào pad từ phía W theo trục pad. |
+| +5V | F.Cu | 0.4 | `U1.9 → z:C2.1` | Chân VDD ra tụ 100n: thẳng ra khỏi pad chân IC, một đoạn chéo 0.8 mm giữa khe, thẳng vào pad tụ theo trục pad. Rộng 0.4 mm, bằng bề cao pad TSSOP; cách track VCAP 0.33 mm. |
+| +5V | F.Cu | 0.4 | `[3.425, 9.175] → R1.1` | Nhánh lên R kéo NRST, đi ngoài hai tụ, thẳng trục pad 1 của R. |
+| VCAP | F.Cu | 0.25 | `U1.8 → C1.1` | Một đoạn thẳng 2.4 mm, không nhánh, không via. |
+| GND | F.Cu | 0.25 | `U1.7 → z:C1.2` | VSS về pad GND của tụ VCAP: thẳng ra khỏi pad chân IC, một đoạn chéo 0.9 mm giữa khe, thẳng vào pad tụ theo trục pad. |
 | GND | F.Cu | 0.3 | `C1.2 → n 1.025 → via` | Via GND của VSS/tụ VCAP ngay trên pad tụ (dưới thân chip dành cho track tín hiệu). |
-| GND | F.Cu | 0.4 | `C2.2 → x=4.550000000000001 → via` | Via hồi của tụ 100n. |
-| NRST | F.Cu | 0.25 | `U1.4 → x=6.65 → d:R1.2` | Chân 4 sang R kéo, 1.5 mm. |
-| +5V | F.Cu | 0.4 | `R1.1 → y=1.6999999999999995 → ne 0.3 → s:J2.1` | Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu. |
+| GND | F.Cu | 0.4 | `C2.2 → x=4.0 → via` | Via hồi của tụ 100n. |
+| NRST | F.Cu | 0.25 | `U1.4 → z:R1.2` | Chân 4 sang R kéo: thẳng ra khỏi pad chân IC, một đoạn chéo 1.03 mm giữa khe, thẳng vào pad R theo trục pad. |
+| +5V | F.Cu | 0.4 | `R1.1 → y=1.6999999999999995 → ne 0.3 → x=16.765 → se 0.535 → J2.1` | Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu. Cuối tuyến chéo xuống hàng chân rồi 0.45 mm thẳng vào chân vuông của header theo trục pad. |
 | SWIM | F.Cu | 0.25 | `U1.18 → J2.2` | Thẳng. |
 | NRST | F.Cu | 0.25 | `U1.4 → x=8.9 → via → d:J2.3` | NRST ở cột trái còn header nạp ở cạnh E; phía nam chip dành cho các đường PWM và phía bắc cho nguồn, nên NRST xuống B.Cu dưới thân chip. Đầu kia là chân xuyên lỗ của header nên không cần via thứ hai. |
 | GATE1 | F.Cu | 0.25 | `R2.2 → Q1.1` | R nối tiếp thẳng xuống chân G, 1.6 mm. |
-| GATE1 | F.Cu | 0.25 | `R2.2 → R3.1` | Sang R kéo xuống, 1.9 mm. |
+| GATE1 | F.Cu | 0.25 | `R2.2 → R3.1` | Sang R kéo xuống, 2.05 mm, thẳng trục hai pad. |
 | GND | F.Cu | 0.3 | `R3.2 → n 0.975 → via` | Via GND của R kéo xuống. |
 | GND | F.Cu | 0.5 | `Q1.2 → s 1.5375 → via` | Via GND ngay dưới chân S: dòng tải hồi về mặt B.Cu. |
 | GATE2 | F.Cu | 0.25 | `R4.2 → Q2.1` | R nối tiếp thẳng xuống chân G, 1.6 mm. |
-| GATE2 | F.Cu | 0.25 | `R4.2 → R5.1` | Sang R kéo xuống, 1.9 mm. |
+| GATE2 | F.Cu | 0.25 | `R4.2 → R5.1` | Sang R kéo xuống, 2.05 mm, thẳng trục hai pad. |
 | GND | F.Cu | 0.3 | `R5.2 → n 0.975 → via` | Via GND của R kéo xuống. |
 | GND | F.Cu | 0.5 | `Q2.2 → s 1.5375 → via` | Via GND ngay dưới chân S: dòng tải hồi về mặt B.Cu. |
 | PWM1 | F.Cu | 0.25 | `U1.1 → x=9.5 → se 0.3 → R2.1` | PD4 (chân 1) vào đầu trong của pad, chui dưới thân chip xuống thẳng R nối tiếp của kênh 1. |
-| PWM2 | F.Cu | 0.25 | `U1.20 → x=11.700000000000001 → sw 0.3 → y=8.774999999999999 → d:R4.1` | PD3 (chân 20) cũng chui dưới thân chip, ra ở đầu dưới rồi chéo sang kênh 2. |
-| LOAD1 | F.Cu | 0.6 | `Q1.3 → se 0.5 → w=0.8 → d:J3.2` | Rời chân D với bề rộng bằng pad (0.6 mm), mở ra 0.8 mm khi đã ra khỏi pad; chéo về hoành độ chân connector rồi thẳng xuống. |
-| LOAD2 | F.Cu | 0.6 | `Q2.3 → sw 0.5 → w=0.8 → d:J3.3` | Rời chân D với bề rộng bằng pad (0.6 mm), mở ra 0.8 mm khi đã ra khỏi pad; chéo về hoành độ chân connector rồi thẳng xuống. |
-| +5V | F.Cu | 0.8 | `J1.1 → s:J3.1` | Nguồn tải đi dọc cạnh W từ header nguồn xuống chân 1 của connector tải, 0.8 mm, tách khỏi phần điều khiển. |
+| PWM2 | F.Cu | 0.25 | `U1.20 → x=11.700000000000001 → sw 0.3 → y=8.6 → se 2.0 → R4.1` | PD3 (chân 20) cũng chui dưới thân chip, ra ở đầu dưới, chéo 2.0 mm sang cột R nối tiếp của kênh 2 (cách pad chân 11 0.23 mm) rồi 0.18 mm thẳng xuống pad theo trục pad. |
+| LOAD1 | F.Cu | 0.6 | `Q1.3 → y=17.6 → w=0.8 → se 0.8 → J3.2` | Rời chân D thẳng theo trục pad với bề rộng bằng pad (0.6 mm), mở ra 0.8 mm khi đã cách mép pad 0.43 mm; một đoạn chéo về hoành độ chân connector rồi thẳng xuống chân. |
+| LOAD2 | F.Cu | 0.6 | `Q2.3 → y=17.6 → w=0.8 → sw 0.8 → J3.3` | Rời chân D thẳng theo trục pad với bề rộng bằng pad (0.6 mm), mở ra 0.8 mm khi đã cách mép pad 0.43 mm; một đoạn chéo về hoành độ chân connector rồi thẳng xuống chân. |
+| +5V | F.Cu | 0.8 | `J1.1 → y=12.55 → se 5.75 → J3.1` | Nguồn tải rời chân vuông của header nguồn thẳng xuống dọc cạnh W, chéo một đoạn rồi 0.5 mm thẳng xuống chân 1 của connector tải; 0.8 mm, tách khỏi phần điều khiển. |
 | GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. |
 
 ## Kiểm tra vật lý
@@ -95,12 +96,12 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 | 0.5 mm | 1.45 A |
 | 0.8 mm | 2.03 A |
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.19, VCAP ×1.03, NRST ×1.07, SWIM ×1.0, PWM1 ×1.22, GATE1 ×1.0, LOAD1 ×1.07, PWM2 ×1.33, GATE2 ×1.0, LOAD2 ×1.07.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.21, VCAP ×1.0, NRST ×1.06, SWIM ×1.0, PWM1 ×1.21, GATE1 ×1.0, LOAD1 ×1.07, PWM2 ×1.31, GATE2 ×1.0, LOAD2 ×1.07.
 
 ## Điểm bị trừ và lý do chấp nhận
 
 - **R_VIA** (−3): 1 via trên net tín hiệu, 0 via trên net nguồn.
-- **R_DETOUR** (−0.05): net PWM2: track 10.1 mm so với cây ngắn nhất 7.6 mm (x1.33).
+- **R_DETOUR** (−0.02): net PWM2: track 10.5 mm so với cây ngắn nhất 8.0 mm (x1.31).
 
 - Một via trên NRST: mọi hướng cùng lớp quanh chip đã dùng cho nguồn (bắc), SWIM (đông) và PWM (nam).
 

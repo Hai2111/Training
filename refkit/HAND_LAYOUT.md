@@ -26,8 +26,9 @@ Sản phẩm của một bài làm là file `plan.json`. Board `.kicad_pcb` đư
 11. Đọc findings, sửa plan.json, quay lại bước 7
 ```
 
-Bước 10 không thay được bằng bước 8 và 9. DRC sạch và điểm cao vẫn để lọt một đoạn xiên 1.6°, một mẩu track 0.05 mm, một track vẽ đè lên chính nó:
-50 thiết kế tham chiếu ở nhánh này từng PASS 50/50 mà vẫn có 131 lỗi như vậy (xem "Soát hình học" bên dưới).
+Bước 10 không thay được bằng bước 8 và 9. DRC sạch và điểm cao vẫn để lọt một đoạn xiên 1.6°, một mẩu track 0.05 mm, một track vẽ đè lên chính nó,
+một track đâm chéo vào góc pad: 50 thiết kế tham chiếu ở nhánh này từng PASS 50/50 mà vẫn có 131 lỗi kiểu đầu, và sau khi sửa hết số đó vẫn còn
+356 chỗ track vào pad chéo, lệch trục hoặc sượt pad (xem "Soát hình học" bên dưới).
 
 `python.exe` ở bước 4 và 7 là Python đi kèm KiCad (`C:\Program Files\KiCad\10.0\bin\python.exe`) vì cần `pcbnew`. Các bước còn lại chạy bằng Python 3 bất kỳ.
 
@@ -46,10 +47,10 @@ Làm theo thứ tự này; mỗi bước chỉ được dùng tự do mà bướ
 
 | Kỹ thuật | Khi nào | Ví dụ | Số liệu |
 |---|---|---|---|
-| Nguồn đi **qua pad tụ** rồi mới vào chân IC | mọi tụ decoupling, tụ LDO | T10: `J1.1 → C1.1 → U1.1` là một đoạn thẳng | đường đồng tụ–chân 1.96 mm |
+| Nguồn đi **qua pad tụ** rồi mới vào chân IC | mọi tụ decoupling, tụ LDO | T10: `J1.1 → C1.1 → U1.1` là một đoạn thẳng | đường đồng tụ–chân 2.16 mm |
 | Chui **dưới thân linh kiện** thay cho via | hai net bắt chéo tại một IC hai hàng chân | T38: `+3V3` và `DE` dưới SOIC-8; T18: `NRST` dưới TSSOP-20; T10: `EN` dưới SOT-23-5 | khe giữa hai hàng pad: SOIC 3.0 mm, TSSOP-20 4.25 mm, SOT-23-5 0.95 mm |
 | Chui **giữa hai pad của 0603** | một net phải băng qua một điện trở/tụ | T01: `VBUS` 0.4 mm dưới R1/R2 | khe 0.85 mm, còn 0.225 mm mỗi bên |
-| **Hai chữ U lồng nhau** tại USB-C | nối A6–B6 và A7–B7 mà không via | T24: D+ nối phía bắc hàng pad, D− nối phía nam; net đi tiếp tách khỏi chữ U tại một điểm gập, không vẽ đè lên nhánh của chữ U | lệch cặp 0.83 mm, 0 via |
+| **Hai chữ U lồng nhau** tại USB-C | nối A6–B6 và A7–B7 mà không via | T24: D+ nối phía bắc hàng pad, D− nối phía nam; net đi tiếp tách khỏi chữ U tại một điểm gập, không vẽ đè lên nhánh của chữ U | lệch cặp 0.73 mm, 0 via |
 | Vào pad từ **đầu trong** | thứ tự cặp tín hiệu ngược với thứ tự chân | T24: D+/D− vào chân 5/6 của CH340C từ dưới thân | thay cho một cặp via đổi chỗ |
 | **Chân xuyên lỗ làm via** | pad GND dán nằm cạnh chân vỏ/chân header | T01: pad GND của USB-C nối sang chân vỏ | 0 via thêm |
 | Via GND **ngay cạnh pad** | mọi pad GND dán không nằm trên đường hồi bằng track | mọi thiết kế | 1.0–1.6 mm từ tâm pad |
@@ -59,13 +60,18 @@ Bảng trên là các kỹ thuật của 8 thiết kế đầu tiên. Toàn bộ
 Quy tắc hình học:
 
 - Không gập 90°. Dùng `d:` / `s:` hoặc `ne/nw/se/sw` để vát 45°. Bộ chấm đếm góc ≥ 90° (`R_CORNER`).
+- **Vào pad cho thẳng.** Track cắt mép một pad chữ nhật phải **vuông góc với mép và nằm trên trục pad**; chỗ gập đầu tiên cách mép pad ít nhất nửa bề rộng track,
+  để đồng của đoạn chéo không lấn vào pad. Hai pad lệch nhau thì độ lệch dồn vào **một** đoạn chéo 45° nằm giữa khe hai mép pad: token `z:` tính đúng chỗ đó
+  và báo lỗi khi khe không đủ. Khe không đủ thì **dời linh kiện** cho hai tâm pad thẳng hàng hoặc cho khe rộng ra; không kéo đoạn chéo vào góc pad.
+  Pad tròn nhận track hướng tâm theo bội số 45° bất kỳ. Pad ô-van (chân vỏ USB-C, chân JST) chỉ được cắt bằng đoạn song song với một trục của pad.
+  Mép pad dài từ 1.4 mm (tab SOT-223, pad diode SMA) được vào vuông góc lệch trục khi cả bề rộng track còn cách hai đầu mép 0.1 mm; 50 thiết kế ở đây không dùng tới ngoại lệ này.
 - Mọi đoạn nằm đúng phương ngang, dọc hoặc chéo 45°. Hai pad cần nối mà lệch nhau 0.05 mm thì **dời linh kiện**, không kéo một đoạn xiên:
   pad của R 0603 cách tâm 0.825 mm, của C 0603 0.775 mm, của 0805 0.95 mm, nên một R và một C đặt cùng tung độ thì pad của chúng lệch nhau 0.05 mm. Bộ chấm trừ điểm đoạn lệch quá 0.5° (`R_OFF_ANGLE`).
 - Track bắt đầu và kết thúc đúng tâm pad, tâm via, hoặc một điểm nằm trên trục track cùng net. Track đi qua một pad thì đi qua tâm pad đó.
 - Không để lại mẩu track ngắn hơn 0.12 mm: chọn điểm gập sao cho đoạn chéo kết thúc đúng tâm pad (ví dụ `x=6.6` thay cho `x=6.65` trước `d:C2.1`).
 - Không vẽ đè lên đoạn đã có. Muốn tách nhánh thì bắt đầu route mới tại một điểm gập hoặc một điểm trên trục của route cũ.
-- Chỗ lệch giữa hai bước chân (1.27 mm của IC, 2.0 hay 2.54 mm của connector) dồn vào **một** đoạn chéo, không chia thành nhiều bậc nhỏ; đặt được đoạn chéo đó trong lòng pad thì càng tốt.
-- Via không đè lên pad dán. Track đi dọc trục một pad thì không rộng hơn pad: rời pad bằng bề ngang pad rồi mới mở rộng.
+- Chỗ lệch giữa hai bước chân (1.27 mm của IC, 2.0 hay 2.54 mm của connector) dồn vào **một** đoạn chéo, không chia thành nhiều bậc nhỏ; đoạn chéo đó nằm giữa hai pad, không nằm vắt qua mép pad.
+- Via không đè lên pad dán, và đồng của via cách mép pad cùng net ít nhất 0.1 mm để còn chỗ cho dải solder mask (ở 50 thiết kế này: 0.15 mm trở lên). Track đi dọc trục một pad thì không rộng hơn pad: rời pad bằng bề ngang pad rồi mới mở rộng.
 - B.Cu để trống cho mặt GND. Chỉ đổi lớp khi đã thử hết các cách cùng lớp ở bảng trên, và ghi cái giá vào `why`.
 - Bề rộng: tín hiệu 0.25 mm; nguồn ≥ 0.4 mm, chỉ thắt cổ ≤ 2 mm khi vào pad nhỏ; đường mang dòng tải 0.8 mm.
 - Đồng dưới thân một linh kiện là hợp lệ về DRC nhưng **phải ghi vào `unverified`** nếu chưa đối chiếu bản vẽ của linh kiện đó (connector, module có anten).
@@ -99,13 +105,14 @@ Token của `path` (đọc từ trái sang phải, token đầu là điểm xu�
 | `"ne 0.5"`, `"nw"`, `"se"`, `"sw"` | chéo 45°, 0.5 mm theo mỗi trục |
 | `"x=9.0"`, `"x=R1.1"` | đi ngang tới hoành độ đó |
 | `"y=4.2"`, `"y=R1.1"` | đi dọc tới tung độ đó |
-| `"d:R1.1"` | tới đích: đoạn chéo 45° trước, rồi đoạn thẳng |
-| `"s:R1.1"` | tới đích: đoạn thẳng trước, rồi đoạn chéo 45° |
+| `"d:R1.1"` | tới đích: đoạn chéo 45° trước, rồi đoạn thẳng (đừng dùng khi đang đứng trong một pad chữ nhật: đoạn chéo sẽ cắt mép pad đó) |
+| `"s:R1.1"` | tới đích: đoạn thẳng trước, rồi đoạn chéo 45° (đừng dùng khi đích là pad chữ nhật: đoạn chéo sẽ đâm vào pad) |
+| `"z:R1.1"` | vào pad cho thẳng: đoạn thẳng, **một** đoạn chéo 45° nuốt hết độ lệch, rồi đoạn thẳng vào tâm pad theo trục pad. Đoạn chéo được đặt chính giữa khe giữa mép pad vừa rời và mép pad đích; khe hẹp hơn độ lệch cộng bề rộng track thì báo lỗi |
 | `"via"` | đặt via tại đây và đổi lớp |
 | `"w=0.5"` | đổi bề rộng từ đây |
 | `"layer=B.Cu"` | đổi lớp không qua via (chỉ trên chân xuyên lỗ; hoặc quay lại F.Cu sau một via GND) |
 
-`d:` và `s:` vẫn là quyết định của người viết: chúng chỉ là cách ghi gọn hai đoạn có hình dạng xác định, không tìm đường.
+`d:`, `s:` và `z:` vẫn là quyết định của người viết: chúng chỉ là cách ghi gọn hai hoặc ba đoạn có hình dạng xác định, không tìm đường. `z:` cần kích thước pad nên chỉ dùng được khi biên dịch bằng `refkit.plan`.
 
 ## Khi DRC hoặc bộ chấm báo lỗi
 
@@ -123,7 +130,11 @@ Token của `path` (đọc từ trái sang phải, token đầu là điểm xu�
 | `retrace` | route thứ hai bắt đầu ở pad rồi đi lại đúng đoạn của route thứ nhất | cho route thứ hai bắt đầu tại điểm gập nơi nó rời route thứ nhất |
 | `off_centre` | path kết thúc bằng `x=…` / `y=…` hoặc `@dx,dy` nằm trong pad | kết thúc path bằng tên pad; cho track đi qua tâm pad |
 | `loose_end` | toạ độ gõ tay không còn nằm trên trục track mà nó định cắm vào | tính lại toạ độ từ tâm pad của track kia |
-| `via_on_pad` | `x=…` rồi `via` quá gần pad | dời via ra để mép via cách mép pad |
+| `via_on_pad` | `x=…` rồi `via` quá gần pad | dời via ra để mép via cách mép pad ít nhất 0.1 mm; hai via so le dưới thân IC mà thiếu chỗ thì dời làn track bên cạnh, không ép via vào sát pad |
+| `pad_entry` (`diagonal`) | `s:` kết thúc ở pad, `d:` bắt đầu trong pad, hoặc `ne/se…` chạy vào pad | thay bằng `z:`; hoặc kết thúc đoạn chéo ở ngoài pad rồi ghi tên pad |
+| `pad_entry` (`off_axis`) | track đi thẳng tới một pad không cùng hoành độ/tung độ với pad trước nó | dời linh kiện cho thẳng hàng, hoặc `z:` nếu khe giữa hai pad đủ chỗ cho một đoạn chéo |
+| `pad_entry` (`grazes`) | chỗ gập nằm sát mép pad hơn nửa bề rộng track; hoặc một track cùng net chạy sượt qua cạnh pad | lùi chỗ gập ra xa mép pad; thu hẹp track ở đoạn cổ; nối chữ T vào tâm pad thay vì cạnh pad |
+| `z:` báo "khoảng trống … không đủ" | hai pad quá gần nhau so với độ lệch | nới khe giữa hai pad đúng bằng phần thiếu, hoặc xếp lại để hai tâm pad thẳng hàng |
 
 ## Soát hình học bằng cách tô sáng từng net
 
@@ -147,18 +158,50 @@ python -m refkit.geometry "refdesigns/*/board.kicad_pcb"       # mọi board, m�
 | `acute_bend` | gập nhỏ hơn 90° ngoài pad | có (đã nằm trong `R_CORNER`) | 14, ở 3 board | 0 → 0 |
 | `off_centre` | track chạm pad mà không qua tâm pad | có | 218, ở 12 board | 51 → 0 |
 | `loose_end` | đầu track không ở tâm pad, tâm via hay trục track khác | có | 98, ở 6 board | 0 → 0 |
-| `via_on_pad` | via đè lên pad dán cùng net | có | 89, ở 7 board | 12 → 0 |
+| `via_on_pad` | via đè lên pad dán cùng net, hoặc đồng của via cách pad dưới 0.1 mm | có | 159, ở 7 board | 12 → 0 (lần soát đầu, chỉ tính via đè pad); 4 → 0 (lần hai, tính cả via sát pad) |
+| `pad_entry` | track cắt mép pad chữ nhật không vuông góc (`diagonal`) hoặc không đúng trục pad (`off_axis`); đồng của một đoạn lấn vào pad mà trục đoạn đó không vào pad (`grazes`); track cắt chéo pad ô-van | có | 1088, ở 12 board | 356 → 0 (lần soát thứ hai) |
 | `acute_branch` | nhánh tách khỏi trục chính dưới 90° | không | 121, ở 10 board | 6 → 5 |
 | `wider_than_pad` | track đi dọc trục pad mà rộng hơn pad | không | 61, ở 5 board | 5 → 0 |
 | `loop` | vòng kín bằng track trong một net | không | 53, ở 9 board | 3 → 0 |
 
 "Chặn" là chuẩn của bộ thiết kế tham chiếu này (`python -m refkit.reference check` và CI từ chối nếu khác 0). Nó **không** phải chuẩn của bộ chấm:
-board thật do người vẽ có mẩu vụn, đầu track lệch tâm, via trên pad ở 6–12 trên 12 board đã đo (`evidence/external/geometry.json`), nên `refkit/score.py` chỉ ghi các số đó vào `metrics.geometry`.
+board thật do người vẽ có mẩu vụn, đầu track lệch tâm, via trên pad ở 6–12 trên 12 board đã đo, và track vào pad chéo hay lệch trục ở cả 12 board
+(`evidence/external/geometry.json`), nên `refkit/score.py` chỉ ghi các số đó vào `metrics.geometry` và `metrics.pad_entry`.
 Riêng đoạn lệch góc thì 11/12 board ngoài không có đoạn nào, nên nó bị trừ điểm (`R_OFF_ANGLE`).
 Năm `acute_branch` còn lại đều là nhánh 45° tách khỏi một trunk đi thẳng (T15, T26, T27, T37, T42).
 
 Bảng kiểm chỉ bắt được cái đo được. Nhìn từng net còn thấy những thứ không có ngưỡng: một đường nguồn lên xuống hai bậc để ghé hai pad lệch nhau,
 một tín hiệu rẽ sang phải rồi mới quay sang trái. Các chỗ như vậy đã sửa ở lần soát này được ghi trong `refdesigns/PROBLEMS.md` mục D.
+
+### Track vào pad
+
+Lần soát đầu chỉ hỏi track có *tới tâm pad* không. Chủ repo chỉ ra ở T22 rằng thế là chưa đủ: track tới tâm pad nhưng đâm chéo qua góc pad, đi thẳng vào pad
+lệch khỏi trục, via nằm sát cạnh pad. Phép kiểm `pad_entry` đo đúng chỗ đó, ở **mọi chỗ trục track cắt mép một pad cùng net**:
+
+| | Số chỗ track cắt mép pad | Vuông góc và đúng trục | Chéo | Lệch trục | Sượt pad | Via cách pad dưới 0.1 mm |
+|---|---|---|---|---|---|---|
+| 12 board ngoài | 2072 | 64.9 % (từng board: 47.3–91.1 %) | 493 | 235 | 360 | 159 via ở 7 board |
+| 50 thiết kế ở đây, trước (commit `b64bd4c`) | 1737 | 84.6 % | 160 | 108 | 88 | 4 via ở 4 board |
+| 50 thiết kế ở đây, sau | 1717 | 100 % | 0 | 0 | 0 | 0 (via gần nhất cách pad 0.15 mm) |
+
+Cách sửa không phải là nắn từng đầu track mà là xếp lại: 14 trong 17 khối dùng chung của `refdesigns/_src/common.py` được viết lại hoặc thêm mới để tâm các pad cần nối nằm thẳng hàng
+(tụ bulk của USB-C nằm đúng trên tuyến VBUS, R termination RS-485 nằm ngang giữa A và B, tụ của STM8 dời theo bước chân TSSOP…), chỗ nào bước chân hai linh kiện
+không khớp thì dùng `z:`. Cái giá: 14 board phải to ra 0.1–2.0 mm mỗi chiều (tổng diện tích 50 board tăng 1.1 %), và 114 tụ, điện trở vệ tinh xa pad đích hơn trước
+(trung vị thêm 0.36 mm; tụ của lõi STM8 từ 0.68 lên 1.23 mm), vì đoạn chéo nằm ngoài pad cần khe rộng ít nhất bằng độ lệch cộng bề rộng track. Chi tiết ở `refdesigns/PROBLEMS.md` mục E. Tám thiết kế gốc trước đây viết tay từng toạ độ (T01, T09, T10, T14, T18, T24, T29, T38)
+nay sinh từ chính các khối đó (`refdesigns/_src/batch_h.py`) để không lệch khỏi khối đã sửa.
+
+Còn lại, đều đạt phép kiểm nhưng nên biết khi nhìn ảnh:
+
+- 6 đoạn chéo ngắn hơn 0.2 mm (T36 hai chỗ 0.125 mm, T27, T37, T43, T44): bước chân hai linh kiện lệch nhau đúng chừng đó (SOT-23 1.9 mm với 0603 1.65 mm ở T36) và không còn chỗ dời.
+- 180 trong 737 chỗ track rời pad rồi gập có đoạn thẳng trước chỗ gập ngắn hơn 0.2 mm (ngắn nhất 0.1 mm, luôn từ nửa bề rộng track trở lên).
+- 18 trong 233 via cách pad cùng net của nó dưới 0.2 mm (gần nhất 0.15 mm); board để mặc định của KiCad là phủ mask lên via.
+- 7 track vào chân tròn xuyên lỗ theo đường chéo 45° hướng tâm (T09, T12, T35, T37, T38, T39, T48), và 34 chỗ pad GND của USB-C nối ngang sang chân vỏ ô-van cách nó 0.27 mm, vào phần đầu tròn của chân vỏ.
+
+![T22: USB-C, IC ESD, LDO và hàng pad module, trước và sau](img/pad_entry_T22.png)
+
+![T32: lõi STM8 và bốn kênh MOSFET, trước và sau](img/pad_entry_T32.png)
+
+### Ba ví dụ của lần soát đầu
 
 ![T21: net EN và nhánh +3V3 trước và sau](img/geometry_T21_core.png)
 

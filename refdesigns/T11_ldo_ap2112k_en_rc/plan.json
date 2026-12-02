@@ -16,11 +16,11 @@
   },
   "C1": {
    "at": [
-    4.9,
+    4.7,
     3.325
    ],
    "rot": -90,
-   "why": "Tụ vào nằm trên đường nguồn, pad 1 cùng tung độ chân VIN; khe 0.83 mm (tham chiếu 0.98)."
+   "why": "Tụ vào nằm trên đường nguồn, pad 1 cùng tung độ chân VIN; khe 1.03 mm (tham chiếu 0.98): đủ chỗ để đoạn chéo 0.6 mm của đường GND nằm gọn giữa hai mép pad."
   },
   "U1": {
    "at": [
@@ -44,7 +44,7 @@
     6.4
    ],
    "rot": 0,
-   "why": "R nạp EN: pad 2 quay về nút EN."
+   "why": "R nạp EN: pad 2 quay về nút EN; sát courtyard của header (khe 0.05 mm) nên không dịch về W được nữa."
   },
   "C3": {
    "at": [
@@ -52,7 +52,7 @@
     6.4
    ],
    "rot": 0,
-   "why": "Tụ trễ EN: pad 1 cạnh chân EN; khe 1.18 mm."
+   "why": "Tụ trễ EN: pad 1 chếch dưới chân EN (lệch 0.56 mm về E, khe 1.18 mm)."
   }
  },
  "zones": [
@@ -73,10 +73,9 @@
    "width": 0.4,
    "path": [
     "U1.2",
-    "x=5.9",
-    "d:C1.2"
+    "z:C1.2"
    ],
-   "why": "Chân GND về thẳng pad GND của tụ vào."
+   "why": "Chân GND về pad GND của tụ vào: thẳng ra khỏi pad chân IC, một đoạn chéo 0.6 mm giữa khe (bước chân SOT-23 0.95 mm, bước pad 0603 1.55 mm), rồi thẳng vào pad tụ theo trục pad."
   },
   {
    "net": "GND",
@@ -127,12 +126,14 @@
    "width": 0.4,
    "path": [
     [
-     3.9,
+     3.4,
      2.55
     ],
-    "s:R1.1"
+    "y=6.15",
+    "se 0.25",
+    "R1.1"
    ],
-   "why": "Nhánh xuống R nạp EN, đi ngoài tụ vào, chéo 45° vào đúng tâm pad."
+   "why": "Nhánh xuống R nạp EN, đi ngoài tụ vào và via của nó, vát 45° rồi vào pad từ phía W theo trục pad (0.33 mm thẳng trước mép pad)."
   },
   {
    "net": "EN_LDO",
@@ -142,7 +143,7 @@
     "R1.2",
     "C3.1"
    ],
-   "why": "Nút EN: R và C nối thẳng."
+   "why": "Nút EN: R và C nối thẳng theo trục hai pad."
   },
   {
    "net": "EN_LDO",
@@ -150,9 +151,9 @@
    "width": 0.25,
    "path": [
     "U1.3",
-    "y=6.4"
+    "z:C3.1"
    ],
-   "why": "Chân EN xuống nút RC, 1.95 mm."
+   "why": "Chân EN xuống pad tụ: thẳng ra khỏi pad chân IC, một đoạn chéo 0.56 mm giữa khe 1.18 mm, thẳng vào pad tụ từ phía trên theo trục pad. Nút EN nằm trong pad tụ, không có chữ T sát mép pad."
   },
   {
    "net": "GND",

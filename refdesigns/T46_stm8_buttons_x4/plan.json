@@ -1,9 +1,9 @@
 {
  "topology": "T46",
  "board": {
-  "w": 38.4,
-  "h": 19.4,
-  "why": "745 mm2 (gợi ý 900). Chiều rộng do bốn nút 8.5 mm xếp một hàng ở cạnh S quyết định."
+  "w": 38.5,
+  "h": 19.5,
+  "why": "751 mm2 (gợi ý 900). Chiều rộng do bốn nút 8.5 mm xếp một hàng ở cạnh S quyết định."
  },
  "placement": {
   "U1": {
@@ -16,32 +16,32 @@
   },
   "C1": {
    "at": [
-    5.65,
-    6.7
+    5.1,
+    6.55
    ],
    "rot": 90,
-   "why": "Tụ VCAP dọc trước chân 7-8: pad 1 ngang chân VCAP (khe 0.68 mm), pad GND ngang chân VSS. Tham chiếu TLDR STM8S003: 2.68 mm."
+   "why": "Tụ VCAP dọc trước chân 7-8: pad 1 ĐÚNG tung độ chân VCAP nên VCAP là một đoạn thẳng (khe 1.23 mm; tham chiếu TLDR STM8S003: 2.68 mm), pad GND ở phía trên. Khe 1.23 mm là chỗ để các đoạn chéo của GND và VDD nằm gọn giữa mép pad chân IC và mép pad tụ."
   },
   "C2": {
    "at": [
-    5.65,
-    9.7
+    5.1,
+    9.55
    ],
    "rot": -90,
-   "why": "Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên chân 9 (khe 0.74 mm; tham chiếu 1.34)."
+   "why": "Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên, thấp hơn chân 9 0.8 mm (khe 1.23 mm; tham chiếu 1.34)."
   },
   "R1": {
    "at": [
-    5.05,
-    3.8
+    4.25,
+    3.7
    ],
    "rot": 0,
-   "why": "R kéo NRST: pad 2 quay về chân 4 (khe 0.58 mm)."
+   "why": "R kéo NRST nằm ngang phía trên cột tụ: pad 2 quay về chân 4 (khe 1.33 mm)."
   },
   "J1": {
    "at": [
     1.9,
-    8.925
+    8.775
    ],
    "rot": 180,
    "why": "Cạnh W, xoay 180°: nguồn (chân 1) ở dưới cùng tung độ pad 1 của tụ VDD, GND ở trên."
@@ -49,7 +49,7 @@
   "J2": {
    "at": [
     30.9,
-    10.3
+    10.4
    ],
    "rot": 180,
    "why": "Cạnh E, xoay 180°: NRST đến từ phía trên chip, nguồn đến từ phía dưới chip, không net nào bắt chéo."
@@ -57,15 +57,15 @@
   "C3": {
    "at": [
     15.775,
-    8.0
+    8.15
    ],
    "rot": 0,
-   "why": "Tụ chống dội: pad 1 nằm trên đoạn dọc của tín hiệu, pad GND quay về E. Bốn chân cách nhau 0.65 mm nên chỉ tụ đầu tiên ở sát chân."
+   "why": "Tụ chống dội: pad 1 nằm trên đoạn dọc của tín hiệu, pad GND quay về E; mép trên pad cách hàng chân 13 0.35 mm để đoạn vát 0.2 mm của cột đầu tiên kết thúc 0.15 mm trước mép pad. Bốn chân cách nhau 0.65 mm nên chỉ tụ đầu tiên ở sát chân."
   },
   "R3": {
    "at": [
     15.0,
-    10.3
+    10.4
    ],
    "rot": 90,
    "why": "R nối tiếp đặt vắt ngang trunk +5V (như T20): pad 2 phía MCU ở trên, pad 1 phía nút ở dưới."
@@ -73,31 +73,31 @@
   "R2": {
    "at": [
     16.5,
-    11.125
+    11.225
    ],
    "rot": -90,
    "why": "Pull-up: pad 1 nằm ngay trên trunk +5V, pad 2 xuống đường nút."
   },
   "SW1": {
    "at": [
-    8.1,
-    16.2
+    7.85,
+    16.3
    ],
    "rot": 0,
-   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) sát mép."
+   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) sát mép. Nút 2 và 3 đặt sao cho một pad 1 nằm thẳng dưới pull-up của nó."
   },
   "C4": {
    "at": [
     18.775,
-    8.0
+    8.15
    ],
    "rot": 0,
-   "why": "Tụ chống dội: pad 1 nằm trên đoạn dọc của tín hiệu, pad GND quay về E. Bốn chân cách nhau 0.65 mm nên chỉ tụ đầu tiên ở sát chân."
+   "why": "Tụ chống dội: pad 1 nằm trên đoạn dọc của tín hiệu, pad GND quay về E; mép trên pad cách hàng chân 13 0.35 mm để đoạn vát 0.2 mm của cột đầu tiên kết thúc 0.15 mm trước mép pad. Bốn chân cách nhau 0.65 mm nên chỉ tụ đầu tiên ở sát chân."
   },
   "R5": {
    "at": [
     18.0,
-    10.3
+    10.4
    ],
    "rot": 90,
    "why": "R nối tiếp đặt vắt ngang trunk +5V (như T20): pad 2 phía MCU ở trên, pad 1 phía nút ở dưới."
@@ -105,31 +105,31 @@
   "R4": {
    "at": [
     19.5,
-    11.125
+    11.225
    ],
    "rot": -90,
    "why": "Pull-up: pad 1 nằm ngay trên trunk +5V, pad 2 xuống đường nút."
   },
   "SW2": {
    "at": [
-    16.7,
-    16.2
+    16.35,
+    16.3
    ],
    "rot": 0,
-   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) sát mép."
+   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) sát mép. Nút 2 và 3 đặt sao cho một pad 1 nằm thẳng dưới pull-up của nó."
   },
   "C5": {
    "at": [
     21.775,
-    8.0
+    8.15
    ],
    "rot": 0,
-   "why": "Tụ chống dội: pad 1 nằm trên đoạn dọc của tín hiệu, pad GND quay về E. Bốn chân cách nhau 0.65 mm nên chỉ tụ đầu tiên ở sát chân."
+   "why": "Tụ chống dội: pad 1 nằm trên đoạn dọc của tín hiệu, pad GND quay về E; mép trên pad cách hàng chân 13 0.35 mm để đoạn vát 0.2 mm của cột đầu tiên kết thúc 0.15 mm trước mép pad. Bốn chân cách nhau 0.65 mm nên chỉ tụ đầu tiên ở sát chân."
   },
   "R7": {
    "at": [
     21.0,
-    10.3
+    10.4
    ],
    "rot": 90,
    "why": "R nối tiếp đặt vắt ngang trunk +5V (như T20): pad 2 phía MCU ở trên, pad 1 phía nút ở dưới."
@@ -137,31 +137,31 @@
   "R6": {
    "at": [
     22.5,
-    11.125
+    11.225
    ],
    "rot": -90,
    "why": "Pull-up: pad 1 nằm ngay trên trunk +5V, pad 2 xuống đường nút."
   },
   "SW3": {
    "at": [
-    25.3,
-    16.2
+    25.65,
+    16.3
    ],
    "rot": 0,
-   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) sát mép."
+   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) sát mép. Nút 2 và 3 đặt sao cho một pad 1 nằm thẳng dưới pull-up của nó."
   },
   "C6": {
    "at": [
     24.775,
-    8.0
+    8.15
    ],
    "rot": 0,
-   "why": "Tụ chống dội: pad 1 nằm trên đoạn dọc của tín hiệu, pad GND quay về E. Bốn chân cách nhau 0.65 mm nên chỉ tụ đầu tiên ở sát chân."
+   "why": "Tụ chống dội: pad 1 nằm trên đoạn dọc của tín hiệu, pad GND quay về E; mép trên pad cách hàng chân 13 0.35 mm để đoạn vát 0.2 mm của cột đầu tiên kết thúc 0.15 mm trước mép pad. Bốn chân cách nhau 0.65 mm nên chỉ tụ đầu tiên ở sát chân."
   },
   "R9": {
    "at": [
     24.0,
-    10.3
+    10.4
    ],
    "rot": 90,
    "why": "R nối tiếp đặt vắt ngang trunk +5V (như T20): pad 2 phía MCU ở trên, pad 1 phía nút ở dưới."
@@ -169,18 +169,18 @@
   "R8": {
    "at": [
     25.5,
-    11.125
+    11.225
    ],
    "rot": -90,
    "why": "Pull-up: pad 1 nằm ngay trên trunk +5V, pad 2 xuống đường nút."
   },
   "SW4": {
    "at": [
-    33.9,
-    16.2
+    34.15,
+    16.3
    ],
    "rot": 0,
-   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) sát mép."
+   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) sát mép. Nút 2 và 3 đặt sao cho một pad 1 nằm thẳng dưới pull-up của nó."
   }
  },
  "zones": [
@@ -203,19 +203,17 @@
     "J1.1",
     "C2.1"
    ],
-   "why": "Nguồn vào thẳng tới pad tụ 100n."
+   "why": "Nguồn vào thẳng tới pad tụ 100n, vào pad từ phía W theo trục pad."
   },
   {
    "net": "+5V",
    "layer": "F.Cu",
-   "width": 0.3,
+   "width": 0.4,
    "path": [
     "U1.9",
-    "x=6.6000000000000005",
-    "w=0.4",
-    "d:C2.1"
+    "z:C2.1"
    ],
-   "why": "Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào đúng tâm pad tụ."
+   "why": "Chân VDD ra tụ 100n: thẳng ra khỏi pad chân IC, một đoạn chéo 0.8 mm giữa khe, thẳng vào pad tụ theo trục pad. Rộng 0.4 mm, bằng bề cao pad TSSOP; cách track VCAP 0.33 mm."
   },
   {
    "net": "+5V",
@@ -223,8 +221,8 @@
    "width": 0.4,
    "path": [
     [
-     4.225,
-     8.925
+     3.425,
+     8.775
     ],
     "R1.1"
    ],
@@ -236,9 +234,9 @@
    "width": 0.25,
    "path": [
     "U1.8",
-    "s:C1.1"
+    "C1.1"
    ],
-   "why": "1.9 mm, không nhánh, không via."
+   "why": "Một đoạn thẳng 2.4 mm, không nhánh, không via."
   },
   {
    "net": "GND",
@@ -246,10 +244,9 @@
    "width": 0.25,
    "path": [
     "U1.7",
-    "x=6.4",
-    "d:C1.2"
+    "z:C1.2"
    ],
-   "why": "VSS về thẳng pad GND của tụ VCAP."
+   "why": "VSS về pad GND của tụ VCAP: thẳng ra khỏi pad chân IC, một đoạn chéo 0.9 mm giữa khe, thẳng vào pad tụ theo trục pad."
   },
   {
    "net": "GND",
@@ -268,7 +265,7 @@
    "width": 0.4,
    "path": [
     "C2.2",
-    "x=4.550000000000001",
+    "x=4.0",
     "via"
    ],
    "why": "Via hồi của tụ 100n."
@@ -279,21 +276,23 @@
    "width": 0.25,
    "path": [
     "U1.4",
-    "x=6.65",
-    "d:R1.2"
+    "z:R1.2"
    ],
-   "why": "Chân 4 sang R kéo, 1.5 mm."
+   "why": "Chân 4 sang R kéo: thẳng ra khỏi pad chân IC, một đoạn chéo 1.03 mm giữa khe, thẳng vào pad R theo trục pad."
   },
   {
    "net": "+5V",
    "layer": "F.Cu",
    "width": 0.4,
    "path": [
-    "C2.1",
-    "se 1.3749999999999996",
+    [
+     5.7875,
+     8.775
+    ],
+    "se 1.625",
     "x=J2.1"
    ],
-   "why": "Nguồn sang header SWIM vòng dưới chip, lấy từ pad tụ chứ không từ chân IC."
+   "why": "Nguồn sang header SWIM vòng dưới chip: tách khỏi đoạn thẳng 0.21 mm ngay sau mép pad tụ 100n (lấy từ pad tụ chứ không từ chân IC), chéo xuống dưới hàng chân rồi thẳng tới chân vuông của header theo trục pad."
   },
   {
    "net": "NRST",
@@ -305,9 +304,11 @@
     "ne 0.3",
     "y=2.1",
     "ne 0.3",
-    "s:J2.3"
+    "x=26.13",
+    "se 3.52",
+    "J2.3"
    ],
-   "why": "NRST chui dưới thân TSSOP (khe 4.25 mm), ra ở đầu trên chip rồi chạy dọc cạnh N. Không via."
+   "why": "NRST chui dưới thân TSSOP (khe 4.25 mm), ra ở đầu trên chip, chạy dọc cạnh N, chéo xuống rồi 0.4 mm thẳng vào chân header. Không via."
   },
   {
    "net": "SWIM",
@@ -315,9 +316,11 @@
    "width": 0.25,
    "path": [
     "U1.18",
-    "s:J2.2"
+    "x=25.865",
+    "se 3.785",
+    "J2.2"
    ],
-   "why": "Thẳng ra E phía trên bốn cột RC rồi mới chéo xuống header."
+   "why": "Thẳng ra E phía trên bốn cột RC, chéo xuống rồi 0.4 mm thẳng vào chân header."
   },
   {
    "net": "BTN1_IN",
@@ -325,8 +328,8 @@
    "width": 0.25,
    "path": [
     "U1.13",
-    "x=14.7",
-    "se 0.3",
+    "x=14.8",
+    "se 0.2",
     "C3.1",
     "R3.2"
    ],
@@ -338,9 +341,11 @@
    "width": 0.25,
    "path": [
     "R3.1",
-    "s:R2.2"
+    "y=11.75",
+    "se 0.3",
+    "R2.2"
    ],
-   "why": "Nối R nối tiếp với pull-up phía dưới trunk."
+   "why": "Nối R nối tiếp với pull-up phía dưới trunk: thẳng xuống khỏi pad R nối tiếp, vát 45° rồi vào pad pull-up từ phía W theo trục pad."
   },
   {
    "net": "BTN1",
@@ -358,13 +363,13 @@
    "width": 0.25,
    "path": [
     "R2.2",
-    "y=13.0",
+    "y=13.100000000000001",
     "sw 0.3",
-    "x=11.55",
+    "x=11.3",
     "sw 0.3",
     "SW1.1#2"
    ],
-   "why": "Nút 1 nằm lệch về W: đường nút đi ngang phía trên nút 2 rồi xuống pad."
+   "why": "Nút 1 nằm lệch về W: đường nút đi ngang phía trên nút 2 rồi xuống pad theo trục pad."
   },
   {
    "net": "GND",
@@ -383,8 +388,8 @@
    "width": 0.25,
    "path": [
     "U1.14",
-    "x=17.7",
-    "se 0.3",
+    "x=17.8",
+    "se 0.2",
     "C4.1",
     "R5.2"
    ],
@@ -396,9 +401,11 @@
    "width": 0.25,
    "path": [
     "R5.1",
-    "s:R4.2"
+    "y=11.75",
+    "se 0.3",
+    "R4.2"
    ],
-   "why": "Nối R nối tiếp với pull-up phía dưới trunk."
+   "why": "Nối R nối tiếp với pull-up phía dưới trunk: thẳng xuống khỏi pad R nối tiếp, vát 45° rồi vào pad pull-up từ phía W theo trục pad."
   },
   {
    "net": "BTN2",
@@ -416,9 +423,9 @@
    "width": 0.25,
    "path": [
     "R4.2",
-    "y=14.299999999999999"
+    "SW2.1#2"
    ],
-   "why": "Thẳng xuống đường nối hai pad 1 của nút."
+   "why": "Thẳng xuống tâm pad 1 của nút, vào pad theo trục pad."
   },
   {
    "net": "GND",
@@ -437,8 +444,8 @@
    "width": 0.25,
    "path": [
     "U1.15",
-    "x=20.7",
-    "se 0.3",
+    "x=20.8",
+    "se 0.2",
     "C5.1",
     "R7.2"
    ],
@@ -450,9 +457,11 @@
    "width": 0.25,
    "path": [
     "R7.1",
-    "s:R6.2"
+    "y=11.75",
+    "se 0.3",
+    "R6.2"
    ],
-   "why": "Nối R nối tiếp với pull-up phía dưới trunk."
+   "why": "Nối R nối tiếp với pull-up phía dưới trunk: thẳng xuống khỏi pad R nối tiếp, vát 45° rồi vào pad pull-up từ phía W theo trục pad."
   },
   {
    "net": "BTN3",
@@ -470,9 +479,9 @@
    "width": 0.25,
    "path": [
     "R6.2",
-    "y=14.299999999999999"
+    "SW3.1#1"
    ],
-   "why": "Thẳng xuống đường nối hai pad 1 của nút."
+   "why": "Thẳng xuống tâm pad 1 của nút, vào pad theo trục pad."
   },
   {
    "net": "GND",
@@ -491,8 +500,8 @@
    "width": 0.25,
    "path": [
     "U1.16",
-    "x=23.7",
-    "se 0.3",
+    "x=23.8",
+    "se 0.2",
     "C6.1",
     "R9.2"
    ],
@@ -504,9 +513,11 @@
    "width": 0.25,
    "path": [
     "R9.1",
-    "s:R8.2"
+    "y=11.75",
+    "se 0.3",
+    "R8.2"
    ],
-   "why": "Nối R nối tiếp với pull-up phía dưới trunk."
+   "why": "Nối R nối tiếp với pull-up phía dưới trunk: thẳng xuống khỏi pad R nối tiếp, vát 45° rồi vào pad pull-up từ phía W theo trục pad."
   },
   {
    "net": "BTN4",
@@ -524,9 +535,9 @@
    "width": 0.25,
    "path": [
     "R8.2",
-    "y=13.0",
+    "y=13.100000000000001",
     "se 0.3",
-    "x=30.45",
+    "x=30.7",
     "se 0.3",
     "SW4.1#1"
    ],

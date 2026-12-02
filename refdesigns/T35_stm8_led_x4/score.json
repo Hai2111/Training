@@ -3,7 +3,7 @@
  "topology": "T35",
  "name": "stm8_led_x4",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "ca7b3354a4a7ffb2b519092f44a6b2d281273b82130472606a4fc0d5493f7549",
+ "pcb_sha256": "b004de3a882a59ce2a772a1e3ae4f9d9ce660390b07b5540bc3395a9a59d806b",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -45,11 +45,11 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.18,
-   "msg": "net NRST: track 28.4 mm so với cây ngắn nhất 19.9 mm (x1.43)",
+   "lost": 0.16,
+   "msg": "net NRST: track 29.1 mm so với cây ngắn nhất 20.6 mm (x1.41)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "NRST",
-   "value": 1.43
+   "value": 1.41
   }
  ],
  "metrics": {
@@ -57,17 +57,17 @@
   "satellites": {
    "C1": {
     "kind": "decoupling",
-    "gap_mm": 0.68,
+    "gap_mm": 1.23,
     "target": "U1.8"
    },
    "C2": {
     "kind": "decoupling",
-    "gap_mm": 0.74,
+    "gap_mm": 1.23,
     "target": "U1.9"
    },
    "R1": {
     "kind": "other",
-    "gap_mm": 0.58,
+    "gap_mm": 1.37,
     "target": "U1.4"
    },
    "R2": {
@@ -92,7 +92,7 @@
    }
   },
   "ratsnest_crossings": 4,
-  "hpwl_mm": 126.6,
+  "hpwl_mm": 127.6,
   "board_mm": [
    27.3,
    11.7
@@ -102,23 +102,23 @@
   "area_ratio": 1.97,
   "suggested_area_mm2": 400,
   "area_vs_suggested": 0.8,
-  "tracks": 46,
+  "tracks": 48,
   "vias": 6,
-  "track_len_mm": 112.1,
+  "track_len_mm": 114.6,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
   "decoupling_path_mm": {
-   "C1": 1.95,
-   "C2": 2.28
+   "C1": 2.44,
+   "C2": 2.77
   },
   "cap_stub_mm": {
    "C2": 0.0
   },
   "detour_ratio": {
-   "+5V": 1.17,
-   "VCAP": 1.03,
-   "NRST": 1.43,
+   "+5V": 1.19,
+   "VCAP": 1.0,
+   "NRST": 1.41,
    "SWIM": 1.0,
    "LED1": 1.06,
    "LED1_A": 1.0,
@@ -141,9 +141,17 @@
    "off_centre": 0,
    "loose_end": 0,
    "via_on_pad": 0,
+   "pad_entry": 0,
    "acute_branch": 0,
    "wider_than_pad": 0,
    "loop": 0
+  },
+  "pad_entry": {
+   "crossings": 37,
+   "diagonal": 0,
+   "off_axis": 0,
+   "grazes": 0,
+   "clean_pct": 100.0
   },
   "ground_zone_layers": [
    "B.Cu",

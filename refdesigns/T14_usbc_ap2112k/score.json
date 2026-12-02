@@ -3,7 +3,7 @@
  "topology": "T14",
  "name": "usbc_ap2112k",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "34537d3b79d746a7e4007030ce4db1f48ae448f9c1f48c4f8fbe2410960cc645",
+ "pcb_sha256": "6b1dbbc6bc0fb7a9aa62d5653b7316daf5a8350733323dce1a83be0046e721a2",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 99.8,
+  "total": 99.7,
   "placement": 100.0,
-  "routing": 99.7,
-  "before_hard_cap": 99.8
+  "routing": 99.5,
+  "before_hard_cap": 99.7
  },
  "hard_count": 0,
  "gates": [],
@@ -23,11 +23,11 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.3,
-   "msg": "net +5V: track 20.6 mm so với cây ngắn nhất 15.0 mm (x1.37)",
+   "lost": 0.45,
+   "msg": "net +5V: track 21.7 mm so với cây ngắn nhất 15.4 mm (x1.41)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "+5V",
-   "value": 1.37
+   "value": 1.41
   }
  ],
  "metrics": {
@@ -40,17 +40,17 @@
    },
    "R2": {
     "kind": "cc",
-    "gap_mm": 0.82,
+    "gap_mm": 0.8,
     "target": "J1.B5"
    },
    "C1": {
     "kind": "bulk",
-    "gap_mm": 0.8,
+    "gap_mm": 1.3,
     "target": "J1.A9"
    },
    "C2": {
     "kind": "ldo_cap",
-    "gap_mm": 0.83,
+    "gap_mm": 1.02,
     "target": "U1.1"
    },
    "C3": {
@@ -60,7 +60,7 @@
    }
   },
   "ratsnest_crossings": 0,
-  "hpwl_mm": 41.8,
+  "hpwl_mm": 42.3,
   "board_mm": [
    13.0,
    17.0
@@ -72,12 +72,12 @@
   "area_vs_suggested": 0.98,
   "tracks": 34,
   "vias": 4,
-  "track_len_mm": 38.3,
+  "track_len_mm": 39.9,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
   "decoupling_path_mm": {
-   "C2": 1.96,
+   "C2": 2.16,
    "C3": 1.96
   },
   "cap_stub_mm": {
@@ -85,9 +85,9 @@
    "C2": 0.0
   },
   "detour_ratio": {
-   "+5V": 1.37,
+   "+5V": 1.41,
    "CC1": 1.05,
-   "CC2": 1.08,
+   "CC2": 1.05,
    "+3V3": 1.0
   },
   "vias_by_class": {
@@ -102,9 +102,17 @@
    "off_centre": 0,
    "loose_end": 0,
    "via_on_pad": 0,
+   "pad_entry": 0,
    "acute_branch": 0,
    "wider_than_pad": 0,
    "loop": 0
+  },
+  "pad_entry": {
+   "crossings": 31,
+   "diagonal": 0,
+   "off_axis": 0,
+   "grazes": 0,
+   "clean_pct": 100.0
   },
   "ground_zone_layers": [
    "B.Cu",

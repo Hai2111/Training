@@ -61,9 +61,9 @@ Mỗi dòng đã được chạy thử; cột "Phép thử" nói cách lặp l�
 
 | Thành phần | Nội dung | Trạng thái |
 |---|---|---|
-| `refkit/` | Bộ đọc `.kicad_pcb` thuần Python (KiCad 5–10), bộ chấm ba tầng, ngôn ngữ layout viết tay và trình biên dịch, chạy DRC có gắn SHA256, sinh board hỏng cho L4, kiểm hình học và tô sáng từng net (`refkit/geometry.py`), tự kiểm bằng đột biến | 9/9 phép đột biến bị bắt đúng lỗi; `python -m refkit.selftest` |
+| `refkit/` | Bộ đọc `.kicad_pcb` thuần Python (KiCad 5–10), bộ chấm ba tầng, ngôn ngữ layout viết tay và trình biên dịch, chạy DRC có gắn SHA256, sinh board hỏng cho L4, kiểm hình học, cách track vào pad và tô sáng từng net (`refkit/geometry.py`), tự kiểm bằng đột biến | 9/9 phép đột biến của bộ chấm và 6/6 board hỏng hình học (4 kiểu vào pad sai) bị bắt đúng lỗi; `python -m refkit.selftest` |
 | `evidence/external/` | Số đo trên CAD gốc của 12 thiết kế bên ngoài, ghim commit, đo lại được | `python -m refkit.fetch_refs --check` khớp 12/12 |
-| `refdesigns/` | 50 thiết kế tham chiếu viết tay, một cho mỗi topology; danh sách ở `refdesigns/CATALOG.md`, cách giải ở `refdesigns/PROBLEMS.md` | 50/50 DRC native KiCad 10.0.4: 0 lỗi, 0 chưa nối; 50/50 không còn lỗi hình học chặn (`python -m refkit.geometry "refdesigns/*/board.kicad_pcb"`) |
+| `refdesigns/` | 50 thiết kế tham chiếu viết tay, một cho mỗi topology; danh sách ở `refdesigns/CATALOG.md`, cách giải ở `refdesigns/PROBLEMS.md` | 50/50 DRC native KiCad 10.0.4: 0 lỗi, 0 chưa nối; 50/50 không còn lỗi hình học chặn, 1717/1717 chỗ track cắt mép pad là vuông góc và đúng trục (`python -m refkit.geometry "refdesigns/*/board.kicad_pcb"`) |
 | `.github/workflows/refkit.yml` | CI chạy tự kiểm, chấm lại thiết kế tham chiếu và kiểm hình học từng net | đã chạy trên GitHub (ubuntu, Python 3.12) cho commit fdaac4d: đạt |
 
 Ngoài file thêm mới, nhánh này sửa đúng ba file có sẵn: `tools/build_dataset.py` và `dataset/components.json` (commit `d3ff126`: map chân của `BTN_6x6` và vỏ `MICROSD`, xem `refdesigns/PROBLEMS.md` mục A1; chủ repo cần duyệt lại), và mục 6 của `README.md` ở gốc. Không sửa `projects/`.

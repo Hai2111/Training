@@ -3,7 +3,7 @@
  "topology": "T27",
  "name": "ch340c_esp32_autoprog",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "f9a4201d08165449a893be3be8df52ecc57bf04bf64e99f3ed60107f37001510",
+ "pcb_sha256": "d5db14945baba61a5c48ba6456db973fc7707605a14df1653b030e545a7890c5",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -54,10 +54,10 @@
    "severity": "SOFT",
    "group": "routing",
    "lost": 1.56,
-   "msg": "net nguồn +5V: 7.3 mm track hẹp hơn 0.4 mm",
+   "msg": "net nguồn +5V: 7.4 mm track hẹp hơn 0.4 mm",
    "fix": "đi net +5V rộng >= 0.4 mm; chỉ thắt cổ <= 2.0 mm khi vào pad nhỏ",
    "net": "+5V",
-   "value": 7.3
+   "value": 7.4
   },
   {
    "check": "R_DECOUPLE_PATH",
@@ -83,7 +83,7 @@
    "check": "R_POWER_WIDTH",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.51,
+   "lost": 0.5,
    "msg": "net nguồn +3V3: 2.4 mm track hẹp hơn 0.4 mm",
    "fix": "đi net +3V3 rộng >= 0.4 mm; chỉ thắt cổ <= 2.0 mm khi vào pad nhỏ",
    "net": "+3V3",
@@ -151,7 +151,7 @@
    },
    "C1": {
     "kind": "bulk",
-    "gap_mm": 0.93,
+    "gap_mm": 1.26,
     "target": "J1.A9"
    },
    "C2": {
@@ -206,7 +206,7 @@
    }
   },
   "ratsnest_crossings": 12,
-  "hpwl_mm": 284.5,
+  "hpwl_mm": 285.1,
   "board_mm": [
    23.65,
    45.0
@@ -216,22 +216,22 @@
   "area_ratio": 0.62,
   "suggested_area_mm2": 900,
   "area_vs_suggested": 1.18,
-  "tracks": 115,
+  "tracks": 121,
   "vias": 15,
-  "track_len_mm": 298.3,
+  "track_len_mm": 299.3,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
   "decoupling_path_mm": {
    "C2": 2.37,
-   "C3": 1.91,
+   "C3": 2.77,
    "C4": 2.3,
    "C5": 4.63,
    "C6": 3.65,
    "C7": 1.85
   },
   "cap_stub_mm": {
-   "C1": 2.83,
+   "C1": 3.04,
    "C4": 0.0,
    "C2": 0.95,
    "C3": 0.0,
@@ -245,8 +245,8 @@
    "CC1": 1.05,
    "CC2": 1.0,
    "USB_DP": 1.29,
-   "USB_DN": 1.22,
-   "+3V3": 1.19,
+   "USB_DN": 1.21,
+   "+3V3": 1.21,
    "EN": 1.32,
    "UART0_RX": 1.63,
    "UART0_TX": 1.77,
@@ -257,8 +257,8 @@
    "IO0": 1.68
   },
   "vias_by_class": {
-   "power": 2,
    "gnd": 11,
+   "power": 2,
    "signal": 2
   },
   "sharp_corners": 0,
@@ -270,9 +270,17 @@
    "off_centre": 0,
    "loose_end": 0,
    "via_on_pad": 0,
+   "pad_entry": 0,
    "acute_branch": 1,
    "wider_than_pad": 0,
    "loop": 0
+  },
+  "pad_entry": {
+   "crossings": 86,
+   "diagonal": 0,
+   "off_axis": 0,
+   "grazes": 0,
+   "clean_pct": 100.0
   },
   "diff_pairs": [
    {
@@ -282,9 +290,9 @@
     ],
     "len_mm": [
      15.09,
-     15.93
+     15.83
     ],
-    "mismatch_mm": 0.83
+    "mismatch_mm": 0.73
    }
   ],
   "ground_zone_layers": [

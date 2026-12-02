@@ -1,18 +1,18 @@
 {
  "topology": "T38",
  "board": {
-  "w": 21.5,
+  "w": 22.75,
   "h": 13.9,
-  "why": "299 mm2 (gợi ý 225 nhưng header 1x5 dài 13.8 mm quyết định chiều cao). Bus ra cạnh W, MCU ở cạnh E, IC ở giữa."
+  "why": "316 mm2 (gợi ý 225 nhưng header 1x5 dài 13.8 mm quyết định chiều cao). Bus ra cạnh W, MCU ở cạnh E, IC ở giữa."
  },
  "placement": {
   "U1": {
    "at": [
-    12.6,
+    13.85,
     6.4
    ],
    "rot": 180,
-   "why": "Xoay 180°: cột chân 5-8 (GND, A, B, VCC) quay về connector bus, cột 1-4 (RO, RE#, DE, DI) quay về header MCU."
+   "why": "Xoay 180°: cột chân 5-8 (GND, A, B, VCC) quay về connector bus, cột 1-4 (RO, RE#, DE, DI) quay về MCU."
   },
   "J2": {
    "at": [
@@ -20,43 +20,43 @@
     5.4
    ],
    "rot": -90,
-   "why": "Cạnh W; A (chân 1) ở trên, B ở dưới, đối xứng qua trục giữa chân A/B của IC (y=6.4) để cặp vi sai dài bằng nhau."
+   "why": "Connector bus phía W; A ở trên, B ở dưới, đối xứng qua trục giữa chân A/B của IC."
   },
   "R1": {
    "at": [
-    8.0,
+    8.6,
     6.4
    ],
-   "rot": -90,
-   "why": "Điện trở đầu cuối 120R vắt ngang giữa A và B, ngay sau chân IC; hai đường A/B đi qua hai pad của nó."
+   "rot": 0,
+   "why": "Điện trở đầu cuối 120R nằm ngang GIỮA hai đường A và B ngay sau chân IC (khe 1.3 mm): pad 1 nối lên đường A, pad 2 nối xuống đường B, mỗi nhánh thẳng 1.0 mm vào đúng trục pad."
   },
   "R2": {
    "at": [
-    6.4,
+    6.35,
     4.575
    ],
    "rot": -90,
-   "why": "Bias A lên +3V3: pad 2 nằm trên đường A, pad 1 quay lên phía trunk +3V3."
+   "why": "Bias A lên nguồn: pad 2 nằm trên đường A."
   },
   "R3": {
    "at": [
-    6.4,
+    6.35,
     8.225
    ],
    "rot": -90,
-   "why": "Bias B xuống GND: đối xứng với R2 qua trục cặp."
+   "why": "Bias B xuống GND: đối xứng với bias A."
   },
   "C1": {
    "at": [
-    10.0,
+    10.6,
     9.9
    ],
    "rot": 180,
-   "why": "Tụ 100n ngay dưới chân VCC (chân 8), khe 0.82 mm (tham chiếu MAX3485/SP3485: 0.0–1.48); pad 1 quay về phía đường nguồn đi ra từ gầm chip."
+   "why": "Tụ 100n ngay dưới chân VCC (chân 8): pad 1 nằm thẳng dưới tâm pad chân 8, khe 0.82 mm (tham chiếu 0.0–1.48); đường nguồn đi ra từ gầm chip vào pad 1 từ phía E."
   },
   "J1": {
    "at": [
-    19.6,
+    20.85,
     1.955
    ],
    "rot": 0,
@@ -71,7 +71,7 @@
     "B.Cu"
    ],
    "solid": true,
-   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu không có track tín hiệu nên là mặt hồi liền. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
   }
  ],
  "routes": [
@@ -81,16 +81,12 @@
    "width": 0.3,
    "path": [
     "U1.6",
-    "x=8.19",
-    "R1.1",
-    [
-     7.825,
-     5.4
-    ],
+    "x=10.2",
+    "nw 0.365",
     "R2.2",
     "J2.1"
    ],
-   "why": "A: chân 6 -> pad R1 -> pad R2 -> connector, một lớp, không via. Chỗ lệch 0.365 mm giữa bước chân IC (1.27) và bước chân connector (2.0) dồn vào một đoạn chéo 45° đi xuyên tâm pad 120R."
+   "why": "A: chân 6 -> 0.2 mm thẳng -> một đoạn chéo 0.365 mm -> thẳng xuyên qua pad bias -> (pad TVS) -> connector, một lớp, không via. Mọi pad trên đường đều được cắt vuông góc, đúng trục."
   },
   {
    "net": "RS485_B",
@@ -98,28 +94,38 @@
    "width": 0.3,
    "path": [
     "U1.7",
-    "x=8.19",
-    "R1.2",
-    [
-     7.825,
-     7.4
-    ],
+    "x=10.2",
+    "sw 0.365",
     "R3.1",
     "J2.2"
    ],
-   "why": "B: ảnh gương của A qua y=6.4 nên hai net dài bằng nhau."
+   "why": "B: ảnh gương của A nên hai net dài bằng nhau."
   },
   {
-   "net": "+3V3",
+   "net": "RS485_A",
    "layer": "F.Cu",
-   "width": 0.5,
+   "width": 0.3,
    "path": [
-    "J1.1",
-    "sw 1.345",
-    "x=6.85",
-    "d:R2.1"
+    [
+     7.775,
+     5.4
+    ],
+    "R1.1"
    ],
-   "why": "Trunk +3V3 dọc cạnh N tới R bias."
+   "why": "Nhánh 1.0 mm từ đường A xuống pad 1 của 120R, vào pad từ phía trên theo trục pad."
+  },
+  {
+   "net": "RS485_B",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    [
+     9.425,
+     7.4
+    ],
+    "R1.2"
+   ],
+   "why": "Nhánh 1.0 mm từ đường B lên pad 2 của 120R, vào pad từ phía dưới theo trục pad."
   },
   {
    "net": "+3V3",
@@ -127,15 +133,15 @@
    "width": 0.4,
    "path": [
     [
-     11.9,
-     3.3
+     13.15,
+     1.955
     ],
     "y=9.5",
     "sw 0.4",
     "C1.1",
-    "s:U1.8"
+    "U1.8"
    ],
-   "why": "VCC nằm ở góc dưới phía bus: nhánh +3V3 chui dưới thân SOIC (khe 3.0 mm) thay vì cắt ngang cặp A/B, ra khỏi gầm chip, gặp pad tụ 100n TRƯỚC rồi mới lên chân VCC (1.6 mm). Nhánh vát 45° rồi vào pad tụ từ phía E (vào ngang, ra dọc), không tạo góc nhọn tại pad tụ."
+   "why": "VCC nằm ở góc dưới phía bus: nhánh nguồn chui dưới thân SOIC (khe 3.0 mm) thay vì cắt ngang cặp A/B, ra khỏi gầm chip, vát 45° rồi vào pad tụ 100n từ phía E theo trục pad, gặp pad tụ TRƯỚC rồi mới lên thẳng tâm pad chân VCC (1.6 mm). Vào ngang, ra dọc: không tạo góc nhọn tại pad tụ."
   },
   {
    "net": "GND",
@@ -146,7 +152,7 @@
     "s 1.05",
     "via"
    ],
-   "why": "Via hồi của tụ."
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
   },
   {
    "net": "GND",
@@ -154,10 +160,10 @@
    "width": 0.4,
    "path": [
     "U1.5",
-    "x=8.6",
+    "x=9.85",
     "via"
    ],
-   "why": "Chân GND của IC xuống mặt B.Cu ngay cạnh pad."
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
   },
   {
    "net": "GND",
@@ -165,9 +171,21 @@
    "width": 0.4,
    "path": [
     "R3.2",
-    "s:J2.3"
+    "z:J2.3"
    ],
-   "why": "R bias về chân GND của connector bus."
+   "why": "R bias về chân GND của connector bus: thẳng ra khỏi pad, một đoạn chéo 0.35 mm giữa khe, thẳng vào chân."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.1",
+    "x=6.6499999999999995",
+    "sw 0.3",
+    "R2.1"
+   ],
+   "why": "Trunk +3V3 rời chân vuông của header theo trục pad, chạy thẳng dọc cạnh N, vát 45° rồi xuống pad 1 của R bias từ phía trên theo trục pad."
   },
   {
    "net": "RS485_TX",
@@ -195,7 +213,7 @@
    "width": 0.25,
    "path": [
     "J1.4",
-    "x=13.7",
+    "x=14.95",
     "nw 0.3",
     "y=6.065",
     "ne 0.3",
@@ -209,16 +227,16 @@
    "width": 0.25,
    "path": [
     "U1.2",
-    "x=13.4"
+    "x=14.65"
    ],
    "why": "RE# nối chữ T vào đoạn dọc của DE."
   }
  ],
  "accepted": [
   "R_DETOUR trên RS485_DE: chân DE/RE# nằm giữa DI và RO trong khi chân DE của header nằm dưới RX; track đi vòng dưới chân RO rồi chui dưới thân SOIC thay cho một via.",
-  "4 giao cắt ratsnest là do thứ tự chân của header J1 và R bias A kéo lên +3V3 ở phía đối diện chân VCC; cả bốn được giải bằng hai tuyến dưới thân SOIC, không via."
+  "Các giao cắt ratsnest là do thứ tự chân của header J1 và R bias A kéo lên +3V3 ở phía đối diện chân VCC; tất cả được giải bằng hai tuyến dưới thân SOIC, không via."
  ],
  "unverified": [
-  "Tuyến +3V3 và DE chạy dưới thân SOIC-8: hợp lệ về DRC; +3V3 tới chân VCC trước rồi mới tới tụ 100n (cách 2.0 mm đồng)."
+  "Tuyến +3V3 và DE chạy dưới thân SOIC-8: hợp lệ về DRC; chưa kiểm ghép nhiễu giữa nhánh nguồn và cặp A/B."
  ]
 }

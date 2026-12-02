@@ -65,58 +65,58 @@
   "C5": {
    "at": [
     9.4,
-    24.25
+    24.125
    ],
    "rot": 180,
-   "why": "Tụ 100n ngay trên pad VDD (khe 0.83 mm); pad GND nằm trên pad VSS."
+   "why": "Tụ 100n ngay trên pad VDD (khe 0.95 mm, vừa đủ cho đoạn chéo của đường VSS); pad GND nằm chếch trên pad VSS."
   },
   "C4": {
    "at": [
     9.225,
-    22.5
+    22.175
    ],
    "rot": 180,
-   "why": "Tụ 10u phía trên tụ 100n, tâm pad 1 nằm đúng trên đường thẳng xuống VDD."
+   "why": "Tụ 10u phía trên tụ 100n: tâm pad 1 nằm đúng trên đường thẳng xuống VDD và cùng tung độ với pad 1 của ba pull-up phía E, nên thanh +3V3 của chúng vào pad này đúng trục."
   },
   "R2": {
    "at": [
-    11.8,
-    23.45
+    11.67,
+    23.0
    ],
    "rot": -90,
-   "why": "Pull-up CMD đứng ngay trên pad CMD."
+   "why": "Pull-up CMD: gần cột tụ nhất mà courtyard không chạm tụ 10u; pad 2 lệch pad CMD 0.4 mm."
   },
   "R6": {
    "at": [
-    13.3,
-    23.45
+    13.13,
+    23.0
    ],
    "rot": -90,
-   "why": "Pull-up DAT3 (CS)."
+   "why": "Pull-up DAT3 (CS), cách pull-up CMD 1.46 mm; pad 2 lệch pad DAT3 0.76 mm."
   },
   "R5": {
    "at": [
-    14.8,
-    23.45
+    14.59,
+    23.0
    ],
    "rot": -90,
-   "why": "Pull-up DAT2."
+   "why": "Pull-up DAT2; pad 2 lệch pad DAT2 1.12 mm. Hàng pull-up cách hàng pad thẻ 1.33 mm: vừa đủ cho đoạn chéo dài nhất này cộng 0.1 mm thẳng ở mỗi đầu."
   },
   "R3": {
    "at": [
-    6.75,
-    23.45
+    6.625,
+    23.0
    ],
    "rot": -90,
-   "why": "Pull-up DAT0 đứng ngay trên pad DAT0."
+   "why": "Pull-up DAT0; pad 2 lệch pad DAT0 0.25 mm."
   },
   "R4": {
    "at": [
-    5.25,
-    23.45
+    5.15,
+    23.0
    ],
    "rot": -90,
-   "why": "Pull-up DAT1."
+   "why": "Pull-up DAT1; pad 2 lệch pad DAT1 0.63 mm."
   },
   "SW1": {
    "at": [
@@ -177,10 +177,10 @@
    "width": 0.25,
    "path": [
     "U1.3",
-    "d:C3.1",
+    "z:C3.1",
     "R1.2"
    ],
-   "why": "Chân EN -> pad tụ -> pad R kéo: 3.7 mm, không nhánh, không via."
+   "why": "Chân EN -> pad tụ -> pad R kéo: 3.7 mm, không nhánh, không via. Thẳng ra khỏi pad module, một đoạn chéo 0.245 mm giữa khe 0.63 mm, thẳng vào pad tụ theo trục pad."
   },
   {
    "net": "GND",
@@ -199,13 +199,22 @@
   {
    "net": "GND",
    "layer": "F.Cu",
-   "width": 0.4,
+   "width": 0.3,
+   "path": [
+    "U1.1",
+    "z:C2.2"
+   ],
+   "why": "Chân 1 (GND) của module về pad GND của tụ 100n: thẳng ra khỏi pad, một đoạn chéo 0.28 mm giữa khe 0.63 mm (bước chân module 1.27 mm, bước pad 0603 1.55 mm), thẳng vào pad tụ theo trục pad."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.25,
    "path": [
     "C1.2",
-    "s:C2.2",
-    "s:U1.1"
+    "z:C2.2"
    ],
-   "why": "Pad GND của hai tụ về thẳng chân 1 (GND) của module."
+   "why": "Pad GND của tụ 10u sang pad GND của tụ 100n: đoạn chéo 0.35 mm nằm giữa khe 0.6 mm; 0.25 mm là bề rộng còn đủ 0.125 mm thẳng ở mỗi đầu (đường hồi chính của tụ 10u là via ngay cạnh pad)."
   },
   {
    "net": "GND",
@@ -343,19 +352,19 @@
     "U1.17",
     [
      12.855,
-     20.3
+     20.15
     ],
     [
-     12.455,
-     20.7
+     12.555,
+     20.45
     ],
     [
      4.5,
-     20.7
+     20.45
     ],
     [
      4.1,
-     21.1
+     20.85
     ],
     [
      4.1,
@@ -375,10 +384,10 @@
    "width": 0.5,
    "path": [
     "J1.1",
-    "s:6.750000000000001,21.75",
+    "s:6.625000000000001,21.299999999999997",
     "via"
    ],
-   "why": "Vùng pull-up bị đường CD và bó SPI vây kín trên F.Cu: +3V3 chui dưới đường CD bằng 5.4 mm B.Cu từ chân xuyên lỗ của header, lên lại bằng một via nằm trên thanh +3V3, cách pad pull-up 0.18 mm (không đè lên pad)."
+   "why": "Vùng pull-up bị đường CD và bó SPI vây kín trên F.Cu: +3V3 chui dưới đường CD bằng 4.9 mm B.Cu từ chân xuyên lỗ của header, lên lại bằng một via nằm trên thanh +3V3, cách pad pull-up 0.18 mm (không đè lên pad)."
   },
   {
    "net": "+3V3",
@@ -388,24 +397,15 @@
     "R4.1",
     "R3.1",
     [
-     6.75,
-     21.75
+     6.625,
+     21.3
     ],
-    [
-     7.15,
-     21.35
-    ],
-    [
-     9.775,
-     21.35
-    ],
-    [
-     10.175,
-     21.75
-    ],
+    "ne 0.3",
+    "x=9.975000000000001",
+    "se 0.2",
     "C4.1"
    ],
-   "why": "Thanh +3V3: pull-up DAT1 -> pull-up DAT0 -> lên điểm via -> vòng phía trên pad GND của tụ 10u rồi xuống pad 1 của nó."
+   "why": "Thanh +3V3: pull-up DAT1 -> pull-up DAT0 -> thẳng lên điểm via -> vát 45°, vòng phía trên pad GND của tụ 10u (khe 0.25 mm), vát 45° rồi 0.25 mm thẳng xuống pad 1 của tụ từ phía trên theo trục pad."
   },
   {
    "net": "+3V3",
@@ -423,12 +423,12 @@
    "layer": "F.Cu",
    "width": 0.4,
    "path": [
-    "C4.1",
-    "s:R2.1",
+    "R5.1",
     "R6.1",
-    "R5.1"
+    "R2.1",
+    "C4.1"
    ],
-   "why": "Thanh +3V3 của ba pull-up phía E, xuất phát từ tâm pad tụ 10u."
+   "why": "Thanh +3V3 của ba pull-up phía E: một đường thẳng qua tâm pad 1 của ba điện trở, vào pad 1 của tụ 10u từ phía E theo trục pad và kết thúc ở tâm pad, trên đường VDD đi dọc."
   },
   {
    "net": "SD_CMD",
@@ -436,9 +436,9 @@
    "width": 0.2,
    "path": [
     "R2.2",
-    "d:J2.3"
+    "z:J2.3"
    ],
-   "why": "Pull-up xuống pad CMD."
+   "why": "Pull-up xuống pad CMD: thẳng ra khỏi pad, một đoạn chéo 0.4 mm giữa khe, thẳng vào pad thẻ theo trục pad."
   },
   {
    "net": "SD_CS",
@@ -446,9 +446,9 @@
    "width": 0.2,
    "path": [
     "R6.2",
-    "d:J2.2"
+    "z:J2.2"
    ],
-   "why": "Pull-up xuống pad DAT3."
+   "why": "Pull-up xuống pad DAT3: đoạn chéo 0.76 mm, song song với hai đoạn chéo bên cạnh."
   },
   {
    "net": "SD_D2",
@@ -456,9 +456,9 @@
    "width": 0.2,
    "path": [
     "R5.2",
-    "d:J2.1"
+    "z:J2.1"
    ],
-   "why": "Pull-up xuống pad DAT2."
+   "why": "Pull-up xuống pad DAT2: đoạn chéo 1.12 mm, 0.1 mm thẳng ở mỗi đầu."
   },
   {
    "net": "SD_D0",
@@ -466,9 +466,9 @@
    "width": 0.2,
    "path": [
     "R3.2",
-    "d:J2.7"
+    "z:J2.7"
    ],
-   "why": "Pull-up xuống pad DAT0: lệch 0.125 mm ngay trong pad điện trở, rồi thẳng theo trục pad thẻ."
+   "why": "Pull-up xuống pad DAT0: thẳng ra khỏi pad, một đoạn chéo 0.25 mm giữa khe, thẳng vào pad thẻ theo trục pad."
   },
   {
    "net": "SD_D1",
@@ -476,9 +476,9 @@
    "width": 0.2,
    "path": [
     "R4.2",
-    "d:J2.8"
+    "z:J2.8"
    ],
-   "why": "Pull-up xuống pad DAT1."
+   "why": "Pull-up xuống pad DAT1: đoạn chéo 0.63 mm."
   },
   {
    "net": "GND",
@@ -486,30 +486,30 @@
    "width": 0.3,
    "path": [
     "J2.6",
-    "s:C5.2"
+    "z:C5.2"
    ],
-   "why": "Pad VSS lên pad GND của tụ 100n."
+   "why": "Pad VSS lên pad GND của tụ 100n: thẳng ra khỏi pad, một đoạn chéo 0.65 mm giữa khe 0.95 mm, thẳng vào pad tụ theo trục pad."
   },
   {
    "net": "GND",
    "layer": "F.Cu",
-   "width": 0.4,
+   "width": 0.3,
    "path": [
     "C4.2",
-    "s:C5.2"
+    "z:C5.2"
    ],
-   "why": "Pad GND của hai tụ nối nhau."
+   "why": "Pad GND của hai tụ nối nhau: đoạn chéo 0.35 mm nằm giữa khe 0.75 mm, 0.2 mm thẳng ở mỗi đầu."
   },
   {
    "net": "GND",
    "layer": "F.Cu",
-   "width": 0.4,
+   "width": 0.3,
    "path": [
-    "C4.2",
-    "d:7.600000000000001,23.549999999999997",
+    "C5.2",
+    "x=7.650000000000001",
     "via"
    ],
-   "why": "Via hồi của hai tụ và pad VSS: vùng này bị track vây kín trên F.Cu."
+   "why": "Via hồi của hai tụ và pad VSS, ngay cạnh pad GND của tụ 100n: vùng này bị track vây kín trên F.Cu."
   },
   {
    "net": "GND",
@@ -551,7 +551,7 @@
  "accepted": [
   "Tụ 10u đứng ở cột ngoài, cách chân 3V3 2.2 mm (ngưỡng 'decoupling' 1.5 mm): chỗ sát chân dành cho tụ 100n và tụ EN; chấp nhận mất điểm P_SAT_GAP/R_DECOUPLE_PATH cho tụ 10u.",
   "Một via trên +3V3 (kèm 5.4 mm B.Cu) để vào vùng pull-up của thẻ; không via nào trên tín hiệu SPI.",
-  "Tụ 10u của thẻ cách pad VDD 2.3 mm (ngưỡng 1.5): chỗ sát pad dành cho tụ 100n."
+  "Tụ 10u của thẻ cách pad VDD 2.5 mm (ngưỡng 1.5): chỗ sát pad dành cho tụ 100n."
  ],
  "unverified": [
   "Module ESP32-S3-WROOM-1: anten nhô khỏi mép board theo khuyến nghị bố trí của Espressif, nhưng chưa đo trở kháng/hiệu suất anten; 12 via tản nhiệt 0.2 mm của pad GND giữa là của footprint KiCad (quy tắc lỗ nhỏ nhất hạ xuống 0.2 mm cho riêng các board này).",

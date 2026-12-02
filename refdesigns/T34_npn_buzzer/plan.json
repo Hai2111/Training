@@ -32,11 +32,11 @@
   },
   "D1": {
    "at": [
-    8.0,
-    2.2
+    7.6375,
+    2.5
    ],
    "rot": 0,
-   "why": "Diode dập song song buzzer: anode ngay trên chân C, cathode nhận +5V thẳng từ header."
+   "why": "Diode dập song song buzzer: cathode cùng tung độ với chân +5V của header, anode cùng hoành độ với chân C của transistor, nên cả hai nối bằng một đoạn thẳng vào đúng trục pad."
   },
   "BZ1": {
    "at": [
@@ -85,9 +85,9 @@
    "width": 0.5,
    "path": [
     "Q1.3",
-    "s:BZ1.2"
+    "z:BZ1.2"
    ],
-   "why": "C thẳng sang chân - của buzzer."
+   "why": "C sang chân - của buzzer: thẳng ra khỏi pad, một đoạn chéo 0.36 mm giữa khe, thẳng vào chân."
   },
   {
    "net": "BUZ_N",
@@ -95,9 +95,9 @@
    "width": 0.5,
    "path": [
     "Q1.3",
-    "s:D1.2"
+    "D1.2"
    ],
-   "why": "C lên thẳng anode của diode dập: vòng dập ngắn."
+   "why": "C lên thẳng anode của diode dập (cùng hoành độ): vòng dập ngắn, vào pad đúng trục."
   },
   {
    "net": "+5V",
@@ -105,9 +105,9 @@
    "width": 0.5,
    "path": [
     "J1.1",
-    "s:D1.1"
+    "D1.1"
    ],
-   "why": "+5V thẳng vào cathode."
+   "why": "+5V thẳng vào cathode, đúng trục pad."
   },
   {
    "net": "+5V",
@@ -115,11 +115,13 @@
    "width": 0.5,
    "path": [
     "D1.1",
-    "ne 1.5",
-    "x=15.65",
-    "d:BZ1.1"
+    "y=1.2",
+    "ne 0.35",
+    "x=18.3",
+    "se 3.0",
+    "BZ1.1"
    ],
-   "why": "Từ cathode vòng phía trên anode rồi sang chân + của buzzer, đi dưới thân buzzer."
+   "why": "Từ tâm pad cathode đi thẳng lên theo trục pad, gập 45° cách mép pad 0.4 mm, chạy dọc cạnh N phía trên anode (khe 0.5 mm), chéo xuống dưới thân buzzer rồi vào chân + từ phía trên theo trục pad."
   },
   {
    "net": "GND",
@@ -127,9 +129,9 @@
    "width": 0.5,
    "path": [
     "Q1.2",
-    "s:J1.3"
+    "z:J1.3"
    ],
-   "why": "E về chân GND của header."
+   "why": "E về chân GND của header: thẳng ra khỏi pad, một đoạn chéo 0.64 mm giữa khe, thẳng vào chân."
   }
  ]
 }

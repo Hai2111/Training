@@ -109,7 +109,7 @@ def build(topology, components, plan, out_path, stage="route", fp_dir=None, show
         return nets[name]
 
     wanted = pad_nets(topology, components)
-    pads = {}
+    pads, boxes = {}, {}
     missing = [part["ref"] for part in topology["parts"] if part["ref"] not in plan["placement"]]
     if missing:
         raise SystemExit(f"plan thiếu vị trí cho: {missing}")
@@ -136,6 +136,8 @@ def build(topology, components, plan, out_path, stage="route", fp_dir=None, show
                 pad.SetNet(net(name_of_net))
             position = pad.GetPosition()
             pads.setdefault(f"{ref}.{number}", []).append((round(pcbnew.ToMM(position.x), 4), round(pcbnew.ToMM(position.y), 4)))
+            box = pad.GetBoundingBox()
+            boxes.setdefault(f"{ref}.{number}", []).append(tuple(round(pcbnew.ToMM(value), 4) for value in (box.GetLeft(), box.GetTop(), box.GetRight(), box.GetBottom())))
     if show_pads:
         for key in sorted(pads, key=lambda item: (item.split(".")[0], item)):
             ref, number = key.split(".", 1)
@@ -148,7 +150,7 @@ def build(topology, components, plan, out_path, stage="route", fp_dir=None, show
             if route["net"] not in nets:
                 raise SystemExit(f"route #{index}: net {route['net']} không có trong topology")
             try:
-                tracks, vias = route_lang.expand(route["path"], pads, route.get("layer", "F.Cu"), route.get("width", 0.25))
+                tracks, vias = route_lang.expand(route["path"], pads, route.get("layer", "F.Cu"), route.get("width", 0.25), boxes)
             except route_lang.RouteError as error:
                 raise SystemExit(f"route #{index} ({route['net']}): {error}")
             for track in tracks:

@@ -13,11 +13,12 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
 | Board | 15.8 x 7.0 mm = 110.6 mm² (dataset gợi ý 225 mm²; tổng courtyard 60.8 mm²) |
-| Track / via | 10 đoạn, 19.1 mm / 2 via ({'gnd': 2}) |
+| Track / via | 12 đoạn, 19.1 mm / 2 via ({'gnd': 2}) |
 | Giao cắt ratsnest / HPWL | 0 / 23.1 mm |
-| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
+| Track vào pad | 12 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `5cd09ec72c7babdb…`, chạy 2026-12-01T09:32:33Z) |
+| DRC thuộc đúng file này | có (SHA256 `25f0ea5143ac96ef…`, chạy 2026-12-02T06:21:26Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -37,8 +38,8 @@ Board: 111 mm2 (gợi ý 225). Một hàng thẳng: vào, C, FB, C, ra.
 |---|---|---|---|---|
 | +5V | F.Cu | 0.5 | `J1.1 → C1.1 → FB1.1` | Thẳng: header -> pad tụ -> ferrite. |
 | +5V_F | F.Cu | 0.5 | `FB1.2 → C2.1 → J2.1` | Thẳng: ferrite -> pad tụ -> header ra. |
-| GND | F.Cu | 0.5 | `C1.2 → d:J1.2` | Tụ vào về GND của header vào. |
-| GND | F.Cu | 0.5 | `C2.2 → d:J2.2` | Tụ ra về GND của header ra. |
+| GND | F.Cu | 0.5 | `C1.2 → z:J1.2` | Tụ vào về GND của header vào: ra khỏi pad theo trục pad, một đoạn chéo 0.64 mm giữa khe, thẳng vào chân header. |
+| GND | F.Cu | 0.5 | `C2.2 → z:J2.2` | Tụ ra về GND của header ra, đối xứng. |
 | GND | F.Cu | 0.5 | `C1.2 → s 1.05 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
 | GND | F.Cu | 0.5 | `C2.2 → s 1.05 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
 | GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. |

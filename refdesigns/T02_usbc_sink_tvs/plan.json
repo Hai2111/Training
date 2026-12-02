@@ -16,11 +16,11 @@
   },
   "R2": {
    "at": [
-    5.55,
+    5.05,
     10.45
    ],
    "rot": -90,
-   "why": "CC2: pad 1 quay lên, khe 0.8 mm tới pad CC2 (tham chiếu ngoài 1.26–2.40 mm); lệch 0.8 mm về E để nhường cột VBUS cho tụ bulk."
+   "why": "CC2: pad 1 quay lên, khe 0.8 mm tới pad CC2 (tham chiếu ngoài 1.26–2.40 mm); lệch 0.3 mm về E so với pad B5 để pad 1 cách tuyến VBUS trái 0.33 mm."
   },
   "R1": {
    "at": [
@@ -28,23 +28,23 @@
     10.45
    ],
    "rot": -90,
-   "why": "CC1: đối xứng với điện trở CC2 qua trục connector."
+   "why": "CC1: lệch 0.3 mm về W so với pad A5, cùng tung độ với điện trở CC2."
   },
   "C1": {
    "at": [
-    3.1,
-    9.95
+    2.6,
+    10.45
    ],
    "rot": 180,
-   "why": "Tụ bulk nằm ngang ngay dưới pad VBUS trái: pad 1 nằm TRÊN đường VBUS đi xuống (khe 0.8 mm tới pad connector), pad GND quay ra mép W."
+   "why": "Tụ bulk nằm ngang dưới pad VBUS trái: tâm pad 1 nằm trên tung độ y=10.45 của tuyến VBUS chui giữa các pad điện trở CC, lệch 0.5 mm về W so với pad VBUS để courtyard không chạm courtyard điện trở CC2; pad GND quay ra mép W."
   },
   "D1": {
    "at": [
-    10.1,
+    10.335,
     9.6
    ],
    "rot": 0,
-   "why": "TVS ngay cạnh pad VBUS phải (khe 0.86 mm; tham chiếu IC ESD: 1.66–2.70 mm), anode quay ra chân vỏ."
+   "why": "TVS ngay cạnh pad VBUS phải (khe 0.86 mm; tham chiếu IC ESD: 1.66–2.70 mm): anode nằm thẳng dưới trục chân vỏ connector."
   }
  },
  "zones": [
@@ -65,9 +65,9 @@
    "width": 0.25,
    "path": [
     "J1.B5",
-    "s:R2.1"
+    "z:R2.1"
    ],
-   "why": "Thẳng xuống rồi chéo 45° vào pad."
+   "why": "Thẳng ra khỏi pad, một đoạn chéo 0.3 mm nằm giữa khe 0.8 mm, rồi thẳng vào pad theo trục pad."
   },
   {
    "net": "CC1",
@@ -75,9 +75,9 @@
    "width": 0.25,
    "path": [
     "J1.A5",
-    "s:R1.1"
+    "z:R1.1"
    ],
-   "why": "Đối xứng CC2."
+   "why": "Như CC2, đoạn chéo về phía W."
   },
   {
    "net": "VBUS",
@@ -85,14 +85,12 @@
    "width": 0.4,
    "path": [
     "J1.A9",
-    "C1.1",
-    "y=10.25",
-    "se 0.2",
+    "z:C1.1",
     "x=8.75",
     "ne 0.2",
     "J1.A4"
    ],
-   "why": "Pad VBUS trái thẳng xuống, đi XUYÊN QUA pad tụ bulk, rồi nối sang pad VBUS phải bằng tuyến chui dưới thân hai điện trở CC (khe 0.85 mm giữa hai pad 0603): không via, không nhánh cụt vào tụ."
+   "why": "Pad VBUS trái thẳng xuống, một đoạn chéo 0.5 mm giữa khe 1.3 mm, vào pad tụ bulk từ phía trên đúng trục; đi XUYÊN QUA pad tụ, rời pad sang phải đúng trục rồi chui giữa hai pad của hai điện trở CC (khe 0.85 mm) sang pad VBUS phải: không via, không nhánh cụt vào tụ."
   },
   {
    "net": "GND",
@@ -100,12 +98,12 @@
    "width": 0.4,
    "path": [
     "R2.2",
-    "x=6.5",
+    "x=6.25",
     "via",
     "layer=F.Cu",
     "R1.2"
    ],
-   "why": "Hai pad GND của điện trở CC chung một via nằm chính giữa khe 0.95 mm giữa hai pad: via không đè lên pad nào."
+   "why": "Hai pad GND của điện trở CC chung một via nằm chính giữa khe 1.45 mm giữa hai pad: via không đè lên pad nào, track vào hai pad theo trục pad."
   },
   {
    "net": "GND",
@@ -113,10 +111,10 @@
    "width": 0.5,
    "path": [
     "C1.2",
-    "s 1.25",
+    "n 1.25",
     "via"
    ],
-   "why": "Via hồi của tụ bulk, ngay dưới pad GND."
+   "why": "Via hồi của tụ bulk ngay phía trên pad GND, về phía chân vỏ connector."
   },
   {
    "net": "GND",
@@ -124,11 +122,10 @@
    "width": 0.4,
    "path": [
     "J1.A12",
-    "n 0.3",
     "x=J1.SH#3",
     "J1.SH#3"
    ],
-   "why": "Pad GND trái sang chân vỏ xuyên lỗ (làm via), kết thúc ở tâm chân vỏ."
+   "why": "Pad GND trái ra ngang theo trục pad sang chân vỏ xuyên lỗ (làm via), rồi lên tâm chân vỏ."
   },
   {
    "net": "GND",
@@ -136,11 +133,10 @@
    "width": 0.4,
    "path": [
     "J1.A1",
-    "n 0.3",
     "x=J1.SH#1",
     "J1.SH#1"
    ],
-   "why": "Pad GND phải sang chân vỏ, kết thúc ở tâm chân vỏ."
+   "why": "Pad GND phải ra ngang theo trục pad sang chân vỏ, rồi lên tâm chân vỏ."
   },
   {
    "net": "VBUS",
@@ -153,7 +149,7 @@
     ],
     "D1.1"
    ],
-   "why": "Cathode vào tuyến VBUS, 0.5 mm."
+   "why": "Cathode vào tuyến VBUS, 0.9 mm, thẳng trục pad."
   },
   {
    "net": "GND",
@@ -161,9 +157,12 @@
    "width": 0.3,
    "path": [
     "D1.2",
-    "d:J1.SH#1@0,0.615"
+    [
+     10.82,
+     7.695
+    ]
    ],
-   "why": "Anode lên thẳng chân vỏ xuyên lỗ theo trục của chân vỏ, nhập vào track GND của pad A1 ngay trong pad: đường xả ngắn nhất về vỏ connector."
+   "why": "Anode lên thẳng theo trục pad tới chân vỏ xuyên lỗ, nhập vào track GND của pad A1 ngay trong pad chân vỏ: đường xả ngắn nhất về vỏ connector."
   }
  ],
  "accepted": [

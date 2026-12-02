@@ -3,7 +3,7 @@
  "topology": "T49",
  "name": "vin_divider_adc",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "8b2d66d47ecdef85b7db87f4ce95f8baa554d3d63187f2a8ec115cf45811ec84",
+ "pcb_sha256": "0c7be6dd72fcff651612063764f2f4c1d0b212684a397f7cfbcea39138b8e40d",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 92.9,
+  "total": 92.7,
   "placement": 91.4,
-  "routing": 94.2,
-  "before_hard_cap": 92.9
+  "routing": 93.8,
+  "before_hard_cap": 92.7
  },
  "hard_count": 0,
  "gates": [],
@@ -42,6 +42,16 @@
    "value": 4.23
   },
   {
+   "check": "R_POWER_WIDTH",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 2.41,
+   "msg": "net nguồn VIN_ADC: 5.5 mm track hẹp hơn 0.4 mm",
+   "fix": "đi net VIN_ADC rộng >= 0.4 mm; chỉ thắt cổ <= 2.0 mm khi vào pad nhỏ",
+   "net": "VIN_ADC",
+   "value": 5.5
+  },
+  {
    "check": "R_DECOUPLE_PATH",
    "severity": "SOFT",
    "group": "routing",
@@ -55,17 +65,7 @@
    "check": "R_POWER_WIDTH",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 2.05,
-   "msg": "net nguồn VIN_ADC: 4.7 mm track hẹp hơn 0.4 mm",
-   "fix": "đi net VIN_ADC rộng >= 0.4 mm; chỉ thắt cổ <= 2.0 mm khi vào pad nhỏ",
-   "net": "VIN_ADC",
-   "value": 4.7
-  },
-  {
-   "check": "R_POWER_WIDTH",
-   "severity": "SOFT",
-   "group": "routing",
-   "lost": 1.0,
+   "lost": 1.01,
    "msg": "net nguồn +3V3: 2.3 mm track hẹp hơn 0.4 mm",
    "fix": "đi net +3V3 rộng >= 0.4 mm; chỉ thắt cổ <= 2.0 mm khi vào pad nhỏ",
    "net": "+3V3",
@@ -102,7 +102,7 @@
    }
   },
   "ratsnest_crossings": 1,
-  "hpwl_mm": 88.3,
+  "hpwl_mm": 88.6,
   "board_mm": [
    20.4,
    33.65
@@ -112,9 +112,9 @@
   "area_ratio": 0.46,
   "suggested_area_mm2": 400,
   "area_vs_suggested": 1.72,
-  "tracks": 26,
+  "tracks": 32,
   "vias": 4,
-  "track_len_mm": 48.2,
+  "track_len_mm": 48.4,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -131,9 +131,9 @@
   },
   "detour_ratio": {
    "+3V3": 1.09,
-   "EN": 1.03,
+   "EN": 1.06,
    "VIN": 1.0,
-   "VIN_ADC": 1.04
+   "VIN_ADC": 1.02
   },
   "vias_by_class": {
    "gnd": 4
@@ -147,9 +147,17 @@
    "off_centre": 0,
    "loose_end": 0,
    "via_on_pad": 0,
+   "pad_entry": 0,
    "acute_branch": 0,
    "wider_than_pad": 0,
    "loop": 0
+  },
+  "pad_entry": {
+   "crossings": 28,
+   "diagonal": 0,
+   "off_axis": 0,
+   "grazes": 0,
+   "clean_pct": 100.0
   },
   "ground_zone_layers": [
    "B.Cu",

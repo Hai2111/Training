@@ -3,7 +3,7 @@
  "topology": "T25",
  "name": "ch340c_esd",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "c73f694000ec6e1ed0d01e4e624a19bcacba659d4bf90d34d349085f380fde56",
+ "pcb_sha256": "87435edba44c608e270171915164745ff4e6c2a5eeffe598e15e68f20cc9b355",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -32,11 +32,11 @@
    "check": "R_POWER_WIDTH",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 3.1,
-   "msg": "net nguồn +5V: 7.3 mm track hẹp hơn 0.4 mm",
+   "lost": 3.14,
+   "msg": "net nguồn +5V: 7.4 mm track hẹp hơn 0.4 mm",
    "fix": "đi net +5V rộng >= 0.4 mm; chỉ thắt cổ <= 2.0 mm khi vào pad nhỏ",
    "net": "+5V",
-   "value": 7.3
+   "value": 7.4
   },
   {
    "check": "R_DETOUR",
@@ -101,7 +101,7 @@
   "area_vs_suggested": 1.08,
   "tracks": 66,
   "vias": 10,
-  "track_len_mm": 103.4,
+  "track_len_mm": 103.9,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -115,7 +115,7 @@
   },
   "detour_ratio": {
    "+5V": 1.29,
-   "CC1": 1.08,
+   "CC1": 1.21,
    "CC2": 1.08,
    "USB_DP": 1.27,
    "USB_DN": 1.44,
@@ -124,8 +124,8 @@
    "UART_RX": 1.22
   },
   "vias_by_class": {
-   "gnd": 8,
-   "power": 2
+   "power": 2,
+   "gnd": 8
   },
   "sharp_corners": 0,
   "geometry": {
@@ -136,9 +136,17 @@
    "off_centre": 0,
    "loose_end": 0,
    "via_on_pad": 0,
+   "pad_entry": 0,
    "acute_branch": 0,
    "wider_than_pad": 0,
    "loop": 0
+  },
+  "pad_entry": {
+   "crossings": 54,
+   "diagonal": 0,
+   "off_axis": 0,
+   "grazes": 0,
+   "clean_pct": 100.0
   },
   "diff_pairs": [
    {

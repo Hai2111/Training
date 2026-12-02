@@ -113,10 +113,10 @@
    "width": 0.25,
    "path": [
     "U1.3",
-    "d:C3.1",
+    "z:C3.1",
     "R1.2"
    ],
-   "why": "Chân EN -> pad tụ -> pad R kéo: 3.7 mm, không nhánh, không via."
+   "why": "Chân EN -> pad tụ -> pad R kéo: 3.7 mm, không nhánh, không via. Thẳng ra khỏi pad module, một đoạn chéo 0.245 mm giữa khe 0.63 mm, thẳng vào pad tụ theo trục pad."
   },
   {
    "net": "GND",
@@ -135,13 +135,22 @@
   {
    "net": "GND",
    "layer": "F.Cu",
-   "width": 0.4,
+   "width": 0.3,
+   "path": [
+    "U1.1",
+    "z:C2.2"
+   ],
+   "why": "Chân 1 (GND) của module về pad GND của tụ 100n: thẳng ra khỏi pad, một đoạn chéo 0.28 mm giữa khe 0.63 mm (bước chân module 1.27 mm, bước pad 0603 1.55 mm), thẳng vào pad tụ theo trục pad."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.25,
    "path": [
     "C1.2",
-    "s:C2.2",
-    "s:U1.1"
+    "z:C2.2"
    ],
-   "why": "Pad GND của hai tụ về thẳng chân 1 (GND) của module."
+   "why": "Pad GND của tụ 10u sang pad GND của tụ 100n: đoạn chéo 0.35 mm nằm giữa khe 0.6 mm; 0.25 mm là bề rộng còn đủ 0.125 mm thẳng ở mỗi đầu (đường hồi chính của tụ 10u là via ngay cạnh pad)."
   },
   {
    "net": "GND",

@@ -3,7 +3,7 @@
  "topology": "T43",
  "name": "microsd_spi",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "cf570ba52a7ad013bbbd522f6aaa4c37797cce3cdbba3506bdea686e99f492e3",
+ "pcb_sha256": "67fedd7735f6d36cb7429e75d1554ffa4cef0183d917d443079247c6fc52b8c9",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 93.9,
-  "placement": 96.1,
-  "routing": 92.1,
-  "before_hard_cap": 93.9
+  "total": 93.2,
+  "placement": 95.5,
+  "routing": 91.4,
+  "before_hard_cap": 93.2
  },
  "hard_count": 0,
  "gates": [],
@@ -23,42 +23,42 @@
    "check": "P_SAT_GAP",
    "severity": "SOFT",
    "group": "placement",
-   "lost": 3.93,
-   "msg": "C1 (decoupling) cách pad đích J2.4 2.33 mm đồng–đồng (tốt <= 1.5, tối đa 3.0)",
-   "fix": "dời C1 về phía J2.4 tại (8.38, 9.45)",
+   "lost": 4.52,
+   "msg": "C1 (decoupling) cách pad đích J2.4 2.45 mm đồng–đồng (tốt <= 1.5, tối đa 3.0)",
+   "fix": "dời C1 về phía J2.4 tại (8.38, 10.05)",
    "ref": "C1",
    "target": "J2.4",
-   "value": 2.33
+   "value": 2.45
   },
   {
    "check": "R_DECOUPLE_PATH",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 3.25,
-   "msg": "C1 -> J2.VDD: đường đồng 3.65 mm (tốt <= 3.0, tối đa 5.0)",
+   "lost": 3.87,
+   "msg": "C1 -> J2.VDD: đường đồng 3.77 mm (tốt <= 3.0, tối đa 5.0)",
    "fix": "rút ngắn đường đồng từ tụ tới chân nguồn; nguồn nên đi qua pad tụ rồi mới vào chân IC",
    "ref": "C1",
-   "value": 3.65
+   "value": 3.77
   },
   {
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 2.64,
-   "msg": "net SD_D0: track 25.8 mm so với cây ngắn nhất 10.7 mm (x2.41)",
+   "lost": 2.44,
+   "msg": "net SD_D0: track 26.8 mm so với cây ngắn nhất 11.5 mm (x2.33)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "SD_D0",
-   "value": 2.41
+   "value": 2.33
   },
   {
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 1.26,
-   "msg": "net +3V3: track 32.0 mm so với cây ngắn nhất 17.5 mm (x1.83)",
+   "lost": 1.42,
+   "msg": "net +3V3: track 37.2 mm so với cây ngắn nhất 19.6 mm (x1.90)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "+3V3",
-   "value": 1.83
+   "value": 1.9
   }
  ],
  "metrics": {
@@ -66,22 +66,22 @@
   "satellites": {
    "C1": {
     "kind": "decoupling",
-    "gap_mm": 2.33,
+    "gap_mm": 2.45,
     "target": "J2.4"
    },
    "C2": {
     "kind": "decoupling",
-    "gap_mm": 0.83,
+    "gap_mm": 0.95,
     "target": "J2.4"
    },
    "R1": {
     "kind": "other",
-    "gap_mm": 0.91,
+    "gap_mm": 2.45,
     "target": "J2.3"
    },
    "R2": {
     "kind": "other",
-    "gap_mm": 0.88,
+    "gap_mm": 1.7,
     "target": "J2.7"
    },
    "R3": {
@@ -91,48 +91,48 @@
    },
    "R4": {
     "kind": "other",
-    "gap_mm": 1.37,
+    "gap_mm": 0.88,
     "target": "J2.1"
    },
    "R5": {
     "kind": "other",
-    "gap_mm": 1.09,
+    "gap_mm": 2.62,
     "target": "J2.2"
    }
   },
   "ratsnest_crossings": 6,
-  "hpwl_mm": 100.6,
+  "hpwl_mm": 102.4,
   "board_mm": [
    17.0,
-   26.1
+   26.7
   ],
-  "area_mm2": 443.7,
+  "area_mm2": 453.9,
   "courtyard_area_mm2": 368.0,
-  "area_ratio": 1.21,
+  "area_ratio": 1.23,
   "suggested_area_mm2": 400,
-  "area_vs_suggested": 1.11,
-  "tracks": 48,
+  "area_vs_suggested": 1.13,
+  "tracks": 58,
   "vias": 1,
-  "track_len_mm": 92.6,
+  "track_len_mm": 101.2,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
   "decoupling_path_mm": {
-   "C1": 3.65,
-   "C2": 1.9
+   "C1": 3.77,
+   "C2": 2.02
   },
   "cap_stub_mm": {
    "C1": 0.0,
    "C2": 0.0
   },
   "detour_ratio": {
-   "+3V3": 1.83,
-   "SD_CMD": 1.08,
-   "SD_D0": 2.41,
-   "SD_D1": 1.07,
-   "SD_D2": 1.0,
-   "SD_CS": 1.16,
-   "SD_CLK": 1.05
+   "+3V3": 1.9,
+   "SD_CMD": 1.1,
+   "SD_D0": 2.33,
+   "SD_D1": 1.08,
+   "SD_D2": 1.05,
+   "SD_CS": 1.27,
+   "SD_CLK": 1.04
   },
   "vias_by_class": {
    "gnd": 1
@@ -146,9 +146,17 @@
    "off_centre": 0,
    "loose_end": 0,
    "via_on_pad": 0,
+   "pad_entry": 0,
    "acute_branch": 0,
    "wider_than_pad": 0,
    "loop": 0
+  },
+  "pad_entry": {
+   "crossings": 31,
+   "diagonal": 0,
+   "off_axis": 0,
+   "grazes": 0,
+   "clean_pct": 100.0
   },
   "ground_zone_layers": [
    "B.Cu",

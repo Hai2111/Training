@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-02T12:34:19",
+    "date": "2026-12-02T14:48:33",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -35,6 +35,21 @@
     "unconnected_items": [],
     "violations": [
         {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [+5V] on F.Cu, length 0.5869 mm",
+                    "pos": {
+                        "x": 9.75,
+                        "y": 9.0
+                    },
+                    "uuid": "d33f46a9-33f3-4481-91d0-c31c13b26fc7"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
             "description": "Silkscreen clipped by board edge",
             "items": [
                 {
@@ -43,7 +58,7 @@
                         "x": 0.0,
                         "y": 0.0
                     },
-                    "uuid": "199931a2-014f-4b09-ba2b-cdd7514c4238"
+                    "uuid": "35687471-66dc-4bce-ba65-95cacbca3567"
                 },
                 {
                     "description": "Segment of J1 on F.Silkscreen",
@@ -51,7 +66,7 @@
                         "x": 2.6,
                         "y": 1.65
                     },
-                    "uuid": "5ea094c1-2af8-4d51-8b13-a3e536623665"
+                    "uuid": "ff1dcdc1-7bbd-42ae-93cd-1cb319a7ec56"
                 }
             ],
             "severity": "warning",
@@ -66,7 +81,7 @@
                         "x": 0.0,
                         "y": 0.0
                     },
-                    "uuid": "199931a2-014f-4b09-ba2b-cdd7514c4238"
+                    "uuid": "35687471-66dc-4bce-ba65-95cacbca3567"
                 },
                 {
                     "description": "Segment of J1 on F.Silkscreen",
@@ -74,7 +89,7 @@
                         "x": 12.0,
                         "y": 1.65
                     },
-                    "uuid": "901ce491-c42c-4811-99a1-c12af733bec4"
+                    "uuid": "e665c879-fb02-4be9-85ec-dbd8abbc1457"
                 }
             ],
             "severity": "warning",

@@ -13,11 +13,12 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 98.8 · bố trí 97.5 · đi dây 99.8 |
 | Board | 27.3 x 11.7 mm = 319.4 mm² (dataset gợi ý 400 mm²; tổng courtyard 161.8 mm²) |
-| Track / via | 46 đoạn, 112.1 mm / 6 via ({'gnd': 6}) |
-| Giao cắt ratsnest / HPWL | 4 / 126.6 mm |
-| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
+| Track / via | 48 đoạn, 114.6 mm / 6 via ({'gnd': 6}) |
+| Giao cắt ratsnest / HPWL | 4 / 127.6 mm |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
+| Track vào pad | 37 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 12 cảnh báo {'warning:silk_overlap': 12} |
-| DRC thuộc đúng file này | có (SHA256 `ca7b3354a4a7ffb2…`, chạy 2026-12-02T05:32:24Z) |
+| DRC thuộc đúng file này | có (SHA256 `b004de3a882a59ce…`, chạy 2026-12-02T06:43:50Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -26,10 +27,10 @@ Board: 319 mm2 (gợi ý 400). Bốn hàng R+LED nằm trong túi giữa SWIM (b
 | Ref | Linh kiện | x, y (mm) | Góc | Vì sao |
 |---|---|---|---|---|
 | U1 | STM8S003F3 STM8S003F3P6 | 10.4, 6.1 | 0° | Chân 1 ở góc trên trái. Cột trái (NRST, VSS, VCAP, VDD) quay về header nguồn. |
-| C1 | C_0603 1u | 5.65, 7.1 | 90° | Tụ VCAP dọc trước chân 7-8: pad 1 ngang chân VCAP (khe 0.68 mm), pad GND ngang chân VSS. Tham chiếu TLDR STM8S003: 2.68 mm. |
-| C2 | C_0603 100n | 5.65, 10.1 | -90° | Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên chân 9 (khe 0.74 mm; tham chiếu 1.34). |
-| R1 | R_0603 10k | 5.05, 4.2 | 0° | R kéo NRST: pad 2 quay về chân 4 (khe 0.58 mm). |
-| J1 | HDR_2 5V | 1.9, 9.325 | 180° | Cạnh W, xoay 180°: nguồn (chân 1) ở dưới cùng tung độ pad 1 của tụ VDD, GND ở trên. |
+| C1 | C_0603 1u | 5.1, 6.95 | 90° | Tụ VCAP dọc trước chân 7-8: pad 1 ĐÚNG tung độ chân VCAP nên VCAP là một đoạn thẳng (khe 1.23 mm; tham chiếu TLDR STM8S003: 2.68 mm), pad GND ở phía trên. Khe 1.23 mm là chỗ để các đoạn chéo của GND và VDD nằm gọn giữa mép pad chân IC và mép pad tụ. |
+| C2 | C_0603 100n | 5.1, 9.95 | -90° | Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên, thấp hơn chân 9 0.8 mm (khe 1.23 mm; tham chiếu 1.34). |
+| R1 | R_0603 10k | 4.25, 4.1 | 0° | R kéo NRST nằm ngang phía trên cột tụ: pad 2 quay về chân 4 (khe 1.33 mm). |
+| J1 | HDR_2 5V | 1.9, 9.175 | 180° | Cạnh W, xoay 180°: nguồn (chân 1) ở dưới cùng tung độ pad 1 của tụ VDD, GND ở trên. |
 | J2 | HDR_4 SWIM | 25.4, 1.935 | 0° | Cạnh E: chân 2 (SWIM) ngang chân 18; nguồn ở trên cùng, NRST và GND ở dưới. |
 | R5 | R_0603 1k | 17.425, 5.4 | 0° | R của LED4: pad 1 ngay sau đoạn chéo tách hàng; các R so le để mỗi cái gần chân của nó nhất. |
 | D4 | LED_0603 LED | 21.7, 5.4 | 180° | LED cùng hàng với R, anode quay về R, cathode ra via GND. |
@@ -44,9 +45,9 @@ Board: 319 mm2 (gợi ý 400). Bốn hàng R+LED nằm trong túi giữa SWIM (b
 
 | Ref | Loại | Pad đích | Khe đồng–đồng | Ngưỡng tốt / tối đa | Đường đồng tới chân |
 |---|---|---|---|---|---|
-| C1 | decoupling | U1.8 | 0.68 mm | 1.5 / 3.0 mm | 1.95 mm |
-| C2 | decoupling | U1.9 | 0.74 mm | 1.5 / 3.0 mm | 2.28 mm |
-| R1 | other | U1.4 | 0.58 mm | 3.0 / 6.0 mm |  |
+| C1 | decoupling | U1.8 | 1.23 mm | 1.5 / 3.0 mm | 2.44 mm |
+| C2 | decoupling | U1.9 | 1.23 mm | 1.5 / 3.0 mm | 2.77 mm |
+| R1 | other | U1.4 | 1.37 mm | 3.0 / 6.0 mm |  |
 | R2 | other | U1.14 | 3.86 mm | 3.0 / 6.0 mm |  |
 | R3 | other | U1.15 | 3.18 mm | 3.0 / 6.0 mm |  |
 | R4 | other | U1.16 | 2.54 mm | 3.0 / 6.0 mm |  |
@@ -58,27 +59,27 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 
 | Net | Lớp | Rộng | Tuyến | Vì sao |
 |---|---|---|---|---|
-| +5V | F.Cu | 0.5 | `J1.1 → C2.1` | Nguồn vào thẳng tới pad tụ 100n. |
-| +5V | F.Cu | 0.3 | `U1.9 → x=6.6000000000000005 → w=0.4 → d:C2.1` | Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào đúng tâm pad tụ. |
-| +5V | F.Cu | 0.4 | `[4.225, 9.325] → R1.1` | Nhánh lên R kéo NRST, đi ngoài hai tụ, thẳng trục pad 1 của R. |
-| VCAP | F.Cu | 0.25 | `U1.8 → s:C1.1` | 1.9 mm, không nhánh, không via. |
-| GND | F.Cu | 0.25 | `U1.7 → x=6.4 → d:C1.2` | VSS về thẳng pad GND của tụ VCAP. |
+| +5V | F.Cu | 0.5 | `J1.1 → C2.1` | Nguồn vào thẳng tới pad tụ 100n, vào pad từ phía W theo trục pad. |
+| +5V | F.Cu | 0.4 | `U1.9 → z:C2.1` | Chân VDD ra tụ 100n: thẳng ra khỏi pad chân IC, một đoạn chéo 0.8 mm giữa khe, thẳng vào pad tụ theo trục pad. Rộng 0.4 mm, bằng bề cao pad TSSOP; cách track VCAP 0.33 mm. |
+| +5V | F.Cu | 0.4 | `[3.425, 9.175] → R1.1` | Nhánh lên R kéo NRST, đi ngoài hai tụ, thẳng trục pad 1 của R. |
+| VCAP | F.Cu | 0.25 | `U1.8 → C1.1` | Một đoạn thẳng 2.4 mm, không nhánh, không via. |
+| GND | F.Cu | 0.25 | `U1.7 → z:C1.2` | VSS về pad GND của tụ VCAP: thẳng ra khỏi pad chân IC, một đoạn chéo 0.9 mm giữa khe, thẳng vào pad tụ theo trục pad. |
 | GND | F.Cu | 0.3 | `C1.2 → n 1.025 → via` | Via GND của VSS/tụ VCAP ngay trên pad tụ (dưới thân chip dành cho track tín hiệu). |
-| GND | F.Cu | 0.4 | `C2.2 → x=4.550000000000001 → via` | Via hồi của tụ 100n. |
-| NRST | F.Cu | 0.25 | `U1.4 → x=6.65 → d:R1.2` | Chân 4 sang R kéo, 1.5 mm. |
-| +5V | F.Cu | 0.4 | `R1.1 → y=1.6999999999999995 → ne 0.3 → s:J2.1` | Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu. |
+| GND | F.Cu | 0.4 | `C2.2 → x=4.0 → via` | Via hồi của tụ 100n. |
+| NRST | F.Cu | 0.25 | `U1.4 → z:R1.2` | Chân 4 sang R kéo: thẳng ra khỏi pad chân IC, một đoạn chéo 1.03 mm giữa khe, thẳng vào pad R theo trục pad. |
+| +5V | F.Cu | 0.4 | `R1.1 → y=1.6999999999999995 → ne 0.3 → x=23.565 → se 0.535 → J2.1` | Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu. Cuối tuyến chéo xuống hàng chân rồi 0.45 mm thẳng vào chân vuông của header theo trục pad. |
 | SWIM | F.Cu | 0.25 | `U1.18 → J2.2` | Thẳng. |
 | NRST | F.Cu | 0.25 | `U1.4 → x=8.6 → se 0.3 → y=10.6 → se 0.3 → x=23.8 → ne 0.3 → y=8.314999999999998 → d:J2.3` | NRST chui dưới thân TSSOP, ra ở đầu dưới chip, vòng phía nam rồi lên chân 3 của header. Không via. |
-| LED4 | F.Cu | 0.25 | `U1.17 → x=15.8 → d:R5.1` | Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt. |
+| LED4 | F.Cu | 0.25 | `U1.17 → x=15.75 → d:R5.1` | Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó, 0.18 mm thẳng trước mép pad R; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt. |
 | LED4_A | F.Cu | 0.25 | `R5.2 → D4.2` | Thẳng. |
 | GND | F.Cu | 0.3 | `D4.1 → e 0.9 → via` | Via GND của cathode. |
-| LED3 | F.Cu | 0.25 | `U1.16 → x=15.3 → d:R4.1` | Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt. |
+| LED3 | F.Cu | 0.25 | `U1.16 → x=15.2 → d:R4.1` | Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó, 0.18 mm thẳng trước mép pad R; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt. |
 | LED3_A | F.Cu | 0.25 | `R4.2 → D3.2` | Thẳng. |
 | GND | F.Cu | 0.3 | `D3.1 → e 0.9 → via` | Via GND của cathode. |
-| LED2 | F.Cu | 0.25 | `U1.15 → x=14.8 → d:R3.1` | Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt. |
+| LED2 | F.Cu | 0.25 | `U1.15 → x=14.75 → d:R3.1` | Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó, 0.18 mm thẳng trước mép pad R; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt. |
 | LED2_A | F.Cu | 0.25 | `R3.2 → D2.2` | Thẳng. |
 | GND | F.Cu | 0.3 | `D2.1 → e 0.9 → via` | Via GND của cathode. |
-| LED1 | F.Cu | 0.25 | `U1.14 → x=14.3 → d:R2.1` | Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt. |
+| LED1 | F.Cu | 0.25 | `U1.14 → x=14.2 → d:R2.1` | Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó, 0.18 mm thẳng trước mép pad R; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt. |
 | LED1_A | F.Cu | 0.25 | `R2.2 → D1.2` | Thẳng. |
 | GND | F.Cu | 0.3 | `D1.1 → e 0.9 → via` | Via GND của cathode. |
 | GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. |
@@ -94,13 +95,13 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 | 0.4 mm | 1.23 A |
 | 0.5 mm | 1.45 A |
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.17, VCAP ×1.03, NRST ×1.43, SWIM ×1.0, LED1 ×1.06, LED1_A ×1.0, LED2 ×1.08, LED2_A ×1.0, LED3 ×1.08, LED3_A ×1.0, LED4 ×1.03, LED4_A ×1.0.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.19, VCAP ×1.0, NRST ×1.41, SWIM ×1.0, LED1 ×1.06, LED1_A ×1.0, LED2 ×1.08, LED2_A ×1.0, LED3 ×1.08, LED3_A ×1.0, LED4 ×1.03, LED4_A ×1.0.
 
 ## Điểm bị trừ và lý do chấp nhận
 
 - **P_SAT_GAP** (−2.04): R2 (other) cách pad đích U1.14 3.86 mm đồng–đồng (tốt <= 3.0, tối đa 6.0).
 - **P_SAT_GAP** (−0.42): R3 (other) cách pad đích U1.15 3.18 mm đồng–đồng (tốt <= 3.0, tối đa 6.0).
-- **R_DETOUR** (−0.18): net NRST: track 28.4 mm so với cây ngắn nhất 19.9 mm (x1.43).
+- **R_DETOUR** (−0.16): net NRST: track 29.1 mm so với cây ngắn nhất 20.6 mm (x1.41).
 
 - R của LED cách chân MCU 2.2–4.0 mm: bốn chân cách nhau 0.65 mm phải tách ra bốn hàng cách nhau 1.5 mm.
 

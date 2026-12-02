@@ -145,10 +145,10 @@
    "width": 0.25,
    "path": [
     "U1.3",
-    "d:C3.1",
+    "z:C3.1",
     "R1.2"
    ],
-   "why": "Chân EN -> pad tụ -> pad R kéo: 3.7 mm, không nhánh, không via."
+   "why": "Chân EN -> pad tụ -> pad R kéo: 3.7 mm, không nhánh, không via. Thẳng ra khỏi pad module, một đoạn chéo 0.245 mm giữa khe 0.63 mm, thẳng vào pad tụ theo trục pad."
   },
   {
    "net": "GND",
@@ -167,13 +167,22 @@
   {
    "net": "GND",
    "layer": "F.Cu",
-   "width": 0.4,
+   "width": 0.3,
+   "path": [
+    "U1.1",
+    "z:C2.2"
+   ],
+   "why": "Chân 1 (GND) của module về pad GND của tụ 100n: thẳng ra khỏi pad, một đoạn chéo 0.28 mm giữa khe 0.63 mm (bước chân module 1.27 mm, bước pad 0603 1.55 mm), thẳng vào pad tụ theo trục pad."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.25,
    "path": [
     "C1.2",
-    "s:C2.2",
-    "s:U1.1"
+    "z:C2.2"
    ],
-   "why": "Pad GND của hai tụ về thẳng chân 1 (GND) của module."
+   "why": "Pad GND của tụ 10u sang pad GND của tụ 100n: đoạn chéo 0.35 mm nằm giữa khe 0.6 mm; 0.25 mm là bề rộng còn đủ 0.125 mm thẳng ở mỗi đầu (đường hồi chính của tụ 10u là via ngay cạnh pad)."
   },
   {
    "net": "GND",
@@ -306,10 +315,10 @@
    "width": 0.4,
    "path": [
     "J3.1",
-    "s:R2.1",
+    "z:R2.1",
     "R3.1"
    ],
-   "why": "Nút +3V3 của hai pull-up lấy từ chân 1 của J3 trên F.Cu."
+   "why": "Nút +3V3 của hai pull-up lấy từ chân 1 của J3 trên F.Cu: thẳng lên khỏi chân, một đoạn chéo 0.25 mm giữa khe 2.2 mm, thẳng vào pad 1 của R2 theo trục pad, rồi sang pad 1 của R3."
   },
   {
    "net": "+3V3",
@@ -317,9 +326,13 @@
    "width": 0.5,
    "path": [
     "J1.1",
-    "s:J2.1"
+    "x=29.3",
+    "se 0.3",
+    "y=17.05",
+    "se 0.3",
+    "J3.1"
    ],
-   "why": "+3V3 sang cạnh E: cả hai đầu là chân xuyên lỗ nên track B.Cu thẳng dưới module không cần via nào. Vòng quanh module trên F.Cu dài hơn 55 mm."
+   "why": "+3V3 sang cạnh E trên B.Cu: cả hai đầu là chân xuyên lỗ nên không cần via nào (vòng quanh module trên F.Cu dài hơn 55 mm). Thẳng dưới module, vát 45°, xuống làn phía W của hai hàng chân, vát 45° rồi vào chân 1 của J3 theo trục chân."
   },
   {
    "net": "+3V3",
@@ -329,15 +342,10 @@
     "J2.1",
     [
      29.6,
-     6.2
-    ],
-    [
-     29.6,
-     15.9
-    ],
-    "J3.1"
+     4.75
+    ]
    ],
-   "why": "+3V3 từ J2 sang J3 trên B.Cu, phía W của hàng chân."
+   "why": "Chân 1 của J2 nối ngang 1.45 mm vào làn +3V3 trên B.Cu, vuông góc với làn."
   },
   {
    "net": "IO0",

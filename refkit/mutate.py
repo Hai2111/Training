@@ -8,8 +8,11 @@ Chỉ sửa văn bản S-expression (Python thuần). Board hỏng mở được
 cũ không còn đúng với nó, và đó cũng là một phần của bài: phải fill và chạy DRC lại.
 """
 import argparse
+import copy
+import math
 import os
 import sys
+import uuid
 
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -98,13 +101,114 @@ def skew_vertex(tree, net, dx=0.15, dy=0.1, **_):
         point[1], point[2] = f"{float(point[1]) + dx:g}", f"{float(point[2]) + dy:g}"
 
 
+def _number(value):
+    return f"{value:.4f}".rstrip("0").rstrip(".")
+
+
+def _lead(tree, source, net):
+    """Đoạn thẳng dài nhất của `net` kết thúc ở tâm một pad dán chữ nhật cùng net và đi vào pad theo trục pad.
+
+    Trả về (nút segment trong cây, đầu ngoài P, tâm pad C, hướng đơn vị u từ P tới C, pháp tuyến n, khoảng e từ tâm tới mép pad theo u).
+    """
+    from refkit import board as model
+    board = model.Board(source)
+    best = None
+    for segment in board.segments:
+        if segment["kind"] != "segment" or segment["net"] != net:
+            continue
+        for inner, outer in ((segment["a"], segment["b"]), (segment["b"], segment["a"])):
+            length = math.dist(inner, outer)
+            for pad in board.pads():
+                if pad.net != net or pad.through or pad.shape in ("circle", "oval") or not pad.on_layer(segment["layer"]):
+                    continue
+                if math.dist(pad.at, inner) > 0.01 or pad.contains(outer):
+                    continue
+                unit = ((inner[0] - outer[0]) / length, (inner[1] - outer[1]) / length)
+                local = model.rotate(unit[0], unit[1], -pad.angle)
+                if min(abs(local[0]), abs(local[1])) > 1e-3:
+                    continue
+                reach = pad.size[0] / 2 if abs(local[0]) > abs(local[1]) else pad.size[1] / 2
+                if length >= 2 * reach + 0.9 and (best is None or length > best[0]):
+                    best = (length, outer, inner, unit, (-unit[1], unit[0]), reach)
+    if best is None:
+        raise SystemExit(f"net {net} không có đoạn thẳng nào đủ dài đi vào tâm một pad dán chữ nhật theo trục pad")
+    _, outer, inner, unit, normal, reach = best
+    for node in sexpr.children(tree, "segment"):
+        if _net_name(node) != net:
+            continue
+        ends = (tuple(sexpr.numbers(node, "start")), tuple(sexpr.numbers(node, "end")))
+        if all(min(math.dist(point, end) for end in ends) < 1e-4 for point in (outer, inner)):
+            return node, outer, inner, unit, normal, reach
+    raise SystemExit(f"không tìm thấy nút segment của net {net} trong cây")
+
+
+def _step(point, *moves):
+    """point + tổng (vectơ * hệ số) của từng cặp trong moves."""
+    x, y = point
+    for (dx, dy), factor in moves:
+        x, y = x + dx * factor, y + dy * factor
+    return (x, y)
+
+
+def _replace(tree, node, points):
+    """Thay một nút segment bằng chuỗi đoạn đi qua `points` (cùng net, lớp, bề rộng; uuid mới)."""
+    index = next(position for position, item in enumerate(tree) if item is node)
+    pieces = []
+    for start, end in zip(points, points[1:]):
+        piece = copy.deepcopy(node)
+        sexpr.child(piece, "start")[1:] = [_number(start[0]), _number(start[1])]
+        sexpr.child(piece, "end")[1:] = [_number(end[0]), _number(end[1])]
+        identity = sexpr.child(piece, "uuid")
+        if identity is not None:
+            identity[1] = sexpr.Str(str(uuid.uuid4()))
+        pieces.append(piece)
+    tree[index:index + 1] = pieces
+
+
+def diagonal_entry(tree, net, _source=None, **_):
+    """Cho track của một net vào pad bằng một đoạn chéo 45° thay cho đoạn thẳng theo trục pad (các chỗ gập khác vẫn là 45°)."""
+    node, outer, inner, unit, normal, reach = _lead(tree, _source, net)
+    side, run = reach + 0.15, 0.2
+    first = _step(inner, (unit, -(2 * side + run)))
+    second = _step(first, (unit, side), (normal, side))
+    third = _step(second, (unit, run))
+    _replace(tree, node, [outer, first, second, third, inner])
+
+
+def off_axis_entry(tree, net, shift=0.15, _source=None, **_):
+    """Dời cả đoạn track vào pad sang ngang `shift` mm: vẫn vuông góc với mép pad nhưng lệch khỏi trục pad."""
+    node, outer, inner, unit, normal, reach = _lead(tree, _source, net)
+    _replace(tree, node, [_step(outer, (normal, shift)), _step(inner, (normal, shift))])
+
+
+def bend_at_pad(tree, net, gap=0.05, _source=None, **_):
+    """Đặt một chỗ gập 45° cách mép pad `gap` mm: track vẫn vào pad đúng trục nhưng đồng của đoạn chéo lấn vào pad."""
+    node, outer, inner, unit, normal, reach = _lead(tree, _source, net)
+    side, run = 0.3, 0.2
+    bend = _step(inner, (unit, -(reach + gap)))
+    first = _step(bend, (unit, -(2 * side + run)))
+    second = _step(first, (unit, side), (normal, side))
+    third = _step(second, (unit, run))
+    _replace(tree, node, [outer, first, second, third, bend, inner])
+
+
+def via_at_pad(tree, net, gap=0.04, size=0.6, drill=0.3, _source=None, **_):
+    """Đặt một via trên đoạn track vào pad, đồng của via cách mép pad `gap` mm (không đủ chỗ cho dải solder mask)."""
+    node, outer, inner, unit, normal, reach = _lead(tree, _source, net)
+    at = _step(inner, (unit, -(reach + size / 2 + gap)))
+    via = ["via", ["at", _number(at[0]), _number(at[1])], ["size", _number(size)], ["drill", _number(drill)],
+           ["layers", sexpr.Str("F.Cu"), sexpr.Str("B.Cu")], copy.deepcopy(sexpr.child(node, "net")), ["uuid", sexpr.Str(str(uuid.uuid4()))]]
+    tree.insert(next(position for position, item in enumerate(tree) if item is node) + 1, via)
+
+
 KINDS = {function.__name__: function for function in
-         (far_satellite, flipped_satellite, overlap, drop_net_tracks, thin_track, swap_pad_nets, remove_part, remove_zones, skew_vertex)}
+         (far_satellite, flipped_satellite, overlap, drop_net_tracks, thin_track, swap_pad_nets, remove_part, remove_zones, skew_vertex,
+          diagonal_entry, off_axis_entry, bend_at_pad, via_at_pad)}
 
 
 def mutate(source, destination, kind, **arguments):
     tree = sexpr.load(source)
-    KINDS[kind](tree, **arguments)
+    KINDS[kind](tree, _source=source, **arguments)
     sexpr.save(tree, destination)
     return destination
 

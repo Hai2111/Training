@@ -12,39 +12,39 @@
     5.7
    ],
    "rot": 0,
-   "why": "Chân 1 ở góc trên trái. Cột trái (NRST, VSS, VCAP, VDD) quay về header nguồn, cột phải (SWIM) quay về header nạp."
+   "why": "Chân 1 ở góc trên trái. Cột trái (NRST, VSS, VCAP, VDD) quay về header nguồn."
   },
   "C1": {
    "at": [
-    5.65,
-    6.7
+    5.1,
+    6.55
    ],
    "rot": 90,
-   "why": "Tụ VCAP đặt dọc ngay trước chân 7-8: pad 1 ngang chân VCAP (khe 0.68 mm), pad GND ngang chân VSS. Vòng VCAP-tụ-VSS chỉ gồm hai đoạn track ~1.5 mm. Tham chiếu TLDR STM8S003: 2.68 mm."
+   "why": "Tụ VCAP dọc trước chân 7-8: pad 1 ĐÚNG tung độ chân VCAP nên VCAP là một đoạn thẳng (khe 1.23 mm; tham chiếu TLDR STM8S003: 2.68 mm), pad GND ở phía trên. Khe 1.23 mm là chỗ để các đoạn chéo của GND và VDD nằm gọn giữa mép pad chân IC và mép pad tụ."
   },
   "C2": {
    "at": [
-    5.65,
-    9.7
+    5.1,
+    9.55
    ],
    "rot": -90,
-   "why": "Tụ 100n của VDD ngay dưới C1, pad 1 quay lên phía chân 9 (khe 0.74 mm; tham chiếu 1.34). Đường +5V từ header đi qua pad này trước khi vào chân VDD."
+   "why": "Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên, thấp hơn chân 9 0.8 mm (khe 1.23 mm; tham chiếu 1.34)."
   },
   "R1": {
    "at": [
-    5.05,
-    3.8
+    4.25,
+    3.7
    ],
    "rot": 0,
-   "why": "R kéo NRST: pad 2 quay về chân 4 (khe 0.58 mm), nằm phía trên C1 để không chắn ba đường thoát của chân 7-8-9."
+   "why": "R kéo NRST nằm ngang phía trên cột tụ: pad 2 quay về chân 4 (khe 1.33 mm)."
   },
   "J1": {
    "at": [
     1.9,
-    8.925
+    8.775
    ],
    "rot": 180,
-   "why": "Cạnh W, xoay 180° để +5V (chân 1) ở dưới cùng tung độ với pad 1 của C2, GND ở trên gần pad GND của C1."
+   "why": "Cạnh W, xoay 180°: nguồn (chân 1) ở dưới cùng tung độ pad 1 của tụ VDD, GND ở trên."
   },
   "J2": {
    "at": [
@@ -52,7 +52,7 @@
     9.6
    ],
    "rot": 180,
-   "why": "Cạnh E, xoay 180°: từ trên xuống là GND, NRST, SWIM, +5V. NRST đến từ phía trên chip, +5V đến từ phía dưới chip nên không net nào bắt chéo."
+   "why": "Cạnh E, xoay 180°: NRST đến từ phía trên chip, nguồn đến từ phía dưới chip, không net nào bắt chéo."
   }
  },
  "zones": [
@@ -63,7 +63,7 @@
     "B.Cu"
    ],
    "solid": true,
-   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu không có track tín hiệu nên là mặt hồi liền. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
   }
  ],
  "routes": [
@@ -75,19 +75,17 @@
     "J1.1",
     "C2.1"
    ],
-   "why": "Nguồn vào thẳng tới pad tụ 100n."
+   "why": "Nguồn vào thẳng tới pad tụ 100n, vào pad từ phía W theo trục pad."
   },
   {
    "net": "+5V",
    "layer": "F.Cu",
-   "width": 0.3,
+   "width": 0.4,
    "path": [
     "U1.9",
-    "x=6.6",
-    "w=0.4",
-    "d:C2.1"
+    "z:C2.1"
    ],
-   "why": "Cổ 0.9 mm rộng 0.3 mm tại pad TSSOP (cao 0.4 mm), sau đó mở ra 0.4 mm; chéo 45° để giữ 0.21 mm với pad VCAP của C1."
+   "why": "Chân VDD ra tụ 100n: thẳng ra khỏi pad chân IC, một đoạn chéo 0.8 mm giữa khe, thẳng vào pad tụ theo trục pad. Rộng 0.4 mm, bằng bề cao pad TSSOP; cách track VCAP 0.33 mm."
   },
   {
    "net": "+5V",
@@ -95,23 +93,12 @@
    "width": 0.4,
    "path": [
     [
-     4.225,
-     8.925
+     3.425,
+     8.775
     ],
     "R1.1"
    ],
    "why": "Nhánh lên R kéo NRST, đi ngoài hai tụ, thẳng trục pad 1 của R."
-  },
-  {
-   "net": "+5V",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
-    "C2.1",
-    "se 0.675",
-    "x=J2.1"
-   ],
-   "why": "+5V sang header SWIM đi vòng dưới chip (cách hàng pad dưới 0.53 mm), lấy từ pad tụ chứ không từ chân IC. 0.4 mm là bề rộng lớn nhất lọt giữa hai pad của C2."
   },
   {
    "net": "VCAP",
@@ -119,9 +106,9 @@
    "width": 0.25,
    "path": [
     "U1.8",
-    "s:C1.1"
+    "C1.1"
    ],
-   "why": "1.9 mm, không nhánh, không via: net nhạy của regulator nội 1.8 V."
+   "why": "Một đoạn thẳng 2.4 mm, không nhánh, không via."
   },
   {
    "net": "GND",
@@ -129,10 +116,9 @@
    "width": 0.25,
    "path": [
     "U1.7",
-    "x=6.4",
-    "d:C1.2"
+    "z:C1.2"
    ],
-   "why": "VSS về thẳng pad GND của tụ VCAP."
+   "why": "VSS về pad GND của tụ VCAP: thẳng ra khỏi pad chân IC, một đoạn chéo 0.9 mm giữa khe, thẳng vào pad tụ theo trục pad."
   },
   {
    "net": "GND",
@@ -140,7 +126,7 @@
    "width": 0.3,
    "path": [
     "U1.7",
-    "x=9.2",
+    "x=9.200000000000001",
     "via"
    ],
    "why": "Via GND dưới thân chip: VSS xuống mặt B.Cu ngay tại chân."
@@ -151,7 +137,7 @@
    "width": 0.4,
    "path": [
     "C2.2",
-    "x=6.65",
+    "x=4.0",
     "via"
    ],
    "why": "Via hồi của tụ 100n."
@@ -162,10 +148,23 @@
    "width": 0.25,
    "path": [
     "U1.4",
-    "x=6.65",
-    "d:R1.2"
+    "z:R1.2"
    ],
-   "why": "Chân 4 sang R kéo, 1.5 mm."
+   "why": "Chân 4 sang R kéo: thẳng ra khỏi pad chân IC, một đoạn chéo 1.03 mm giữa khe, thẳng vào pad R theo trục pad."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    [
+     5.7875,
+     8.775
+    ],
+    "se 0.825",
+    "x=J2.1"
+   ],
+   "why": "Nguồn sang header SWIM vòng dưới chip: tách khỏi đoạn thẳng 0.21 mm ngay sau mép pad tụ 100n (lấy từ pad tụ chứ không từ chân IC), chéo xuống dưới hàng chân rồi thẳng tới chân vuông của header theo trục pad."
   },
   {
    "net": "NRST",
@@ -177,9 +176,11 @@
     "ne 0.3",
     "y=2.1",
     "ne 0.3",
-    "s:J2.3"
+    "x=14.63",
+    "se 2.72",
+    "J2.3"
    ],
-   "why": "NRST sang header nạp: chui dưới thân TSSOP (khe giữa hai cột pad 4.25 mm), ra ở đầu trên chip rồi chạy dọc cạnh N. Không via; cách xa SWIM và các chân PWM bên phải."
+   "why": "NRST chui dưới thân TSSOP (khe 4.25 mm), ra ở đầu trên chip, chạy dọc cạnh N, chéo xuống rồi 0.4 mm thẳng vào chân header. Không via."
   },
   {
    "net": "SWIM",
@@ -190,11 +191,11 @@
     "x=14.3",
     "d:J2.2"
    ],
-   "why": "Ra khỏi hàng pad 0.7 mm rồi mới gập 45° xuống chân 2 của header."
+   "why": "Ra khỏi hàng pad 0.7 mm rồi gập 45° xuống header."
   }
  ],
  "accepted": [
-  "NRST dài 16.9 mm (×1.30): chân NRST ở cột trái còn header nạp ở cạnh phải; đi dưới thân chip là đường ngắn nhất không cần via."
+  "NRST dài (x1.3): chân NRST ở cột trái còn header nạp ở cạnh phải; đi dưới thân chip là đường ngắn nhất không cần via."
  ],
  "unverified": [
   "Track NRST chạy dưới thân TSSOP-20 và via GND dưới thân: hợp lệ về DRC; chưa kiểm nhiễu ghép vào NRST (net reset có R kéo 10k, không có tụ trong topology)."

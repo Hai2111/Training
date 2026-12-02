@@ -2,8 +2,8 @@
  "topology": "T33",
  "board": {
   "w": 20.5,
-  "h": 30.0,
-  "why": "615 mm2 (gợi ý 900). Như T30, thêm hai diode dập SMA xếp dọc giữa MOSFET và connector tải."
+  "h": 30.4,
+  "why": "623 mm2 (gợi ý 900). Như T30, thêm hai diode dập SMA xếp dọc giữa MOSFET và connector tải."
  },
  "placement": {
   "U1": {
@@ -16,32 +16,32 @@
   },
   "C1": {
    "at": [
-    5.65,
-    7.1
+    5.1,
+    6.95
    ],
    "rot": 90,
-   "why": "Tụ VCAP dọc trước chân 7-8: pad 1 ngang chân VCAP (khe 0.68 mm), pad GND ngang chân VSS. Tham chiếu TLDR STM8S003: 2.68 mm."
+   "why": "Tụ VCAP dọc trước chân 7-8: pad 1 ĐÚNG tung độ chân VCAP nên VCAP là một đoạn thẳng (khe 1.23 mm; tham chiếu TLDR STM8S003: 2.68 mm), pad GND ở phía trên. Khe 1.23 mm là chỗ để các đoạn chéo của GND và VDD nằm gọn giữa mép pad chân IC và mép pad tụ."
   },
   "C2": {
    "at": [
-    5.65,
-    10.1
+    5.1,
+    9.95
    ],
    "rot": -90,
-   "why": "Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên chân 9 (khe 0.74 mm; tham chiếu 1.34)."
+   "why": "Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên, thấp hơn chân 9 0.8 mm (khe 1.23 mm; tham chiếu 1.34)."
   },
   "R1": {
    "at": [
-    5.05,
-    4.2
+    4.25,
+    4.1
    ],
    "rot": 0,
-   "why": "R kéo NRST: pad 2 quay về chân 4 (khe 0.58 mm)."
+   "why": "R kéo NRST nằm ngang phía trên cột tụ: pad 2 quay về chân 4 (khe 1.33 mm)."
   },
   "J1": {
    "at": [
     1.9,
-    9.325
+    9.175
    ],
    "rot": 180,
    "why": "Cạnh W, xoay 180°: nguồn (chân 1) ở dưới cùng tung độ pad 1 của tụ VDD, GND ở trên."
@@ -57,7 +57,7 @@
   "Q1": {
    "at": [
     8.85,
-    15.1
+    15.5
    ],
    "rot": -90,
    "why": "MOSFET xoay -90°: S và G ở hàng trên (phía điều khiển), D ở dưới quay về connector tải."
@@ -65,23 +65,23 @@
   "R2": {
    "at": [
     9.8,
-    11.6
+    12.0
    ],
    "rot": -90,
    "why": "R nối tiếp gate đứng ngay trên chân G: pad 2 cách pad G 0.6 mm (tham chiếu 0.53–1.08)."
   },
   "R3": {
    "at": [
-    7.9,
-    11.6
+    7.75,
+    12.0
    ],
    "rot": 90,
-   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.28 mm; pad GND ở trên."
+   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên. Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad."
   },
   "Q2": {
    "at": [
     12.45,
-    15.1
+    15.5
    ],
    "rot": -90,
    "why": "MOSFET xoay -90°: S và G ở hàng trên (phía điều khiển), D ở dưới quay về connector tải."
@@ -89,39 +89,39 @@
   "R4": {
    "at": [
     13.4,
-    11.6
+    12.0
    ],
    "rot": -90,
    "why": "R nối tiếp gate đứng ngay trên chân G: pad 2 cách pad G 0.6 mm (tham chiếu 0.53–1.08)."
   },
   "R5": {
    "at": [
-    11.5,
-    11.6
+    11.35,
+    12.0
    ],
    "rot": 90,
-   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.28 mm; pad GND ở trên."
+   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên. Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad."
   },
   "D1": {
    "at": [
-    7.65,
-    18.85
+    6.85,
+    19.25
    ],
    "rot": 0,
-   "why": "Diode dập kênh 1: anode nằm ngay trên đường LOAD1 (x của chân 2 connector), cathode quay về trunk +5V phía W; khe 1.18 mm tới chân D."
+   "why": "Diode dập kênh 1: anode nằm thẳng dưới chân D của Q1 và thẳng trên chân 2 của connector (LOAD1 là một đường thẳng), cathode quay về trunk +5V phía W; khe 1.18 mm tới chân D."
   },
   "D2": {
    "at": [
-    9.65,
-    22.4
+    8.85,
+    22.8
    ],
    "rot": 0,
    "why": "Diode dập kênh 2: lệch đúng 2.0 mm (bước JST) nên anode nằm trên LOAD2, cathode nằm trên đường +5V, và LOAD1 chui giữa hai pad của nó."
   },
   "J3": {
    "at": [
-    7.65,
-    26.4
+    6.85,
+    26.8
    ],
    "rot": 0,
    "why": "Cạnh S; +5V, LOAD1, LOAD2 từ W sang E."
@@ -147,19 +147,17 @@
     "J1.1",
     "C2.1"
    ],
-   "why": "Nguồn vào thẳng tới pad tụ 100n."
+   "why": "Nguồn vào thẳng tới pad tụ 100n, vào pad từ phía W theo trục pad."
   },
   {
    "net": "+5V",
    "layer": "F.Cu",
-   "width": 0.3,
+   "width": 0.4,
    "path": [
     "U1.9",
-    "x=6.6000000000000005",
-    "w=0.4",
-    "d:C2.1"
+    "z:C2.1"
    ],
-   "why": "Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào đúng tâm pad tụ."
+   "why": "Chân VDD ra tụ 100n: thẳng ra khỏi pad chân IC, một đoạn chéo 0.8 mm giữa khe, thẳng vào pad tụ theo trục pad. Rộng 0.4 mm, bằng bề cao pad TSSOP; cách track VCAP 0.33 mm."
   },
   {
    "net": "+5V",
@@ -167,8 +165,8 @@
    "width": 0.4,
    "path": [
     [
-     4.225,
-     9.325
+     3.425,
+     9.175
     ],
     "R1.1"
    ],
@@ -180,9 +178,9 @@
    "width": 0.25,
    "path": [
     "U1.8",
-    "s:C1.1"
+    "C1.1"
    ],
-   "why": "1.9 mm, không nhánh, không via."
+   "why": "Một đoạn thẳng 2.4 mm, không nhánh, không via."
   },
   {
    "net": "GND",
@@ -190,10 +188,9 @@
    "width": 0.25,
    "path": [
     "U1.7",
-    "x=6.4",
-    "d:C1.2"
+    "z:C1.2"
    ],
-   "why": "VSS về thẳng pad GND của tụ VCAP."
+   "why": "VSS về pad GND của tụ VCAP: thẳng ra khỏi pad chân IC, một đoạn chéo 0.9 mm giữa khe, thẳng vào pad tụ theo trục pad."
   },
   {
    "net": "GND",
@@ -212,7 +209,7 @@
    "width": 0.4,
    "path": [
     "C2.2",
-    "x=4.550000000000001",
+    "x=4.0",
     "via"
    ],
    "why": "Via hồi của tụ 100n."
@@ -223,10 +220,9 @@
    "width": 0.25,
    "path": [
     "U1.4",
-    "x=6.65",
-    "d:R1.2"
+    "z:R1.2"
    ],
-   "why": "Chân 4 sang R kéo, 1.5 mm."
+   "why": "Chân 4 sang R kéo: thẳng ra khỏi pad chân IC, một đoạn chéo 1.03 mm giữa khe, thẳng vào pad R theo trục pad."
   },
   {
    "net": "+5V",
@@ -236,9 +232,11 @@
     "R1.1",
     "y=1.6999999999999995",
     "ne 0.3",
-    "s:J2.1"
+    "x=16.765",
+    "se 0.535",
+    "J2.1"
    ],
-   "why": "Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu."
+   "why": "Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu. Cuối tuyến chéo xuống hàng chân rồi 0.45 mm thẳng vào chân vuông của header theo trục pad."
   },
   {
    "net": "SWIM",
@@ -280,7 +278,7 @@
     "R2.2",
     "R3.1"
    ],
-   "why": "Sang R kéo xuống, 1.9 mm."
+   "why": "Sang R kéo xuống, 2.05 mm, thẳng trục hai pad."
   },
   {
    "net": "GND",
@@ -322,7 +320,7 @@
     "R4.2",
     "R5.1"
    ],
-   "why": "Sang R kéo xuống, 1.9 mm."
+   "why": "Sang R kéo xuống, 2.05 mm, thẳng trục hai pad."
   },
   {
    "net": "GND",
@@ -366,10 +364,11 @@
     "U1.20",
     "x=11.700000000000001",
     "sw 0.3",
-    "y=8.774999999999999",
-    "d:R4.1"
+    "y=8.6",
+    "se 2.0",
+    "R4.1"
    ],
-   "why": "PD3 (chân 20) cũng chui dưới thân chip, ra ở đầu dưới rồi chéo sang kênh 2."
+   "why": "PD3 (chân 20) cũng chui dưới thân chip, ra ở đầu dưới, chéo 2.0 mm sang cột R nối tiếp của kênh 2 (cách pad chân 11 0.23 mm) rồi 0.18 mm thẳng xuống pad theo trục pad."
   },
   {
    "net": "LOAD1",
@@ -377,12 +376,12 @@
    "width": 0.6,
    "path": [
     "Q1.3",
-    "s 0.7",
+    "y=17.6",
     "w=0.8",
-    "s:D1.2",
+    "D1.2",
     "J3.2"
    ],
-   "why": "D (cổ 0.6 mm bằng bề ngang pad, rồi 0.8 mm) -> pad anode D1 -> thẳng xuống connector, chui giữa hai pad của D2."
+   "why": "Một đường thẳng: D (cổ 0.6 mm bằng bề ngang pad, rồi 0.8 mm) -> pad anode D1 -> connector, chui giữa hai pad của D2."
   },
   {
    "net": "LOAD2",
@@ -390,12 +389,13 @@
    "width": 0.6,
    "path": [
     "Q2.3",
-    "s 0.7",
+    "y=17.6",
     "w=0.8",
-    "s:D2.2",
+    "sw 1.6",
+    "D2.2",
     "J3.3"
    ],
-   "why": "D -> pad anode D2 -> connector."
+   "why": "D -> một đoạn chéo 1.6 mm về hoành độ chân 3 của connector (đi ngoài pad anode D1, khe 0.35 mm) -> thẳng xuống pad anode D2 theo trục pad -> connector."
   },
   {
    "net": "+5V",
@@ -403,9 +403,11 @@
    "width": 0.8,
    "path": [
     "J1.1",
-    "s:D1.1"
+    "y=18.05",
+    "se 1.2",
+    "D1.1"
    ],
-   "why": "Nguồn tải dọc cạnh W tới cathode D1."
+   "why": "Nguồn tải dọc cạnh W, chéo 1.2 mm rồi 0.5 mm thẳng vào cathode D1 từ phía W theo trục pad."
   },
   {
    "net": "+5V",
@@ -413,12 +415,12 @@
    "width": 0.8,
    "path": [
     "D1.1",
-    "x=7.15",
-    "se 0.5",
+    "x=6.5",
+    "se 0.35",
     "D2.1",
     "J3.1"
    ],
-   "why": "Từ cathode D1 chui giữa hai pad của D1, qua cathode D2, xuống chân 1 connector: vòng dập của mỗi kênh nằm gọn giữa diode và connector."
+   "why": "Từ cathode D1 ra theo trục pad (0.4 mm thẳng), vát 45° rồi chui giữa hai pad của D1, qua cathode D2, xuống chân 1 connector: vòng dập của mỗi kênh nằm gọn giữa diode và connector."
   }
  ],
  "accepted": [

@@ -48,16 +48,24 @@ def geometry_evidence(fetched):
         name = source["repo"].rsplit("github.com/", 1)[1].replace("/", "__")
         boards[name] = {"repo": source["repo"], "commit": source["commit"], "pcb": source["pcb"], "pcb_sha256": source["pcb_sha256"],
                         "segments": sum(1 for segment in board.segments if segment["kind"] == "segment"), "vias": len(board.vias), "pads": len(board.pads()),
-                        "summary": geometry.summary(found), "off_angle": found["off_angle"]}
+                        "summary": geometry.summary(found), "pad_entry": geometry.entry_stats(board, found), "off_angle": found["off_angle"]}
     segments = sum(item["segments"] for item in boards.values())
+    entries = {name: sum(item["pad_entry"][name] for item in boards.values()) for name in ("crossings", "diagonal", "off_axis", "grazes")}
+    entries["clean_pct"] = round(100.0 * (entries["crossings"] - entries["diagonal"] - entries["off_axis"]) / entries["crossings"], 1) if entries["crossings"] else None
     return {"_note": ("Kiểm hình học từng net (python -m refkit.geometry <board.kicad_pcb>) trên các board tham chiếu ngoài của sources.json, đúng commit và SHA256 ghi ở đó. "
                       "'segments' chỉ đếm đoạn thẳng (cung tròn không xét góc). Dùng để quyết định phép kiểm nào đủ căn cứ để trừ điểm: chỉ off_angle và acute_bend "
-                      "(acute_bend đã nằm trong R_CORNER). Các mục còn lại có ở phần lớn board thật nên refkit/score.py chỉ ghi vào metrics.geometry."),
+                      "(acute_bend đã nằm trong R_CORNER). Các mục còn lại có ở phần lớn board thật nên refkit/score.py chỉ ghi vào metrics.geometry. "
+                      "'pad_entry' của mỗi board: 'crossings' là số chỗ trục track cắt mép pad chữ nhật cùng net, 'clean_pct' là phần trăm chỗ cắt vuông góc và đúng trục pad; "
+                      "'grazes' đếm riêng (đồng của track lấn vào pad mà trục track không vào pad). Mọi board ngoài đều có lỗi này, nên pad_entry là chuẩn riêng của "
+                      "thiết kế tham chiếu trong repo (bắt buộc bằng 0), không phải căn cứ để trừ điểm board được chấm."),
             "tool": "refkit/geometry.py",
-            "thresholds": {"off_angle_deg": geometry.ANGLE_TOLERANCE_DEG, "sliver_mm": geometry.SLIVER_MM, "centre_mm": geometry.CENTRE_MM},
+            "thresholds": {"off_angle_deg": geometry.ANGLE_TOLERANCE_DEG, "sliver_mm": geometry.SLIVER_MM, "centre_mm": geometry.CENTRE_MM,
+                           "entry_skew_deg": geometry.ENTRY_SKEW_DEG, "long_edge_mm": geometry.LONG_EDGE_MM, "edge_margin_mm": geometry.EDGE_MARGIN_MM,
+                           "graze_mm": geometry.GRAZE_MM, "via_pad_gap_mm": geometry.VIA_PAD_GAP_MM},
             "total": {"boards": len(boards), "segments": segments,
                       "findings": {name: sum(item["summary"][name] for item in boards.values()) for name in geometry.CHECKS},
-                      "boards_with_any": {name: sum(1 for item in boards.values() if item["summary"][name]) for name in geometry.CHECKS}},
+                      "boards_with_any": {name: sum(1 for item in boards.values() if item["summary"][name]) for name in geometry.CHECKS},
+                      "pad_entry": entries},
             "boards": boards}
 
 

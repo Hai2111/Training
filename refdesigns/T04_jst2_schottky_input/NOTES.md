@@ -13,11 +13,12 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
 | Board | 15.5 x 7.4 mm = 114.7 mm² (dataset gợi ý 100 mm²; tổng courtyard 69.1 mm²) |
-| Track / via | 5 đoạn, 18.3 mm / 1 via ({'gnd': 1}) |
+| Track / via | 6 đoạn, 18.6 mm / 1 via ({'gnd': 1}) |
 | Giao cắt ratsnest / HPWL | 0 / 17.3 mm |
-| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
+| Track vào pad | 6 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `4ba0fa74ad09ac9a…`, chạy 2026-12-01T09:32:23Z) |
+| DRC thuộc đúng file này | có (SHA256 `5d330d2e69ef2619…`, chạy 2026-12-02T06:21:21Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -44,8 +45,8 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 |---|---|---|---|---|
 | VIN | F.Cu | 0.8 | `J1.1 → D1.2` | Thẳng, 0.8 mm. |
 | +5V | F.Cu | 0.8 | `D1.1 → C1.1` | Thẳng vào tụ. |
-| GND | F.Cu | 0.6 | `J1.2 → s:C1.2` | Đường hồi chạy song song ngay dưới đường đi: vòng dòng hẹp. |
 | GND | F.Cu | 0.5 | `C1.2 → s 1.05 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
+| GND | F.Cu | 0.6 | `J1.2 → e 1.2 → se 0.95 → x=14.1` | Đường hồi chạy song song ngay dưới đường đi (vòng dòng hẹp) và kết thúc ở via của tụ, thẳng dưới pad GND: chân JST cách nhau 2.0 mm còn pad 0805 cách nhau 1.9 mm, nên đi thẳng vào pad sẽ lệch trục 0.1 mm; vào qua via thì pad tụ chỉ có một track, đúng trục. |
 | GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. |
 
 ## Kiểm tra vật lý

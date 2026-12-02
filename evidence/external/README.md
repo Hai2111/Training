@@ -144,45 +144,76 @@ n = 4, nhỏ nhất 0.53, trung vị 0.78, lớn nhất 2.98 mm.
 
 | Topology | Khe tụ nguồn (min–max) | Đường đồng tụ (max) | Khe điện trở (min–max) | Bề rộng nguồn trung vị | Via GND / tổng | Lệch cặp vi sai |
 |---|---|---|---|---|---|---|
-| T01 | 0.93–0.93 mm | 3.51 mm | 0.8–0.8 mm | 0.4 mm | 2 / 2 | — |
-| T09 | 0.68–0.68 mm | 2.4 mm | — | 0.8 mm | 1 / 1 | — |
-| T10 | 0.83–0.83 mm | 1.96 mm | — | 0.5 mm | 2 / 2 | — |
-| T14 | 0.83–0.93 mm | 3.51 mm | 0.8–0.8 mm | 0.4 mm | 4 / 4 | — |
-| T18 | 0.68–0.74 mm | 2.23 mm | 0.58–3.95 mm | 0.4 mm | 2 / 2 | — |
-| T24 | 0.68–0.93 mm | 2.83 mm | 0.8–0.8 mm | 0.4 mm | 6 / 6 | 0.84 mm |
+| T01 | 1.3–1.3 mm | 2.96 mm | 0.8–0.8 mm | 0.4 mm | 2 / 2 | — |
+| T09 | 1.03–1.03 mm | 2.75 mm | — | 0.8 mm | 1 / 1 | — |
+| T10 | 0.83–1.03 mm | 2.16 mm | — | 0.5 mm | 2 / 2 | — |
+| T14 | 0.83–1.3 mm | 2.96 mm | 0.8–0.8 mm | 0.4 mm | 4 / 4 | — |
+| T18 | 1.23–1.23 mm | 2.77 mm | 1.37–3.76 mm | 0.4 mm | 2 / 2 | — |
+| T24 | 0.88–1.26 mm | 3.04 mm | 0.8–0.8 mm | 0.4 mm | 6 / 6 | 0.74 mm |
 | T29 | — | — | 0.6–1.23 mm | 0.8 mm | 1 / 1 | — |
-| T38 | 0.82–0.82 mm | 1.97 mm | 0.68–4.48 mm | 0.5 mm | 2 / 2 | 0.0 mm |
+| T38 | 0.82–0.82 mm | 1.6 mm | 0.58–5.26 mm | 0.5 mm | 2 / 2 | 0.0 mm |
 
-Ghi chú: phép đo chung này xếp tụ bulk 10u ở VBUS của USB-C vào cột tụ nguồn (đường đồng 3.51 mm ở T01/T14); điện trở xa nhất ở T18 (3.95 mm) và T38 (4.48 mm) là R kéo NRST nhìn từ header nạp và R bias nhìn từ header MCU, không phải vệ tinh có pad đích.
+Ghi chú: phép đo chung này xếp tụ bulk 10u ở VBUS của USB-C vào cột tụ nguồn (đường đồng 2.96 mm ở T01/T14); điện trở xa nhất ở T18 (3.76 mm) và T38 (5.26 mm) là R kéo NRST nhìn từ header nạp và R bias nhìn từ header MCU, không phải vệ tinh có pad đích. Bảng đo lại sau lần soát cách track vào pad: tụ của T01, T09, T14, T18 xa chân hơn trước 0.35–0.55 mm vì khe giữa hai mép pad phải đủ chỗ cho một đoạn chéo nằm ngoài pad.
 
 ## Hình học từng net (`refkit/geometry.py`)
 
 Cùng 12 board, cùng commit, kiểm bằng `python -m refkit.geometry <board.kicad_pcb>`; số liệu gốc ở `geometry.json`, đo lại bằng `python -m refkit.fetch_refs --check`.
-Ngưỡng: đoạn lệch quá 0.5° khỏi bội số 45°; đoạn ngắn hơn 0.12 mm; track chạm pad mà không đoạn nào đi qua trong 0.06 mm quanh tâm pad.
+Ngưỡng: đoạn lệch quá 0.5° khỏi bội số 45°; đoạn ngắn hơn 0.12 mm; track chạm pad mà không đoạn nào đi qua trong 0.06 mm quanh tâm pad;
+đồng của via cách pad dán cùng net dưới 0.1 mm; track cắt mép pad chữ nhật lệch quá 1° khỏi phương vuông góc hoặc quá 0.06 mm khỏi trục pad.
 Cung tròn không tính vào `off_angle` và `sliver`.
 
-| Board | Đoạn thẳng | off_angle | sliver | retrace | acute_bend | off_centre | loose_end | via_on_pad | acute_branch | wider_than_pad | loop |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| ez-uart-adapter | 194 | 0 | 20 | 7 | 0 | 22 | 7 | 5 | 2 | 1 | 2 |
-| esp32-s3-devkit | 397 | 0 | 12 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
-| RP2040-designguide | 433 | 0 | 17 | 0 | 0 | 15 | 16 | 0 | 1 | 4 | 1 |
-| ESP32-S3-DevKit-LiPo | 1324 | 0 | 82 | 60 | 1 | 20 | 11 | 3 | 51 | 3 | 13 |
-| bitaxe | 933 | 0 | 101 | 10 | 4 | 35 | 9 | 21 | 7 | 36 | 5 |
-| STM8S003F3_PCB_Breakou | 178 | 0 | 0 | 1 | 0 | 3 | 0 | 0 | 1 | 0 | 1 |
-| stm8s001rs485 | 204 | 0 | 14 | 7 | 0 | 8 | 0 | 9 | 1 | 0 | 1 |
-| RS-485-FW | 78 | 0 | 4 | 0 | 0 | 4 | 0 | 0 | 1 | 0 | 0 |
-| RS-485-Transceiver-bre | 57 | 0 | 3 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
-| hardware | 27 | 0 | 1 | 0 | 0 | 3 | 0 | 24 | 0 | 0 | 0 |
-| nrfmicro | 397 | 0 | 40 | 9 | 0 | 24 | 3 | 3 | 2 | 0 | 2 |
-| ESP32-POE | 2528 | 1 | 141 | 71 | 9 | 82 | 52 | 24 | 54 | 17 | 27 |
-| **Tổng 12 board** | **6750** | **1** | **435** | **165** | **14** | **218** | **98** | **89** | **121** | **61** | **53** |
-| Số board có ít nhất một | | 1 | 11 | 7 | 3 | 12 | 6 | 7 | 10 | 5 | 9 |
-| 50 thiết kế của nhánh này, trước lần soát | 1981 | 25 | 37 | 6 | 0 | 51 | 0 | 12 | 6 | 5 | 3 |
-| 50 thiết kế của nhánh này, sau lần soát | 1978 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 |
+| Board | Đoạn thẳng | off_angle | sliver | retrace | acute_bend | off_centre | loose_end | via_on_pad | pad_entry | acute_branch | wider_than_pad | loop |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ez-uart-adapter | 194 | 0 | 20 | 7 | 0 | 22 | 7 | 6 | 19 | 2 | 1 | 2 |
+| esp32-s3-devkit | 397 | 0 | 12 | 0 | 0 | 1 | 0 | 0 | 69 | 0 | 0 | 1 |
+| RP2040-designguide | 433 | 0 | 17 | 0 | 0 | 15 | 16 | 0 | 46 | 1 | 4 | 1 |
+| ESP32-S3-DevKit-LiPo | 1324 | 0 | 82 | 60 | 1 | 20 | 11 | 24 | 260 | 51 | 3 | 13 |
+| bitaxe | 933 | 0 | 101 | 10 | 4 | 35 | 9 | 21 | 82 | 7 | 36 | 5 |
+| STM8S003F3_PCB_Breakou | 178 | 0 | 0 | 1 | 0 | 3 | 0 | 0 | 8 | 1 | 0 | 1 |
+| stm8s001rs485 | 204 | 0 | 14 | 7 | 0 | 8 | 0 | 12 | 67 | 1 | 0 | 1 |
+| RS-485-FW | 78 | 0 | 4 | 0 | 0 | 4 | 0 | 0 | 22 | 1 | 0 | 0 |
+| RS-485-Transceiver-bre | 57 | 0 | 3 | 0 | 0 | 1 | 0 | 0 | 8 | 1 | 0 | 0 |
+| hardware | 27 | 0 | 1 | 0 | 0 | 3 | 0 | 24 | 8 | 0 | 0 | 0 |
+| nrfmicro | 397 | 0 | 40 | 9 | 0 | 24 | 3 | 5 | 53 | 2 | 0 | 2 |
+| ESP32-POE | 2528 | 1 | 141 | 71 | 9 | 82 | 52 | 67 | 446 | 54 | 17 | 27 |
+| **Tổng 12 board** | **6750** | **1** | **435** | **165** | **14** | **218** | **98** | **159** | **1088** | **121** | **61** | **53** |
+| Số board có ít nhất một | | 1 | 11 | 7 | 3 | 12 | 6 | 7 | 12 | 10 | 5 | 9 |
+| 50 thiết kế của nhánh này, trước lần soát đầu (commit `8e7896b`) | 1981 | 25 | 37 | 6 | 0 | 51 | 0 | 13 | 419 | 6 | 5 | 3 |
+| sau lần soát đầu (commit `b64bd4c`) | 1978 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 356 | 5 | 0 | 0 |
+| sau lần soát cách track vào pad | 2104 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 |
 
 Đoạn lệch góc duy nhất ở 12 board ngoài: net GND của ESP32-POE, dài 0.64 mm, lệch 8.1°.
 
-Giới hạn của phép đo này: pad được coi là hình chữ nhật bao (pad tròn, pad tự vẽ bị tính rộng hơn thật); `loose_end` tính cả đầu track cố ý dừng trong zone;
+### Track vào pad
+
+`pad_entry` đo ở mọi chỗ trục một đoạn track cắt mép một pad chữ nhật hoặc ô-van **cùng net**. "Đạt" là cắt vuông góc với mép và đúng trục pad
+(pad ô-van: song song với một trục của pad). "Sượt pad" đếm riêng: đồng của một đoạn lấn vào pad mà trục đoạn đó không đi vào pad, thường là chỗ gập nằm sát mép pad.
+
+| Board | Số chỗ cắt mép pad | Đạt | Chéo | Lệch trục | Sượt pad |
+|---|---|---|---|---|---|
+| ez-uart-adapter | 79 | 79.7 % | 10 | 6 | 3 |
+| esp32-s3-devkit | 166 | 60.8 % | 57 | 8 | 4 |
+| RP2040-designguide | 165 | 85.5 % | 19 | 5 | 22 |
+| ESP32-S3-DevKit-LiPo | 368 | 62.5 % | 99 | 39 | 122 |
+| bitaxe | 295 | 81.7 % | 33 | 21 | 28 |
+| STM8S003F3_PCB_Breakou | 56 | 91.1 % | 1 | 4 | 3 |
+| stm8s001rs485 | 91 | 47.3 % | 37 | 11 | 19 |
+| RS-485-FW | 57 | 63.2 % | 15 | 6 | 1 |
+| RS-485-Transceiver-bre | 27 | 81.5 % | 4 | 1 | 3 |
+| hardware | 20 | 70.0 % | 3 | 3 | 2 |
+| nrfmicro | 123 | 64.2 % | 31 | 13 | 9 |
+| ESP32-POE | 625 | 51.7 % | 184 | 118 | 144 |
+| **Tổng 12 board** | **2072** | **64.9 %** | **493** | **235** | **360** |
+| 50 thiết kế của nhánh này, trước lần soát đầu | 1736 | 81.3 % | 194 | 131 | 94 |
+| sau lần soát đầu | 1737 | 84.6 % | 160 | 108 | 88 |
+| sau lần soát cách track vào pad | 1717 | 100.0 % | 0 | 0 | 0 |
+
+Không board ngoài nào đạt 100 %: tốt nhất 91.1 % (breakout STM8S003F3), kém nhất 47.3 % (stm8s001rs485); hai board sản xuất của OLIMEX đạt 62.5 % và 51.7 %.
+Vì vậy vào pad vuông góc, đúng trục là **chuẩn riêng của bộ thiết kế tham chiếu** trong repo này, theo yêu cầu của chủ repo, chứ không phải điều board thật nào cũng làm;
+`refkit/score.py` ghi tỉ lệ đó của board được chấm vào `metrics.pad_entry` và không trừ điểm.
+
+Giới hạn của phép đo này: trừ `pad_entry`, các phép kiểm coi pad là hình chữ nhật bao (pad tròn, pad tự vẽ bị tính rộng hơn thật); pad hình thang và pad tự vẽ được `pad_entry` xét như hình chữ nhật bao;
+`loose_end` tính cả đầu track cố ý dừng trong zone;
 `via_on_pad` tính cả via đặt có chủ ý trong pad lớn (24 via ở iNav PowerSwitch là via khâu trong bốn pad hàn dây 2.5 × 1.7 mm, mỗi pad 6 via). Vì vậy các cột đó chỉ cho biết những hiện tượng này **có mặt** trên board thật, không cho biết bao nhiêu trong số đó là sơ suất.
 
 ## Điều rút ra, và chỗ nó đi vào công cụ
@@ -194,3 +225,4 @@ Giới hạn của phép đo này: pad được coi là hình chữ nhật bao (
 5. **Cặp USB** (9 cặp ở 6 board): rộng 0.2–0.3 mm, lệch chiều dài dưới 1 mm ở 7/9 cặp, và 6/9 cặp không có via nào.
 6. **GND**: 10/12 board có zone GND. Trong 9 board 2 lớp: 5 đổ cả hai mặt, 2 chỉ đổ B.Cu, 2 không có zone gán net GND. Mọi thiết kế trong `refdesigns/` đổ GND hai mặt; 37/50 không có via nào trên net tín hiệu hay nguồn, 13 thiết kế còn lại đặt tổng cộng 23 via ngoài GND.
 7. **Hình học track.** Đoạn lệch khỏi bội số 45° gần như không tồn tại ở board thật (1 trên 6750 đoạn, 11/12 board không có), nên `refkit` trừ điểm nó (`R_OFF_ANGLE`). Mẩu track ngắn, track đè, đầu track lệch tâm pad, via trên pad thì có ở 6–12 trên 12 board: `refkit` chỉ ghi các số đó vào `metrics.geometry`, và chỉ bộ thiết kế tham chiếu của nhánh này tự buộc mình phải bằng 0.
+8. **Track vào pad.** Ở 12 board ngoài chỉ 64.9 % chỗ track cắt mép pad là vuông góc và đúng trục (47.3–91.1 % tuỳ board), và 7/12 board có via nằm trên hoặc sát pad dưới 0.1 mm. `refkit` không trừ điểm việc này; nó ghi `metrics.pad_entry` và buộc riêng 50 thiết kế tham chiếu phải đạt 100 %.

@@ -11,41 +11,42 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Mục | Giá trị |
 |---|---|
 | Trạng thái | **PASS** |
-| Điểm | tổng 93.9 · bố trí 96.1 · đi dây 92.1 |
-| Board | 17.0 x 26.1 mm = 443.7 mm² (dataset gợi ý 400 mm²; tổng courtyard 368.0 mm²) |
-| Track / via | 48 đoạn, 92.6 mm / 1 via ({'gnd': 1}) |
-| Giao cắt ratsnest / HPWL | 6 / 100.6 mm |
-| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
+| Điểm | tổng 93.2 · bố trí 95.5 · đi dây 91.4 |
+| Board | 17.0 x 26.7 mm = 453.9 mm² (dataset gợi ý 400 mm²; tổng courtyard 368.0 mm²) |
+| Track / via | 58 đoạn, 101.2 mm / 1 via ({'gnd': 1}) |
+| Giao cắt ratsnest / HPWL | 6 / 102.4 mm |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
+| Track vào pad | 31 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `cf570ba52a7ad013…`, chạy 2026-12-02T05:53:19Z) |
+| DRC thuộc đúng file này | có (SHA256 `67fedd7735f6d36c…`, chạy 2026-12-02T07:16:23Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
-Board: 444 mm2 (gợi ý 400). Rộng bằng khe thẻ microSD; header ở cạnh N, khe thẻ mở ra cạnh S.
+Board: 454 mm2 (gợi ý 400). Rộng bằng khe thẻ microSD; header ở cạnh N, khe thẻ mở ra cạnh S.
 
 | Ref | Linh kiện | x, y (mm) | Góc | Vì sao |
 |---|---|---|---|---|
-| J2 | MICROSD microSD | 8.9, 17.175 | 0° | Cạnh S: hàng pad quay về phía header, thẻ cắm vào từ mép board. |
+| J2 | MICROSD microSD | 8.9, 17.775 | 0° | Cạnh S: hàng pad quay về phía header, thẻ cắm vào từ mép board. |
 | J1 | HDR_6 SPI | 2.025, 2.5 | 90° | Cạnh N, chân 1 ở phía W. Dịch ngang để khe giữa chân 3 và 4 nằm đúng trên pad VDD của thẻ. |
-| C1 | C_0805 10u | 7.425, 5.8 | 180° | Tụ 10u trên đường +3V3 đi xuống VDD, trước tụ 100n; tâm pad 1 nằm đúng trên đường thẳng xuống pad VDD. |
-| C2 | C_0603 100n | 7.6, 7.55 | 180° | Tụ 100n ngay trên pad VDD (khe 0.83 mm); pad GND nằm trên pad VSS. |
-| R2 | R_0603 10k | 4.95, 6.75 | -90° | Pull-up DAT0 đứng ngay trên pad DAT0, pad 2 quay xuống. |
-| R3 | R_0603 10k | 3.45, 6.75 | -90° | Pull-up DAT1; đường D0 chui giữa hai pad của nó. |
-| R1 | R_0603 10k | 10.55, 6.75 | -90° | Pull-up CMD đứng ngay cạnh đường CMD. |
-| R5 | R_0603 10k | 12.05, 6.75 | -90° | Pull-up DAT3 (CS). |
-| R4 | R_0603 10k | 13.55, 6.75 | -90° | Pull-up DAT2; đường CS chui giữa hai pad của nó. |
+| C1 | C_0805 10u | 7.425, 6.275 | 180° | Tụ 10u trên đường +3V3 đi xuống VDD, trước tụ 100n; tâm pad 1 nằm đúng trên đường thẳng xuống pad VDD. |
+| C2 | C_0603 100n | 7.6, 8.025 | 180° | Tụ 100n ngay trên pad VDD (khe 0.95 mm, vừa đủ cho đoạn chéo của đường VSS); pad GND nằm chếch trên pad VSS. |
+| R3 | R_0603 10k | 3.35, 7.35 | -90° | Pull-up DAT1 đứng chếch trên pad DAT1 (lệch 0.63 mm); đường D0 chui giữa hai pad của nó. |
+| R2 | R_0603 10k | 4.825, 6.525 | -90° | Pull-up DAT0 đứng cao hơn pull-up DAT1 0.83 mm: tâm pad 2 nằm đúng trên đoạn ngang của D0, nên D0 vào pad từ phía W và rời pad xuống dưới, cả hai lần đúng trục pad. |
+| R1 | R_0603 10k | 10.3, 5.775 | -90° | Pull-up CMD đứng bên phải đường CMD, phía trên đoạn ngang của CS: pad 2 nối vào đường CMD bằng một nhánh ngang 0.35 mm. |
+| R4 | R_0603 10k | 11.925, 7.35 | -90° | Pull-up DAT2 đứng chếch trên pad DAT2 (lệch 0.25 mm); đường CS chui giữa hai pad của nó. |
+| R5 | R_0603 10k | 13.4, 6.525 | -90° | Pull-up DAT3 (CS): tâm pad 2 nằm đúng trên đoạn ngang của CS, CS đi xuyên qua pad theo trục pad. |
 
 ## Vệ tinh so với ngưỡng có căn cứ ngoài
 
 | Ref | Loại | Pad đích | Khe đồng–đồng | Ngưỡng tốt / tối đa | Đường đồng tới chân |
 |---|---|---|---|---|---|
-| C1 | decoupling | J2.4 | 2.33 mm | 1.5 / 3.0 mm | 3.65 mm |
-| C2 | decoupling | J2.4 | 0.83 mm | 1.5 / 3.0 mm | 1.9 mm |
-| R1 | other | J2.3 | 0.91 mm | 3.0 / 6.0 mm |  |
-| R2 | other | J2.7 | 0.88 mm | 3.0 / 6.0 mm |  |
+| C1 | decoupling | J2.4 | 2.45 mm | 1.5 / 3.0 mm | 3.77 mm |
+| C2 | decoupling | J2.4 | 0.95 mm | 1.5 / 3.0 mm | 2.02 mm |
+| R1 | other | J2.3 | 2.45 mm | 3.0 / 6.0 mm |  |
+| R2 | other | J2.7 | 1.7 mm | 3.0 / 6.0 mm |  |
 | R3 | other | J2.8 | 0.88 mm | 3.0 / 6.0 mm |  |
-| R4 | other | J2.1 | 1.37 mm | 3.0 / 6.0 mm |  |
-| R5 | other | J2.2 | 1.09 mm | 3.0 / 6.0 mm |  |
+| R4 | other | J2.1 | 0.88 mm | 3.0 / 6.0 mm |  |
+| R5 | other | J2.2 | 2.62 mm | 3.0 / 6.0 mm |  |
 
 Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/README.md`.
 
@@ -53,20 +54,21 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 
 | Net | Lớp | Rộng | Tuyến | Vì sao |
 |---|---|---|---|---|
-| +3V3 | F.Cu | 0.4 | `J1.1 → [2.025, 1.55] → [2.425, 1.15] → [10.515, 1.15] → [10.915, 1.55] → [10.915, 5.925]` | +3V3 đi làn trong phía bắc header rồi chui xuống giữa chân 4 và 5 (khe 0.84 mm): đưa nguồn vào ô giữa CMD và CS cho ba pull-up phía E mà không cắt tín hiệu nào. |
-| +3V3 | F.Cu | 0.4 | `[8.375, 1.15] → [8.375, 5.8] → C2.1 → J2.4` | Nhánh thứ hai chui giữa chân 3 và 4, thẳng xuống pad VDD: nguồn gặp tụ 10u, tụ 100n rồi mới tới pad. |
-| +3V3 | F.Cu | 0.4 | `R1.1 → R5.1 → R4.1` | Thanh +3V3 của ba pull-up phía E. |
-| +3V3 | F.Cu | 0.4 | `J1.1 → [2.025, 5.525] → [2.425, 5.925] → R3.1 → R2.1` | Nhánh +3V3 phía W cho pull-up DAT1 và DAT0. |
-| SD_D0 | F.Cu | 0.25 | `J1.5 → [12.185, 0.9] → [11.785, 0.5] → [0.975, 0.5] → [0.575, 0.9] → [0.575, 6.35] → [0.975, 6.75] → [4.125, 6.75] → R2.2 → d:J2.7` | Thứ tự chân header (CLK, CMD, D0, CS) không khớp thứ tự pad thẻ (D0, CLK, CMD, DAT3): D0 đi làn ngoài phía bắc header, vòng qua đầu W, chui giữa hai pad của pull-up DAT1 rồi tới pad DAT0. Không via. |
-| SD_D1 | F.Cu | 0.25 | `R3.2 → d:J2.8` | Pull-up xuống pad DAT1. |
-| SD_CLK | F.Cu | 0.2 | `J1.3 → [7.105, 4.4] → [7.575, 4.87] → [7.575, 8.15] → d:J2.5` | CLK thẳng xuống, chui giữa hai pad của tụ 10u và tụ 100n tới pad CLK nằm giữa VSS và VDD. Hai tụ cùng có tâm pad 1 trên đường VDD nên khe chung giữa pad 1 của tụ 10u và pad GND của tụ 100n rộng đúng 0.6 mm: CLK 0.2 mm đi chính giữa, khe hở 0.2 mm mỗi bên, thay vì lượn thêm một bậc giữa hai tụ. |
-| SD_CMD | F.Cu | 0.25 | `J1.4 → [9.645, 7.575] → s:J2.3` | Thẳng xuống pad CMD. |
-| SD_CMD | F.Cu | 0.25 | `[9.645, 7.575] → R1.2` | Nhánh 0.9 mm sang pad pull-up. |
-| SD_CS | F.Cu | 0.25 | `J1.6 → [14.725, 6.25] → [14.225, 6.75] → [12.875, 6.75] → R5.2 → d:J2.2` | CS xuống phía E, chui giữa hai pad của pull-up DAT2, qua pad pull-up DAT3 rồi chéo vào pad DAT3. |
-| SD_D2 | F.Cu | 0.2 | `R4.2 → d:J2.1` | Pull-up xuống pad DAT2. |
-| GND | F.Cu | 0.3 | `J2.6 → s:C2.2` | Pad VSS lên pad GND của tụ 100n: vòng decoupling 2 mm. |
-| GND | F.Cu | 0.4 | `C1.2 → s:C2.2` | Pad GND của hai tụ nối nhau. |
-| GND | F.Cu | 0.4 | `C1.2 → d:6.1000000000000005,4.549999999999999 → via` | Via hồi của hai tụ. |
+| +3V3 | F.Cu | 0.4 | `J1.1 → [2.025, 1.45] → [2.375, 1.1] → [10.565, 1.1] → [10.915, 1.45] → [10.915, 3.9]` | +3V3 rời chân vuông theo trục pad, đi làn trong phía bắc header rồi chui xuống giữa chân 4 và 5 (khe 0.84 mm), nối chữ T vào thanh +3V3 của ba pull-up phía E. |
+| +3V3 | F.Cu | 0.4 | `R1.1 → y=4.2 → ne 0.3 → x=13.1 → se 0.3 → R5.1` | Thanh +3V3 phía E chạy ngang ngay dưới header: hai đầu vát 45° rồi xuống pad 1 của pull-up CMD và pull-up CS từ phía trên theo trục pad. |
+| +3V3 | F.Cu | 0.4 | `[11.925, 3.9] → R4.1` | Nhánh thẳng từ thanh +3V3 xuống pad 1 của pull-up DAT2, vuông góc với thanh. |
+| +3V3 | F.Cu | 0.4 | `[8.375, 1.1] → C1.1 → C2.1 → J2.4` | Nhánh thứ hai chui giữa chân 3 và 4, MỘT đường thẳng xuống pad VDD: nguồn gặp tụ 10u, tụ 100n rồi mới tới pad. |
+| +3V3 | F.Cu | 0.4 | `J1.1 → [2.025, 6.125] → [2.425, 6.525] → R3.1 → x=4.625 → ne 0.2 → R2.1` | Nhánh +3V3 phía W: xuống dọc cạnh W, vát 45°, đi ngang xuyên qua pad 1 của pull-up DAT1, vát 45° rồi lên pad 1 của pull-up DAT0 từ phía dưới theo trục pad. |
+| SD_D0 | F.Cu | 0.25 | `J1.5 → [12.185, 0.9] → [11.785, 0.5] → [0.975, 0.5] → [0.575, 0.9] → [0.575, 6.95] → [0.975, 7.35] → R2.2 → z:J2.7` | Thứ tự chân header (CLK, CMD, D0, CS) không khớp thứ tự pad thẻ (D0, CLK, CMD, DAT3): D0 đi làn ngoài phía bắc header, vòng qua đầu W, chui giữa hai pad của pull-up DAT1, vào pad 2 của pull-up DAT0 từ phía W theo trục pad, rời pad xuống dưới, một đoạn chéo 0.25 mm rồi thẳng vào pad DAT0. Không via. |
+| SD_D1 | F.Cu | 0.25 | `R3.2 → z:J2.8` | Pull-up xuống pad DAT1: thẳng ra khỏi pad, một đoạn chéo 0.63 mm giữa khe 0.88 mm, thẳng vào pad thẻ theo trục pad. |
+| SD_CLK | F.Cu | 0.2 | `J1.3 → [7.105, 4.0] → [7.575, 4.47] → [7.575, 8.7] → sw 0.3 → J2.5` | CLK xuống, chéo 0.47 mm sang hành lang giữa hai pad của tụ 10u và tụ 100n, rồi chéo 0.3 mm về pad CLK nằm giữa VSS và VDD. Hai tụ cùng có tâm pad 1 trên đường VDD nên khe chung giữa pad 1 của tụ 10u và pad GND của tụ 100n rộng đúng 0.6 mm: CLK 0.2 mm đi chính giữa, khe hở 0.2 mm mỗi bên. |
+| SD_CMD | F.Cu | 0.25 | `J1.4 → y=3.7 → sw 0.17 → J2.3` | CMD xuống, một đoạn chéo 0.17 mm (bước chân header 2.54 mm, hai pad thẻ cách nhau 2.2 mm) rồi thẳng xuống pad CMD. |
+| SD_CMD | F.Cu | 0.25 | `[9.475, 6.6] → R1.2` | Nhánh ngang 0.35 mm từ đường CMD vào pad 2 của pull-up theo trục pad. |
+| SD_CS | F.Cu | 0.25 | `J1.6 → y=7.05 → sw 0.3 → R5.2 → x=10.875 → sw 0.3 → J2.2` | CS xuống dọc cạnh E, vát 45°, đi ngang xuyên qua pad 2 của pull-up CS rồi chui giữa hai pad của pull-up DAT2, vát 45° và thẳng xuống pad DAT3. |
+| SD_D2 | F.Cu | 0.2 | `R4.2 → z:J2.1` | Pull-up xuống pad DAT2: thẳng ra khỏi pad, một đoạn chéo 0.25 mm giữa khe, thẳng vào pad thẻ theo trục pad. |
+| GND | F.Cu | 0.3 | `J2.6 → z:C2.2` | Pad VSS lên pad GND của tụ 100n: vòng decoupling 2.2 mm; thẳng ra khỏi pad, một đoạn chéo 0.65 mm giữa khe 0.95 mm, thẳng vào pad tụ theo trục pad. |
+| GND | F.Cu | 0.2 | `C1.2 → z:C2.2` | Pad GND của hai tụ nối nhau: đoạn chéo 0.35 mm nằm giữa khe 0.55 mm; 0.2 mm là bề rộng còn đủ 0.1 mm thẳng ở mỗi đầu. |
+| GND | F.Cu | 0.4 | `C1.2 → n 1.25 → via` | Via hồi của hai tụ, ngay phía trên pad GND của tụ 10u. |
 | GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. |
 
 ## Kiểm tra vật lý
@@ -75,20 +77,21 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 
 | Bề rộng dùng cho nguồn/GND | Dòng ước lượng |
 |---|---|
+| 0.2 mm | 0.74 A |
 | 0.3 mm | 1.00 A |
 | 0.4 mm | 1.23 A |
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.83, SD_CMD ×1.08, SD_D0 ×2.41, SD_D1 ×1.07, SD_D2 ×1.0, SD_CS ×1.16, SD_CLK ×1.05.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.9, SD_CMD ×1.1, SD_D0 ×2.33, SD_D1 ×1.08, SD_D2 ×1.05, SD_CS ×1.27, SD_CLK ×1.04.
 
 ## Điểm bị trừ và lý do chấp nhận
 
-- **P_SAT_GAP** (−3.93): C1 (decoupling) cách pad đích J2.4 2.33 mm đồng–đồng (tốt <= 1.5, tối đa 3.0).
-- **R_DECOUPLE_PATH** (−3.25): C1 -> J2.VDD: đường đồng 3.65 mm (tốt <= 3.0, tối đa 5.0).
-- **R_DETOUR** (−2.64): net SD_D0: track 25.8 mm so với cây ngắn nhất 10.7 mm (x2.41).
-- **R_DETOUR** (−1.26): net +3V3: track 32.0 mm so với cây ngắn nhất 17.5 mm (x1.83).
+- **P_SAT_GAP** (−4.52): C1 (decoupling) cách pad đích J2.4 2.45 mm đồng–đồng (tốt <= 1.5, tối đa 3.0).
+- **R_DECOUPLE_PATH** (−3.87): C1 -> J2.VDD: đường đồng 3.77 mm (tốt <= 3.0, tối đa 5.0).
+- **R_DETOUR** (−2.44): net SD_D0: track 26.8 mm so với cây ngắn nhất 11.5 mm (x2.33).
+- **R_DETOUR** (−1.42): net +3V3: track 37.2 mm so với cây ngắn nhất 19.6 mm (x1.90).
 
-- Tụ 10u cách pad VDD 2.3 mm (ngưỡng 1.5): chỗ sát pad dành cho tụ 100n.
-- CLK 0.2 mm đi giữa pad 1 của tụ 10u và pad GND của tụ 100n với khe hở đúng bằng luật 0.2 mm ở mỗi bên, không còn dư: đổi lại CLK chỉ gập hai lần và đường VDD đi qua tâm pad của cả hai tụ.
+- Tụ 10u cách pad VDD 2.4 mm (ngưỡng 1.5): chỗ sát pad dành cho tụ 100n.
+- CLK 0.2 mm đi giữa pad 1 của tụ 10u và pad GND của tụ 100n với khe hở đúng bằng luật 0.2 mm ở mỗi bên, không còn dư: đổi lại đường VDD đi thẳng qua tâm pad của cả hai tụ.
 
 ## Chưa kiểm chứng
 

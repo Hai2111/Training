@@ -91,9 +91,9 @@
    "width": 0.25,
    "path": [
     "J1.2",
-    "s:U1.2"
+    "z:U1.2"
    ],
-   "why": "Thẳng rồi chéo 0.54 mm."
+   "why": "Thẳng, một đoạn chéo 0.54 mm giữa khe (bước 2.0 mm bên connector, 2.54 mm bên opto), thẳng vào pad cathode theo trục pad."
   },
   {
    "net": "OPTO_OUT",
@@ -112,9 +112,11 @@
    "width": 0.4,
    "path": [
     "J2.1",
-    "d:R2.1"
+    "x=19.95",
+    "sw 0.2",
+    "R2.1"
    ],
-   "why": "Từ chân +3V3 sang đầu trên của pull-up."
+   "why": "Ra khỏi chân vuông +3V3 theo trục pad, vát 45° rồi xuống pad trên của pull-up theo trục pad (0.29 mm thẳng trước mép pad)."
   },
   {
    "net": "GND",

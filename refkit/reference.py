@@ -9,7 +9,7 @@ Mỗi thư mục refdesigns/Txx_<tên>/ gồm:
   board.kicad_pcb    do refkit/plan.py biên dịch từ plan.json bằng KiCad
   board.kicad_pro    luật thiết kế đã dùng
   drc.json           DRC native của KiCad;  drc.meta.json: SHA256 của board lúc chạy DRC
-  score.json         kết quả refkit/score.py (metrics.geometry: kiểm hình học từng net, refkit/geometry.py)
+  score.json         kết quả refkit/score.py (metrics.geometry: kiểm hình học từng net; metrics.pad_entry: cách track vào pad; đều từ refkit/geometry.py)
   board.png          ảnh hai lớp đồng
   NOTES.md           sinh tự động từ các file trên
 """
@@ -68,6 +68,10 @@ def notes(topology, folder, plan, report):
         review = ", ".join(f"{name} {shapes[name]}" for name in geometry.REVIEW if shapes[name]) or "không có"
         lines.append(f"| Hình học từng net (`refkit/geometry.py`) | {sum(shapes[name] for name in geometry.BLOCKING)} lỗi chặn "
                      f"({', '.join(f'{name} {shapes[name]}' for name in geometry.BLOCKING)}); mục chỉ để xem xét: {review} |")
+    entries = metrics.get("pad_entry")
+    if entries and entries.get("crossings"):
+        lines.append(f"| Track vào pad | {entries['crossings']} chỗ trục track cắt mép pad cùng net: {entries['clean_pct']} % vuông góc và đúng trục "
+                     f"({entries['diagonal']} chéo, {entries['off_axis']} lệch trục, {entries['grazes']} chỗ đồng của đoạn gập lấn vào pad) |")
     if isinstance(drc, dict):
         lines += [f"| DRC native | KiCad {drc.get('kicad_version')}: {drc['errors']} lỗi, {drc['unconnected']} chưa nối, {drc['warnings']} cảnh báo {drc['by_kind'] if drc['by_kind'] else ''} |",
                   f"| DRC thuộc đúng file này | {'có' if metrics.get('drc_bound_to_this_file') else 'KHÔNG'} (SHA256 `{report['pcb_sha256'][:16]}…`, chạy {meta.get('utc', '?')}) |"]

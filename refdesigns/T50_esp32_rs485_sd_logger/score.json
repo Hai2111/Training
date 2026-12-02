@@ -3,7 +3,7 @@
  "topology": "T50",
  "name": "esp32_rs485_sd_logger",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "535de37bbd18fa6571d4f15efd775019fce1e569303e73344a76ef0fca189a3e",
+ "pcb_sha256": "c77b1f47dbc0bfa19c10b25bc8314a92a38945f201ecbd282bf65721f6980e7c",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 94.6,
-  "placement": 97.6,
-  "routing": 92.2,
-  "before_hard_cap": 94.6
+  "total": 94.1,
+  "placement": 97.1,
+  "routing": 91.7,
+  "before_hard_cap": 94.1
  },
  "hard_count": 0,
  "gates": [],
@@ -32,12 +32,22 @@
    "check": "P_SAT_GAP",
    "severity": "SOFT",
    "group": "placement",
-   "lost": 1.31,
-   "msg": "C8 (decoupling) cách pad đích J3.4 2.32 mm đồng–đồng (tốt <= 1.5, tối đa 3.0)",
-   "fix": "dời C8 về phía J3.4 tại (7.47, 31.00)",
+   "lost": 1.83,
+   "msg": "C8 (decoupling) cách pad đích J3.4 2.65 mm đồng–đồng (tốt <= 1.5, tối đa 3.0)",
+   "fix": "dời C8 về phía J3.4 tại (7.47, 31.25)",
    "ref": "C8",
    "target": "J3.4",
-   "value": 2.32
+   "value": 2.65
+  },
+  {
+   "check": "R_DECOUPLE_PATH",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 1.39,
+   "msg": "C8 -> J3.VDD: đường đồng 3.98 mm (tốt <= 3.0, tối đa 5.0)",
+   "fix": "rút ngắn đường đồng từ tụ tới chân nguồn; nguồn nên đi qua pad tụ rồi mới vào chân IC",
+   "ref": "C8",
+   "value": 3.98
   },
   {
    "check": "P_SAT_GAP",
@@ -61,71 +71,61 @@
    "value": 3.65
   },
   {
-   "check": "R_DECOUPLE_PATH",
-   "severity": "SOFT",
-   "group": "routing",
-   "lost": 0.93,
-   "msg": "C8 -> J3.VDD: đường đồng 3.65 mm (tốt <= 3.0, tối đa 5.0)",
-   "fix": "rút ngắn đường đồng từ tụ tới chân nguồn; nguồn nên đi qua pad tụ rồi mới vào chân IC",
-   "ref": "C8",
-   "value": 3.65
-  },
-  {
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.57,
-   "msg": "net RS485_DE: track 13.6 mm so với cây ngắn nhất 6.9 mm (x1.98)",
+   "lost": 0.61,
+   "msg": "net RS485_DE: track 12.9 mm so với cây ngắn nhất 6.4 mm (x2.03)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "RS485_DE",
-   "value": 1.98
+   "value": 2.03
   },
   {
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.5,
-   "msg": "net SD_CS: track 16.8 mm so với cây ngắn nhất 8.8 mm (x1.90)",
+   "lost": 0.48,
+   "msg": "net SD_CS: track 17.4 mm so với cây ngắn nhất 9.2 mm (x1.88)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "SD_CS",
-   "value": 1.9
+   "value": 1.88
   },
   {
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.39,
-   "msg": "net SD_CMD: track 17.3 mm so với cây ngắn nhất 9.8 mm (x1.76)",
+   "lost": 0.37,
+   "msg": "net SD_CMD: track 18.0 mm so với cây ngắn nhất 10.3 mm (x1.74)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "SD_CMD",
-   "value": 1.76
+   "value": 1.74
   },
   {
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.25,
-   "msg": "net SD_CLK: track 17.1 mm so với cây ngắn nhất 10.7 mm (x1.60)",
+   "lost": 0.27,
+   "msg": "net SD_CLK: track 17.3 mm so với cây ngắn nhất 10.7 mm (x1.62)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "SD_CLK",
-   "value": 1.6
+   "value": 1.62
   },
   {
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.1,
-   "msg": "net SD_D0: track 20.8 mm so với cây ngắn nhất 14.6 mm (x1.42)",
+   "lost": 0.11,
+   "msg": "net SD_D0: track 21.6 mm so với cây ngắn nhất 15.1 mm (x1.43)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "SD_D0",
-   "value": 1.42
+   "value": 1.43
   },
   {
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
    "lost": 0.07,
-   "msg": "net RS485_TX: track 12.8 mm so với cây ngắn nhất 9.2 mm (x1.39)",
+   "msg": "net RS485_TX: track 12.0 mm so với cây ngắn nhất 8.7 mm (x1.39)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "RS485_TX",
    "value": 1.39
@@ -134,21 +134,21 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.03,
-   "msg": "net +5V: track 22.3 mm so với cây ngắn nhất 16.7 mm (x1.33)",
+   "lost": 0.04,
+   "msg": "net +5V: track 23.4 mm so với cây ngắn nhất 17.4 mm (x1.35)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "+5V",
-   "value": 1.33
+   "value": 1.35
   },
   {
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.03,
-   "msg": "net SD_CD: track 21.0 mm so với cây ngắn nhất 15.7 mm (x1.33)",
+   "lost": 0.04,
+   "msg": "net SD_CD: track 21.3 mm so với cây ngắn nhất 15.8 mm (x1.34)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "SD_CD",
-   "value": 1.33
+   "value": 1.34
   }
  ],
  "metrics": {
@@ -161,27 +161,27 @@
    },
    "R2": {
     "kind": "cc",
-    "gap_mm": 0.82,
+    "gap_mm": 0.8,
     "target": "J1.B5"
    },
    "D1": {
     "kind": "esd",
-    "gap_mm": 0.86,
+    "gap_mm": 0.91,
     "target": "J1.A4"
    },
    "C1": {
     "kind": "bulk",
-    "gap_mm": 0.8,
+    "gap_mm": 1.3,
     "target": "J1.A9"
    },
    "C2": {
     "kind": "ldo_cap",
-    "gap_mm": 0.67,
+    "gap_mm": 1.02,
     "target": "U1.3"
    },
    "C3": {
     "kind": "ldo_cap",
-    "gap_mm": 0.67,
+    "gap_mm": 1.02,
     "target": "U1.2"
    },
    "C4": {
@@ -211,47 +211,47 @@
    },
    "D2": {
     "kind": "esd",
-    "gap_mm": 1.7,
+    "gap_mm": 1.5,
     "target": "J2.1"
    },
    "D3": {
     "kind": "esd",
-    "gap_mm": 1.7,
+    "gap_mm": 1.5,
     "target": "J2.2"
    },
    "C8": {
     "kind": "decoupling",
-    "gap_mm": 2.32,
+    "gap_mm": 2.65,
     "target": "J3.4"
    },
    "C9": {
     "kind": "decoupling",
-    "gap_mm": 0.82,
+    "gap_mm": 0.95,
     "target": "J3.4"
    },
    "R7": {
     "kind": "other",
-    "gap_mm": 0.88,
+    "gap_mm": 1.32,
     "target": "J3.3"
    },
    "R8": {
     "kind": "other",
-    "gap_mm": 0.88,
+    "gap_mm": 1.32,
     "target": "J3.7"
    },
    "R9": {
     "kind": "other",
-    "gap_mm": 0.88,
+    "gap_mm": 1.32,
     "target": "J3.8"
    },
    "R10": {
     "kind": "other",
-    "gap_mm": 1.01,
+    "gap_mm": 1.36,
     "target": "J3.1"
    },
    "R11": {
     "kind": "other",
-    "gap_mm": 0.88,
+    "gap_mm": 1.32,
     "target": "J3.2"
    },
    "R12": {
@@ -260,36 +260,36 @@
     "target": "U2.31"
    }
   },
-  "ratsnest_crossings": 21,
-  "hpwl_mm": 299.3,
+  "ratsnest_crossings": 18,
+  "hpwl_mm": 303.0,
   "board_mm": [
    36.15,
-   47.65
+   47.9
   ],
-  "area_mm2": 1722.5,
+  "area_mm2": 1731.6,
   "courtyard_area_mm2": 2093.9,
-  "area_ratio": 0.82,
+  "area_ratio": 0.83,
   "suggested_area_mm2": 1600,
   "area_vs_suggested": 1.08,
-  "tracks": 166,
+  "tracks": 175,
   "vias": 15,
-  "track_len_mm": 328.0,
+  "track_len_mm": 334.7,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
   "decoupling_path_mm": {
-   "C2": 2.4,
-   "C3": 2.4,
+   "C2": 2.75,
+   "C3": 2.75,
    "C4": 3.65,
    "C5": 1.85,
-   "C7": 1.86,
-   "C8": 3.65,
-   "C9": 1.9
+   "C7": 1.59,
+   "C8": 3.98,
+   "C9": 2.02
   },
   "cap_stub_mm": {
    "C1": 0.0,
    "C2": 0.0,
-   "C3": 2.4,
+   "C3": 2.75,
    "C4": 0.0,
    "C5": 0.0,
    "C7": 0.0,
@@ -298,24 +298,24 @@
    "C6": 0.0
   },
   "detour_ratio": {
-   "+5V": 1.33,
+   "+5V": 1.35,
    "CC1": 1.05,
-   "CC2": 1.08,
-   "+3V3": 1.29,
+   "CC2": 1.05,
+   "+3V3": 1.3,
    "EN": 1.02,
    "IO0": 1.0,
-   "RS485_A": 1.02,
-   "RS485_B": 1.02,
-   "RS485_DE": 1.98,
-   "SD_CMD": 1.76,
-   "SD_D0": 1.42,
+   "RS485_A": 1.08,
+   "RS485_B": 1.1,
+   "RS485_DE": 2.03,
+   "SD_CMD": 1.74,
+   "SD_D0": 1.43,
    "SD_D1": 1.07,
-   "SD_D2": 1.06,
-   "SD_CS": 1.9,
-   "SD_CLK": 1.6,
-   "SD_CD": 1.33,
+   "SD_D2": 1.08,
+   "SD_CS": 1.88,
+   "SD_CLK": 1.62,
+   "SD_CD": 1.34,
    "RS485_TX": 1.39,
-   "RS485_RX": 1.29,
+   "RS485_RX": 1.31,
    "LED_STAT": 1.0,
    "LED_STAT_A": 1.0
   },
@@ -332,9 +332,17 @@
    "off_centre": 0,
    "loose_end": 0,
    "via_on_pad": 0,
+   "pad_entry": 0,
    "acute_branch": 0,
    "wider_than_pad": 0,
    "loop": 0
+  },
+  "pad_entry": {
+   "crossings": 132,
+   "diagonal": 0,
+   "off_axis": 0,
+   "grazes": 0,
+   "clean_pct": 100.0
   },
   "diff_pairs": [
    {
@@ -343,8 +351,8 @@
      "RS485_B"
     ],
     "len_mm": [
-     8.38,
-     8.38
+     10.13,
+     10.13
     ],
     "mismatch_mm": 0.0
    }

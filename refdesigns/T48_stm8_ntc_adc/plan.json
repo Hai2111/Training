@@ -16,32 +16,32 @@
   },
   "C1": {
    "at": [
-    5.65,
-    7.1
+    5.1,
+    6.95
    ],
    "rot": 90,
-   "why": "Tụ VCAP dọc trước chân 7-8: pad 1 ngang chân VCAP (khe 0.68 mm), pad GND ngang chân VSS. Tham chiếu TLDR STM8S003: 2.68 mm."
+   "why": "Tụ VCAP dọc trước chân 7-8: pad 1 ĐÚNG tung độ chân VCAP nên VCAP là một đoạn thẳng (khe 1.23 mm; tham chiếu TLDR STM8S003: 2.68 mm), pad GND ở phía trên. Khe 1.23 mm là chỗ để các đoạn chéo của GND và VDD nằm gọn giữa mép pad chân IC và mép pad tụ."
   },
   "C2": {
    "at": [
-    5.65,
-    10.1
+    5.1,
+    9.95
    ],
    "rot": -90,
-   "why": "Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên chân 9 (khe 0.74 mm; tham chiếu 1.34)."
+   "why": "Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên, thấp hơn chân 9 0.8 mm (khe 1.23 mm; tham chiếu 1.34)."
   },
   "R1": {
    "at": [
-    5.05,
-    4.2
+    4.25,
+    4.1
    ],
    "rot": 0,
-   "why": "R kéo NRST: pad 2 quay về chân 4 (khe 0.58 mm)."
+   "why": "R kéo NRST nằm ngang phía trên cột tụ: pad 2 quay về chân 4 (khe 1.33 mm)."
   },
   "J1": {
    "at": [
     1.9,
-    9.325
+    9.175
    ],
    "rot": 180,
    "why": "Cạnh W, xoay 180°: nguồn (chân 1) ở dưới cùng tung độ pad 1 của tụ VDD, GND ở trên."
@@ -99,19 +99,17 @@
     "J1.1",
     "C2.1"
    ],
-   "why": "Nguồn vào thẳng tới pad tụ 100n."
+   "why": "Nguồn vào thẳng tới pad tụ 100n, vào pad từ phía W theo trục pad."
   },
   {
    "net": "+5V",
    "layer": "F.Cu",
-   "width": 0.3,
+   "width": 0.4,
    "path": [
     "U1.9",
-    "x=6.6000000000000005",
-    "w=0.4",
-    "d:C2.1"
+    "z:C2.1"
    ],
-   "why": "Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào đúng tâm pad tụ."
+   "why": "Chân VDD ra tụ 100n: thẳng ra khỏi pad chân IC, một đoạn chéo 0.8 mm giữa khe, thẳng vào pad tụ theo trục pad. Rộng 0.4 mm, bằng bề cao pad TSSOP; cách track VCAP 0.33 mm."
   },
   {
    "net": "+5V",
@@ -119,8 +117,8 @@
    "width": 0.4,
    "path": [
     [
-     4.225,
-     9.325
+     3.425,
+     9.175
     ],
     "R1.1"
    ],
@@ -132,9 +130,9 @@
    "width": 0.25,
    "path": [
     "U1.8",
-    "s:C1.1"
+    "C1.1"
    ],
-   "why": "1.9 mm, không nhánh, không via."
+   "why": "Một đoạn thẳng 2.4 mm, không nhánh, không via."
   },
   {
    "net": "GND",
@@ -142,10 +140,9 @@
    "width": 0.25,
    "path": [
     "U1.7",
-    "x=6.4",
-    "d:C1.2"
+    "z:C1.2"
    ],
-   "why": "VSS về thẳng pad GND của tụ VCAP."
+   "why": "VSS về pad GND của tụ VCAP: thẳng ra khỏi pad chân IC, một đoạn chéo 0.9 mm giữa khe, thẳng vào pad tụ theo trục pad."
   },
   {
    "net": "GND",
@@ -164,7 +161,7 @@
    "width": 0.4,
    "path": [
     "C2.2",
-    "x=4.550000000000001",
+    "x=4.0",
     "via"
    ],
    "why": "Via hồi của tụ 100n."
@@ -175,10 +172,9 @@
    "width": 0.25,
    "path": [
     "U1.4",
-    "x=6.65",
-    "d:R1.2"
+    "z:R1.2"
    ],
-   "why": "Chân 4 sang R kéo, 1.5 mm."
+   "why": "Chân 4 sang R kéo: thẳng ra khỏi pad chân IC, một đoạn chéo 1.03 mm giữa khe, thẳng vào pad R theo trục pad."
   },
   {
    "net": "+5V",
@@ -188,9 +184,11 @@
     "R1.1",
     "y=1.4999999999999993",
     "ne 0.3",
-    "s:J2.1"
+    "x=20.75",
+    "se 0.25",
+    "J2.1"
    ],
-   "why": "Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu."
+   "why": "Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu. Tuyến chạy phía trên các linh kiện nằm trước header, vát 45° rồi xuống chân vuông từ phía N theo trục pad."
   },
   {
    "net": "SWIM",

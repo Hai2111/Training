@@ -3,7 +3,7 @@
  "topology": "T39",
  "name": "rs485_tvs",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "bb13dd954639a9a4ea6dcc6bd2bc0f97c93c2ff773e04877648f1419f4174db1",
+ "pcb_sha256": "7ed4187557c95445e8e7f4820b93bc20eb604bf52a0d9b7394e1f0fc73e7111a",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 98.9,
+  "total": 98.8,
   "placement": 100.0,
-  "routing": 98.0,
-  "before_hard_cap": 98.9
+  "routing": 97.8,
+  "before_hard_cap": 98.8
  },
  "hard_count": 0,
  "gates": [],
@@ -28,6 +28,16 @@
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "RS485_DE",
    "value": 2.01
+  },
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 0.21,
+   "msg": "net +3V3: track 27.2 mm so với cây ngắn nhất 19.8 mm (x1.37)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "+3V3",
+   "value": 1.37
   }
  ],
  "metrics": {
@@ -40,42 +50,42 @@
    },
    "D1": {
     "kind": "esd",
-    "gap_mm": 1.7,
+    "gap_mm": 1.5,
     "target": "J2.1"
    },
    "D2": {
     "kind": "esd",
-    "gap_mm": 1.7,
+    "gap_mm": 1.5,
     "target": "J2.2"
    }
   },
   "ratsnest_crossings": 4,
-  "hpwl_mm": 82.4,
+  "hpwl_mm": 87.2,
   "board_mm": [
-   23.0,
+   23.75,
    13.9
   ],
-  "area_mm2": 319.7,
+  "area_mm2": 330.1,
   "courtyard_area_mm2": 156.8,
-  "area_ratio": 2.04,
+  "area_ratio": 2.11,
   "suggested_area_mm2": 400,
-  "area_vs_suggested": 0.8,
+  "area_vs_suggested": 0.83,
   "tracks": 35,
   "vias": 3,
-  "track_len_mm": 71.4,
+  "track_len_mm": 78.3,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
   "decoupling_path_mm": {
-   "C1": 1.86
+   "C1": 1.6
   },
   "cap_stub_mm": {
    "C1": 0.0
   },
   "detour_ratio": {
-   "+3V3": 1.23,
-   "RS485_A": 1.02,
-   "RS485_B": 1.02,
+   "+3V3": 1.37,
+   "RS485_A": 1.08,
+   "RS485_B": 1.1,
    "RS485_DE": 2.01,
    "RS485_TX": 1.0,
    "RS485_RX": 1.07
@@ -92,9 +102,17 @@
    "off_centre": 0,
    "loose_end": 0,
    "via_on_pad": 0,
+   "pad_entry": 0,
    "acute_branch": 0,
    "wider_than_pad": 0,
    "loop": 0
+  },
+  "pad_entry": {
+   "crossings": 29,
+   "diagonal": 0,
+   "off_axis": 0,
+   "grazes": 0,
+   "clean_pct": 100.0
   },
   "diff_pairs": [
    {
@@ -103,8 +121,8 @@
      "RS485_B"
     ],
     "len_mm": [
-     8.38,
-     8.38
+     10.13,
+     10.13
     ],
     "mismatch_mm": 0.0
    }

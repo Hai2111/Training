@@ -40,11 +40,11 @@
   },
   "C3": {
    "at": [
-    15.165,
+    14.8,
     11.15
    ],
    "rot": -180,
-   "why": "Tụ EN ở cột ngoài (khe 2.4 mm tới chân EN): chỗ sát chân dành cho tụ lọc ADC. Tâm pad 1 thẳng hàng tuyệt đối với pad 2 của R kéo EN."
+   "why": "Tụ EN ở cột ngoài (khe 2.4 mm tới chân EN): chỗ sát chân dành cho tụ lọc ADC. Khe giữa hai pad của nó lệch 0.25 mm so với chân IO4 và pad 1 lệch 0.365 mm so với pad 2 của R kéo EN: cả ba chỗ lệch (EN vào tụ, tụ lên R, VIN_ADC vào khe) đều đủ lớn để là một đoạn chéo 45° rõ ràng nằm ngoài pad, thay cho lệch 0.115 mm ngay trong pad."
   },
   "R1": {
    "at": [
@@ -113,13 +113,22 @@
   {
    "net": "GND",
    "layer": "F.Cu",
-   "width": 0.4,
+   "width": 0.3,
+   "path": [
+    "U1.1",
+    "z:C2.2"
+   ],
+   "why": "Chân 1 (GND) của module về pad GND của tụ 100n: thẳng ra khỏi pad, một đoạn chéo 0.28 mm giữa khe 0.63 mm (bước chân module 1.27 mm, bước pad 0603 1.55 mm), thẳng vào pad tụ theo trục pad."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.25,
    "path": [
     "C1.2",
-    "s:C2.2",
-    "s:U1.1"
+    "z:C2.2"
    ],
-   "why": "Pad GND của hai tụ về thẳng chân 1 (GND) của module."
+   "why": "Pad GND của tụ 10u sang pad GND của tụ 100n: đoạn chéo 0.35 mm nằm giữa khe 0.6 mm; 0.25 mm là bề rộng còn đủ 0.125 mm thẳng ở mỗi đầu (đường hồi chính của tụ 10u là via ngay cạnh pad)."
   },
   {
    "net": "GND",
@@ -170,10 +179,12 @@
    "width": 0.25,
    "path": [
     "U1.3",
-    "s:C3.1",
-    "R1.2"
+    "y=12.6",
+    "nw 0.745",
+    "C3.1",
+    "z:R1.2"
    ],
-   "why": "EN đi giữa tụ 100n và tụ lọc ADC ra cột ngoài: tụ EN rồi R kéo, 5.5 mm, không via."
+   "why": "EN đi thẳng giữa tụ 100n và tụ lọc ADC, qua khỏi pad tụ lọc mới chéo 0.745 mm sang cột của tụ EN, vào pad tụ từ phía dưới theo trục pad; rời pad tụ thẳng lên, một đoạn chéo 0.365 mm giữa khe 0.85 mm, vào pad 2 của R kéo theo trục pad. 5.7 mm, không via."
   },
   {
    "net": "VIN_ADC",
@@ -182,16 +193,15 @@
    "path": [
     "U1.4",
     "C4.1",
-    "d:15.165,11.15",
-    [
-     15.165,
-     10.165
-    ],
-    "w=0.4",
+    "y=12.175",
+    "nw 0.25",
+    "y=10.53",
+    "nw 0.25",
     "R3.1",
+    "w=0.4",
     "R2.2"
    ],
-   "why": "Chân IO4 -> pad tụ lọc -> chui giữa hai pad của tụ EN -> nút cầu chia. Tụ lọc nằm sát chân ADC, cầu chia ở xa hơn."
+   "why": "Chân IO4 -> pad tụ lọc (thẳng) -> chéo 0.25 mm -> chui giữa hai pad của tụ EN -> chéo 0.25 mm -> thẳng vào pad 1 của R3 theo trục pad -> R2. Tụ lọc nằm sát chân ADC, cầu chia ở xa hơn."
   },
   {
    "net": "VIN",
@@ -224,7 +234,7 @@
    "path": [
     "C3.2",
     [
-     13.4,
+     13.05,
      11.15
     ],
     "via"

@@ -20,7 +20,12 @@ Lỗi chặn (BLOCKING) - thiết kế tham chiếu phải bằng 0:
   acute_bend      một tuyến gập lại với góc trong nhỏ hơn 90° tại điểm chỉ có hai đoạn gặp nhau (bỏ qua điểm nằm trong pad cùng net)
   off_centre      track chạm pad cùng net nhưng không đoạn nào đi qua tâm pad (cách tâm hơn 0.06 mm), hoặc đầu track dừng lệch tâm
   loose_end       đầu track không nằm ở tâm pad, tâm via hay trên trục một đoạn khác
-  via_on_pad      via đè lên pad dán cùng net (thiếc chảy vào lỗ khi hàn)
+  via_on_pad      via đè lên pad dán cùng net (thiếc chảy vào lỗ khi hàn) hoặc đồng của via cách pad dưới 0.1 mm (không còn chỗ cho dải solder mask)
+  pad_entry       track vào/ra pad chữ nhật không vuông góc với mép pad (diagonal), không nằm trên trục pad (off_axis), hoặc đồng của một đoạn
+                  lấn vào pad mà trục đoạn đó không đi vào pad (grazes: chỗ gập đầu tiên nằm sát mép pad hơn nửa bề rộng track).
+                  Pad tròn được vào theo hướng bất kỳ, miễn là qua tâm. Pad ô-van (hai cạnh khác nhau) phải được cắt bằng đoạn song song với một
+                  trục của pad (không cắt chéo), vị trí tuỳ ý. Mép pad chữ nhật dài từ 1.4 mm (và từ 3 lần bề rộng track) được vào vuông góc
+                  lệch trục nếu cả bề rộng track nằm trong mép, cách hai đầu mép 0.1 mm.
 
 Chỉ để xem xét (không chặn):
   acute_branch    nhánh tách khỏi một đường đi tiếp với góc trong nhỏ hơn 90° (điểm có từ ba đoạn trở lên, hoặc chữ T)
@@ -39,12 +44,17 @@ if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from refkit import board as model
 
-BLOCKING = ("off_angle", "sliver", "retrace", "acute_bend", "off_centre", "loose_end", "via_on_pad")
+BLOCKING = ("off_angle", "sliver", "retrace", "acute_bend", "off_centre", "loose_end", "via_on_pad", "pad_entry")
 REVIEW = ("acute_branch", "wider_than_pad", "loop")
 CHECKS = BLOCKING + REVIEW
 ANGLE_TOLERANCE_DEG = 0.5
 SLIVER_MM = 0.12
 CENTRE_MM = 0.06
+ENTRY_SKEW_DEG = 1.0      # track cắt mép pad lệch khỏi phương vuông góc quá chừng này là vào chéo
+LONG_EDGE_MM = 1.4        # mép pad dài từ đây trở lên (và ít nhất 3 lần bề rộng track) thì được vào vuông góc lệch trục
+EDGE_MARGIN_MM = 0.1      # khi vào lệch trục trên mép dài: mép track phải cách hai đầu mép pad ít nhất chừng này
+GRAZE_MM = 0.005          # đồng của track lấn vào pad nhiều hơn chừng này mà trục track không đi vào pad: sượt pad (0.005 là sai số làm tròn)
+VIA_PAD_GAP_MM = 0.1      # đồng của via phải cách pad dán cùng net ít nhất chừng này: chỗ cho dải solder mask giữa pad và via
 
 
 def _key(point, layer):
@@ -85,10 +95,113 @@ def _crosses(pad, start, end):
     return enter <= leave
 
 
+def _crossings(pad, start, end):
+    """Các chỗ đoạn start-end cắt mép hình chữ nhật của pad: [(điểm trong hệ pad, hướng đơn vị trong hệ pad, tên mép)]."""
+    (x0, y0), (x1, y1) = _local(pad, start), _local(pad, end)
+    half_w, half_h = pad.size[0] / 2, pad.size[1] / 2
+    length = math.hypot(x1 - x0, y1 - y0)
+    if length < 1e-9:
+        return []
+    unit = ((x1 - x0) / length, (y1 - y0) / length)
+    out = []
+    for edge, axis, value, limit in (("W", 0, -half_w, half_h), ("E", 0, half_w, half_h), ("N", 1, -half_h, half_w), ("S", 1, half_h, half_w)):
+        a, b = (x0, x1) if axis == 0 else (y0, y1)
+        if abs(b - a) < 1e-9:                             # song song với mép này
+            continue
+        t = (value - a) / (b - a)
+        slack = 1e-6 / length                             # đầu mút nằm đúng trên mép (chỗ gập ngay tại mép pad) cũng là một lần cắt
+        if not -slack <= t <= 1 + slack:
+            continue
+        t = min(1.0, max(0.0, t))
+        along = (y0 + t * (y1 - y0)) if axis == 0 else (x0 + t * (x1 - x0))
+        if abs(along) <= limit + 1e-6:
+            point = (x0 + t * (x1 - x0), y0 + t * (y1 - y0))
+            if not any(math.dist(point, other[0]) < 1e-6 for other in out):       # đi qua đúng góc pad: chỉ tính một lần
+                out.append((point, unit, edge, along))
+    return out
+
+
 def _gap_to_pad(pad, point):
     """Khoảng cách từ `point` tới hình chữ nhật của pad (0 nếu nằm trong pad)."""
     x, y = _local(pad, point)
     return math.hypot(max(abs(x) - pad.size[0] / 2, 0.0), max(abs(y) - pad.size[1] / 2, 0.0))
+
+
+def _segment_gap_to_pad(pad, start, end):
+    """Khoảng cách từ trục đoạn start-end tới hình chữ nhật của pad (0 nếu trục đoạn đi vào pad)."""
+    if _crosses(pad, start, end):
+        return 0.0
+    first, second = _local(pad, start), _local(pad, end)
+    half_w, half_h = pad.size[0] / 2, pad.size[1] / 2
+    corners = ((-half_w, -half_h), (half_w, -half_h), (half_w, half_h), (-half_w, half_h))
+    return min([_gap_to_pad(pad, start), _gap_to_pad(pad, end)] + [model.point_segment_distance(corner, first, second) for corner in corners])
+
+
+def _entry_fault(pad, segment):
+    """Các chỗ một đoạn track vào/ra pad chữ nhật không đạt: [(kiểu, điểm trong hệ pad, mép, độ lệch góc, độ lệch trục)].
+
+    Đạt: trục track cắt mép pad vuông góc và đúng trục pad. Mép dài (>= LONG_EDGE_MM và >= 3 lần bề rộng track) được vào
+    vuông góc lệch trục, miễn là cả bề rộng track nằm trong mép và cách hai đầu mép EDGE_MARGIN_MM.
+    """
+    faults = []
+    crossings = _crossings(pad, segment["a"], segment["b"])
+    for point, unit, edge, along in crossings:
+        edge_length = pad.size[1] if edge in ("W", "E") else pad.size[0]
+        parallel = abs(unit[1]) if edge in ("W", "E") else abs(unit[0])
+        skew = math.degrees(math.asin(min(1.0, parallel)))
+        if skew > ENTRY_SKEW_DEG:
+            faults.append(("diagonal", point, edge, skew, abs(along)))
+        elif abs(along) > CENTRE_MM:
+            roomy = edge_length >= max(LONG_EDGE_MM, 3 * segment["w"]) and abs(along) + segment["w"] / 2 <= edge_length / 2 - EDGE_MARGIN_MM + 1e-6
+            if not roomy:
+                faults.append(("off_axis", point, edge, skew, abs(along)))
+    if not crossings:
+        gap = _segment_gap_to_pad(pad, segment["a"], segment["b"])
+        if 1e-6 < gap < segment["w"] / 2 - GRAZE_MM:
+            first, second = _local(pad, segment["a"]), _local(pad, segment["b"])
+            middle = ((first[0] + second[0]) / 2, (first[1] + second[1]) / 2)
+            nearest = min((first, second, middle), key=lambda point: math.hypot(max(abs(point[0]) - pad.size[0] / 2, 0.0), max(abs(point[1]) - pad.size[1] / 2, 0.0)))
+            faults.append(("grazes", nearest, "-", 0.0, round(segment["w"] / 2 - gap, 3)))
+    return faults
+
+
+def _is_round(pad):
+    """Pad tròn (kể cả ô-van có hai cạnh bằng nhau): vào theo hướng nào cũng như nhau."""
+    return pad.shape == "circle" or (pad.shape == "oval" and abs(pad.size[0] - pad.size[1]) < 1e-6)
+
+
+def _oval_core(pad):
+    """Pad ô-van trong hệ của pad: hai đầu mút đường tâm và bán kính (pad là mọi điểm cách đường tâm không quá bán kính)."""
+    half_w, half_h = pad.size[0] / 2, pad.size[1] / 2
+    radius = min(half_w, half_h)
+    if half_w >= half_h:
+        return (-(half_w - radius), 0.0), (half_w - radius, 0.0), radius
+    return (0.0, -(half_h - radius)), (0.0, half_h - radius), radius
+
+
+def _segments_distance(first_a, first_b, second_a, second_b):
+    """Khoảng cách nhỏ nhất giữa hai đoạn thẳng (0 nếu cắt nhau)."""
+    def side(origin, target, point):
+        return (target[0] - origin[0]) * (point[1] - origin[1]) - (target[1] - origin[1]) * (point[0] - origin[0])
+
+    if (side(first_a, first_b, second_a) * side(first_a, first_b, second_b) < 0
+            and side(second_a, second_b, first_a) * side(second_a, second_b, first_b) < 0):
+        return 0.0
+    return min(model.point_segment_distance(first_a, second_a, second_b), model.point_segment_distance(first_b, second_a, second_b),
+               model.point_segment_distance(second_a, first_a, first_b), model.point_segment_distance(second_b, first_a, first_b))
+
+
+def _oval_crossing(pad, segment):
+    """Đoạn track cắt đường bao pad ô-van: (số lần cắt, độ lệch góc so với trục pad gần nhất, điểm trong hệ pad); None nếu không cắt."""
+    first, second = _local(pad, segment["a"]), _local(pad, segment["b"])
+    core_a, core_b, radius = _oval_core(pad)
+    inside = [model.point_segment_distance(point, core_a, core_b) <= radius + 1e-6 for point in (first, second)]
+    if all(inside) or _segments_distance(first, second, core_a, core_b) > radius - 1e-6:
+        return None                                       # nằm gọn trong pad, hoặc trục đoạn không chạm pad
+    unit = _direction(first, second)
+    skew = math.degrees(math.asin(min(1.0, min(abs(unit[0]), abs(unit[1])))))
+    point = first if inside[0] else second if inside[1] else ((first[0] + second[0]) / 2, (first[1] + second[1]) / 2)
+    return (1 if any(inside) else 2), skew, point
 
 
 def _rounded(point):
@@ -171,9 +284,9 @@ def audit(board):
             for pad in pads_by_net.get(net, []):
                 if pad.through:
                     continue
-                overlap = via["size"] / 2 - _gap_to_pad(pad, via["at"])
-                if overlap > 0.01:
-                    found["via_on_pad"].append({"net": net, "pad": pad.name, "at": _rounded(via["at"]), "overlap_mm": round(overlap, 2)})
+                gap = _gap_to_pad(pad, via["at"]) - via["size"] / 2           # âm: via đè lên pad
+                if gap < VIA_PAD_GAP_MM - 1e-6:
+                    found["via_on_pad"].append({"net": net, "pad": pad.name, "at": _rounded(via["at"]), "gap_mm": round(gap, 3)})
 
     for net, segments in sorted(by_net.items()):
         pads, vias = pads_by_net.get(net, []), vias_by_net.get(net, [])
@@ -272,6 +385,24 @@ def audit(board):
                 if segment["w"] > across + 0.02:
                     found["wider_than_pad"].append({"net": net, "pad": pad.name, "at": _rounded(pad.at), "track_mm": segment["w"], "pad_mm": round(across, 3)})
 
+        for pad in pads:                                  # cách track cắt mép pad chữ nhật: phải vuông góc với mép và nằm trên trục pad
+            if _is_round(pad):
+                continue
+            for segment in segments:
+                if not pad.on_layer(segment["layer"]):
+                    continue
+                if pad.shape == "oval":                    # pad ô-van: chỉ cấm cắt chéo
+                    crossing = _oval_crossing(pad, segment)
+                    if crossing and crossing[1] > ENTRY_SKEW_DEG:
+                        back = model.rotate(crossing[2][0], crossing[2][1], pad.angle)
+                        found["pad_entry"].append({"net": net, "pad": pad.name, "at": _rounded((pad.at[0] + back[0], pad.at[1] + back[1])), "how": "diagonal",
+                                                   "edge": "oval", "skew_deg": round(crossing[1], 1), "off_axis_mm": 0.0})
+                    continue
+                for how, point, edge, skew, offset in _entry_fault(pad, segment):
+                    back = model.rotate(point[0], point[1], pad.angle)
+                    found["pad_entry"].append({"net": net, "pad": pad.name, "at": _rounded((pad.at[0] + back[0], pad.at[1] + back[1])), "how": how, "edge": edge,
+                                               "skew_deg": round(skew, 1), "off_axis_mm": round(offset, 3)})
+
         cycles = _loops(segments, pads, vias)
         if cycles > 0:
             found["loop"].append({"net": net, "cycles": cycles, "at": _rounded(segments[0]["a"])})
@@ -292,8 +423,61 @@ def summary(found):
     return {name: len(found[name]) for name in CHECKS}
 
 
+def entry_stats(board, found=None):
+    """Mẫu số cho pad_entry: số chỗ trục track cắt mép pad chữ nhật hoặc ô-van cùng net và tỉ lệ chỗ đạt (vuông góc, đúng trục; pad ô-van: không cắt chéo).
+
+    Trả về {"crossings", "diagonal", "off_axis", "grazes", "clean_pct"}; clean_pct là None khi không có chỗ cắt nào.
+    """
+    found = found or audit(board)
+    pads_by_net = collections.defaultdict(list)
+    for pad in board.pads():
+        if not _is_round(pad):
+            pads_by_net[pad.net].append(pad)
+    seen = set()
+    ovals = 0
+    for segment in board.segments:
+        if math.dist(segment["a"], segment["b"]) <= 1e-6:
+            continue
+        for pad in pads_by_net.get(segment["net"], []):
+            if not pad.on_layer(segment["layer"]):
+                continue
+            if pad.shape == "oval":
+                crossing = _oval_crossing(pad, segment)
+                ovals += crossing[0] if crossing else 0
+                continue
+            for point, unit, edge, _ in _crossings(pad, segment["a"], segment["b"]):
+                seen.add((id(pad), edge, round(point[0], 3), round(point[1], 3), round(abs(unit[0]), 3), round(abs(unit[1]), 3)))
+    kinds = collections.Counter(item["how"] for item in found["pad_entry"])
+    crossings = len(seen) + ovals
+    faulty = min(crossings, kinds["diagonal"] + kinds["off_axis"])
+    return {"crossings": crossings, "diagonal": kinds["diagonal"], "off_axis": kinds["off_axis"], "grazes": kinds["grazes"],
+            "clean_pct": round(100.0 * (crossings - faulty) / crossings, 1) if crossings else None}
+
+
 def blocking(found):
     return sum(len(found[name]) for name in BLOCKING)
+
+
+def _paint_pad(draw, px, pad, colour, scale, background=(16, 22, 28)):
+    """Vẽ một pad đúng hình: tròn, ô-van (hai nửa đường tròn nối bằng đoạn thẳng) hay chữ nhật; lỗ khoan tô màu nền."""
+    if _is_round(pad):
+        centre, radius = px(pad.at), pad.size[0] * scale / 2
+        draw.ellipse([centre[0] - radius, centre[1] - radius, centre[0] + radius, centre[1] + radius], fill=colour)
+    elif pad.shape == "oval":
+        core_a, core_b, radius = _oval_core(pad)
+        ends = []
+        for point in (core_a, core_b):
+            offset = model.rotate(point[0], point[1], pad.angle)
+            ends.append(px((pad.at[0] + offset[0], pad.at[1] + offset[1])))
+        reach = radius * scale
+        draw.line(ends, fill=colour, width=max(1, int(round(2 * reach))))
+        for centre in ends:
+            draw.ellipse([centre[0] - reach, centre[1] - reach, centre[0] + reach, centre[1] + reach], fill=colour)
+    else:
+        draw.polygon([px(corner) for corner in pad.corners()], fill=colour)
+    if pad.drill:
+        centre, radius = px(pad.at), pad.drill * scale / 2
+        draw.ellipse([centre[0] - radius, centre[1] - radius, centre[0] + radius, centre[1] + radius], fill=background)
 
 
 def render(board, highlight=None, scale=40, margin=1.0, marks=None):
@@ -320,15 +504,7 @@ def render(board, highlight=None, scale=40, margin=1.0, marks=None):
         for pad in board.pads():
             if (pad.net == highlight) != lit:
                 continue
-            colour = (255, 214, 64) if lit else (74, 84, 96)
-            if pad.shape in ("circle", "oval") and abs(pad.size[0] - pad.size[1]) < 1e-6:
-                centre, radius = px(pad.at), pad.size[0] * scale / 2
-                draw.ellipse([centre[0] - radius, centre[1] - radius, centre[0] + radius, centre[1] + radius], fill=colour)
-            else:
-                draw.polygon([px(corner) for corner in pad.corners()], fill=colour)
-            if pad.drill:
-                centre, radius = px(pad.at), pad.drill * scale / 2
-                draw.ellipse([centre[0] - radius, centre[1] - radius, centre[0] + radius, centre[1] + radius], fill=(16, 22, 28))
+            _paint_pad(draw, px, pad, (255, 214, 64) if lit else (74, 84, 96), scale)
         for segment in board.segments:
             if (segment["net"] == highlight) != lit:
                 continue
@@ -390,15 +566,7 @@ def overview(board, scale=40, margin=1.0, skip=("GND",), marks=None):
     if outline and len(outline) == 4:
         draw.rectangle([px((outline[0], outline[1])), px((outline[2], outline[3]))], outline=(214, 204, 60), width=2)
     for pad in board.pads():
-        colour = shade(colour_of.get(pad.net, (90, 98, 108)), 0.55)
-        if pad.shape in ("circle", "oval") and abs(pad.size[0] - pad.size[1]) < 1e-6:
-            centre, radius = px(pad.at), pad.size[0] * scale / 2
-            draw.ellipse([centre[0] - radius, centre[1] - radius, centre[0] + radius, centre[1] + radius], fill=colour)
-        else:
-            draw.polygon([px(corner) for corner in pad.corners()], fill=colour)
-        if pad.drill:
-            centre, radius = px(pad.at), pad.drill * scale / 2
-            draw.ellipse([centre[0] - radius, centre[1] - radius, centre[0] + radius, centre[1] + radius], fill=(16, 22, 28))
+        _paint_pad(draw, px, pad, shade(colour_of.get(pad.net, (90, 98, 108)), 0.55), scale)
     for layer, factor in (("B.Cu", 0.6), ("F.Cu", 1.0)):
         for segment in board.segments:
             if segment["layer"] != layer:
@@ -475,7 +643,7 @@ def main():
         sheet(board, marks=found).save(args.sheet)
     if args.overview:
         overview(board, scale=args.scale, marks=found).save(args.overview)
-    print(json.dumps({"summary": summary(found), "blocking": blocking(found), "findings": found}, ensure_ascii=False, indent=1))
+    print(json.dumps({"summary": summary(found), "blocking": blocking(found), "pad_entry_stats": entry_stats(board, found), "findings": found}, ensure_ascii=False, indent=1))
     return 1 if blocking(found) else 0
 
 

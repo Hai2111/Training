@@ -11,13 +11,14 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Mục | Giá trị |
 |---|---|
 | Trạng thái | **PASS** |
-| Điểm | tổng 94.0 · bố trí 100.0 · đi dây 89.1 |
+| Điểm | tổng 94.0 · bố trí 100.0 · đi dây 89.0 |
 | Board | 12.8 x 15.3 mm = 195.8 mm² (dataset gợi ý 225 mm²; tổng courtyard 130.4 mm²) |
-| Track / via | 42 đoạn, 48.8 mm / 7 via ({'gnd': 5, 'power': 2}) |
+| Track / via | 42 đoạn, 49.3 mm / 7 via ({'gnd': 5, 'power': 2}) |
 | Giao cắt ratsnest / HPWL | 4 / 53.3 mm |
-| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
+| Track vào pad | 36 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 2 cảnh báo {'warning:silk_edge_clearance': 2} |
-| DRC thuộc đúng file này | có (SHA256 `d4e757b7948f25a9…`, chạy 2026-12-02T05:48:09Z) |
+| DRC thuộc đúng file này | có (SHA256 `9b2b880e7fe2653f…`, chạy 2026-12-02T06:21:56Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -52,9 +53,9 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | USB_DP | F.Cu | 0.25 | `J1.B6 → y=8.7 → se 0.2 → x=6.25 → ne 0.2 → J1.A6` | Hai pad D+ nối bằng chữ U phía nam; hai chữ U lồng nhau thay cho cặp via. |
 | USB_DN | F.Cu | 0.25 | `J1.B7 → U1.4 → U1.3` | D- thẳng xuống chân 4, đi tiếp dưới thân IC sang chân 3 (xuyên dòng): một đường thẳng. |
 | USB_DP | F.Cu | 0.25 | `[5.45, 8.7] → sw 0.4 → U1.6 → U1.1` | D+ tách khỏi chữ U ở cuối nhánh xuống từ pad B6 (không vẽ đè lên nhánh đó, không gập ngược hướng): chéo 0.4 mm sang cột chân 6, xuống chân 6 rồi đi tiếp dưới thân IC sang chân 1. |
-| CC2 | F.Cu | 0.25 | `J1.B5 → s:R2.1` | Xuống rồi chéo sang điện trở bên trái. |
-| CC1 | F.Cu | 0.25 | `J1.A5 → s:R1.1` | Xuống rồi chéo sang điện trở bên phải. |
-| VBUS | F.Cu | 0.35 | `J1.A9 → y=6.9 → ne 1.0 → x=7.65 → se 1.0 → J1.A4` | Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị (như T24). |
+| CC2 | F.Cu | 0.25 | `J1.B5 → z:R2.1` | Thẳng ra khỏi pad, một đoạn chéo 0.9 mm sang trái nằm giữa khe 1.8 mm, rồi thẳng xuống pad điện trở theo trục pad. |
+| CC1 | F.Cu | 0.25 | `J1.A5 → y=10.0 → se 0.625 → R1.1` | Thẳng xuống dọc IC ESD, vát 45° rồi vào pad điện trở từ phía W theo trục pad (0.2 mm thẳng trước mép pad): đi chéo sớm hơn sẽ áp sát nhánh VBUS phía trên. |
+| VBUS | F.Cu | 0.25 | `J1.A9 → y=6.83 → ne 0.93 → x=7.720000000000001 → se 0.93 → J1.A4` | Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị (như T24). Rộng 0.25 mm (IPC-2221: ~0.9 A cho 10 °C) để chỗ gập nằm cách mép pad 0.14 mm (không đoạn chéo nào lấn vào pad) mà vẫn cách lỗ định vị 0.28 mm. |
 | VBUS | F.Cu | 0.4 | `J1.A4 → y=9.35 → se 0.4 → D1.1 → C1.1` | Nhánh VBUS ra phía E: xuống, vát 45°, rồi một đoạn thẳng qua pad TVS tới pad tụ bulk. |
 | VBUS | F.Cu | 0.4 | `[8.65, 9.0] → via → s:6.0,9.95 → via → layer=F.Cu → U1.5` | Chân VBUS của IC ESD nằm giữa D+ và D-: không có đường cùng lớp, phải nhảy 3.0 mm qua B.Cu bằng hai via; via đầu nằm trên đoạn VBUS đi xuống, ngay dưới pad. |
 | GND | F.Cu | 0.3 | `U1.2 → s 1.1625 → via` | Chân GND của IC ESD: via ngay dưới pad, giữa hai đường dữ liệu đi ra. |
@@ -62,8 +63,8 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | GND | F.Cu | 0.4 | `R2.2 → s 0.975 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
 | GND | F.Cu | 0.4 | `R1.2 → s 0.975 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
 | GND | F.Cu | 0.5 | `C1.2 → s 1.05 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
-| GND | F.Cu | 0.4 | `J1.A12 → n 0.3 → x=J1.SH#3 → J1.SH#3` | Pad GND trái sang chân vỏ, kết thúc ở tâm chân vỏ. |
-| GND | F.Cu | 0.4 | `J1.A1 → n 0.3 → x=J1.SH#1 → J1.SH#1` | Pad GND phải sang chân vỏ, kết thúc ở tâm chân vỏ. |
+| GND | F.Cu | 0.4 | `J1.A12 → x=J1.SH#3 → J1.SH#3` | Pad GND trái ra ngang theo trục pad sang chân vỏ, rồi lên tâm chân vỏ. |
+| GND | F.Cu | 0.4 | `J1.A1 → x=J1.SH#1 → J1.SH#1` | Pad GND phải ra ngang theo trục pad sang chân vỏ, rồi lên tâm chân vỏ. |
 | GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. |
 
 ## Kiểm tra vật lý
@@ -72,27 +73,27 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 
 | Bề rộng dùng cho nguồn/GND | Dòng ước lượng |
 |---|---|
+| 0.25 mm | 0.88 A |
 | 0.3 mm | 1.00 A |
-| 0.35 mm | 1.12 A |
 | 0.4 mm | 1.23 A |
 | 0.5 mm | 1.45 A |
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: VBUS ×1.32, CC1 ×1.08, CC2 ×1.08, USB_DP ×1.2, USB_DN ×1.32.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: VBUS ×1.33, CC1 ×1.21, CC2 ×1.08, USB_DP ×1.2, USB_DN ×1.32.
 
 Cặp vi sai USB_DP/USB_DN: 7.98 mm / 8.8 mm, lệch 0.82 mm (1 mm ≈ 6 ps trên FR-4; USB full-speed 12 Mbit/s có bit 83 ns). Trở kháng không kiểm soát được trên board 2 lớp 1.6 mm.
 
 ## Điểm bị trừ và lý do chấp nhận
 
-- **R_POWER_WIDTH** (−6.76): net nguồn VBUS: 7.3 mm track hẹp hơn 0.4 mm.
+- **R_POWER_WIDTH** (−6.82): net nguồn VBUS: 7.4 mm track hẹp hơn 0.4 mm.
 - **R_VIA** (−4): 0 via trên net tín hiệu, 2 via trên net nguồn.
+- **R_DETOUR** (−0.09): net VBUS: track 16.3 mm so với cây ngắn nhất 12.3 mm (x1.33).
 - **R_DETOUR** (−0.08): net USB_DN: track 8.8 mm so với cây ngắn nhất 6.6 mm (x1.32).
-- **R_DETOUR** (−0.07): net VBUS: track 16.2 mm so với cây ngắn nhất 12.3 mm (x1.32).
 
 - Hai via trên VBUS cho chân 5 của USBLC6: chân này bị kẹp giữa hai đường dữ liệu.
 
 ## Chưa kiểm chứng
 
-- Đồng F.Cu dưới thân connector USB-C (chữ U của D- và tuyến VBUS 0.35 mm): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12.
+- Đồng F.Cu dưới thân connector USB-C (chữ U của D- và tuyến VBUS 0.25 mm): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12.
 - Topology T03 không có nơi nhận D+/D-: cặp dữ liệu kết thúc tại chân 1 và 3 của IC ESD.
 - Chưa có schematic `.kicad_sch`: netlist được đối chiếu với `dataset/topologies.json` bằng cổng `G_NET` của `refkit/score.py`, không phải bằng `--schematic-parity` của KiCad.
 - Pinout các linh kiện đánh `verify: true` trong `dataset/components.json` chưa được đối chiếu với datasheet đúng MPN.

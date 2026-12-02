@@ -13,11 +13,12 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
 | Board | 13.4 x 9.3 mm = 124.6 mm² (dataset gợi ý 100 mm²; tổng courtyard 88.1 mm²) |
-| Track / via | 7 đoạn, 21.1 mm / 0 via ({}) |
+| Track / via | 9 đoạn, 21.1 mm / 0 via ({}) |
 | Giao cắt ratsnest / HPWL | 0 / 21.8 mm |
-| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
+| Track vào pad | 8 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `f24a6811ba332244…`, chạy 2026-12-02T05:31:21Z) |
+| DRC thuộc đúng file này | có (SHA256 `327f6e7835334a07…`, chạy 2026-12-02T06:21:46Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -46,8 +47,8 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | UART_TX_EXT | F.Cu | 0.25 | `J1.2 → R1.1` | Thẳng. |
 | UART_TX | F.Cu | 0.25 | `R1.2 → J2.2` | Thẳng. |
 | UART_RX_EXT | F.Cu | 0.25 | `J1.3 → R2.1` | Thẳng. |
-| UART_RX | F.Cu | 0.25 | `R2.2 → s:J2.3` | Thẳng rồi chéo 0.54 mm. |
-| GND | F.Cu | 0.5 | `J1.1 → s:J2.1` | GND đi kèm hai tín hiệu. |
+| UART_RX | F.Cu | 0.25 | `R2.2 → z:J2.3` | Thẳng, một đoạn chéo 0.54 mm giữa khe, thẳng vào chân header (bước 2.0 mm bên này, 2.54 mm bên kia). |
+| GND | F.Cu | 0.5 | `J1.1 → z:J2.1` | GND đi kèm hai tín hiệu; đoạn chéo 0.54 mm nằm giữa hai connector, vào chân vuông của header theo trục pad. |
 | GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. |
 
 ## Kiểm tra vật lý

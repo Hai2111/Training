@@ -12,7 +12,8 @@ Ba tầng:
                       refdesigns/baselines.json), mật độ.
   3. ĐI DÂY (0–100)   bề rộng net nguồn, đường đồng tụ decoupling -> chân nguồn, đường vòng,
                       via, góc vuông, đoạn lệch khỏi bội số 45°, cặp vi sai, nối đất, đầu track hở.
-                      metrics["geometry"] ghi đủ các phép kiểm hình học của refkit/geometry.py.
+                      metrics["geometry"] ghi đủ các phép kiểm hình học của refkit/geometry.py;
+                      metrics["pad_entry"] ghi tỉ lệ chỗ track vào pad vuông góc, đúng trục (không trừ điểm).
 
 Ngưỡng nằm trong refkit/limits.json, mỗi ngưỡng ghi căn cứ đo từ thiết kế tham chiếu bên ngoài.
 Trạng thái: FAIL | PLACED | ROUTED_UNVERIFIED | PASS. PASS chỉ khi có DRC native sạch VÀ
@@ -389,9 +390,11 @@ class Scorer:
 
         # --- hình học từng net (refkit/geometry.py). Ghi nhận mọi phép kiểm; chỉ đoạn lệch khỏi bội số 45° bị trừ điểm,
         #     chung quỹ 10 điểm với góc vuông: 12 board tham chiếu ngoài chỉ có 1 đoạn lệch góc trên 6750 đoạn,
-        #     còn mẩu vụn, track đè, đầu track lệch tâm pad, via trên pad có ở 6–12/12 board thật (evidence/external/geometry.json).
+        #     còn mẩu vụn, track đè, đầu track lệch tâm pad, via trên/sát pad và track vào pad chéo hay lệch trục có ở 6–12/12 board thật
+        #     (evidence/external/geometry.json: chỉ 64 % chỗ track cắt mép pad là vuông góc và đúng trục). metrics["pad_entry"] ghi tỉ lệ đó của board đang chấm.
         found = geometry.audit(board)
         self.metrics["geometry"] = geometry.summary(found)
+        self.metrics["pad_entry"] = geometry.entry_stats(board, found)
         skewed = found["off_angle"]
         if skewed:
             self.finding("R_OFF_ANGLE", "routing", min(10.0 - corner_lost, lim["off_angle_penalty"] * len(skewed)),

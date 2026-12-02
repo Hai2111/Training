@@ -3,7 +3,7 @@
  "topology": "T42",
  "name": "esp32_i2c_two_ports",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "f581c81d0dfbf7bbb6d8cb2846aec4326fb1355bff81ad6bbfd5d07efde8fcb9",
+ "pcb_sha256": "136b0d998b0fd33d76ce1a4203be2f7d77a9a169b257e8b76aecf28b885c9690",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -39,6 +39,16 @@
    "fix": "rút ngắn đường đồng từ tụ tới chân nguồn; nguồn nên đi qua pad tụ rồi mới vào chân IC",
    "ref": "C1",
    "value": 3.65
+  },
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 0.03,
+   "msg": "net +3V3: track 60.9 mm so với cây ngắn nhất 46.5 mm (x1.31)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "+3V3",
+   "value": 1.31
   }
  ],
  "metrics": {
@@ -76,9 +86,9 @@
   "area_ratio": 0.55,
   "suggested_area_mm2": 400,
   "area_vs_suggested": 2.22,
-  "tracks": 46,
+  "tracks": 51,
   "vias": 3,
-  "track_len_mm": 133.5,
+  "track_len_mm": 134.5,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -92,7 +102,7 @@
    "C3": 0.0
   },
   "detour_ratio": {
-   "+3V3": 1.29,
+   "+3V3": 1.31,
    "EN": 1.02,
    "IO0": 1.0,
    "I2C_SDA": 1.23,
@@ -110,9 +120,17 @@
    "off_centre": 0,
    "loose_end": 0,
    "via_on_pad": 0,
+   "pad_entry": 0,
    "acute_branch": 1,
    "wider_than_pad": 0,
    "loop": 0
+  },
+  "pad_entry": {
+   "crossings": 39,
+   "diagonal": 0,
+   "off_axis": 0,
+   "grazes": 0,
+   "clean_pct": 100.0
   },
   "ground_zone_layers": [
    "B.Cu",

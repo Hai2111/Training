@@ -2,8 +2,8 @@
  "topology": "T30",
  "board": {
   "w": 20.5,
-  "h": 22.8,
-  "why": "467 mm2 (gợi ý 400). Lõi STM8 ở trên, hai kênh MOSFET ngay dưới chip, connector tải ở cạnh S."
+  "h": 23.2,
+  "why": "476 mm2 (gợi ý 400). Lõi STM8 ở trên, hai kênh MOSFET ngay dưới chip, connector tải ở cạnh S."
  },
  "placement": {
   "U1": {
@@ -16,32 +16,32 @@
   },
   "C1": {
    "at": [
-    5.65,
-    7.1
+    5.1,
+    6.95
    ],
    "rot": 90,
-   "why": "Tụ VCAP dọc trước chân 7-8: pad 1 ngang chân VCAP (khe 0.68 mm), pad GND ngang chân VSS. Tham chiếu TLDR STM8S003: 2.68 mm."
+   "why": "Tụ VCAP dọc trước chân 7-8: pad 1 ĐÚNG tung độ chân VCAP nên VCAP là một đoạn thẳng (khe 1.23 mm; tham chiếu TLDR STM8S003: 2.68 mm), pad GND ở phía trên. Khe 1.23 mm là chỗ để các đoạn chéo của GND và VDD nằm gọn giữa mép pad chân IC và mép pad tụ."
   },
   "C2": {
    "at": [
-    5.65,
-    10.1
+    5.1,
+    9.95
    ],
    "rot": -90,
-   "why": "Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên chân 9 (khe 0.74 mm; tham chiếu 1.34)."
+   "why": "Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên, thấp hơn chân 9 0.8 mm (khe 1.23 mm; tham chiếu 1.34)."
   },
   "R1": {
    "at": [
-    5.05,
-    4.2
+    4.25,
+    4.1
    ],
    "rot": 0,
-   "why": "R kéo NRST: pad 2 quay về chân 4 (khe 0.58 mm)."
+   "why": "R kéo NRST nằm ngang phía trên cột tụ: pad 2 quay về chân 4 (khe 1.33 mm)."
   },
   "J1": {
    "at": [
     1.9,
-    9.325
+    9.175
    ],
    "rot": 180,
    "why": "Cạnh W, xoay 180°: nguồn (chân 1) ở dưới cùng tung độ pad 1 của tụ VDD, GND ở trên."
@@ -57,7 +57,7 @@
   "Q1": {
    "at": [
     8.85,
-    15.1
+    15.5
    ],
    "rot": -90,
    "why": "MOSFET xoay -90°: S và G ở hàng trên (phía điều khiển), D ở dưới quay về connector tải."
@@ -65,23 +65,23 @@
   "R2": {
    "at": [
     9.8,
-    11.6
+    12.0
    ],
    "rot": -90,
    "why": "R nối tiếp gate đứng ngay trên chân G: pad 2 cách pad G 0.6 mm (tham chiếu 0.53–1.08)."
   },
   "R3": {
    "at": [
-    7.9,
-    11.6
+    7.75,
+    12.0
    ],
    "rot": 90,
-   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.28 mm; pad GND ở trên."
+   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên. Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad."
   },
   "Q2": {
    "at": [
     12.45,
-    15.1
+    15.5
    ],
    "rot": -90,
    "why": "MOSFET xoay -90°: S và G ở hàng trên (phía điều khiển), D ở dưới quay về connector tải."
@@ -89,26 +89,26 @@
   "R4": {
    "at": [
     13.4,
-    11.6
+    12.0
    ],
    "rot": -90,
    "why": "R nối tiếp gate đứng ngay trên chân G: pad 2 cách pad G 0.6 mm (tham chiếu 0.53–1.08)."
   },
   "R5": {
    "at": [
-    11.5,
-    11.6
+    11.35,
+    12.0
    ],
    "rot": 90,
-   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.28 mm; pad GND ở trên."
+   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên. Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad."
   },
   "J3": {
    "at": [
     7.65,
-    19.3
+    19.7
    ],
    "rot": 0,
-   "why": "Cạnh S; chân 1 (+5V) ở phía W, các chân tải theo đúng thứ tự kênh từ W sang E."
+   "why": "Cạnh S; chân 1 (+5V) ở phía W, các chân tải theo đúng thứ tự kênh từ W sang E. Khoảng cách tới hàng MOSFET vừa đủ cho đoạn chéo dài nhất của các tuyến tải."
   }
  },
  "zones": [
@@ -131,19 +131,17 @@
     "J1.1",
     "C2.1"
    ],
-   "why": "Nguồn vào thẳng tới pad tụ 100n."
+   "why": "Nguồn vào thẳng tới pad tụ 100n, vào pad từ phía W theo trục pad."
   },
   {
    "net": "+5V",
    "layer": "F.Cu",
-   "width": 0.3,
+   "width": 0.4,
    "path": [
     "U1.9",
-    "x=6.6000000000000005",
-    "w=0.4",
-    "d:C2.1"
+    "z:C2.1"
    ],
-   "why": "Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào đúng tâm pad tụ."
+   "why": "Chân VDD ra tụ 100n: thẳng ra khỏi pad chân IC, một đoạn chéo 0.8 mm giữa khe, thẳng vào pad tụ theo trục pad. Rộng 0.4 mm, bằng bề cao pad TSSOP; cách track VCAP 0.33 mm."
   },
   {
    "net": "+5V",
@@ -151,8 +149,8 @@
    "width": 0.4,
    "path": [
     [
-     4.225,
-     9.325
+     3.425,
+     9.175
     ],
     "R1.1"
    ],
@@ -164,9 +162,9 @@
    "width": 0.25,
    "path": [
     "U1.8",
-    "s:C1.1"
+    "C1.1"
    ],
-   "why": "1.9 mm, không nhánh, không via."
+   "why": "Một đoạn thẳng 2.4 mm, không nhánh, không via."
   },
   {
    "net": "GND",
@@ -174,10 +172,9 @@
    "width": 0.25,
    "path": [
     "U1.7",
-    "x=6.4",
-    "d:C1.2"
+    "z:C1.2"
    ],
-   "why": "VSS về thẳng pad GND của tụ VCAP."
+   "why": "VSS về pad GND của tụ VCAP: thẳng ra khỏi pad chân IC, một đoạn chéo 0.9 mm giữa khe, thẳng vào pad tụ theo trục pad."
   },
   {
    "net": "GND",
@@ -196,7 +193,7 @@
    "width": 0.4,
    "path": [
     "C2.2",
-    "x=4.550000000000001",
+    "x=4.0",
     "via"
    ],
    "why": "Via hồi của tụ 100n."
@@ -207,10 +204,9 @@
    "width": 0.25,
    "path": [
     "U1.4",
-    "x=6.65",
-    "d:R1.2"
+    "z:R1.2"
    ],
-   "why": "Chân 4 sang R kéo, 1.5 mm."
+   "why": "Chân 4 sang R kéo: thẳng ra khỏi pad chân IC, một đoạn chéo 1.03 mm giữa khe, thẳng vào pad R theo trục pad."
   },
   {
    "net": "+5V",
@@ -220,9 +216,11 @@
     "R1.1",
     "y=1.6999999999999995",
     "ne 0.3",
-    "s:J2.1"
+    "x=16.765",
+    "se 0.535",
+    "J2.1"
    ],
-   "why": "Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu."
+   "why": "Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu. Cuối tuyến chéo xuống hàng chân rồi 0.45 mm thẳng vào chân vuông của header theo trục pad."
   },
   {
    "net": "SWIM",
@@ -264,7 +262,7 @@
     "R2.2",
     "R3.1"
    ],
-   "why": "Sang R kéo xuống, 1.9 mm."
+   "why": "Sang R kéo xuống, 2.05 mm, thẳng trục hai pad."
   },
   {
    "net": "GND",
@@ -306,7 +304,7 @@
     "R4.2",
     "R5.1"
    ],
-   "why": "Sang R kéo xuống, 1.9 mm."
+   "why": "Sang R kéo xuống, 2.05 mm, thẳng trục hai pad."
   },
   {
    "net": "GND",
@@ -350,10 +348,11 @@
     "U1.20",
     "x=11.700000000000001",
     "sw 0.3",
-    "y=8.774999999999999",
-    "d:R4.1"
+    "y=8.6",
+    "se 2.0",
+    "R4.1"
    ],
-   "why": "PD3 (chân 20) cũng chui dưới thân chip, ra ở đầu dưới rồi chéo sang kênh 2."
+   "why": "PD3 (chân 20) cũng chui dưới thân chip, ra ở đầu dưới, chéo 2.0 mm sang cột R nối tiếp của kênh 2 (cách pad chân 11 0.23 mm) rồi 0.18 mm thẳng xuống pad theo trục pad."
   },
   {
    "net": "LOAD1",
@@ -361,11 +360,12 @@
    "width": 0.6,
    "path": [
     "Q1.3",
-    "se 0.5",
+    "y=17.6",
     "w=0.8",
-    "d:J3.2"
+    "se 0.8",
+    "J3.2"
    ],
-   "why": "Rời chân D với bề rộng bằng pad (0.6 mm), mở ra 0.8 mm khi đã ra khỏi pad; chéo về hoành độ chân connector rồi thẳng xuống."
+   "why": "Rời chân D thẳng theo trục pad với bề rộng bằng pad (0.6 mm), mở ra 0.8 mm khi đã cách mép pad 0.43 mm; một đoạn chéo về hoành độ chân connector rồi thẳng xuống chân."
   },
   {
    "net": "LOAD2",
@@ -373,11 +373,12 @@
    "width": 0.6,
    "path": [
     "Q2.3",
-    "sw 0.5",
+    "y=17.6",
     "w=0.8",
-    "d:J3.3"
+    "sw 0.8",
+    "J3.3"
    ],
-   "why": "Rời chân D với bề rộng bằng pad (0.6 mm), mở ra 0.8 mm khi đã ra khỏi pad; chéo về hoành độ chân connector rồi thẳng xuống."
+   "why": "Rời chân D thẳng theo trục pad với bề rộng bằng pad (0.6 mm), mở ra 0.8 mm khi đã cách mép pad 0.43 mm; một đoạn chéo về hoành độ chân connector rồi thẳng xuống chân."
   },
   {
    "net": "+5V",
@@ -385,9 +386,11 @@
    "width": 0.8,
    "path": [
     "J1.1",
-    "s:J3.1"
+    "y=12.55",
+    "se 5.75",
+    "J3.1"
    ],
-   "why": "Nguồn tải đi dọc cạnh W từ header nguồn xuống chân 1 của connector tải, 0.8 mm, tách khỏi phần điều khiển."
+   "why": "Nguồn tải rời chân vuông của header nguồn thẳng xuống dọc cạnh W, chéo một đoạn rồi 0.5 mm thẳng xuống chân 1 của connector tải; 0.8 mm, tách khỏi phần điều khiển."
   }
  ],
  "accepted": [
