@@ -286,9 +286,10 @@
    "path": [
     "J1.A12",
     "n 0.3",
-    "x=J1.SH#3"
+    "x=J1.SH#3",
+    "J1.SH#3"
    ],
-   "why": "Pad GND trái sang chân vỏ."
+   "why": "Pad GND trái sang chân vỏ, kết thúc ở tâm chân vỏ."
   },
   {
    "net": "GND",
@@ -297,9 +298,10 @@
    "path": [
     "J1.A1",
     "n 0.3",
-    "x=J1.SH#1"
+    "x=J1.SH#1",
+    "J1.SH#1"
    ],
-   "why": "Pad GND phải sang chân vỏ."
+   "why": "Pad GND phải sang chân vỏ, kết thúc ở tâm chân vỏ."
   },
   {
    "net": "+5V",
@@ -378,24 +380,24 @@
    "width": 0.3,
    "path": [
     "U2.9",
-    "x=3.25",
+    "x=3.2",
     "w=0.4",
     "d:C5.1"
    ],
-   "why": "Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào pad tụ."
+   "why": "Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào đúng tâm pad tụ."
   },
   {
    "net": "+5V",
    "layer": "F.Cu",
    "width": 0.4,
    "path": [
-    "R3.1@-0.125,0",
+    "R3.1",
     [
-     0.7,
+     0.825,
      30.675
     ],
     [
-     1.1,
+     1.225,
      31.075
     ],
     "C5.1"
@@ -418,7 +420,7 @@
    "width": 0.25,
    "path": [
     "U2.7",
-    "x=3.05",
+    "x=3.0",
     "d:C4.2"
    ],
    "why": "VSS về thẳng pad GND của tụ VCAP."
@@ -463,17 +465,14 @@
    "path": [
     "C1.1",
     [
-     1.1,
+     1.225,
      9.75
     ],
     [
-     0.7,
+     0.825,
      10.15
     ],
-    [
-     0.7,
-     25.95
-    ]
+    "R3.1"
    ],
    "why": "+5V cho STM8 đi từ tụ bulk xuống làn ngoài cùng dọc cạnh W, tới pad 1 của R kéo NRST rồi theo nhánh của khối STM8 xuống tụ VDD."
   },

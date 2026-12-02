@@ -92,12 +92,12 @@
    "width": 0.4,
    "path": [
     "R2.2",
-    "x=6.25",
+    "x=6.5",
     "via",
     "layer=F.Cu",
     "R1.2"
    ],
-   "why": "Hai pad GND của R1/R2 chung một via xuống mặt B.Cu, đặt giữa hai pad."
+   "why": "Hai pad GND của điện trở CC chung một via nằm chính giữa khe 0.95 mm giữa hai pad: via không đè lên pad nào."
   },
   {
    "net": "GND",
@@ -117,9 +117,10 @@
    "path": [
     "J1.A12",
     "n 0.3",
-    "x=J1.SH#3"
+    "x=J1.SH#3",
+    "J1.SH#3"
    ],
-   "why": "Pad GND trái của J1 nối thẳng sang chân vỏ xuyên lỗ bên cạnh: chân vỏ làm via xuống B.Cu, không phụ thuộc zone F.Cu len vào khe."
+   "why": "Pad GND trái của J1 nối thẳng sang chân vỏ xuyên lỗ bên cạnh: chân vỏ làm via xuống B.Cu, không phụ thuộc zone F.Cu len vào khe. Kết thúc ở tâm chân vỏ."
   },
   {
    "net": "GND",
@@ -128,9 +129,10 @@
    "path": [
     "J1.A1",
     "n 0.3",
-    "x=J1.SH#1"
+    "x=J1.SH#1",
+    "J1.SH#1"
    ],
-   "why": "Đối xứng cho pad GND phải."
+   "why": "Đối xứng cho pad GND phải. Kết thúc ở tâm chân vỏ."
   }
  ],
  "accepted": [

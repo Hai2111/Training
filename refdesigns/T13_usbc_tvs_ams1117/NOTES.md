@@ -13,10 +13,11 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
 | Board | 15.6 x 21.4 mm = 333.8 mm² (dataset gợi ý 225 mm²; tổng courtyard 194.0 mm²) |
-| Track / via | 29 đoạn, 48.3 mm / 4 via ({'gnd': 4}) |
+| Track / via | 32 đoạn, 49.9 mm / 4 via ({'gnd': 4}) |
 | Giao cắt ratsnest / HPWL | 0 / 56.3 mm |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 2 cảnh báo {'warning:silk_edge_clearance': 2} |
-| DRC thuộc đúng file này | có (SHA256 `9cf78e151e4a3a93…`, chạy 2026-12-02T04:20:17Z) |
+| DRC thuộc đúng file này | có (SHA256 `bdd8e6ee51b695a9…`, chạy 2026-12-02T05:32:04Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -53,12 +54,12 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | CC2 | F.Cu | 0.25 | `J1.B5 → s:R2.1` | Thẳng xuống rồi chéo 45° vào pad. |
 | CC1 | F.Cu | 0.25 | `J1.A5 → s:R1.1` | Đối xứng CC2. |
 | +5V | F.Cu | 0.4 | `J1.A9 → C1.1 → y=10.25 → se 0.2 → x=8.75 → ne 0.2 → J1.A4` | Pad VBUS trái thẳng xuống, đi XUYÊN QUA pad tụ bulk, rồi nối sang pad VBUS phải bằng tuyến chui dưới thân hai điện trở CC (khe 0.85 mm giữa hai pad 0603): không via, không nhánh cụt vào tụ. |
-| GND | F.Cu | 0.4 | `R2.2 → x=6.25 → via → layer=F.Cu → R1.2` | Hai pad GND của điện trở CC chung một via. |
+| GND | F.Cu | 0.4 | `R2.2 → x=6.5 → via → layer=F.Cu → R1.2` | Hai pad GND của điện trở CC chung một via nằm chính giữa khe 0.95 mm giữa hai pad: via không đè lên pad nào. |
 | GND | F.Cu | 0.5 | `C1.2 → s 1.25 → via` | Via hồi của tụ bulk, ngay dưới pad GND. |
-| GND | F.Cu | 0.4 | `J1.A12 → n 0.3 → x=J1.SH#3` | Pad GND trái sang chân vỏ xuyên lỗ (làm via). |
-| GND | F.Cu | 0.4 | `J1.A1 → n 0.3 → x=J1.SH#1` | Pad GND phải sang chân vỏ. |
+| GND | F.Cu | 0.4 | `J1.A12 → n 0.3 → x=J1.SH#3 → J1.SH#3` | Pad GND trái sang chân vỏ xuyên lỗ (làm via), kết thúc ở tâm chân vỏ. |
+| GND | F.Cu | 0.4 | `J1.A1 → n 0.3 → x=J1.SH#1 → J1.SH#1` | Pad GND phải sang chân vỏ, kết thúc ở tâm chân vỏ. |
 | +5V | F.Cu | 0.3 | `[8.95, 9.6] → D1.1` | Cathode vào tuyến VBUS, 0.5 mm. |
-| GND | F.Cu | 0.3 | `D1.2 → y=7.6` | Anode lên thẳng chân vỏ xuyên lỗ: đường xả ngắn nhất về vỏ connector. |
+| GND | F.Cu | 0.3 | `D1.2 → d:J1.SH#1@0,0.615` | Anode lên thẳng chân vỏ xuyên lỗ theo trục của chân vỏ, nhập vào track GND của pad A1 ngay trong pad: đường xả ngắn nhất về vỏ connector. |
 | +3V3 | F.Cu | 0.8 | `C3.1 → U1.2#1 → U1.2#2` | Tụ ra -> chân VOUT -> tab; đoạn dưới thân cũng là đồng tản nhiệt. |
 | GND | F.Cu | 0.6 | `U1.1 → s:C3.2` | Chân GND về pad GND của tụ ra. |
 | GND | F.Cu | 0.6 | `C2.2 → x=6.75 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |

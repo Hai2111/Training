@@ -13,10 +13,11 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
 | Board | 12.5 x 7.5 mm = 93.8 mm² (dataset gợi ý 225 mm²; tổng courtyard 51.2 mm²) |
-| Track / via | 14 đoạn, 19.7 mm / 3 via ({'gnd': 3}) |
+| Track / via | 13 đoạn, 19.7 mm / 3 via ({'gnd': 3}) |
 | Giao cắt ratsnest / HPWL | 0 / 26.2 mm |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `68602cf22c9048c5…`, chạy 2026-12-01T09:32:42Z) |
+| DRC thuộc đúng file này | có (SHA256 `c19923fbf0b83ae4…`, chạy 2026-12-02T05:31:11Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -51,7 +52,7 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | +3V3 | F.Cu | 0.5 | `U1.5 → C2.1` | VOUT thẳng vào tụ ra. |
 | GND | F.Cu | 0.5 | `C2.2 → s 1.05 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
 | +5V | F.Cu | 0.5 | `J1.1 → C1.1 → U1.1` | Header -> pad tụ -> VIN. |
-| +5V | F.Cu | 0.4 | `[3.9, 2.55] → y=6.0 → d:R1.1` | Nhánh xuống R nạp EN, đi ngoài tụ vào. |
+| +5V | F.Cu | 0.4 | `[3.9, 2.55] → s:R1.1` | Nhánh xuống R nạp EN, đi ngoài tụ vào, chéo 45° vào đúng tâm pad. |
 | EN_LDO | F.Cu | 0.25 | `R1.2 → C3.1` | Nút EN: R và C nối thẳng. |
 | EN_LDO | F.Cu | 0.25 | `U1.3 → y=6.4` | Chân EN xuống nút RC, 1.95 mm. |
 | GND | F.Cu | 0.4 | `C3.2 → e 1.05 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |

@@ -115,21 +115,24 @@
    "width": 0.3,
    "path": [
     "U1.9",
-    "x=6.65",
+    "x=6.6000000000000005",
     "w=0.4",
     "d:C2.1"
    ],
-   "why": "Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào pad tụ."
+   "why": "Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào đúng tâm pad tụ."
   },
   {
    "net": "+5V",
    "layer": "F.Cu",
    "width": 0.4,
    "path": [
-    "J1.1@2.2,0",
-    "R1.1@-0.125,0"
+    [
+     4.225,
+     8.925
+    ],
+    "R1.1"
    ],
-   "why": "Nhánh lên R kéo NRST, đi ngoài hai tụ."
+   "why": "Nhánh lên R kéo NRST, đi ngoài hai tụ, thẳng trục pad 1 của R."
   },
   {
    "net": "VCAP",
@@ -147,7 +150,7 @@
    "width": 0.25,
    "path": [
     "U1.7",
-    "x=6.45",
+    "x=6.4",
     "d:C1.2"
    ],
    "why": "VSS về thẳng pad GND của tụ VCAP."

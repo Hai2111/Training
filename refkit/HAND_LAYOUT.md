@@ -22,8 +22,12 @@ Sản phẩm của một bài làm là file `plan.json`. Board `.kicad_pcb` đư
 7. Biên dịch               python.exe -m refkit.plan --topo Txx --plan … --out …
 8. DRC native              python -m refkit.drc board.kicad_pcb             -> drc.json + drc.meta.json
 9. Chấm                    python -m refkit.score --topo Txx --pcb … --drc drc.json --out score.json
-10. Xem ảnh hai lớp đồng, đọc findings, sửa plan.json, quay lại bước 7
+10. Tô sáng từng net       python -m refkit.geometry board.kicad_pcb --sheet nets.png   -> "blocking" phải bằng 0; nhìn từng ô của nets.png
+11. Đọc findings, sửa plan.json, quay lại bước 7
 ```
+
+Bước 10 không thay được bằng bước 8 và 9. DRC sạch và điểm cao vẫn để lọt một đoạn xiên 1.6°, một mẩu track 0.05 mm, một track vẽ đè lên chính nó:
+50 thiết kế tham chiếu ở nhánh này từng PASS 50/50 mà vẫn có 131 lỗi như vậy (xem "Soát hình học" bên dưới).
 
 `python.exe` ở bước 4 và 7 là Python đi kèm KiCad (`C:\Program Files\KiCad\10.0\bin\python.exe`) vì cần `pcbnew`. Các bước còn lại chạy bằng Python 3 bất kỳ.
 
@@ -45,7 +49,7 @@ Làm theo thứ tự này; mỗi bước chỉ được dùng tự do mà bướ
 | Nguồn đi **qua pad tụ** rồi mới vào chân IC | mọi tụ decoupling, tụ LDO | T10: `J1.1 → C1.1 → U1.1` là một đoạn thẳng | đường đồng tụ–chân 1.96 mm |
 | Chui **dưới thân linh kiện** thay cho via | hai net bắt chéo tại một IC hai hàng chân | T38: `+3V3` và `DE` dưới SOIC-8; T18: `NRST` dưới TSSOP-20; T10: `EN` dưới SOT-23-5 | khe giữa hai hàng pad: SOIC 3.0 mm, TSSOP-20 4.25 mm, SOT-23-5 0.95 mm |
 | Chui **giữa hai pad của 0603** | một net phải băng qua một điện trở/tụ | T01: `VBUS` 0.4 mm dưới R1/R2 | khe 0.85 mm, còn 0.225 mm mỗi bên |
-| **Hai chữ U lồng nhau** tại USB-C | nối A6–B6 và A7–B7 mà không via | T24: D+ nối phía bắc hàng pad, D− nối phía nam | lệch cặp 0.83 mm, 0 via |
+| **Hai chữ U lồng nhau** tại USB-C | nối A6–B6 và A7–B7 mà không via | T24: D+ nối phía bắc hàng pad, D− nối phía nam; net đi tiếp tách khỏi chữ U tại một điểm gập, không vẽ đè lên nhánh của chữ U | lệch cặp 0.83 mm, 0 via |
 | Vào pad từ **đầu trong** | thứ tự cặp tín hiệu ngược với thứ tự chân | T24: D+/D− vào chân 5/6 của CH340C từ dưới thân | thay cho một cặp via đổi chỗ |
 | **Chân xuyên lỗ làm via** | pad GND dán nằm cạnh chân vỏ/chân header | T01: pad GND của USB-C nối sang chân vỏ | 0 via thêm |
 | Via GND **ngay cạnh pad** | mọi pad GND dán không nằm trên đường hồi bằng track | mọi thiết kế | 1.0–1.6 mm từ tâm pad |
@@ -55,7 +59,13 @@ Bảng trên là các kỹ thuật của 8 thiết kế đầu tiên. Toàn bộ
 Quy tắc hình học:
 
 - Không gập 90°. Dùng `d:` / `s:` hoặc `ne/nw/se/sw` để vát 45°. Bộ chấm đếm góc ≥ 90° (`R_CORNER`).
-- Track bắt đầu và kết thúc đúng tâm pad, tâm via, hoặc một điểm nằm trên track cùng net.
+- Mọi đoạn nằm đúng phương ngang, dọc hoặc chéo 45°. Hai pad cần nối mà lệch nhau 0.05 mm thì **dời linh kiện**, không kéo một đoạn xiên:
+  pad của R 0603 cách tâm 0.825 mm, của C 0603 0.775 mm, của 0805 0.95 mm, nên một R và một C đặt cùng tung độ thì pad của chúng lệch nhau 0.05 mm. Bộ chấm trừ điểm đoạn lệch quá 0.5° (`R_OFF_ANGLE`).
+- Track bắt đầu và kết thúc đúng tâm pad, tâm via, hoặc một điểm nằm trên trục track cùng net. Track đi qua một pad thì đi qua tâm pad đó.
+- Không để lại mẩu track ngắn hơn 0.12 mm: chọn điểm gập sao cho đoạn chéo kết thúc đúng tâm pad (ví dụ `x=6.6` thay cho `x=6.65` trước `d:C2.1`).
+- Không vẽ đè lên đoạn đã có. Muốn tách nhánh thì bắt đầu route mới tại một điểm gập hoặc một điểm trên trục của route cũ.
+- Chỗ lệch giữa hai bước chân (1.27 mm của IC, 2.0 hay 2.54 mm của connector) dồn vào **một** đoạn chéo, không chia thành nhiều bậc nhỏ; đặt được đoạn chéo đó trong lòng pad thì càng tốt.
+- Via không đè lên pad dán. Track đi dọc trục một pad thì không rộng hơn pad: rời pad bằng bề ngang pad rồi mới mở rộng.
 - B.Cu để trống cho mặt GND. Chỉ đổi lớp khi đã thử hết các cách cùng lớp ở bảng trên, và ghi cái giá vào `why`.
 - Bề rộng: tín hiệu 0.25 mm; nguồn ≥ 0.4 mm, chỉ thắt cổ ≤ 2 mm khi vào pad nhỏ; đường mang dòng tải 0.8 mm.
 - Đồng dưới thân một linh kiện là hợp lệ về DRC nhưng **phải ghi vào `unverified`** nếu chưa đối chiếu bản vẽ của linh kiện đó (connector, module có anten).
@@ -108,5 +118,52 @@ Token của `path` (đọc từ trái sang phải, token đầu là điểm xu�
 | `G_UNROUTED` | đầu track không nằm trong pad | kết thúc path bằng tên pad, không bằng toạ độ gõ tay |
 | `R_DECOUPLE_PATH` | tụ nằm cạnh chứ không nằm trên đường nguồn | đổi thứ tự path thành `nguồn → pad tụ → chân IC` |
 | `G_DRC_STALE` | sửa board sau khi chạy DRC | chạy lại `refkit.drc` |
+| `off_angle` / `R_OFF_ANGLE` | hai pad định nối thẳng lại lệch nhau vài chục µm | dời một linh kiện để hai tâm pad thẳng hàng; hoặc ghi rõ đoạn chéo bằng `s:` / `d:` |
+| `sliver` | `d:` / `s:` tới một đích không nằm trên đường 45° của điểm trước nó, để lại mẩu 0.02–0.08 mm | đổi điểm gập ngay trước đó đúng bằng chiều dài mẩu |
+| `retrace` | route thứ hai bắt đầu ở pad rồi đi lại đúng đoạn của route thứ nhất | cho route thứ hai bắt đầu tại điểm gập nơi nó rời route thứ nhất |
+| `off_centre` | path kết thúc bằng `x=…` / `y=…` hoặc `@dx,dy` nằm trong pad | kết thúc path bằng tên pad; cho track đi qua tâm pad |
+| `loose_end` | toạ độ gõ tay không còn nằm trên trục track mà nó định cắm vào | tính lại toạ độ từ tâm pad của track kia |
+| `via_on_pad` | `x=…` rồi `via` quá gần pad | dời via ra để mép via cách mép pad |
+
+## Soát hình học bằng cách tô sáng từng net
+
+`refkit/geometry.py` làm việc mà người vẽ làm trong KiCad bằng phím tô sáng net: mọi đồng chuyển xám, một net sáng lên, và nhìn net đó từ đầu đến cuối.
+
+```
+python -m refkit.geometry board.kicad_pcb                      # bảng kiểm (JSON); mã thoát 1 nếu còn lỗi chặn
+python -m refkit.geometry board.kicad_pcb --sheet nets.png     # mỗi net một ô, lỗi chặn khoanh đỏ
+python -m refkit.geometry board.kicad_pcb --net EN --png en.png --scale 90
+python -m refkit.geometry board.kicad_pcb --overview all.png   # cả board, mỗi net một màu
+python -m refkit.geometry "refdesigns/*/board.kicad_pcb"       # mọi board, mỗi board một dòng (CI chạy lệnh này)
+```
+
+Ảnh do module này vẽ bằng Pillow từ file `.kicad_pcb`; đó không phải ảnh chụp màn hình KiCad.
+
+| Phép kiểm | Bắt cái gì | Chặn? | 12 board ngoài (6750 đoạn) | 50 thiết kế ở đây: trước → sau |
+|---|---|---|---|---|
+| `off_angle` | đoạn lệch quá 0.5° khỏi bội số 45° | có, và bị trừ điểm | 1 đoạn, ở 1 board | 25 → 0 |
+| `sliver` | đoạn ngắn hơn 0.12 mm | có | 435, ở 11 board | 37 → 0 |
+| `retrace` | hai đoạn cùng net đi đè lên nhau | có | 165, ở 7 board | 6 → 0 |
+| `acute_bend` | gập nhỏ hơn 90° ngoài pad | có (đã nằm trong `R_CORNER`) | 14, ở 3 board | 0 → 0 |
+| `off_centre` | track chạm pad mà không qua tâm pad | có | 218, ở 12 board | 51 → 0 |
+| `loose_end` | đầu track không ở tâm pad, tâm via hay trục track khác | có | 98, ở 6 board | 0 → 0 |
+| `via_on_pad` | via đè lên pad dán cùng net | có | 89, ở 7 board | 12 → 0 |
+| `acute_branch` | nhánh tách khỏi trục chính dưới 90° | không | 121, ở 10 board | 6 → 5 |
+| `wider_than_pad` | track đi dọc trục pad mà rộng hơn pad | không | 61, ở 5 board | 5 → 0 |
+| `loop` | vòng kín bằng track trong một net | không | 53, ở 9 board | 3 → 0 |
+
+"Chặn" là chuẩn của bộ thiết kế tham chiếu này (`python -m refkit.reference check` và CI từ chối nếu khác 0). Nó **không** phải chuẩn của bộ chấm:
+board thật do người vẽ có mẩu vụn, đầu track lệch tâm, via trên pad ở 6–12 trên 12 board đã đo (`evidence/external/geometry.json`), nên `refkit/score.py` chỉ ghi các số đó vào `metrics.geometry`.
+Riêng đoạn lệch góc thì 11/12 board ngoài không có đoạn nào, nên nó bị trừ điểm (`R_OFF_ANGLE`).
+Năm `acute_branch` còn lại đều là nhánh 45° tách khỏi một trunk đi thẳng (T15, T26, T27, T37, T42).
+
+Bảng kiểm chỉ bắt được cái đo được. Nhìn từng net còn thấy những thứ không có ngưỡng: một đường nguồn lên xuống hai bậc để ghé hai pad lệch nhau,
+một tín hiệu rẽ sang phải rồi mới quay sang trái. Các chỗ như vậy đã sửa ở lần soát này được ghi trong `refdesigns/PROBLEMS.md` mục D.
+
+![T21: net EN và nhánh +3V3 trước và sau](img/geometry_T21_core.png)
+
+![T03: khối USB-C + IC ESD trước và sau](img/geometry_T03_usb.png)
+
+![T38: cặp RS-485 trước và sau](img/geometry_T38_ab.png)
 
 Mỗi lần thử lưu vào một thư mục `aN/` mới (theo `README.md` mục 4); không ghi đè lần trước.

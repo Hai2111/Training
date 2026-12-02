@@ -15,13 +15,13 @@ GROUPS = [("power_input", "Nguồn vào"), ("regulation", "Ổn áp"), ("protect
 
 TECHNIQUE = {
     "T01": "Hai pad VBUS nối bằng track chui dưới thân hai điện trở CC",
-    "T03": "Hai chữ U lồng nhau cho D+/D-; IC ESD đặt xuyên dòng",
+    "T03": "Hai chữ U lồng nhau cho D+/D-; IC ESD đặt xuyên dòng, D- là một đoạn thẳng từ pad tới chân IC",
     "T06": "Hai Schottky OR xếp song song, cathode cùng phía",
     "T13": "Khối USB và khối LDO xếp dọc, +5V đi giữa tụ bulk và R CC",
     "T15": "Một trunk +5V dọc cạnh W cấp hai LDO, mỗi LDO có tụ vào riêng",
     "T18": "NRST chui dưới thân TSSOP ra phía bắc; nguồn vòng phía nam",
     "T21": "Anten nhô khỏi mép board; cột 100n/tụ EN sát chân, cột 10u/R kéo ở ngoài",
-    "T22": "Module xoay -90° để anten xa USB; D+/D- thẳng 2 mm từ IC ESD xuống chân",
+    "T22": "Module xoay -90° để anten xa USB; D- thẳng một đường từ pad USB qua IC ESD xuống chân IO19",
     "T23": "Mỗi net UART một via, đầu kia của đoạn B.Cu là chân xuyên lỗ của header",
     "T24": "Cặp USB chui dưới thân SOIC-16 vào đầu trong của pad",
     "T25": "CH340C xoay 180° để nhận cặp USB đúng thứ tự sau IC ESD",
@@ -72,13 +72,17 @@ def main():
             "parts": len(topology["parts"]), "nets": len(topology["nets"]),
             "technique": TECHNIQUE.get(topology["id"]) or fallback(plan["board"].get("why", "")),
             "accepted": len(plan.get("accepted", [])), "unverified": len(plan.get("unverified", [])),
+            "geometry": metrics.get("geometry", {}),
         }
     scores = [row["score"]["total"] for row in rows.values()]
     passed = sum(1 for row in rows.values() if row["status"] == "PASS")
+    blocking = ("off_angle", "sliver", "retrace", "acute_bend", "off_centre", "loose_end", "via_on_pad")
+    clean = sum(1 for row in rows.values() if not sum(row["geometry"].get(name, 0) for name in blocking))
     lines = ["# Danh sách thiết kế tham chiếu", "",
              "Sinh bởi `python refdesigns/_src/catalog.py` từ `score.json` và `plan.json` của từng thiết kế.", "",
              f"**{passed} / {len(rows)} thiết kế PASS** (DRC native KiCad: 0 lỗi, 0 chưa nối). Điểm thấp nhất {min(scores)}, cao nhất {max(scores)}, "
-             f"trung bình {sum(scores) / len(scores):.1f}.", "",
+             f"trung bình {sum(scores) / len(scores):.1f}. "
+             f"**{clean} / {len(rows)} không còn lỗi hình học chặn** khi kiểm từng net bằng `python -m refkit.geometry` (đoạn lệch góc, mẩu vụn, track đè, đầu track lệch tâm pad, via trên pad).", "",
              "- *Điểm* chấm bằng `refkit/score.py` với chính thiết kế này làm mốc giao cắt ratsnest (`baselines.json`), nên `P_CROSS` không bị trừ. "
              "Điểm cao chỉ nói thiết kế qua mọi phép kiểm hiện có, không nói nó tối ưu.",
              "- *Via*: số via trên net tín hiệu và nguồn / số via GND.",

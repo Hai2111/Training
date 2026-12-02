@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.0",
+ "tool": "refkit.score 1.1",
  "topology": "T37",
  "name": "stm8_rgb_full",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "5331e871b946c991044bedd29dc0ee26139389a4d88d95fcadc4eca1cf6f6591",
+ "pcb_sha256": "aec535181d820f71adf8c0e4e6510bca9dc5845eaaa19cfb1ea81795fe9a8e28",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -13,7 +13,7 @@
  "score": {
   "total": 94.0,
   "placement": 100.0,
-  "routing": 89.2,
+  "routing": 89.1,
   "before_hard_cap": 94.0
  },
  "hard_count": 0,
@@ -32,21 +32,21 @@
    "check": "R_POWER_WIDTH",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 1.37,
-   "msg": "net nguồn +5V: 8.2 mm track hẹp hơn 0.4 mm",
+   "lost": 1.39,
+   "msg": "net nguồn +5V: 8.3 mm track hẹp hơn 0.4 mm",
    "fix": "đi net +5V rộng >= 0.4 mm; chỉ thắt cổ <= 2.0 mm khi vào pad nhỏ",
    "net": "+5V",
-   "value": 8.2
+   "value": 8.3
   },
   {
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.19,
-   "msg": "net UART_RX: track 27.4 mm so với cây ngắn nhất 18.0 mm (x1.52)",
+   "lost": 0.2,
+   "msg": "net UART_RX: track 27.7 mm so với cây ngắn nhất 18.0 mm (x1.54)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "UART_RX",
-   "value": 1.52
+   "value": 1.54
   },
   {
    "check": "R_DETOUR",
@@ -62,8 +62,8 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.1,
-   "msg": "net +5V: track 90.0 mm so với cây ngắn nhất 63.7 mm (x1.41)",
+   "lost": 0.09,
+   "msg": "net +5V: track 89.8 mm so với cây ngắn nhất 63.7 mm (x1.41)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "+5V",
    "value": 1.41
@@ -171,7 +171,7 @@
   "area_vs_suggested": 1.07,
   "tracks": 125,
   "vias": 18,
-  "track_len_mm": 281.1,
+  "track_len_mm": 282.3,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -179,7 +179,7 @@
    "C2": 2.12,
    "C3": 1.77,
    "C4": 1.95,
-   "C5": 2.23
+   "C5": 2.28
   },
   "cap_stub_mm": {
    "C1": 2.83,
@@ -197,8 +197,8 @@
    "NRST": 1.06,
    "SWIM": 1.0,
    "UART_TX": 1.5,
-   "UART_RX": 1.52,
-   "PWMR": 1.26,
+   "UART_RX": 1.54,
+   "PWMR": 1.25,
    "GATER": 1.0,
    "LED_R": 1.08,
    "PWMG": 1.33,
@@ -214,6 +214,18 @@
    "sensitive": 1
   },
   "sharp_corners": 0,
+  "geometry": {
+   "off_angle": 0,
+   "sliver": 0,
+   "retrace": 0,
+   "acute_bend": 0,
+   "off_centre": 0,
+   "loose_end": 0,
+   "via_on_pad": 0,
+   "acute_branch": 1,
+   "wider_than_pad": 0,
+   "loop": 0
+  },
   "diff_pairs": [
    {
     "nets": [

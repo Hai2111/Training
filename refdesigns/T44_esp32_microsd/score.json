@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.0",
+ "tool": "refkit.score 1.1",
  "topology": "T44",
  "name": "esp32_microsd",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "e440d9129205208c3fb65896e43c6dfef68029352f9db8fb3a115c705fb37afe",
+ "pcb_sha256": "e6d3b52f3d74b721b755a5afffd9db2db111736837bd7a2e14bacdd57800cc6b",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 91.3,
+  "total": 91.4,
   "placement": 95.5,
   "routing": 88.0,
-  "before_hard_cap": 91.3
+  "before_hard_cap": 91.4
  },
  "hard_count": 0,
  "gates": [],
@@ -74,20 +74,20 @@
    "check": "R_DECOUPLE_PATH",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 1.64,
-   "msg": "C4 -> J2.VDD: đường đồng 3.66 mm (tốt <= 3.0, tối đa 5.0)",
+   "lost": 1.63,
+   "msg": "C1 -> U1.3V3: đường đồng 3.65 mm (tốt <= 3.0, tối đa 5.0)",
    "fix": "rút ngắn đường đồng từ tụ tới chân nguồn; nguồn nên đi qua pad tụ rồi mới vào chân IC",
-   "ref": "C4",
-   "value": 3.66
+   "ref": "C1",
+   "value": 3.65
   },
   {
    "check": "R_DECOUPLE_PATH",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 1.63,
-   "msg": "C1 -> U1.3V3: đường đồng 3.65 mm (tốt <= 3.0, tối đa 5.0)",
+   "lost": 1.62,
+   "msg": "C4 -> J2.VDD: đường đồng 3.65 mm (tốt <= 3.0, tối đa 5.0)",
    "fix": "rút ngắn đường đồng từ tụ tới chân nguồn; nguồn nên đi qua pad tụ rồi mới vào chân IC",
-   "ref": "C1",
+   "ref": "C4",
    "value": 3.65
   },
   {
@@ -191,16 +191,16 @@
   "area_ratio": 0.65,
   "suggested_area_mm2": 900,
   "area_vs_suggested": 1.3,
-  "tracks": 87,
+  "tracks": 86,
   "vias": 6,
-  "track_len_mm": 193.3,
+  "track_len_mm": 194.1,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
   "decoupling_path_mm": {
    "C1": 3.65,
    "C2": 1.85,
-   "C4": 3.66,
+   "C4": 3.65,
    "C5": 1.9
   },
   "cap_stub_mm": {
@@ -211,7 +211,7 @@
    "C3": 0.0
   },
   "detour_ratio": {
-   "+3V3": 1.25,
+   "+3V3": 1.26,
    "EN": 1.02,
    "IO0": 1.0,
    "SD_CMD": 2.3,
@@ -227,6 +227,18 @@
    "gnd": 5
   },
   "sharp_corners": 0,
+  "geometry": {
+   "off_angle": 0,
+   "sliver": 0,
+   "retrace": 0,
+   "acute_bend": 0,
+   "off_centre": 0,
+   "loose_end": 0,
+   "via_on_pad": 0,
+   "acute_branch": 0,
+   "wider_than_pad": 0,
+   "loop": 0
+  },
   "ground_zone_layers": [
    "B.Cu",
    "F.Cu"

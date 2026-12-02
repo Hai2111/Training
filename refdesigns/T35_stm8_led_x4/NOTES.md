@@ -13,10 +13,11 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 98.8 · bố trí 97.5 · đi dây 99.8 |
 | Board | 27.3 x 11.7 mm = 319.4 mm² (dataset gợi ý 400 mm²; tổng courtyard 161.8 mm²) |
-| Track / via | 48 đoạn, 112.2 mm / 6 via ({'gnd': 6}) |
+| Track / via | 46 đoạn, 112.1 mm / 6 via ({'gnd': 6}) |
 | Giao cắt ratsnest / HPWL | 4 / 126.6 mm |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 12 cảnh báo {'warning:silk_overlap': 12} |
-| DRC thuộc đúng file này | có (SHA256 `f3448f958ac0f565…`, chạy 2026-12-01T09:43:43Z) |
+| DRC thuộc đúng file này | có (SHA256 `ca7b3354a4a7ffb2…`, chạy 2026-12-02T05:32:24Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -29,7 +30,7 @@ Board: 319 mm2 (gợi ý 400). Bốn hàng R+LED nằm trong túi giữa SWIM (b
 | C2 | C_0603 100n | 5.65, 10.1 | -90° | Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên chân 9 (khe 0.74 mm; tham chiếu 1.34). |
 | R1 | R_0603 10k | 5.05, 4.2 | 0° | R kéo NRST: pad 2 quay về chân 4 (khe 0.58 mm). |
 | J1 | HDR_2 5V | 1.9, 9.325 | 180° | Cạnh W, xoay 180°: nguồn (chân 1) ở dưới cùng tung độ pad 1 của tụ VDD, GND ở trên. |
-| J2 | HDR_4 SWIM | 25.4, 1.935 | 0° | Cạnh E: chân 2 (SWIM) thẳng hàng với chân 18; nguồn ở trên cùng, NRST và GND ở dưới. |
+| J2 | HDR_4 SWIM | 25.4, 1.935 | 0° | Cạnh E: chân 2 (SWIM) ngang chân 18; nguồn ở trên cùng, NRST và GND ở dưới. |
 | R5 | R_0603 1k | 17.425, 5.4 | 0° | R của LED4: pad 1 ngay sau đoạn chéo tách hàng; các R so le để mỗi cái gần chân của nó nhất. |
 | D4 | LED_0603 LED | 21.7, 5.4 | 180° | LED cùng hàng với R, anode quay về R, cathode ra via GND. |
 | R4 | R_0603 1k | 17.725, 6.9 | 0° | R của LED3: pad 1 ngay sau đoạn chéo tách hàng; các R so le để mỗi cái gần chân của nó nhất. |
@@ -44,7 +45,7 @@ Board: 319 mm2 (gợi ý 400). Bốn hàng R+LED nằm trong túi giữa SWIM (b
 | Ref | Loại | Pad đích | Khe đồng–đồng | Ngưỡng tốt / tối đa | Đường đồng tới chân |
 |---|---|---|---|---|---|
 | C1 | decoupling | U1.8 | 0.68 mm | 1.5 / 3.0 mm | 1.95 mm |
-| C2 | decoupling | U1.9 | 0.74 mm | 1.5 / 3.0 mm | 2.23 mm |
+| C2 | decoupling | U1.9 | 0.74 mm | 1.5 / 3.0 mm | 2.28 mm |
 | R1 | other | U1.4 | 0.58 mm | 3.0 / 6.0 mm |  |
 | R2 | other | U1.14 | 3.86 mm | 3.0 / 6.0 mm |  |
 | R3 | other | U1.15 | 3.18 mm | 3.0 / 6.0 mm |  |
@@ -58,14 +59,14 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | Net | Lớp | Rộng | Tuyến | Vì sao |
 |---|---|---|---|---|
 | +5V | F.Cu | 0.5 | `J1.1 → C2.1` | Nguồn vào thẳng tới pad tụ 100n. |
-| +5V | F.Cu | 0.3 | `U1.9 → x=6.65 → w=0.4 → d:C2.1` | Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào pad tụ. |
-| +5V | F.Cu | 0.4 | `J1.1@2.2,0 → R1.1@-0.125,0` | Nhánh lên R kéo NRST, đi ngoài hai tụ. |
+| +5V | F.Cu | 0.3 | `U1.9 → x=6.6000000000000005 → w=0.4 → d:C2.1` | Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào đúng tâm pad tụ. |
+| +5V | F.Cu | 0.4 | `[4.225, 9.325] → R1.1` | Nhánh lên R kéo NRST, đi ngoài hai tụ, thẳng trục pad 1 của R. |
 | VCAP | F.Cu | 0.25 | `U1.8 → s:C1.1` | 1.9 mm, không nhánh, không via. |
-| GND | F.Cu | 0.25 | `U1.7 → x=6.45 → d:C1.2` | VSS về thẳng pad GND của tụ VCAP. |
+| GND | F.Cu | 0.25 | `U1.7 → x=6.4 → d:C1.2` | VSS về thẳng pad GND của tụ VCAP. |
 | GND | F.Cu | 0.3 | `C1.2 → n 1.025 → via` | Via GND của VSS/tụ VCAP ngay trên pad tụ (dưới thân chip dành cho track tín hiệu). |
 | GND | F.Cu | 0.4 | `C2.2 → x=4.550000000000001 → via` | Via hồi của tụ 100n. |
 | NRST | F.Cu | 0.25 | `U1.4 → x=6.65 → d:R1.2` | Chân 4 sang R kéo, 1.5 mm. |
-| +5V | F.Cu | 0.4 | `R1.1@-0.125,0 → y=1.6999999999999995 → ne 0.3 → s:J2.1` | Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu. |
+| +5V | F.Cu | 0.4 | `R1.1 → y=1.6999999999999995 → ne 0.3 → s:J2.1` | Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu. |
 | SWIM | F.Cu | 0.25 | `U1.18 → J2.2` | Thẳng. |
 | NRST | F.Cu | 0.25 | `U1.4 → x=8.6 → se 0.3 → y=10.6 → se 0.3 → x=23.8 → ne 0.3 → y=8.314999999999998 → d:J2.3` | NRST chui dưới thân TSSOP, ra ở đầu dưới chip, vòng phía nam rồi lên chân 3 của header. Không via. |
 | LED4 | F.Cu | 0.25 | `U1.17 → x=15.8 → d:R5.1` | Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt. |

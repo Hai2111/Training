@@ -41,10 +41,10 @@
   "R1": {
    "at": [
     4.9,
-    5.05
+    5.1
    ],
    "rot": 90,
-   "why": "R kéo EN ở cột ngoài, pad 2 (EN) thẳng hàng pad 1 của tụ EN."
+   "why": "R kéo EN ở cột ngoài, lệch 0.05 mm so với tụ EN để pad 2 (EN) thẳng hàng tuyệt đối với pad 1 của tụ EN (pad 0603 của R và của C cách tâm khác nhau 0.05 mm)."
   },
   "J1": {
    "at": [
@@ -52,7 +52,7 @@
     20.65
    ],
    "rot": 0,
-   "why": "Cạnh W, ngang vùng pull-up của thẻ: từ đây +3V3 lên module trên F.Cu và sang thẻ bằng 4.6 mm B.Cu."
+   "why": "Cạnh W, ngang vùng pull-up của thẻ: từ đây +3V3 lên module trên F.Cu và sang thẻ bằng 5.4 mm B.Cu."
   },
   "J2": {
    "at": [
@@ -72,11 +72,11 @@
   },
   "C4": {
    "at": [
-    9.325,
+    9.225,
     22.5
    ],
    "rot": 180,
-   "why": "Tụ 10u phía trên tụ 100n, pad 1 cùng đường thẳng xuống VDD."
+   "why": "Tụ 10u phía trên tụ 100n, tâm pad 1 nằm đúng trên đường thẳng xuống VDD."
   },
   "R2": {
    "at": [
@@ -161,11 +161,11 @@
     ],
     [
      3.4,
-     5.425
+     5.525
     ],
     [
      3.8,
-     5.825
+     5.925
     ],
     "R1.1"
    ],
@@ -375,31 +375,17 @@
    "width": 0.5,
    "path": [
     "J1.1",
-    "s:6.000000000000001,22.625",
-    "via",
-    "layer=F.Cu",
-    "R3.1"
+    "s:6.750000000000001,21.75",
+    "via"
    ],
-   "why": "Vùng pull-up bị đường CD và bó SPI vây kín trên F.Cu: +3V3 chui dưới đường CD bằng 4.6 mm B.Cu từ chân xuyên lỗ của header, lên lại bằng một via giữa hai pull-up."
+   "why": "Vùng pull-up bị đường CD và bó SPI vây kín trên F.Cu: +3V3 chui dưới đường CD bằng 5.4 mm B.Cu từ chân xuyên lỗ của header, lên lại bằng một via nằm trên thanh +3V3, cách pad pull-up 0.18 mm (không đè lên pad)."
   },
   {
    "net": "+3V3",
    "layer": "F.Cu",
    "width": 0.4,
    "path": [
-    [
-     6.0,
-     22.625
-    ],
-    "R4.1"
-   ],
-   "why": "Sang pull-up DAT1."
-  },
-  {
-   "net": "+3V3",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
+    "R4.1",
     "R3.1",
     [
      6.75,
@@ -410,16 +396,16 @@
      21.35
     ],
     [
-     9.875,
+     9.775,
      21.35
     ],
     [
-     10.275,
+     10.175,
      21.75
     ],
     "C4.1"
    ],
-   "why": "Thanh +3V3 vòng phía trên pad GND của tụ 10u rồi xuống pad 1 của nó."
+   "why": "Thanh +3V3: pull-up DAT1 -> pull-up DAT0 -> lên điểm via -> vòng phía trên pad GND của tụ 10u rồi xuống pad 1 của nó."
   },
   {
    "net": "+3V3",
@@ -427,10 +413,6 @@
    "width": 0.4,
    "path": [
     "C4.1",
-    [
-     10.175,
-     23.25
-    ],
     "C5.1",
     "J2.4"
    ],
@@ -441,15 +423,12 @@
    "layer": "F.Cu",
    "width": 0.4,
    "path": [
-    [
-     10.5,
-     22.625
-    ],
-    "R2.1",
+    "C4.1",
+    "s:R2.1",
     "R6.1",
     "R5.1"
    ],
-   "why": "Thanh +3V3 của ba pull-up phía E, xuất phát từ pad tụ 10u."
+   "why": "Thanh +3V3 của ba pull-up phía E, xuất phát từ tâm pad tụ 10u."
   },
   {
    "net": "SD_CMD",
@@ -487,9 +466,9 @@
    "width": 0.2,
    "path": [
     "R3.2",
-    "s:J2.7"
+    "d:J2.7"
    ],
-   "why": "Pull-up xuống pad DAT0."
+   "why": "Pull-up xuống pad DAT0: lệch 0.125 mm ngay trong pad điện trở, rồi thẳng theo trục pad thẻ."
   },
   {
    "net": "SD_D1",
@@ -571,7 +550,7 @@
  },
  "accepted": [
   "Tụ 10u đứng ở cột ngoài, cách chân 3V3 2.2 mm (ngưỡng 'decoupling' 1.5 mm): chỗ sát chân dành cho tụ 100n và tụ EN; chấp nhận mất điểm P_SAT_GAP/R_DECOUPLE_PATH cho tụ 10u.",
-  "Một via trên +3V3 (kèm 4.6 mm B.Cu) để vào vùng pull-up của thẻ; không via nào trên tín hiệu SPI.",
+  "Một via trên +3V3 (kèm 5.4 mm B.Cu) để vào vùng pull-up của thẻ; không via nào trên tín hiệu SPI.",
   "Tụ 10u của thẻ cách pad VDD 2.3 mm (ngưỡng 1.5): chỗ sát pad dành cho tụ 100n."
  ],
  "unverified": [

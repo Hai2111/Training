@@ -11,12 +11,13 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Mục | Giá trị |
 |---|---|
 | Trạng thái | **PASS** |
-| Điểm | tổng 93.9 · bố trí 96.1 · đi dây 92.0 |
+| Điểm | tổng 93.9 · bố trí 96.1 · đi dây 92.1 |
 | Board | 17.0 x 26.1 mm = 443.7 mm² (dataset gợi ý 400 mm²; tổng courtyard 368.0 mm²) |
-| Track / via | 48 đoạn, 92.7 mm / 1 via ({'gnd': 1}) |
+| Track / via | 48 đoạn, 92.6 mm / 1 via ({'gnd': 1}) |
 | Giao cắt ratsnest / HPWL | 6 / 100.6 mm |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `93909105774d10e8…`, chạy 2026-12-01T10:29:17Z) |
+| DRC thuộc đúng file này | có (SHA256 `532fb13b97010d0c…`, chạy 2026-12-02T05:33:48Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -26,7 +27,7 @@ Board: 444 mm2 (gợi ý 400). Rộng bằng khe thẻ microSD; header ở cạn
 |---|---|---|---|---|
 | J2 | MICROSD microSD | 8.9, 17.175 | 0° | Cạnh S: hàng pad quay về phía header, thẻ cắm vào từ mép board. |
 | J1 | HDR_6 SPI | 2.025, 2.5 | 90° | Cạnh N, chân 1 ở phía W. Dịch ngang để khe giữa chân 3 và 4 nằm đúng trên pad VDD của thẻ. |
-| C1 | C_0805 10u | 7.525, 5.8 | 180° | Tụ 10u trên đường +3V3 đi xuống VDD, trước tụ 100n. |
+| C1 | C_0805 10u | 7.425, 5.8 | 180° | Tụ 10u trên đường +3V3 đi xuống VDD, trước tụ 100n; tâm pad 1 nằm đúng trên đường thẳng xuống pad VDD. |
 | C2 | C_0603 100n | 7.6, 7.55 | 180° | Tụ 100n ngay trên pad VDD (khe 0.83 mm); pad GND nằm trên pad VSS. |
 | R2 | R_0603 10k | 4.95, 6.75 | -90° | Pull-up DAT0 đứng ngay trên pad DAT0, pad 2 quay xuống. |
 | R3 | R_0603 10k | 3.45, 6.75 | -90° | Pull-up DAT1; đường D0 chui giữa hai pad của nó. |
@@ -56,9 +57,9 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | +3V3 | F.Cu | 0.4 | `[8.375, 1.15] → [8.375, 5.8] → C2.1 → J2.4` | Nhánh thứ hai chui giữa chân 3 và 4, thẳng xuống pad VDD: nguồn gặp tụ 10u, tụ 100n rồi mới tới pad. |
 | +3V3 | F.Cu | 0.4 | `R1.1 → R5.1 → R4.1` | Thanh +3V3 của ba pull-up phía E. |
 | +3V3 | F.Cu | 0.4 | `J1.1 → [2.025, 5.525] → [2.425, 5.925] → R3.1 → R2.1` | Nhánh +3V3 phía W cho pull-up DAT1 và DAT0. |
-| SD_D0 | F.Cu | 0.25 | `J1.5 → [12.185, 0.9] → [11.785, 0.5] → [0.975, 0.5] → [0.575, 0.9] → [0.575, 6.35] → [0.975, 6.75] → [4.125, 6.75] → R2.2 → s:J2.7` | Thứ tự chân header (CLK, CMD, D0, CS) không khớp thứ tự pad thẻ (D0, CLK, CMD, DAT3): D0 đi làn ngoài phía bắc header, vòng qua đầu W, chui giữa hai pad của pull-up DAT1 rồi tới pad DAT0. Không via. |
+| SD_D0 | F.Cu | 0.25 | `J1.5 → [12.185, 0.9] → [11.785, 0.5] → [0.975, 0.5] → [0.575, 0.9] → [0.575, 6.35] → [0.975, 6.75] → [4.125, 6.75] → R2.2 → d:J2.7` | Thứ tự chân header (CLK, CMD, D0, CS) không khớp thứ tự pad thẻ (D0, CLK, CMD, DAT3): D0 đi làn ngoài phía bắc header, vòng qua đầu W, chui giữa hai pad của pull-up DAT1 rồi tới pad DAT0. Không via. |
 | SD_D1 | F.Cu | 0.25 | `R3.2 → d:J2.8` | Pull-up xuống pad DAT1. |
-| SD_CLK | F.Cu | 0.2 | `J1.3 → [7.105, 4.4] → [7.6, 4.895] → [7.6, 8.15] → d:J2.5` | CLK thẳng xuống, chui giữa hai pad của tụ 10u và tụ 100n (khe 0.9 và 0.75 mm) tới pad CLK nằm giữa VSS và VDD. |
+| SD_CLK | F.Cu | 0.2 | `J1.3 → [7.105, 4.4] → [7.575, 4.87] → [7.575, 8.15] → d:J2.5` | CLK thẳng xuống, chui giữa hai pad của tụ 10u và tụ 100n tới pad CLK nằm giữa VSS và VDD. Hai tụ cùng có tâm pad 1 trên đường VDD nên khe chung giữa pad 1 của tụ 10u và pad GND của tụ 100n rộng đúng 0.6 mm: CLK 0.2 mm đi chính giữa, khe hở 0.2 mm mỗi bên, thay vì lượn thêm một bậc giữa hai tụ. |
 | SD_CMD | F.Cu | 0.25 | `J1.4 → [9.645, 7.575] → s:J2.3` | Thẳng xuống pad CMD. |
 | SD_CMD | F.Cu | 0.25 | `[9.645, 7.575] → R1.2` | Nhánh 0.9 mm sang pad pull-up. |
 | SD_CS | F.Cu | 0.25 | `J1.6 → [14.725, 6.25] → [14.225, 6.75] → [12.875, 6.75] → R5.2 → d:J2.2` | CS xuống phía E, chui giữa hai pad của pull-up DAT2, qua pad pull-up DAT3 rồi chéo vào pad DAT3. |
@@ -82,7 +83,7 @@ Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.83, SD_
 ## Điểm bị trừ và lý do chấp nhận
 
 - **P_SAT_GAP** (−3.93): C1 (decoupling) cách pad đích J2.4 2.33 mm đồng–đồng (tốt <= 1.5, tối đa 3.0).
-- **R_DECOUPLE_PATH** (−3.26): C1 -> J2.VDD: đường đồng 3.65 mm (tốt <= 3.0, tối đa 5.0).
+- **R_DECOUPLE_PATH** (−3.25): C1 -> J2.VDD: đường đồng 3.65 mm (tốt <= 3.0, tối đa 5.0).
 - **R_DETOUR** (−2.64): net SD_D0: track 25.8 mm so với cây ngắn nhất 10.7 mm (x2.41).
 - **R_DETOUR** (−1.26): net +3V3: track 32.0 mm so với cây ngắn nhất 17.5 mm (x1.83).
 

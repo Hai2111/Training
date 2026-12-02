@@ -9,7 +9,7 @@ Mỗi thư mục refdesigns/Txx_<tên>/ gồm:
   board.kicad_pcb    do refkit/plan.py biên dịch từ plan.json bằng KiCad
   board.kicad_pro    luật thiết kế đã dùng
   drc.json           DRC native của KiCad;  drc.meta.json: SHA256 của board lúc chạy DRC
-  score.json         kết quả refkit/score.py
+  score.json         kết quả refkit/score.py (metrics.geometry: kiểm hình học từng net, refkit/geometry.py)
   board.png          ảnh hai lớp đồng
   NOTES.md           sinh tự động từ các file trên
 """
@@ -21,6 +21,7 @@ import sys
 
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from refkit import geometry
 from refkit import score as scoring
 
 ROOT = scoring.ROOT
@@ -62,6 +63,11 @@ def notes(topology, folder, plan, report):
              f"| Board | {metrics['board_mm'][0]} x {metrics['board_mm'][1]} mm = {metrics['area_mm2']} mm² (dataset gợi ý {metrics['suggested_area_mm2']} mm²; tổng courtyard {metrics['courtyard_area_mm2']} mm²) |",
              f"| Track / via | {metrics['tracks']} đoạn, {metrics['track_len_mm']} mm / {metrics['vias']} via ({metrics.get('vias_by_class', {})}) |",
              f"| Giao cắt ratsnest / HPWL | {metrics['ratsnest_crossings']} / {metrics['hpwl_mm']} mm |"]
+    shapes = metrics.get("geometry")
+    if shapes:
+        review = ", ".join(f"{name} {shapes[name]}" for name in geometry.REVIEW if shapes[name]) or "không có"
+        lines.append(f"| Hình học từng net (`refkit/geometry.py`) | {sum(shapes[name] for name in geometry.BLOCKING)} lỗi chặn "
+                     f"({', '.join(f'{name} {shapes[name]}' for name in geometry.BLOCKING)}); mục chỉ để xem xét: {review} |")
     if isinstance(drc, dict):
         lines += [f"| DRC native | KiCad {drc.get('kicad_version')}: {drc['errors']} lỗi, {drc['unconnected']} chưa nối, {drc['warnings']} cảnh báo {drc['by_kind'] if drc['by_kind'] else ''} |",
                   f"| DRC thuộc đúng file này | {'có' if metrics.get('drc_bound_to_this_file') else 'KHÔNG'} (SHA256 `{report['pcb_sha256'][:16]}…`, chạy {meta.get('utc', '?')}) |"]
@@ -163,11 +169,15 @@ def main():
     for topology_id, (folder, report) in reports.items():
         print(f"{topology_id} {report['status']:18} total={report['score']['total']:5} placement={report['score']['placement']:5} routing={report['score']['routing']}  {os.path.basename(folder)}")
     bad = [topology_id for topology_id, (_, report) in reports.items() if report["status"] != "PASS"]
+    rough = [topology_id for topology_id, (_, report) in reports.items()
+             if sum(report["metrics"].get("geometry", {}).get(name, 0) for name in geometry.BLOCKING)]
     if stale:
         print("KHÔNG KHỚP với file đã commit:", stale)
     if bad:
         print("Thiết kế tham chiếu không PASS:", bad)
-    sys.exit(1 if stale or bad else 0)
+    if rough:
+        print("Thiết kế tham chiếu còn lỗi hình học chặn (python -m refkit.geometry <board>):", rough)
+    sys.exit(1 if stale or bad or rough else 0)
 
 
 if __name__ == "__main__":

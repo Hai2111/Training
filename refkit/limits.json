@@ -75,6 +75,8 @@
   "evidence": "5 board 2 lớp nhỏ trong tham chiếu: 64–90% via nằm trên GND (ez-uart 19/21, RS-485 breakout 16/19, RP2040-guide 25/32, STM8 breakout 13/19, RS-485-FW 7/11); 6/9 cặp USB không có via nào"
  },
  "corner_penalty": 2,
+ "off_angle_penalty": 2,
+ "off_angle_evidence": "đoạn track lệch quá 0.5° khỏi bội số 45°: 1 đoạn trên 6750 đoạn thẳng ở 12 board tham chiếu ngoài (11/12 board không có đoạn nào); chung quỹ 10 điểm với corner_penalty. Các phép kiểm hình học khác (mẩu vụn, track đè, đầu track lệch tâm pad, via trên pad) xuất hiện ở 6–12/12 board ngoài nên chỉ ghi vào metrics.geometry, không trừ điểm: evidence/external/geometry.json",
  "diff_mismatch_mm": {
   "good": 1.0,
   "max": 4.0,

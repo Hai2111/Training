@@ -100,12 +100,12 @@
    "width": 0.4,
    "path": [
     "R2.2",
-    "x=6.25",
+    "x=6.5",
     "via",
     "layer=F.Cu",
     "R1.2"
    ],
-   "why": "Hai pad GND của điện trở CC chung một via."
+   "why": "Hai pad GND của điện trở CC chung một via nằm chính giữa khe 0.95 mm giữa hai pad: via không đè lên pad nào."
   },
   {
    "net": "GND",
@@ -125,9 +125,10 @@
    "path": [
     "J1.A12",
     "n 0.3",
-    "x=J1.SH#3"
+    "x=J1.SH#3",
+    "J1.SH#3"
    ],
-   "why": "Pad GND trái sang chân vỏ xuyên lỗ (làm via)."
+   "why": "Pad GND trái sang chân vỏ xuyên lỗ (làm via), kết thúc ở tâm chân vỏ."
   },
   {
    "net": "GND",
@@ -136,9 +137,10 @@
    "path": [
     "J1.A1",
     "n 0.3",
-    "x=J1.SH#1"
+    "x=J1.SH#1",
+    "J1.SH#1"
    ],
-   "why": "Pad GND phải sang chân vỏ."
+   "why": "Pad GND phải sang chân vỏ, kết thúc ở tâm chân vỏ."
   },
   {
    "net": "VBUS",
@@ -159,9 +161,9 @@
    "width": 0.3,
    "path": [
     "D1.2",
-    "y=7.6"
+    "d:J1.SH#1@0,0.615"
    ],
-   "why": "Anode lên thẳng chân vỏ xuyên lỗ: đường xả ngắn nhất về vỏ connector."
+   "why": "Anode lên thẳng chân vỏ xuyên lỗ theo trục của chân vỏ, nhập vào track GND của pad A1 ngay trong pad: đường xả ngắn nhất về vỏ connector."
   }
  ],
  "accepted": [

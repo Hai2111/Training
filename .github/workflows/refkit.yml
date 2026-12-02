@@ -12,3 +12,5 @@ jobs:
         run: python -m refkit.selftest
       - name: Chấm lại thiết kế tham chiếu, so với file đã commit
         run: python -m refkit.reference check
+      - name: Kiểm hình học từng net của mọi thiết kế tham chiếu
+        run: python -m refkit.geometry "refdesigns/*/board.kicad_pcb"

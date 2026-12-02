@@ -82,8 +82,24 @@ def remove_zones(tree, **_):
     tree[:] = [node for node in tree if not (isinstance(node, list) and node and node[0] == "zone")]
 
 
+def skew_vertex(tree, net, dx=0.15, dy=0.1, **_):
+    """Dời một điểm gập của net đi (dx, dy) mm: hai đoạn gặp nhau ở đó vẫn nối liền nhưng lệch khỏi bội số 45°."""
+    ends = {}
+    for node in sexpr.children(tree, "segment"):
+        if _net_name(node) != net:
+            continue
+        for name in ("start", "end"):
+            point = sexpr.child(node, name)
+            ends.setdefault((point[1], point[2]), []).append(point)
+    shared = next((points for points in ends.values() if len(points) == 2), None)
+    if shared is None:
+        raise SystemExit(f"net {net} không có điểm gập nào chung cho đúng hai đoạn")
+    for point in shared:
+        point[1], point[2] = f"{float(point[1]) + dx:g}", f"{float(point[2]) + dy:g}"
+
+
 KINDS = {function.__name__: function for function in
-         (far_satellite, flipped_satellite, overlap, drop_net_tracks, thin_track, swap_pad_nets, remove_part, remove_zones)}
+         (far_satellite, flipped_satellite, overlap, drop_net_tracks, thin_track, swap_pad_nets, remove_part, remove_zones, skew_vertex)}
 
 
 def mutate(source, destination, kind, **arguments):

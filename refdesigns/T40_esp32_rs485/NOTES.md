@@ -13,10 +13,11 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 96.4 · bố trí 96.8 · đi dây 96.2 |
 | Board | 39.2 x 26.6 mm = 1042.7 mm² (dataset gợi ý 900 mm²; tổng courtyard 1602.3 mm²) |
-| Track / via | 57 đoạn, 101.6 mm / 6 via ({'gnd': 6}) |
+| Track / via | 58 đoạn, 102.2 mm / 6 via ({'gnd': 6}) |
 | Giao cắt ratsnest / HPWL | 3 / 133.5 mm |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 2 cảnh báo {'warning:silk_edge_clearance': 2} |
-| DRC thuộc đúng file này | có (SHA256 `17c8b68c1f024f86…`, chạy 2026-12-02T04:20:33Z) |
+| DRC thuộc đúng file này | có (SHA256 `ebf05cdeb68f8214…`, chạy 2026-12-02T05:33:53Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -28,7 +29,7 @@ Board: 1043 mm2 (gợi ý 900). Khối RS-485 của T39 đặt phía W module, n
 | C2 | C_0603 100n | 18.5, 1.985 | 90° | Tụ 100n ngay ngoài chân 3V3: pad 1 cùng hàng chân 2 (khe 0.63 mm), pad GND cùng phía chân 1 (GND). |
 | C1 | C_0805 10u | 16.7, 1.81 | 90° | Tụ 10u ở cột ngoài, pad 1 trên cùng đường thẳng nguồn -> 100n -> chân 3V3 (cách chân 2 2.4 mm). |
 | C3 | C_0603 1u | 18.5, 5.05 | -90° | Tụ của EN ngay ngoài chân 3: pad 1 lệch chân EN 0.25 mm, khe 0.63 mm; pad GND quay ra xa chân 3V3. |
-| R1 | R_0603 10k | 16.7, 5.05 | 90° | R kéo EN ở cột ngoài, pad 2 (EN) thẳng hàng pad 1 của tụ EN. |
+| R1 | R_0603 10k | 16.7, 5.1 | 90° | R kéo EN ở cột ngoài, lệch 0.05 mm so với tụ EN để pad 2 (EN) thẳng hàng tuyệt đối với pad 1 của tụ EN (pad 0603 của R và của C cách tâm khác nhau 0.05 mm). |
 | J1 | HDR_2 3V3 | 13.9, 1.85 | -90° | Cạnh N, sát góc NW, xa anten nhất có thể trên cạnh này; chân 1 (+3V3) ở phía E, gần đường nguồn của module. |
 | U2 | SP3485 SP3485EN | 14.1, 12.285 | 180° | Xoay 180°: cột chân 5-8 (GND, A, B, VCC) quay về connector bus, cột 1-4 (RO, RE#, DE, DI) quay về MCU. |
 | J2 | JST_PH_3 RS485 | 3.4, 11.285 | -90° | Connector bus phía W; A ở trên, B ở dưới, đối xứng qua trục giữa chân A/B của IC. |
@@ -59,17 +60,17 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | Net | Lớp | Rộng | Tuyến | Vì sao |
 |---|---|---|---|---|
 | +3V3 | F.Cu | 0.5 | `C1.1 → C2.1 → U1.2` | Nguồn gặp tụ 10u, rồi tụ 100n, rồi mới tới chân 3V3: một đường thẳng 3.7 mm, không via. |
-| +3V3 | F.Cu | 0.4 | `[15.2, 2.76] → [15.2, 5.425] → [15.6, 5.825] → R1.1` | Nhánh sang R kéo EN tách ra trước tụ 10u và đi vòng ngoài cột linh kiện, không cắt net EN. |
+| +3V3 | F.Cu | 0.4 | `[15.2, 2.76] → [15.2, 5.525] → [15.6, 5.925] → R1.1` | Nhánh sang R kéo EN tách ra trước tụ 10u và đi vòng ngoài cột linh kiện, không cắt net EN. |
 | EN | F.Cu | 0.25 | `U1.3 → d:C3.1 → R1.2` | Chân EN -> pad tụ -> pad R kéo: 3.7 mm, không nhánh, không via. |
 | GND | F.Cu | 0.3 | `C3.2 → [18.5, 6.85] → via` | Via GND của tụ EN. |
 | GND | F.Cu | 0.4 | `C1.2 → s:C2.2 → s:U1.1` | Pad GND của hai tụ về thẳng chân 1 (GND) của module. |
 | GND | F.Cu | 0.5 | `C1.2 → [15.4, 0.86] → via` | Via hồi của tụ 10u/100n. |
 | +3V3 | F.Cu | 0.5 | `J1.1 → d:C1.1` | Chéo 0.9 mm xuống đường thẳng tụ 10u -> tụ 100n -> chân 3V3. |
-| RS485_A | F.Cu | 0.3 | `U2.6 → s:R2.1 → s:R3.2 → D1.1 → J2.1` | A: chân 6 -> pad 120R -> pad bias -> (pad TVS) -> connector, một lớp, không via. |
-| RS485_B | F.Cu | 0.3 | `U2.7 → s:R2.2 → s:R4.1 → D2.1 → J2.2` | B: ảnh gương của A nên hai net dài bằng nhau. |
+| RS485_A | F.Cu | 0.3 | `U2.6 → x=9.690000000000001 → R2.1 → [9.325, 11.285] → R3.2 → D1.1 → J2.1` | A: chân 6 -> pad 120R -> pad bias -> (pad TVS) -> connector, một lớp, không via. Chân IC cách nhau 1.27 mm, chân connector 2.0 mm: chỗ lệch 0.365 mm dồn vào MỘT đoạn chéo 45° đi xuyên tâm pad của điện trở 120R, không chia thành hai bậc nhỏ. |
+| RS485_B | F.Cu | 0.3 | `U2.7 → x=9.690000000000001 → R2.2 → [9.325, 13.285] → R4.1 → D2.1 → J2.2` | B: ảnh gương của A nên hai net dài bằng nhau. |
 | GND | F.Cu | 0.3 | `D1.2 → n 0.9 → via` | Anode TVS của A xuống mặt GND. |
 | GND | F.Cu | 0.3 | `D2.2 → s 0.68` | Anode TVS của B xuống thẳng track GND của connector. |
-| +3V3 | F.Cu | 0.4 | `[13.4, 9.185] → y=14.66 → C4.1 → s:U2.8` | VCC nằm ở góc dưới phía bus: nhánh nguồn chui dưới thân SOIC (khe 3.0 mm) thay vì cắt ngang cặp A/B, ra khỏi gầm chip, gặp pad tụ 100n TRƯỚC rồi mới lên chân VCC (1.6 mm). |
+| +3V3 | F.Cu | 0.4 | `[13.4, 9.185] → y=15.385 → sw 0.4 → C4.1 → s:U2.8` | VCC nằm ở góc dưới phía bus: nhánh nguồn chui dưới thân SOIC (khe 3.0 mm) thay vì cắt ngang cặp A/B, ra khỏi gầm chip, vát 45° rồi vào pad tụ 100n từ phía E, gặp pad tụ TRƯỚC rồi mới lên chân VCC (1.6 mm). Vào ngang, ra dọc: không tạo góc nhọn tại pad tụ. |
 | GND | F.Cu | 0.4 | `C4.2 → s 1.05 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
 | GND | F.Cu | 0.4 | `U2.5 → x=10.100000000000001 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
 | GND | F.Cu | 0.4 | `R4.2 → s:J2.3` | R bias về chân GND của connector bus. |
@@ -92,7 +93,7 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 | 0.4 mm | 1.23 A |
 | 0.5 mm | 1.45 A |
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.24, EN ×1.02, IO0 ×1.0, RS485_A ×1.02, RS485_B ×1.02, RS485_DE ×2.11, RS485_TX ×1.27, RS485_RX ×1.0.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.26, EN ×1.02, IO0 ×1.0, RS485_A ×1.02, RS485_B ×1.02, RS485_DE ×2.11, RS485_TX ×1.27, RS485_RX ×1.0.
 
 Cặp vi sai RS485_A/RS485_B: 8.38 mm / 8.38 mm, lệch 0.0 mm (1 mm ≈ 6 ps trên FR-4; USB full-speed 12 Mbit/s có bit 83 ns). Trở kháng không kiểm soát được trên board 2 lớp 1.6 mm.
 

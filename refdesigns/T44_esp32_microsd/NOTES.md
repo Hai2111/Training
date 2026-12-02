@@ -11,12 +11,13 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Mục | Giá trị |
 |---|---|
 | Trạng thái | **PASS** |
-| Điểm | tổng 91.3 · bố trí 95.5 · đi dây 88.0 |
+| Điểm | tổng 91.4 · bố trí 95.5 · đi dây 88.0 |
 | Board | 27.4 x 42.8 mm = 1172.7 mm² (dataset gợi ý 900 mm²; tổng courtyard 1804.6 mm²) |
-| Track / via | 87 đoạn, 193.3 mm / 6 via ({'power': 1, 'gnd': 5}) |
+| Track / via | 86 đoạn, 194.1 mm / 6 via ({'power': 1, 'gnd': 5}) |
 | Giao cắt ratsnest / HPWL | 16 / 204.2 mm |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 2 cảnh báo {'warning:silk_edge_clearance': 2} |
-| DRC thuộc đúng file này | có (SHA256 `e440d9129205208c…`, chạy 2026-12-01T10:28:51Z) |
+| DRC thuộc đúng file này | có (SHA256 `e6d3b52f3d74b721…`, chạy 2026-12-02T05:33:58Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -28,11 +29,11 @@ Board: 1173 mm2 (gợi ý 900). Như T21, kéo dài xuống dưới 16 mm cho kh
 | C2 | C_0603 100n | 6.7, 1.985 | 90° | Tụ 100n ngay ngoài chân 3V3: pad 1 cùng hàng chân 2 (khe 0.63 mm), pad GND cùng phía chân 1 (GND). |
 | C1 | C_0805 10u | 4.9, 1.81 | 90° | Tụ 10u ở cột ngoài, pad 1 trên cùng đường thẳng nguồn -> 100n -> chân 3V3 (cách chân 2 2.4 mm). |
 | C3 | C_0603 1u | 6.7, 5.05 | -90° | Tụ của EN ngay ngoài chân 3: pad 1 lệch chân EN 0.25 mm, khe 0.63 mm; pad GND quay ra xa chân 3V3. |
-| R1 | R_0603 10k | 4.9, 5.05 | 90° | R kéo EN ở cột ngoài, pad 2 (EN) thẳng hàng pad 1 của tụ EN. |
-| J1 | HDR_2 3V3 | 1.8, 20.65 | 0° | Cạnh W, ngang vùng pull-up của thẻ: từ đây +3V3 lên module trên F.Cu và sang thẻ bằng 4.6 mm B.Cu. |
+| R1 | R_0603 10k | 4.9, 5.1 | 90° | R kéo EN ở cột ngoài, lệch 0.05 mm so với tụ EN để pad 2 (EN) thẳng hàng tuyệt đối với pad 1 của tụ EN (pad 0603 của R và của C cách tâm khác nhau 0.05 mm). |
+| J1 | HDR_2 3V3 | 1.8, 20.65 | 0° | Cạnh W, ngang vùng pull-up của thẻ: từ đây +3V3 lên module trên F.Cu và sang thẻ bằng 5.4 mm B.Cu. |
 | J2 | MICROSD microSD | 10.7, 33.875 | 0° | Cạnh S, lệch về W để nút BOOT nằm cạnh bên phải; hàng pad quay lên module. |
 | C5 | C_0603 100n | 9.4, 24.25 | 180° | Tụ 100n ngay trên pad VDD (khe 0.83 mm); pad GND nằm trên pad VSS. |
-| C4 | C_0805 10u | 9.325, 22.5 | 180° | Tụ 10u phía trên tụ 100n, pad 1 cùng đường thẳng xuống VDD. |
+| C4 | C_0805 10u | 9.225, 22.5 | 180° | Tụ 10u phía trên tụ 100n, tâm pad 1 nằm đúng trên đường thẳng xuống VDD. |
 | R2 | R_0603 10k | 11.8, 23.45 | -90° | Pull-up CMD đứng ngay trên pad CMD. |
 | R6 | R_0603 10k | 13.3, 23.45 | -90° | Pull-up DAT3 (CS). |
 | R5 | R_0603 10k | 14.8, 23.45 | -90° | Pull-up DAT2. |
@@ -48,7 +49,7 @@ Board: 1173 mm2 (gợi ý 900). Như T21, kéo dài xuống dưới 16 mm cho kh
 | C2 | decoupling | U1.2 | 0.63 mm | 1.5 / 3.0 mm | 1.85 mm |
 | R1 | other | U1.3 | 2.43 mm | 3.0 / 6.0 mm |  |
 | C3 | cap_signal | U1.3 | 0.63 mm | 3.0 / 6.0 mm |  |
-| C4 | decoupling | J2.4 | 2.32 mm | 1.5 / 3.0 mm | 3.66 mm |
+| C4 | decoupling | J2.4 | 2.32 mm | 1.5 / 3.0 mm | 3.65 mm |
 | C5 | decoupling | J2.4 | 0.82 mm | 1.5 / 3.0 mm | 1.9 mm |
 | R2 | other | J2.3 | 0.88 mm | 3.0 / 6.0 mm |  |
 | R3 | other | J2.7 | 0.88 mm | 3.0 / 6.0 mm |  |
@@ -63,7 +64,7 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | Net | Lớp | Rộng | Tuyến | Vì sao |
 |---|---|---|---|---|
 | +3V3 | F.Cu | 0.5 | `C1.1 → C2.1 → U1.2` | Nguồn gặp tụ 10u, rồi tụ 100n, rồi mới tới chân 3V3: một đường thẳng 3.7 mm, không via. |
-| +3V3 | F.Cu | 0.4 | `[3.4, 2.76] → [3.4, 5.425] → [3.8, 5.825] → R1.1` | Nhánh sang R kéo EN tách ra trước tụ 10u và đi vòng ngoài cột linh kiện, không cắt net EN. |
+| +3V3 | F.Cu | 0.4 | `[3.4, 2.76] → [3.4, 5.525] → [3.8, 5.925] → R1.1` | Nhánh sang R kéo EN tách ra trước tụ 10u và đi vòng ngoài cột linh kiện, không cắt net EN. |
 | EN | F.Cu | 0.25 | `U1.3 → d:C3.1 → R1.2` | Chân EN -> pad tụ -> pad R kéo: 3.7 mm, không nhánh, không via. |
 | GND | F.Cu | 0.3 | `C3.2 → [6.7, 6.85] → via` | Via GND của tụ EN. |
 | GND | F.Cu | 0.4 | `C1.2 → s:C2.2 → s:U1.1` | Pad GND của hai tụ về thẳng chân 1 (GND) của module. |
@@ -74,15 +75,14 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | SD_CLK | F.Cu | 0.2 | `U1.20 → y=20.35 → d:16.8,28.549999999999997 → [16.4, 28.95] → [9.475, 28.95] → [9.075, 28.55] → J2.5` | Thứ tự bốn chân trên module ngược với thứ tự pad của thẻ: cả bó đi vòng qua đầu E của hàng pad rồi vào pad từ phía nam, dưới thân khe thẻ. Track ngoài cùng của bó tới pad xa nhất nên không cặp nào bắt chéo, không via. |
 | SD_D0 | F.Cu | 0.2 | `U1.21 → y=20.35 → d:17.25,29.0 → [16.85, 29.4] → [7.275, 29.4] → [6.875, 29.0] → J2.7` | Thứ tự bốn chân trên module ngược với thứ tự pad của thẻ: cả bó đi vòng qua đầu E của hàng pad rồi vào pad từ phía nam, dưới thân khe thẻ. Track ngoài cùng của bó tới pad xa nhất nên không cặp nào bắt chéo, không via. |
 | SD_CD | F.Cu | 0.2 | `U1.17 → [12.855, 20.3] → [12.455, 20.7] → [4.5, 20.7] → [4.1, 21.1] → [4.1, 24.675] → [4.825, 25.4] → J2.9` | CD là chân ngoài cùng phía W ở cả module lẫn thẻ: đi thẳng sang W phía trên hàng pull-up rồi xuống pad, không vào bó. |
-| +3V3 | B.Cu | 0.5 | `J1.1 → s:6.000000000000001,22.625 → via → layer=F.Cu → R3.1` | Vùng pull-up bị đường CD và bó SPI vây kín trên F.Cu: +3V3 chui dưới đường CD bằng 4.6 mm B.Cu từ chân xuyên lỗ của header, lên lại bằng một via giữa hai pull-up. |
-| +3V3 | F.Cu | 0.4 | `[6.0, 22.625] → R4.1` | Sang pull-up DAT1. |
-| +3V3 | F.Cu | 0.4 | `R3.1 → [6.75, 21.75] → [7.15, 21.35] → [9.875, 21.35] → [10.275, 21.75] → C4.1` | Thanh +3V3 vòng phía trên pad GND của tụ 10u rồi xuống pad 1 của nó. |
-| +3V3 | F.Cu | 0.4 | `C4.1 → [10.175, 23.25] → C5.1 → J2.4` | Tụ 10u -> tụ 100n -> pad VDD, một đường thẳng. |
-| +3V3 | F.Cu | 0.4 | `[10.5, 22.625] → R2.1 → R6.1 → R5.1` | Thanh +3V3 của ba pull-up phía E, xuất phát từ pad tụ 10u. |
+| +3V3 | B.Cu | 0.5 | `J1.1 → s:6.750000000000001,21.75 → via` | Vùng pull-up bị đường CD và bó SPI vây kín trên F.Cu: +3V3 chui dưới đường CD bằng 5.4 mm B.Cu từ chân xuyên lỗ của header, lên lại bằng một via nằm trên thanh +3V3, cách pad pull-up 0.18 mm (không đè lên pad). |
+| +3V3 | F.Cu | 0.4 | `R4.1 → R3.1 → [6.75, 21.75] → [7.15, 21.35] → [9.775, 21.35] → [10.175, 21.75] → C4.1` | Thanh +3V3: pull-up DAT1 -> pull-up DAT0 -> lên điểm via -> vòng phía trên pad GND của tụ 10u rồi xuống pad 1 của nó. |
+| +3V3 | F.Cu | 0.4 | `C4.1 → C5.1 → J2.4` | Tụ 10u -> tụ 100n -> pad VDD, một đường thẳng. |
+| +3V3 | F.Cu | 0.4 | `C4.1 → s:R2.1 → R6.1 → R5.1` | Thanh +3V3 của ba pull-up phía E, xuất phát từ tâm pad tụ 10u. |
 | SD_CMD | F.Cu | 0.2 | `R2.2 → d:J2.3` | Pull-up xuống pad CMD. |
 | SD_CS | F.Cu | 0.2 | `R6.2 → d:J2.2` | Pull-up xuống pad DAT3. |
 | SD_D2 | F.Cu | 0.2 | `R5.2 → d:J2.1` | Pull-up xuống pad DAT2. |
-| SD_D0 | F.Cu | 0.2 | `R3.2 → s:J2.7` | Pull-up xuống pad DAT0. |
+| SD_D0 | F.Cu | 0.2 | `R3.2 → d:J2.7` | Pull-up xuống pad DAT0: lệch 0.125 mm ngay trong pad điện trở, rồi thẳng theo trục pad thẻ. |
 | SD_D1 | F.Cu | 0.2 | `R4.2 → d:J2.8` | Pull-up xuống pad DAT1. |
 | GND | F.Cu | 0.3 | `J2.6 → s:C5.2` | Pad VSS lên pad GND của tụ 100n. |
 | GND | F.Cu | 0.4 | `C4.2 → s:C5.2` | Pad GND của hai tụ nối nhau. |
@@ -102,7 +102,7 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 | 0.4 mm | 1.23 A |
 | 0.5 mm | 1.45 A |
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.25, EN ×1.02, IO0 ×1.0, SD_CMD ×2.3, SD_D0 ×1.8, SD_D1 ×1.07, SD_D2 ×1.06, SD_CS ×2.33, SD_CLK ×1.93, SD_CD ×1.46.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.26, EN ×1.02, IO0 ×1.0, SD_CMD ×2.3, SD_D0 ×1.8, SD_D1 ×1.07, SD_D2 ×1.06, SD_CS ×2.33, SD_CLK ×1.93, SD_CD ×1.46.
 
 ## Điểm bị trừ và lý do chấp nhận
 
@@ -111,14 +111,14 @@ Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.25, EN 
 - **R_VIA** (−2): 0 via trên net tín hiệu, 1 via trên net nguồn.
 - **R_DETOUR** (−1.72): net SD_CS: track 16.7 mm so với cây ngắn nhất 7.2 mm (x2.33).
 - **R_DETOUR** (−1.67): net SD_CMD: track 18.7 mm so với cây ngắn nhất 8.1 mm (x2.30).
-- **R_DECOUPLE_PATH** (−1.64): C4 -> J2.VDD: đường đồng 3.66 mm (tốt <= 3.0, tối đa 5.0).
 - **R_DECOUPLE_PATH** (−1.63): C1 -> U1.3V3: đường đồng 3.65 mm (tốt <= 3.0, tối đa 5.0).
+- **R_DECOUPLE_PATH** (−1.62): C4 -> J2.VDD: đường đồng 3.65 mm (tốt <= 3.0, tối đa 5.0).
 - **R_DETOUR** (−1.05): net SD_CLK: track 19.8 mm so với cây ngắn nhất 10.3 mm (x1.93).
 - **R_DETOUR** (−0.84): net SD_D0: track 25.5 mm so với cây ngắn nhất 14.1 mm (x1.80).
 - **R_DETOUR** (−0.27): net SD_CD: track 15.5 mm so với cây ngắn nhất 10.6 mm (x1.46).
 
 - Tụ 10u đứng ở cột ngoài, cách chân 3V3 2.2 mm (ngưỡng 'decoupling' 1.5 mm): chỗ sát chân dành cho tụ 100n và tụ EN; chấp nhận mất điểm P_SAT_GAP/R_DECOUPLE_PATH cho tụ 10u.
-- Một via trên +3V3 (kèm 4.6 mm B.Cu) để vào vùng pull-up của thẻ; không via nào trên tín hiệu SPI.
+- Một via trên +3V3 (kèm 5.4 mm B.Cu) để vào vùng pull-up của thẻ; không via nào trên tín hiệu SPI.
 - Tụ 10u của thẻ cách pad VDD 2.3 mm (ngưỡng 1.5): chỗ sát pad dành cho tụ 100n.
 
 ## Chưa kiểm chứng

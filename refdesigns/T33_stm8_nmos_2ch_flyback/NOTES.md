@@ -13,10 +13,11 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 96.7 · bố trí 96.8 · đi dây 96.6 |
 | Board | 20.5 x 30.0 mm = 615.0 mm² (dataset gợi ý 900 mm²; tổng courtyard 261.6 mm²) |
-| Track / via | 51 đoạn, 127.9 mm / 7 via ({'gnd': 6, 'sensitive': 1}) |
+| Track / via | 50 đoạn, 127.8 mm / 7 via ({'gnd': 6, 'sensitive': 1}) |
 | Giao cắt ratsnest / HPWL | 7 / 135.8 mm |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `5a62dd2b0461f9b3…`, chạy 2026-12-02T03:14:22Z) |
+| DRC thuộc đúng file này | có (SHA256 `139842f135c7cb58…`, chạy 2026-12-02T05:33:07Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -45,7 +46,7 @@ Board: 615 mm2 (gợi ý 900). Như T30, thêm hai diode dập SMA xếp dọc g
 | Ref | Loại | Pad đích | Khe đồng–đồng | Ngưỡng tốt / tối đa | Đường đồng tới chân |
 |---|---|---|---|---|---|
 | C1 | decoupling | U1.8 | 0.68 mm | 1.5 / 3.0 mm | 1.95 mm |
-| C2 | decoupling | U1.9 | 0.74 mm | 1.5 / 3.0 mm | 2.23 mm |
+| C2 | decoupling | U1.9 | 0.74 mm | 1.5 / 3.0 mm | 2.28 mm |
 | R1 | other | U1.4 | 0.58 mm | 3.0 / 6.0 mm |  |
 | R2 | gate | Q1.1 | 0.6 mm | 1.5 / 3.0 mm |  |
 | R3 | gate | Q1.1 | 1.27 mm | 1.5 / 3.0 mm |  |
@@ -61,14 +62,14 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | Net | Lớp | Rộng | Tuyến | Vì sao |
 |---|---|---|---|---|
 | +5V | F.Cu | 0.5 | `J1.1 → C2.1` | Nguồn vào thẳng tới pad tụ 100n. |
-| +5V | F.Cu | 0.3 | `U1.9 → x=6.65 → w=0.4 → d:C2.1` | Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào pad tụ. |
-| +5V | F.Cu | 0.4 | `[4.1, 9.325] → R1.1@-0.125,0` | Nhánh lên R kéo NRST, đi ngoài hai tụ. |
+| +5V | F.Cu | 0.3 | `U1.9 → x=6.6000000000000005 → w=0.4 → d:C2.1` | Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào đúng tâm pad tụ. |
+| +5V | F.Cu | 0.4 | `[4.225, 9.325] → R1.1` | Nhánh lên R kéo NRST, đi ngoài hai tụ, thẳng trục pad 1 của R. |
 | VCAP | F.Cu | 0.25 | `U1.8 → s:C1.1` | 1.9 mm, không nhánh, không via. |
-| GND | F.Cu | 0.25 | `U1.7 → x=6.45 → d:C1.2` | VSS về thẳng pad GND của tụ VCAP. |
+| GND | F.Cu | 0.25 | `U1.7 → x=6.4 → d:C1.2` | VSS về thẳng pad GND của tụ VCAP. |
 | GND | F.Cu | 0.3 | `C1.2 → n 1.025 → via` | Via GND của VSS/tụ VCAP ngay trên pad tụ (dưới thân chip dành cho track tín hiệu). |
 | GND | F.Cu | 0.4 | `C2.2 → x=4.550000000000001 → via` | Via hồi của tụ 100n. |
 | NRST | F.Cu | 0.25 | `U1.4 → x=6.65 → d:R1.2` | Chân 4 sang R kéo, 1.5 mm. |
-| +5V | F.Cu | 0.4 | `R1.1@-0.125,0 → y=1.6999999999999995 → ne 0.3 → s:J2.1` | Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu. |
+| +5V | F.Cu | 0.4 | `R1.1 → y=1.6999999999999995 → ne 0.3 → s:J2.1` | Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu. |
 | SWIM | F.Cu | 0.25 | `U1.18 → J2.2` | Thẳng. |
 | NRST | F.Cu | 0.25 | `U1.4 → x=8.9 → via → d:J2.3` | NRST ở cột trái còn header nạp ở cạnh E; phía nam chip dành cho các đường PWM và phía bắc cho nguồn, nên NRST xuống B.Cu dưới thân chip. Đầu kia là chân xuyên lỗ của header nên không cần via thứ hai. |
 | GATE1 | F.Cu | 0.25 | `R2.2 → Q1.1` | R nối tiếp thẳng xuống chân G, 1.6 mm. |
@@ -80,9 +81,9 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | GND | F.Cu | 0.3 | `R5.2 → n 0.975 → via` | Via GND của R kéo xuống. |
 | GND | F.Cu | 0.5 | `Q2.2 → s 1.5375 → via` | Via GND ngay dưới chân S: dòng tải hồi về mặt B.Cu. |
 | PWM1 | F.Cu | 0.25 | `U1.1 → x=9.5 → se 0.3 → R2.1` | PD4 (chân 1) vào đầu trong của pad, chui dưới thân chip xuống thẳng R nối tiếp của kênh 1. |
-| PWM2 | F.Cu | 0.25 | `U1.20 → x=11.700000000000001 → sw 0.3 → y=8.7 → d:R4.1` | PD3 (chân 20) cũng chui dưới thân chip, ra ở đầu dưới rồi chéo sang kênh 2. |
-| LOAD1 | F.Cu | 0.8 | `Q1.3 → s:D1.2 → J3.2` | D -> pad anode D1 -> thẳng xuống connector, chui giữa hai pad của D2. |
-| LOAD2 | F.Cu | 0.8 | `Q2.3 → s:D2.2 → J3.3` | D -> pad anode D2 -> connector. |
+| PWM2 | F.Cu | 0.25 | `U1.20 → x=11.700000000000001 → sw 0.3 → y=8.774999999999999 → d:R4.1` | PD3 (chân 20) cũng chui dưới thân chip, ra ở đầu dưới rồi chéo sang kênh 2. |
+| LOAD1 | F.Cu | 0.6 | `Q1.3 → s 0.7 → w=0.8 → s:D1.2 → J3.2` | D (cổ 0.6 mm bằng bề ngang pad, rồi 0.8 mm) -> pad anode D1 -> thẳng xuống connector, chui giữa hai pad của D2. |
+| LOAD2 | F.Cu | 0.6 | `Q2.3 → s 0.7 → w=0.8 → s:D2.2 → J3.3` | D -> pad anode D2 -> connector. |
 | +5V | F.Cu | 0.8 | `J1.1 → s:D1.1` | Nguồn tải dọc cạnh W tới cathode D1. |
 | +5V | F.Cu | 0.8 | `D1.1 → x=7.15 → se 0.5 → D2.1 → J3.1` | Từ cathode D1 chui giữa hai pad của D1, qua cathode D2, xuống chân 1 connector: vòng dập của mỗi kênh nằm gọn giữa diode và connector. |
 | GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. |

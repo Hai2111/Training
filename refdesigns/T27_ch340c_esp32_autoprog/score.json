@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.0",
+ "tool": "refkit.score 1.1",
  "topology": "T27",
  "name": "ch340c_esp32_autoprog",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "264703ed26dab72d10de77ea4ab63dbad3613107a534416f0bee67db1b6b46ab",
+ "pcb_sha256": "f9a4201d08165449a893be3be8df52ecc57bf04bf64e99f3ed60107f37001510",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 89.7,
-  "placement": 98.3,
-  "routing": 82.6,
-  "before_hard_cap": 89.7
+  "total": 89.8,
+  "placement": 98.4,
+  "routing": 82.7,
+  "before_hard_cap": 89.8
  },
  "hard_count": 0,
  "gates": [],
@@ -32,11 +32,11 @@
    "check": "R_DECOUPLE_PATH",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 2.81,
-   "msg": "C5 -> U2.VOUT: đường đồng 4.69 mm (tốt <= 3.0, tối đa 5.0)",
+   "lost": 2.72,
+   "msg": "C5 -> U2.VOUT: đường đồng 4.63 mm (tốt <= 3.0, tối đa 5.0)",
    "fix": "rút ngắn đường đồng từ tụ tới chân nguồn; nguồn nên đi qua pad tụ rồi mới vào chân IC",
    "ref": "C5",
-   "value": 4.69
+   "value": 4.63
   },
   {
    "check": "P_SAT_GAP",
@@ -53,7 +53,7 @@
    "check": "R_POWER_WIDTH",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 1.55,
+   "lost": 1.56,
    "msg": "net nguồn +5V: 7.3 mm track hẹp hơn 0.4 mm",
    "fix": "đi net +5V rộng >= 0.4 mm; chỉ thắt cổ <= 2.0 mm khi vào pad nhỏ",
    "net": "+5V",
@@ -113,12 +113,12 @@
    "check": "P_SAT_GAP",
    "severity": "SOFT",
    "group": "placement",
-   "lost": 0.11,
-   "msg": "C5 (ldo_cap) cách pad đích U2.2 2.06 mm đồng–đồng (tốt <= 2.0, tối đa 4.0)",
-   "fix": "dời C5 về phía U2.2 tại (22.25, 6.87)",
+   "lost": 0.02,
+   "msg": "C5 (ldo_cap) cách pad đích U2.2 2.01 mm đồng–đồng (tốt <= 2.0, tối đa 4.0)",
+   "fix": "dời C5 về phía U2.2 tại (22.25, 7.12)",
    "ref": "C5",
    "target": "U2.2",
-   "value": 2.06
+   "value": 2.01
   },
   {
    "check": "R_DETOUR",
@@ -171,7 +171,7 @@
    },
    "C5": {
     "kind": "ldo_cap",
-    "gap_mm": 2.06,
+    "gap_mm": 2.01,
     "target": "U2.2"
    },
    "C6": {
@@ -206,7 +206,7 @@
    }
   },
   "ratsnest_crossings": 12,
-  "hpwl_mm": 284.8,
+  "hpwl_mm": 284.5,
   "board_mm": [
    23.65,
    45.0
@@ -216,9 +216,9 @@
   "area_ratio": 0.62,
   "suggested_area_mm2": 900,
   "area_vs_suggested": 1.18,
-  "tracks": 114,
+  "tracks": 115,
   "vias": 15,
-  "track_len_mm": 297.5,
+  "track_len_mm": 298.3,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -226,7 +226,7 @@
    "C2": 2.37,
    "C3": 1.91,
    "C4": 2.3,
-   "C5": 4.69,
+   "C5": 4.63,
    "C6": 3.65,
    "C7": 1.85
   },
@@ -241,7 +241,7 @@
    "C8": 0.0
   },
   "detour_ratio": {
-   "+5V": 1.24,
+   "+5V": 1.23,
    "CC1": 1.05,
    "CC2": 1.0,
    "USB_DP": 1.29,
@@ -257,11 +257,23 @@
    "IO0": 1.68
   },
   "vias_by_class": {
-   "gnd": 11,
    "power": 2,
+   "gnd": 11,
    "signal": 2
   },
   "sharp_corners": 0,
+  "geometry": {
+   "off_angle": 0,
+   "sliver": 0,
+   "retrace": 0,
+   "acute_bend": 0,
+   "off_centre": 0,
+   "loose_end": 0,
+   "via_on_pad": 0,
+   "acute_branch": 1,
+   "wider_than_pad": 0,
+   "loop": 0
+  },
   "diff_pairs": [
    {
     "nets": [

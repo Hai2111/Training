@@ -15,8 +15,9 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Board | 28.2 x 26.6 mm = 750.1 mm² (dataset gợi ý 225 mm²; tổng courtyard 1512.0 mm²) |
 | Track / via | 26 đoạn, 89.0 mm / 5 via ({'gnd': 3, 'signal': 2}) |
 | Giao cắt ratsnest / HPWL | 0 / 126.8 mm |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 2 cảnh báo {'warning:silk_edge_clearance': 2} |
-| DRC thuộc đúng file này | có (SHA256 `d795c8761490ff05…`, chạy 2026-12-01T10:25:25Z) |
+| DRC thuộc đúng file này | có (SHA256 `8e4c16971052a61a…`, chạy 2026-12-02T05:33:32Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -28,7 +29,7 @@ Board: 750 mm2 (gợi ý 15x15 không khả thi). Như T21, rộng thêm 0.8 mm 
 | C2 | C_0603 100n | 6.7, 1.985 | 90° | Tụ 100n ngay ngoài chân 3V3: pad 1 cùng hàng chân 2 (khe 0.63 mm), pad GND cùng phía chân 1 (GND). |
 | C1 | C_0805 10u | 4.9, 1.81 | 90° | Tụ 10u ở cột ngoài, pad 1 trên cùng đường thẳng nguồn -> 100n -> chân 3V3 (cách chân 2 2.4 mm). |
 | C3 | C_0603 1u | 6.7, 5.05 | -90° | Tụ của EN ngay ngoài chân 3: pad 1 lệch chân EN 0.25 mm, khe 0.63 mm; pad GND quay ra xa chân 3V3. |
-| R1 | R_0603 10k | 4.9, 5.05 | 90° | R kéo EN ở cột ngoài, pad 2 (EN) thẳng hàng pad 1 của tụ EN. |
+| R1 | R_0603 10k | 4.9, 5.1 | 90° | R kéo EN ở cột ngoài, lệch 0.05 mm so với tụ EN để pad 2 (EN) thẳng hàng tuyệt đối với pad 1 của tụ EN (pad 0603 của R và của C cách tâm khác nhau 0.05 mm). |
 | J1 | HDR_4 PROG | 1.8, 2.76 | 0° | Cạnh W; +3V3 thẳng hàng chân 3V3 của module, rồi GND, TX, RX xuống dưới. |
 | SW1 | BTN_6x6 BOOT | 22.9, 23.25 | 0° | Cạnh S; pad 1 bên phải nằm thẳng dưới chân IO0 (chân 27). |
 
@@ -48,7 +49,7 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | Net | Lớp | Rộng | Tuyến | Vì sao |
 |---|---|---|---|---|
 | +3V3 | F.Cu | 0.5 | `C1.1 → C2.1 → U1.2` | Nguồn gặp tụ 10u, rồi tụ 100n, rồi mới tới chân 3V3: một đường thẳng 3.7 mm, không via. |
-| +3V3 | F.Cu | 0.4 | `[3.4, 2.76] → [3.4, 5.425] → [3.8, 5.825] → R1.1` | Nhánh sang R kéo EN tách ra trước tụ 10u và đi vòng ngoài cột linh kiện, không cắt net EN. |
+| +3V3 | F.Cu | 0.4 | `[3.4, 2.76] → [3.4, 5.525] → [3.8, 5.925] → R1.1` | Nhánh sang R kéo EN tách ra trước tụ 10u và đi vòng ngoài cột linh kiện, không cắt net EN. |
 | EN | F.Cu | 0.25 | `U1.3 → d:C3.1 → R1.2` | Chân EN -> pad tụ -> pad R kéo: 3.7 mm, không nhánh, không via. |
 | GND | F.Cu | 0.3 | `C3.2 → [6.7, 6.85] → via` | Via GND của tụ EN. |
 | GND | F.Cu | 0.4 | `C1.2 → s:C2.2 → s:U1.1` | Pad GND của hai tụ về thẳng chân 1 (GND) của module. |
@@ -70,7 +71,7 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 | 0.4 mm | 1.23 A |
 | 0.5 mm | 1.45 A |
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.12, EN ×1.02, IO0 ×1.0, UART0_TX ×1.16, UART0_RX ×1.17.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.13, EN ×1.02, IO0 ×1.0, UART0_TX ×1.16, UART0_RX ×1.17.
 
 ## Điểm bị trừ và lý do chấp nhận
 

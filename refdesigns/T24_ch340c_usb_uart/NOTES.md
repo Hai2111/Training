@@ -13,10 +13,11 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 95.5 · bố trí 100.0 · đi dây 91.8 |
 | Board | 13.5 x 28.6 mm = 386.1 mm² (dataset gợi ý 225 mm²; tổng courtyard 248.9 mm²) |
-| Track / via | 53 đoạn, 94.9 mm / 6 via ({'gnd': 6}) |
+| Track / via | 55 đoạn, 96.2 mm / 6 via ({'gnd': 6}) |
 | Giao cắt ratsnest / HPWL | 5 / 100.1 mm |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 2 cảnh báo {'warning:silk_edge_clearance': 2} |
-| DRC thuộc đúng file này | có (SHA256 `933870d831fcb1e4…`, chạy 2026-12-01T04:31:44Z) |
+| DRC thuộc đúng file này | có (SHA256 `4352e4f5ac3fbb8c…`, chạy 2026-12-02T05:35:09Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -67,8 +68,8 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | GND | F.Cu | 0.4 | `R2.2 → x=4.25 → via` | Via GND của R2. |
 | GND | F.Cu | 0.4 | `R1.2 → s 0.975 → via` | Via GND của R1. |
 | GND | F.Cu | 0.5 | `C1.2 → x=1.85 → via` | Via hồi của tụ bulk. |
-| GND | F.Cu | 0.4 | `J1.A12 → n 0.3 → x=J1.SH#3` | Pad GND trái sang chân vỏ. |
-| GND | F.Cu | 0.4 | `J1.A1 → n 0.3 → x=J1.SH#1` | Pad GND phải sang chân vỏ. |
+| GND | F.Cu | 0.4 | `J1.A12 → n 0.3 → x=J1.SH#3 → J1.SH#3` | Pad GND trái sang chân vỏ. Kết thúc ở tâm chân vỏ. |
+| GND | F.Cu | 0.4 | `J1.A1 → n 0.3 → x=J1.SH#1 → J1.SH#1` | Pad GND phải sang chân vỏ. Kết thúc ở tâm chân vỏ. |
 | GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu không có track tín hiệu nên là mặt hồi liền. Nối đặc để pad nhỏ không bị thermal thiếu nan. |
 
 ## Kiểm tra vật lý

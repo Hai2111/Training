@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.0",
+ "tool": "refkit.score 1.1",
  "topology": "T43",
  "name": "microsd_spi",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "93909105774d10e8f6b75abec903126892aad83dafd4c6eeedb5eca809bc48d8",
+ "pcb_sha256": "532fb13b97010d0ccd871b8ee8cf83838b606a3fbeee08f177efd6fb8d4e482d",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -13,7 +13,7 @@
  "score": {
   "total": 93.9,
   "placement": 96.1,
-  "routing": 92.0,
+  "routing": 92.1,
   "before_hard_cap": 93.9
  },
  "hard_count": 0,
@@ -34,7 +34,7 @@
    "check": "R_DECOUPLE_PATH",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 3.26,
+   "lost": 3.25,
    "msg": "C1 -> J2.VDD: đường đồng 3.65 mm (tốt <= 3.0, tối đa 5.0)",
    "fix": "rút ngắn đường đồng từ tụ tới chân nguồn; nguồn nên đi qua pad tụ rồi mới vào chân IC",
    "ref": "C1",
@@ -113,7 +113,7 @@
   "area_vs_suggested": 1.11,
   "tracks": 48,
   "vias": 1,
-  "track_len_mm": 92.7,
+  "track_len_mm": 92.6,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -138,6 +138,18 @@
    "gnd": 1
   },
   "sharp_corners": 0,
+  "geometry": {
+   "off_angle": 0,
+   "sliver": 0,
+   "retrace": 0,
+   "acute_bend": 0,
+   "off_centre": 0,
+   "loose_end": 0,
+   "via_on_pad": 0,
+   "acute_branch": 0,
+   "wider_than_pad": 0,
+   "loop": 0
+  },
   "ground_zone_layers": [
    "B.Cu",
    "F.Cu"

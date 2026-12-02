@@ -187,11 +187,11 @@
    "width": 0.3,
    "path": [
     "U1.9",
-    "x=6.65",
+    "x=6.6000000000000005",
     "w=0.4",
     "d:C2.1"
    ],
-   "why": "Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào pad tụ."
+   "why": "Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào đúng tâm pad tụ."
   },
   {
    "net": "+5V",
@@ -199,12 +199,12 @@
    "width": 0.4,
    "path": [
     [
-     4.1,
+     4.225,
      9.325
     ],
-    "R1.1@-0.125,0"
+    "R1.1"
    ],
-   "why": "Nhánh lên R kéo NRST, đi ngoài hai tụ."
+   "why": "Nhánh lên R kéo NRST, đi ngoài hai tụ, thẳng trục pad 1 của R."
   },
   {
    "net": "VCAP",
@@ -222,7 +222,7 @@
    "width": 0.25,
    "path": [
     "U1.7",
-    "x=6.45",
+    "x=6.4",
     "d:C1.2"
    ],
    "why": "VSS về thẳng pad GND của tụ VCAP."
@@ -265,7 +265,7 @@
    "layer": "F.Cu",
    "width": 0.4,
    "path": [
-    "R1.1@-0.125,0",
+    "R1.1",
     "y=1.6999999999999995",
     "ne 0.3",
     "s:J2.1"
@@ -482,7 +482,7 @@
     "U1.20",
     "x=11.700000000000001",
     "sw 0.3",
-    "y=8.7",
+    "y=8.774999999999999",
     "d:R4.1"
    ],
    "why": "PD3 (chân 20) cũng chui dưới thân chip, ra ở đầu dưới rồi chéo sang kênh 2."
@@ -497,10 +497,8 @@
     "se 0.3",
     "y=11.3",
     "se 0.3",
-    "x=15.75",
-    "ne 0.3",
-    "y=11.075",
-    "ne 0.3",
+    "x=15.700000000000001",
+    "ne 0.825",
     "R6.1"
    ],
    "why": "PA3 (chân 10) ra ở phía W của hai đường kia nhưng kênh của nó ở phía E: nó chạy ngang y=qy-3.5, CHUI DƯỚI THÂN bốn điện trở của kênh 1 và 2 (khe 0.85 mm giữa hai pad 0603) thay cho hai via."
@@ -518,42 +516,50 @@
   {
    "net": "LOAD1",
    "layer": "F.Cu",
-   "width": 0.8,
+   "width": 0.6,
    "path": [
     "Q1.3",
+    "se 0.5",
+    "w=0.8",
     "d:J3.2"
    ],
-   "why": "Chân D chéo về hoành độ chân connector rồi thẳng xuống, 0.8 mm."
+   "why": "Rời chân D với bề rộng bằng pad (0.6 mm), mở ra 0.8 mm khi đã ra khỏi pad; chéo về hoành độ chân connector rồi thẳng xuống."
   },
   {
    "net": "LOAD2",
    "layer": "F.Cu",
-   "width": 0.8,
+   "width": 0.6,
    "path": [
     "Q2.3",
+    "se 0.5",
+    "w=0.8",
     "d:J3.3"
    ],
-   "why": "Chân D chéo về hoành độ chân connector rồi thẳng xuống, 0.8 mm."
+   "why": "Rời chân D với bề rộng bằng pad (0.6 mm), mở ra 0.8 mm khi đã ra khỏi pad; chéo về hoành độ chân connector rồi thẳng xuống."
   },
   {
    "net": "LOAD3",
    "layer": "F.Cu",
-   "width": 0.8,
+   "width": 0.6,
    "path": [
     "Q3.3",
+    "sw 0.5",
+    "w=0.8",
     "d:J3.4"
    ],
-   "why": "Chân D chéo về hoành độ chân connector rồi thẳng xuống, 0.8 mm."
+   "why": "Rời chân D với bề rộng bằng pad (0.6 mm), mở ra 0.8 mm khi đã ra khỏi pad; chéo về hoành độ chân connector rồi thẳng xuống."
   },
   {
    "net": "LOAD4",
    "layer": "F.Cu",
-   "width": 0.8,
+   "width": 0.6,
    "path": [
     "Q4.3",
+    "sw 0.5",
+    "w=0.8",
     "d:J3.5"
    ],
-   "why": "Chân D chéo về hoành độ chân connector rồi thẳng xuống, 0.8 mm."
+   "why": "Rời chân D với bề rộng bằng pad (0.6 mm), mở ra 0.8 mm khi đã ra khỏi pad; chéo về hoành độ chân connector rồi thẳng xuống."
   },
   {
    "net": "+5V",

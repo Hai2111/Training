@@ -7,6 +7,8 @@ Phép thử đột biến: lấy một thiết kế tham chiếu đang PASS, là
 (refkit/mutate.py) và kiểm rằng refkit/score.py bắt được ĐÚNG lỗi đó. Một bộ chấm chỉ biết
 cho điểm cao thiết kế đúng mà không hạ được thiết kế sai thì chưa chứng minh được gì.
 """
+import copy
+import glob
 import json
 import os
 import shutil
@@ -15,7 +17,7 @@ import tempfile
 
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from refkit import mutate, route_lang, score as scoring, sexpr
+from refkit import board as board_model, geometry, mutate, route_lang, score as scoring, sexpr
 
 ROOT = scoring.ROOT
 DESIGN = os.path.join(ROOT, "refdesigns", "T10_ldo_ap2112k")
@@ -29,6 +31,7 @@ CASES = [
     ("đổi net hai pad của C1", "swap_pad_nets", {"ref": "C1"}, {"G_NET"}, "FAIL"),
     ("xoá C2", "remove_part", {"ref": "C2"}, {"G_REF_MISSING"}, "FAIL"),
     ("xoá zone GND", "remove_zones", {}, {"R_GND_ZONE", "G_UNROUTED"}, "FAIL"),
+    ("dời một điểm gập của +5V 0.18 mm", "skew_vertex", {"net": "+5V"}, {"R_OFF_ANGLE"}, "FAIL"),
 ]
 
 
@@ -63,6 +66,29 @@ def main():
     print("sexpr")
     board = os.path.join(DESIGN, "board.kicad_pcb")
     expect("ghi lại rồi đọc lại không đổi", sexpr.parse(sexpr.dump(sexpr.load(board))) == sexpr.load(board))
+
+    print("geometry: kiểm hình học từng net")
+    clean = geometry.audit(board_model.Board(board))
+    expect("thiết kế tham chiếu T10 không có lỗi hình học chặn", geometry.blocking(clean) == 0, str(geometry.summary(clean)))
+    work = tempfile.mkdtemp(prefix="refkit-selftest-")
+    try:
+        skewed = os.path.join(work, "skewed.kicad_pcb")
+        mutate.mutate(board, skewed, "skew_vertex", net="+5V")
+        found = geometry.audit(board_model.Board(skewed))
+        expect("dời điểm gập 0.18 mm -> off_angle", len(found["off_angle"]) >= 1, str(geometry.summary(found)))
+        tree = sexpr.load(board)
+        segment = next(node for node in sexpr.children(tree, "segment") if mutate._net_name(node) == "+3V3")
+        tree.append(copy.deepcopy(segment))
+        doubled = os.path.join(work, "doubled.kicad_pcb")
+        sexpr.save(tree, doubled)
+        found = geometry.audit(board_model.Board(doubled))
+        expect("vẽ đè một đoạn lên chính nó -> retrace", len(found["retrace"]) >= 1, str(geometry.summary(found)))
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    dirty = [os.path.basename(folder) for folder in sorted(glob.glob(os.path.join(ROOT, "refdesigns", "T[0-9][0-9]_*")))
+             if os.path.exists(os.path.join(folder, "board.kicad_pcb"))
+             and geometry.blocking(geometry.audit(board_model.Board(os.path.join(folder, "board.kicad_pcb"))))]
+    expect("mọi thiết kế tham chiếu sạch lỗi hình học chặn", not dirty, str(dirty))
 
     print("score: thiết kế tham chiếu")
     drc = os.path.join(DESIGN, "drc.json")

@@ -13,10 +13,11 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
 | Board | 16.3 x 9.6 mm = 156.5 mm² (dataset gợi ý 225 mm²; tổng courtyard 86.6 mm²) |
-| Track / via | 11 đoạn, 30.5 mm / 1 via ({'gnd': 1}) |
+| Track / via | 12 đoạn, 30.5 mm / 1 via ({'gnd': 1}) |
 | Giao cắt ratsnest / HPWL | 0 / 30.5 mm |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `676c05cd05561ce8…`, chạy 2026-12-01T04:31:49Z) |
+| DRC thuộc đúng file này | có (SHA256 `20f979ddc5284b66…`, chạy 2026-12-02T05:35:14Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -46,7 +47,7 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | PWM1 | F.Cu | 0.25 | `J1.2 → R1.1` | Thẳng, 2.5 mm. |
 | GATE1 | F.Cu | 0.25 | `R1.2 → Q1.1` | Nút gate ngắn nhất có thể: 1.7 mm. |
 | GATE1 | F.Cu | 0.25 | `R1.2 → R2.1` | Nhánh xuống R kéo, 1.4 mm. |
-| LOAD1 | F.Cu | 0.8 | `Q1.3 → J2.2` | Dòng tải: thẳng từ D ra connector, 0.8 mm. |
+| LOAD1 | F.Cu | 0.6 | `Q1.3 → e 0.7 → w=0.8 → J2.2` | Dòng tải: thẳng từ D ra connector, 0.8 mm. Rời chân D với bề rộng bằng pad (0.6 mm) trong 0.7 mm rồi mở ra 0.8 mm. |
 | +5V | F.Cu | 0.8 | `J1.1 → s:J2.1` | Dòng tải vào: dọc cạnh N, tách khỏi nút gate. |
 | GND | F.Cu | 0.8 | `Q1.2 → d:R2.2 → x=2.395 → J1.3` | Đường hồi của dòng tải từ S về chân GND của header, 0.8 mm, đi qua pad GND của R2 nên R kéo không cần nhánh riêng. |
 | GND | F.Cu | 0.6 | `Q1.2 → s 1.3 → via` | Via ngay tại chân S để dòng hồi có thêm đường qua mặt B.Cu. |

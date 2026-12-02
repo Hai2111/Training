@@ -65,26 +65,26 @@
   "U2": {
    "at": [
     19.1,
-    6.865
+    7.115
    ],
    "rot": 0,
-   "why": "AMS1117 ở góc NE: ba chân quay về connector, tab (VOUT) quay ra cạnh E, ngay trên làn +3V3 đi xuống module."
+   "why": "AMS1117 ở góc NE: ba chân quay về connector, tab (VOUT) quay ra cạnh E, ngay trên làn +3V3 đi xuống module. Chân VIN cùng tung độ với pad cathode của TVS."
   },
   "C4": {
    "at": [
     13.65,
-    8.215
+    8.465
    ],
    "rot": 90,
-   "why": "Tụ vào treo phía trên đường +5V: pad 1 nằm trên đường, khe 0.58 mm tới chân VIN."
+   "why": "Tụ vào treo phía trên đường +5V: tâm pad 1 nằm trên đường, khe 0.58 mm tới chân VIN."
   },
   "C5": {
    "at": [
     21.3,
-    11.55
+    11.75
    ],
    "rot": 180,
-   "why": "Tụ ra 22u ngay dưới tab: pad 1 nằm trên làn +3V3 đi xuống (khe 2.06 mm tới tab)."
+   "why": "Tụ ra 22u ngay dưới tab: pad 1 nằm trên làn +3V3 đi xuống (khe 2.01 mm tới tab)."
   },
   "U3": {
    "at": [
@@ -120,11 +120,11 @@
   },
   "R3": {
    "at": [
-    18.6,
+    18.55,
     20.8
    ],
    "rot": 0,
-   "why": "R kéo EN ở cột ngoài, pad 2 (EN) thẳng hàng pad 1 của tụ EN."
+   "why": "R kéo EN ở cột ngoài, lệch 0.05 mm so với tụ EN để pad 2 (EN) thẳng hàng tuyệt đối với pad 1 của tụ EN (pad 0603 của R và của C cách tâm khác nhau 0.05 mm)."
   },
   "C3": {
    "at": [
@@ -326,9 +326,10 @@
    "path": [
     "J1.A12",
     "n 0.3",
-    "x=J1.SH#3"
+    "x=J1.SH#3",
+    "J1.SH#3"
    ],
-   "why": "Pad GND trái sang chân vỏ."
+   "why": "Pad GND trái sang chân vỏ, kết thúc ở tâm chân vỏ."
   },
   {
    "net": "GND",
@@ -337,9 +338,10 @@
    "path": [
     "J1.A1",
     "n 0.3",
-    "x=J1.SH#1"
+    "x=J1.SH#1",
+    "J1.SH#1"
    ],
-   "why": "Pad GND phải sang chân vỏ."
+   "why": "Pad GND phải sang chân vỏ, kết thúc ở tâm chân vỏ."
   },
   {
    "net": "+5V",
@@ -374,10 +376,10 @@
     "J1.A4",
     "y=9.0",
     "d:D1.1",
-    "s:C4.1",
+    "C4.1",
     "U2.3"
    ],
-   "why": "Pad VBUS phải -> pad TVS -> pad tụ vào -> chân VIN, một đường."
+   "why": "Pad VBUS phải -> pad TVS -> pad tụ vào -> chân VIN: sau đoạn vát 45° là một đường thẳng qua tâm ba pad."
   },
   {
    "net": "+3V3",
@@ -454,11 +456,11 @@
      19.3
     ],
     [
-     18.225,
+     18.125,
      19.3
     ],
     [
-     17.825,
+     17.725,
      19.7
     ],
     "R3.1"
@@ -523,7 +525,7 @@
     "U2.2#2",
     [
      22.25,
-     10.0
+     10.2
     ],
     "C5.1",
     [
@@ -545,15 +547,15 @@
    "path": [
     [
      22.25,
-     10.0
+     10.2
     ],
     [
      21.85,
-     10.4
+     10.6
     ],
     [
-     12.725,
-     10.4
+     12.525,
+     10.6
     ],
     "d:C3.1",
     "s:U1.16"
@@ -664,7 +666,7 @@
      21.7
     ],
     [
-     19.4,
+     19.375,
      21.7
     ]
    ],

@@ -13,10 +13,11 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
 | Board | 20.5 x 11.6 mm = 237.8 mm² (dataset gợi ý 225 mm²; tổng courtyard 127.3 mm²) |
-| Track / via | 26 đoạn, 54.7 mm / 2 via ({'gnd': 2}) |
+| Track / via | 24 đoạn, 54.7 mm / 2 via ({'gnd': 2}) |
 | Giao cắt ratsnest / HPWL | 1 / 71.7 mm |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `499273979bab547b…`, chạy 2026-12-01T04:31:39Z) |
+| DRC thuộc đúng file này | có (SHA256 `a565cc8a0cacb01a…`, chạy 2026-12-02T05:35:04Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -36,7 +37,7 @@ Board: 238 mm2 (gợi ý 225). Nguồn vào cạnh W vì VSS/VCAP/VDD (chân 7-8
 | Ref | Loại | Pad đích | Khe đồng–đồng | Ngưỡng tốt / tối đa | Đường đồng tới chân |
 |---|---|---|---|---|---|
 | C1 | decoupling | U1.8 | 0.68 mm | 1.5 / 3.0 mm | 1.95 mm |
-| C2 | decoupling | U1.9 | 0.74 mm | 1.5 / 3.0 mm | 2.23 mm |
+| C2 | decoupling | U1.9 | 0.74 mm | 1.5 / 3.0 mm | 2.28 mm |
 | R1 | other | U1.4 | 0.58 mm | 3.0 / 6.0 mm |  |
 
 Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/README.md`.
@@ -46,11 +47,11 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | Net | Lớp | Rộng | Tuyến | Vì sao |
 |---|---|---|---|---|
 | +5V | F.Cu | 0.5 | `J1.1 → C2.1` | Nguồn vào thẳng tới pad tụ 100n. |
-| +5V | F.Cu | 0.3 | `U1.9 → x=6.65 → w=0.4 → d:C2.1` | Cổ 0.9 mm rộng 0.3 mm tại pad TSSOP (cao 0.4 mm), sau đó mở ra 0.4 mm; chéo 45° để giữ 0.21 mm với pad VCAP của C1. |
-| +5V | F.Cu | 0.4 | `J1.1@2.2,0 → R1.1@-0.125,0` | Nhánh lên R kéo NRST, đi phía ngoài hai tụ. |
+| +5V | F.Cu | 0.3 | `U1.9 → x=6.6 → w=0.4 → d:C2.1` | Cổ 0.9 mm rộng 0.3 mm tại pad TSSOP (cao 0.4 mm), sau đó mở ra 0.4 mm; chéo 45° để giữ 0.21 mm với pad VCAP của C1. |
+| +5V | F.Cu | 0.4 | `[4.225, 8.925] → R1.1` | Nhánh lên R kéo NRST, đi ngoài hai tụ, thẳng trục pad 1 của R. |
 | +5V | F.Cu | 0.4 | `C2.1 → se 0.675 → x=J2.1` | +5V sang header SWIM đi vòng dưới chip (cách hàng pad dưới 0.53 mm), lấy từ pad tụ chứ không từ chân IC. 0.4 mm là bề rộng lớn nhất lọt giữa hai pad của C2. |
 | VCAP | F.Cu | 0.25 | `U1.8 → s:C1.1` | 1.9 mm, không nhánh, không via: net nhạy của regulator nội 1.8 V. |
-| GND | F.Cu | 0.25 | `U1.7 → x=6.45 → d:C1.2` | VSS về thẳng pad GND của tụ VCAP. |
+| GND | F.Cu | 0.25 | `U1.7 → x=6.4 → d:C1.2` | VSS về thẳng pad GND của tụ VCAP. |
 | GND | F.Cu | 0.3 | `U1.7 → x=9.2 → via` | Via GND dưới thân chip: VSS xuống mặt B.Cu ngay tại chân. |
 | GND | F.Cu | 0.4 | `C2.2 → x=6.65 → via` | Via hồi của tụ 100n. |
 | NRST | F.Cu | 0.25 | `U1.4 → x=6.65 → d:R1.2` | Chân 4 sang R kéo, 1.5 mm. |

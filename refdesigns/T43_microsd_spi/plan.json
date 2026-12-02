@@ -24,11 +24,11 @@
   },
   "C1": {
    "at": [
-    7.525,
+    7.425,
     5.8
    ],
    "rot": 180,
-   "why": "Tụ 10u trên đường +3V3 đi xuống VDD, trước tụ 100n."
+   "why": "Tụ 10u trên đường +3V3 đi xuống VDD, trước tụ 100n; tâm pad 1 nằm đúng trên đường thẳng xuống pad VDD."
   },
   "C2": {
    "at": [
@@ -203,7 +203,7 @@
      6.75
     ],
     "R2.2",
-    "s:J2.7"
+    "d:J2.7"
    ],
    "why": "Thứ tự chân header (CLK, CMD, D0, CS) không khớp thứ tự pad thẻ (D0, CLK, CMD, DAT3): D0 đi làn ngoài phía bắc header, vòng qua đầu W, chui giữa hai pad của pull-up DAT1 rồi tới pad DAT0. Không via."
   },
@@ -228,16 +228,16 @@
      4.4
     ],
     [
-     7.6,
-     4.895
+     7.575,
+     4.87
     ],
     [
-     7.6,
+     7.575,
      8.15
     ],
     "d:J2.5"
    ],
-   "why": "CLK thẳng xuống, chui giữa hai pad của tụ 10u và tụ 100n (khe 0.9 và 0.75 mm) tới pad CLK nằm giữa VSS và VDD."
+   "why": "CLK thẳng xuống, chui giữa hai pad của tụ 10u và tụ 100n tới pad CLK nằm giữa VSS và VDD. Hai tụ cùng có tâm pad 1 trên đường VDD nên khe chung giữa pad 1 của tụ 10u và pad GND của tụ 100n rộng đúng 0.6 mm: CLK 0.2 mm đi chính giữa, khe hở 0.2 mm mỗi bên, thay vì lượn thêm một bậc giữa hai tụ."
   },
   {
    "net": "SD_CMD",

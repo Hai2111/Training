@@ -13,10 +13,11 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 99.8 · bố trí 100.0 · đi dây 99.7 |
 | Board | 13.0 x 17.0 mm = 221.0 mm² (dataset gợi ý 225 mm²; tổng courtyard 136.5 mm²) |
-| Track / via | 32 đoạn, 37.0 mm / 4 via ({'gnd': 4}) |
+| Track / via | 34 đoạn, 38.3 mm / 4 via ({'gnd': 4}) |
 | Giao cắt ratsnest / HPWL | 0 / 41.8 mm |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 2 cảnh báo {'warning:silk_edge_clearance': 2} |
-| DRC thuộc đúng file này | có (SHA256 `8a3990f59621137a…`, chạy 2026-12-02T04:19:52Z) |
+| DRC thuộc đúng file này | có (SHA256 `34537d3b79d746a7…`, chạy 2026-12-02T05:34:59Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -57,10 +58,10 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | GND | F.Cu | 0.4 | `U1.2 → x=6.6 → d:C2.2` | Như T10: chân GND về pad GND của tụ vào. |
 | GND | F.Cu | 0.5 | `C2.2 → s 1.05 → via` | Via hồi của tụ vào. |
 | GND | F.Cu | 0.5 | `C3.2 → s 1.05 → via` | Via hồi của tụ ra. |
-| GND | F.Cu | 0.4 | `R2.2 → x=6.25 → via → layer=F.Cu → R1.2` | Như T01. |
+| GND | F.Cu | 0.4 | `R2.2 → x=6.5 → via → layer=F.Cu → R1.2` | Hai pad GND của điện trở CC chung một via nằm chính giữa khe 0.95 mm giữa hai pad: via không đè lên pad nào. |
 | GND | F.Cu | 0.5 | `C1.2 → s 1.25 → via` | Via hồi của tụ bulk, ngay dưới pad GND. |
-| GND | F.Cu | 0.4 | `J1.A12 → n 0.3 → x=J1.SH#3` | Như T01. |
-| GND | F.Cu | 0.4 | `J1.A1 → n 0.3 → x=J1.SH#1` | Như T01. |
+| GND | F.Cu | 0.4 | `J1.A12 → n 0.3 → x=J1.SH#3 → J1.SH#3` | Như T01. Kết thúc ở tâm chân vỏ. |
+| GND | F.Cu | 0.4 | `J1.A1 → n 0.3 → x=J1.SH#1 → J1.SH#1` | Như T01. Kết thúc ở tâm chân vỏ. |
 | GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu không có track tín hiệu nên là mặt hồi liền. Nối đặc để pad nhỏ không bị thermal thiếu nan. |
 
 ## Kiểm tra vật lý

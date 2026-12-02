@@ -57,7 +57,7 @@
   "J1": {
    "at": [
     19.6,
-    1.9
+    1.955
    ],
    "rot": 0,
    "why": "Cạnh E. Thứ tự +3V3, TX, RX, DE, GND từ trên xuống; TX thẳng hàng với chân DI."
@@ -81,11 +81,16 @@
    "width": 0.3,
    "path": [
     "U1.6",
-    "s:R1.1",
-    "s:R2.2",
+    "x=8.19",
+    "R1.1",
+    [
+     7.825,
+     5.4
+    ],
+    "R2.2",
     "J2.1"
    ],
-   "why": "A: chân 6 -> pad R1 -> pad R2 -> connector, một lớp, không via."
+   "why": "A: chân 6 -> pad R1 -> pad R2 -> connector, một lớp, không via. Chỗ lệch 0.365 mm giữa bước chân IC (1.27) và bước chân connector (2.0) dồn vào một đoạn chéo 45° đi xuyên tâm pad 120R."
   },
   {
    "net": "RS485_B",
@@ -93,8 +98,13 @@
    "width": 0.3,
    "path": [
     "U1.7",
-    "s:R1.2",
-    "s:R3.1",
+    "x=8.19",
+    "R1.2",
+    [
+     7.825,
+     7.4
+    ],
+    "R3.1",
     "J2.2"
    ],
    "why": "B: ảnh gương của A qua y=6.4 nên hai net dài bằng nhau."
@@ -105,7 +115,7 @@
    "width": 0.5,
    "path": [
     "J1.1",
-    "sw 1.4",
+    "sw 1.345",
     "x=6.85",
     "d:R2.1"
    ],
@@ -120,11 +130,12 @@
      11.9,
      3.3
     ],
-    "y=8.775",
+    "y=9.5",
+    "sw 0.4",
     "C1.1",
     "s:U1.8"
    ],
-   "why": "VCC nằm ở góc dưới phía bus: nhánh +3V3 chui dưới thân SOIC (khe 3.0 mm) thay vì cắt ngang cặp A/B, ra khỏi gầm chip, gặp pad tụ 100n TRƯỚC rồi mới lên chân VCC (1.6 mm)."
+   "why": "VCC nằm ở góc dưới phía bus: nhánh +3V3 chui dưới thân SOIC (khe 3.0 mm) thay vì cắt ngang cặp A/B, ra khỏi gầm chip, gặp pad tụ 100n TRƯỚC rồi mới lên chân VCC (1.6 mm). Nhánh vát 45° rồi vào pad tụ từ phía E (vào ngang, ra dọc), không tạo góc nhọn tại pad tụ."
   },
   {
    "net": "GND",
@@ -164,7 +175,7 @@
    "width": 0.25,
    "path": [
     "J1.2",
-    "s:U1.4"
+    "U1.4"
    ],
    "why": "Thẳng."
   },

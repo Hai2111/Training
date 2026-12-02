@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.0",
+ "tool": "refkit.score 1.1",
  "topology": "T26",
  "name": "ch340c_stm8",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "a8a257d4a923df54a2351b5adcde215d1ccbcb12ad0fcdbc63ba3964744501ac",
+ "pcb_sha256": "768ff4f0113e6767cf474e42bf1dbbe8337f78abc361677333a90a7335e42545",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 96.0,
+  "total": 95.9,
   "placement": 100.0,
-  "routing": 92.7,
-  "before_hard_cap": 96.0
+  "routing": 92.6,
+  "before_hard_cap": 95.9
  },
  "hard_count": 0,
  "gates": [],
@@ -32,11 +32,11 @@
    "check": "R_POWER_WIDTH",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 2.5,
-   "msg": "net nguồn +5V: 9.7 mm track hẹp hơn 0.4 mm",
+   "lost": 2.53,
+   "msg": "net nguồn +5V: 9.8 mm track hẹp hơn 0.4 mm",
    "fix": "đi net +5V rộng >= 0.4 mm; chỉ thắt cổ <= 2.0 mm khi vào pad nhỏ",
    "net": "+5V",
-   "value": 9.7
+   "value": 9.8
   },
   {
    "check": "R_DETOUR",
@@ -141,7 +141,7 @@
   "area_vs_suggested": 0.64,
   "tracks": 89,
   "vias": 10,
-  "track_len_mm": 166.8,
+  "track_len_mm": 167.7,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -149,7 +149,7 @@
    "C2": 2.12,
    "C3": 1.77,
    "C4": 1.95,
-   "C5": 2.23
+   "C5": 2.28
   },
   "cap_stub_mm": {
    "C1": 0.0,
@@ -157,7 +157,7 @@
    "C5": 0.0
   },
   "detour_ratio": {
-   "+5V": 1.21,
+   "+5V": 1.2,
    "CC1": 1.05,
    "CC2": 1.0,
    "USB_DP": 1.29,
@@ -172,10 +172,22 @@
    "CH_RX": 1.51
   },
   "vias_by_class": {
-   "gnd": 9,
-   "sensitive": 1
+   "sensitive": 1,
+   "gnd": 9
   },
   "sharp_corners": 0,
+  "geometry": {
+   "off_angle": 0,
+   "sliver": 0,
+   "retrace": 0,
+   "acute_bend": 0,
+   "off_centre": 0,
+   "loose_end": 0,
+   "via_on_pad": 0,
+   "acute_branch": 1,
+   "wider_than_pad": 0,
+   "loop": 0
+  },
   "diff_pairs": [
    {
     "nets": [

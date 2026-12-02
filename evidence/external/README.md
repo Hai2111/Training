@@ -155,6 +155,36 @@ n = 4, nhỏ nhất 0.53, trung vị 0.78, lớn nhất 2.98 mm.
 
 Ghi chú: phép đo chung này xếp tụ bulk 10u ở VBUS của USB-C vào cột tụ nguồn (đường đồng 3.51 mm ở T01/T14); điện trở xa nhất ở T18 (3.95 mm) và T38 (4.48 mm) là R kéo NRST nhìn từ header nạp và R bias nhìn từ header MCU, không phải vệ tinh có pad đích.
 
+## Hình học từng net (`refkit/geometry.py`)
+
+Cùng 12 board, cùng commit, kiểm bằng `python -m refkit.geometry <board.kicad_pcb>`; số liệu gốc ở `geometry.json`, đo lại bằng `python -m refkit.fetch_refs --check`.
+Ngưỡng: đoạn lệch quá 0.5° khỏi bội số 45°; đoạn ngắn hơn 0.12 mm; track chạm pad mà không đoạn nào đi qua trong 0.06 mm quanh tâm pad.
+Cung tròn không tính vào `off_angle` và `sliver`.
+
+| Board | Đoạn thẳng | off_angle | sliver | retrace | acute_bend | off_centre | loose_end | via_on_pad | acute_branch | wider_than_pad | loop |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ez-uart-adapter | 194 | 0 | 20 | 7 | 0 | 22 | 7 | 5 | 2 | 1 | 2 |
+| esp32-s3-devkit | 397 | 0 | 12 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
+| RP2040-designguide | 433 | 0 | 17 | 0 | 0 | 15 | 16 | 0 | 1 | 4 | 1 |
+| ESP32-S3-DevKit-LiPo | 1324 | 0 | 82 | 60 | 1 | 20 | 11 | 3 | 51 | 3 | 13 |
+| bitaxe | 933 | 0 | 101 | 10 | 4 | 35 | 9 | 21 | 7 | 36 | 5 |
+| STM8S003F3_PCB_Breakou | 178 | 0 | 0 | 1 | 0 | 3 | 0 | 0 | 1 | 0 | 1 |
+| stm8s001rs485 | 204 | 0 | 14 | 7 | 0 | 8 | 0 | 9 | 1 | 0 | 1 |
+| RS-485-FW | 78 | 0 | 4 | 0 | 0 | 4 | 0 | 0 | 1 | 0 | 0 |
+| RS-485-Transceiver-bre | 57 | 0 | 3 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
+| hardware | 27 | 0 | 1 | 0 | 0 | 3 | 0 | 24 | 0 | 0 | 0 |
+| nrfmicro | 397 | 0 | 40 | 9 | 0 | 24 | 3 | 3 | 2 | 0 | 2 |
+| ESP32-POE | 2528 | 1 | 141 | 71 | 9 | 82 | 52 | 24 | 54 | 17 | 27 |
+| **Tổng 12 board** | **6750** | **1** | **435** | **165** | **14** | **218** | **98** | **89** | **121** | **61** | **53** |
+| Số board có ít nhất một | | 1 | 11 | 7 | 3 | 12 | 6 | 7 | 10 | 5 | 9 |
+| 50 thiết kế của nhánh này, trước lần soát | 1981 | 25 | 37 | 6 | 0 | 51 | 0 | 12 | 6 | 5 | 3 |
+| 50 thiết kế của nhánh này, sau lần soát | 1978 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 |
+
+Đoạn lệch góc duy nhất ở 12 board ngoài: net GND của ESP32-POE, dài 0.64 mm, lệch 8.1°.
+
+Giới hạn của phép đo này: pad được coi là hình chữ nhật bao (pad tròn, pad tự vẽ bị tính rộng hơn thật); `loose_end` tính cả đầu track cố ý dừng trong zone;
+`via_on_pad` tính cả via đặt có chủ ý trong pad lớn (24 via ở iNav PowerSwitch là via khâu trong bốn pad hàn dây 2.5 × 1.7 mm, mỗi pad 6 via). Vì vậy các cột đó chỉ cho biết những hiện tượng này **có mặt** trên board thật, không cho biết bao nhiêu trong số đó là sơ suất.
+
 ## Điều rút ra, và chỗ nó đi vào công cụ
 
 1. **Ngưỡng 2.5 mm tâm–tâm của `tools/score.py` (`P_SAT_DIST`) không khớp thực tế.** Tụ decoupling thật gần hơn nhiều (khe 0.0–1.5 mm), còn điện trở CC thật xa hơn (tâm–tâm 2.1–8.2 mm, 12/14 cái vượt 2.5 mm). `refkit` tách vệ tinh thành 7 loại, đo khe đồng–đồng, mỗi loại một ngưỡng.
@@ -162,4 +192,5 @@ Ghi chú: phép đo chung này xếp tụ bulk 10u ở VBUS của USB-C vào c�
 3. **Via trên board 2 lớp nhỏ chủ yếu là via GND** (64–90%). `refkit` không trừ điểm via GND, trừ 3 điểm mỗi via tín hiệu.
 4. **Net nguồn rộng hơn net tín hiệu ở 7/11 board**, trung vị 0.38–1.02 mm. `refkit` coi dưới 0.4 mm quá 2 mm chiều dài là điểm trừ, không phải lỗi HARD.
 5. **Cặp USB** (9 cặp ở 6 board): rộng 0.2–0.3 mm, lệch chiều dài dưới 1 mm ở 7/9 cặp, và 6/9 cặp không có via nào.
-6. **GND**: 10/12 board có zone GND. Trong 9 board 2 lớp: 5 đổ cả hai mặt, 2 chỉ đổ B.Cu, 2 không có zone gán net GND. Mọi thiết kế trong `refdesigns/` đổ GND hai mặt và không đặt track nào trên B.Cu.
+6. **GND**: 10/12 board có zone GND. Trong 9 board 2 lớp: 5 đổ cả hai mặt, 2 chỉ đổ B.Cu, 2 không có zone gán net GND. Mọi thiết kế trong `refdesigns/` đổ GND hai mặt; 37/50 không có via nào trên net tín hiệu hay nguồn, 13 thiết kế còn lại đặt tổng cộng 23 via ngoài GND.
+7. **Hình học track.** Đoạn lệch khỏi bội số 45° gần như không tồn tại ở board thật (1 trên 6750 đoạn, 11/12 board không có), nên `refkit` trừ điểm nó (`R_OFF_ANGLE`). Mẩu track ngắn, track đè, đầu track lệch tâm pad, via trên pad thì có ở 6–12 trên 12 board: `refkit` chỉ ghi các số đó vào `metrics.geometry`, và chỉ bộ thiết kế tham chiếu của nhánh này tự buộc mình phải bằng 0.

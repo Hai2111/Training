@@ -39,11 +39,11 @@ def T42():
     d.r("+3V3", "J1.1", core["vin"], w=0.5, why="Thẳng từ header tới pad tụ 10u.")
     d.at("J2", xj, my - 2.0, -90, "Cạnh E, chân 1 ở trên: +3V3, GND, SDA, SCL từ trên xuống, cùng thứ tự SDA (bắc) / SCL (nam) của chân IO1/IO2.")
     d.at("J3", xj, my + 10.6, -90, "Cổng I2C thứ hai, lặp lại y hệt J2, dịch 12.6 mm xuống dưới.")
-    d.at("R3", mx + 11.275, my + 7.3, 180, "Pull-up SCL nằm giữa hai connector: pad 2 nằm ngay trên làn SCL chạy dọc phía W.")
-    d.at("R2", mx + 14.275, my + 7.3, 0, "Pull-up SDA: pad 2 nằm ngay trên làn SDA chạy dọc phía E; pad 1 chung nút +3V3 với R3.")
+    d.at("R3", mx + 11.325, my + 7.3, 180, "Pull-up SCL nằm giữa hai connector: tâm pad 2 nằm đúng trên làn SCL chạy dọc phía W (x = mx+10.5).")
+    d.at("R2", mx + 14.325, my + 7.3, 0, "Pull-up SDA: tâm pad 2 nằm đúng trên làn SDA chạy dọc phía E (x = xj+1.4); pad 1 chung nút +3V3 với R3.")
     d.r("I2C_SDA", "U1.39", [mx + 10.6, my - 3.99], [mx + 11.0, my - 3.59], [mx + 11.0, my + 1.6], [mx + 11.4, my + 2.0], "J2.3",
         why="IO1 ra E, xuống làn ngoài, vào chân 3 của J2 từ phía W.")
-    d.r("I2C_SDA", "J2.3", [xj + 0.9, my + 2.0], [xj + 1.3, my + 2.4], "R2.2", [xj + 1.3, my + 14.2], [xj + 0.9, my + 14.6], "J3.3",
+    d.r("I2C_SDA", "J2.3", [xj + 1.0, my + 2.0], [xj + 1.4, my + 2.4], "R2.2", [xj + 1.4, my + 14.2], [xj + 1.0, my + 14.6], "J3.3",
         why="SDA sang J3 theo làn phía E của hai connector, qua pad pull-up; SCL đi làn phía W nên hai net không bắt chéo.")
     d.r("I2C_SCL", "U1.38", [mx + 10.1, my - 2.72], [mx + 10.5, my - 2.32], [mx + 10.5, my + 3.6], [mx + 10.9, my + 4.0], "J2.4",
         why="IO2 ra E, xuống làn trong (cách SDA 0.5 mm), vào chân 4 của J2.")
@@ -60,27 +60,27 @@ def T42():
 
 
 def T49():
-    mx, my = 13.6, 23.4
+    mx, my = 13.6, 23.55
     rot = -90
-    d = Design("T49", 20.4, 33.5, "683 mm2 (gợi ý 20x20 không khả thi). Module xoay -90°: anten nhô ra cạnh E, cạnh N trống cho connector VIN, cạnh W cho header 3V3.")
+    d = Design("T49", 20.4, 33.65, "686 mm2 (gợi ý 20x20 không khả thi). Module xoay -90°: anten nhô ra cạnh E, cạnh N trống cho connector VIN, cạnh W cho header 3V3.")
     core = esp32_core(d, mx, my, rot, en=False)
     P = core["P"]
     d.at("C4", *P(-10.6, -0.675), rot - 90, "Tụ lọc ADC ngay ngoài chân IO4: pad 1 cùng hàng chân 4, khe 0.63 mm.")
-    d.at("C3", *P(-12.4, -1.665), rot - 90, "Tụ EN ở cột ngoài (khe 2.4 mm tới chân EN): chỗ sát chân dành cho tụ lọc ADC.")
-    d.at("R1", *P(-14.2, -3.215), rot - 90, "R kéo EN treo dưới đường nguồn: pad 1 nằm trên trunk +3V3, pad 2 thẳng hàng pad 1 của tụ EN.")
-    d.at("R3", *P(-14.0, -0.175), rot - 90, "Nhánh dưới của cầu chia: pad 1 trên đường VIN_ADC, pad GND quay ra xa.")
-    d.at("R2", *P(-16.3, -0.95), rot, "Nhánh trên của cầu chia, nối tiếp trên đường VIN -> VIN_ADC. Trunk +3V3 chui giữa hai pad của nó.")
-    d.at("J2", *P(-21.1, -0.95), 0, "Cạnh N; chân 1 (VIN) thẳng hàng với cầu chia.")
-    d.at("J1", *P(-16.3, 11.75), 0, "Cạnh W; chân 1 (+3V3) thẳng hàng với khe giữa hai pad của R2.")
-    d.r("+3V3", "J1.1", P(-16.3, 0.2), "w=0.3", P(-16.3, -2.1), "w=0.5", P(-16.3, -3.59), P(-15.9, -3.99), "R1.1", "C1.1", w=0.5,
+    d.at("C3", *P(-12.4, -1.565), rot - 90, "Tụ EN ở cột ngoài (khe 2.4 mm tới chân EN): chỗ sát chân dành cho tụ lọc ADC. Tâm pad 1 thẳng hàng tuyệt đối với pad 2 của R kéo EN.")
+    d.at("R1", *P(-14.2, -3.165), rot - 90, "R kéo EN treo dưới đường nguồn: tâm pad 1 nằm đúng trên trunk +3V3, pad 2 thẳng hàng pad 1 của tụ EN.")
+    d.at("R3", *P(-14.0, -0.125), rot - 90, "Nhánh dưới của cầu chia: tâm pad 1 cùng hàng với pad 2 của R2 trên đường VIN_ADC, pad GND quay ra xa.")
+    d.at("R2", *P(-16.45, -0.95), rot, "Nhánh trên của cầu chia, nối tiếp trên đường VIN -> VIN_ADC. Trunk +3V3 chui giữa hai pad của nó.")
+    d.at("J2", *P(-21.25, -0.95), 0, "Cạnh N; chân 1 (VIN) thẳng hàng với cầu chia.")
+    d.at("J1", *P(-16.45, 11.75), 0, "Cạnh W; chân 1 (+3V3) thẳng hàng với khe giữa hai pad của R2.")
+    d.r("+3V3", "J1.1", P(-16.45, 0.2), "w=0.3", P(-16.45, -2.1), "w=0.5", P(-16.45, -3.59), P(-16.05, -3.99), "R1.1", "C1.1", w=0.5,
         why="+3V3 phải cắt đường VIN -> IO4: thay vì via, trunk thắt còn 0.3 mm trong 2.3 mm và chui giữa hai pad của R2 (khe 0.75 mm), rồi gặp R kéo EN, tụ 10u, tụ 100n, chân 3V3.")
     d.r("EN", "U1.3", "s:C3.1", "R1.2", why="EN đi giữa tụ 100n và tụ lọc ADC ra cột ngoài: tụ EN rồi R kéo, 5.5 mm, không via.")
-    d.r("VIN_ADC", "U1.4", "C4.1", f"d:{P(-12.4, -1.665)[0]},{P(-12.4, -1.665)[1]}", P(-13.285, -1.665), "w=0.4", "R3.1", "R2.2", w=0.25,
+    d.r("VIN_ADC", "U1.4", "C4.1", f"d:{P(-12.4, -1.565)[0]},{P(-12.4, -1.565)[1]}", P(-13.385, -1.565), "w=0.4", "R3.1", "R2.2", w=0.25,
         why="Chân IO4 -> pad tụ lọc -> chui giữa hai pad của tụ EN -> nút cầu chia. Tụ lọc nằm sát chân ADC, cầu chia ở xa hơn.")
     d.r("VIN", "J2.1", "R2.1", w=0.4, why="Thẳng.")
     d.gv("C4.2", P(-10.6, 1.1), w=0.3, why="Via GND của tụ lọc ADC.")
     d.gv("C3.2", P(-12.4, 0.2), w=0.3, why="Via GND của tụ EN.")
-    d.gv("R3.2", P(-14.0, 1.6), w=0.3, why="Via GND của nhánh dưới cầu chia: điểm tham chiếu của phép đo.")
+    d.gv("R3.2", P(-14.0, 1.7), w=0.3, why="Via GND của nhánh dưới cầu chia: điểm tham chiếu của phép đo.")
     d.zone()
     d.accept("R kéo EN cách chân EN 4.2 mm (ngưỡng 3.0): nó treo trên trunk +3V3 ở ngoài tụ 10u để không chắn đường VIN_ADC.")
     d.accept("VIN_ADC rộng 0.25 mm trong 4.5 mm đầu (dataset xếp net này vào lớp power; thực tế là đường đo trở kháng cao, dòng vài chục µA).")
@@ -102,7 +102,7 @@ def T43():
 
     d.at("J2", sx, sy, 0, "Cạnh S: hàng pad quay về phía header, thẻ cắm vào từ mép board.")
     d.at("J1", x1, yh, 90, "Cạnh N, chân 1 ở phía W. Dịch ngang để khe giữa chân 3 và 4 nằm đúng trên pad VDD của thẻ.")
-    d.at("C1", X(-1.375), Y(-3.65), 180, "Tụ 10u trên đường +3V3 đi xuống VDD, trước tụ 100n.")
+    d.at("C1", X(-1.475), Y(-3.65), 180, "Tụ 10u trên đường +3V3 đi xuống VDD, trước tụ 100n; tâm pad 1 nằm đúng trên đường thẳng xuống pad VDD.")
     d.at("C2", X(-1.3), Y(-1.9), 180, "Tụ 100n ngay trên pad VDD (khe 0.83 mm); pad GND nằm trên pad VSS.")
     d.at("R2", X(-3.95), Y(-2.7), -90, "Pull-up DAT0 đứng ngay trên pad DAT0, pad 2 quay xuống.")
     d.at("R3", X(-5.45), Y(-2.7), -90, "Pull-up DAT1; đường D0 chui giữa hai pad của nó.")
@@ -115,11 +115,12 @@ def T43():
         why="Nhánh thứ hai chui giữa chân 3 và 4, thẳng xuống pad VDD: nguồn gặp tụ 10u, tụ 100n rồi mới tới pad.")
     d.r("+3V3", "R1.1", "R5.1", "R4.1", w=0.4, why="Thanh +3V3 của ba pull-up phía E.")
     d.r("+3V3", "J1.1", [x1, Y(-3.925)], [x1 + 0.4, Y(-3.525)], "R3.1", "R2.1", w=0.4, why="Nhánh +3V3 phía W cho pull-up DAT1 và DAT0.")
-    d.r("SD_D0", "J1.5", [x1 + 10.16, 0.9], [x1 + 9.76, 0.5], [x1 - 1.05, 0.5], [x1 - 1.45, 0.9], [x1 - 1.45, Y(-3.1)], [x1 - 1.05, Y(-2.7)], [X(-4.775), Y(-2.7)], "R2.2", "s:J2.7",
+    d.r("SD_D0", "J1.5", [x1 + 10.16, 0.9], [x1 + 9.76, 0.5], [x1 - 1.05, 0.5], [x1 - 1.45, 0.9], [x1 - 1.45, Y(-3.1)], [x1 - 1.05, Y(-2.7)], [X(-4.775), Y(-2.7)], "R2.2", "d:J2.7",
         why="Thứ tự chân header (CLK, CMD, D0, CS) không khớp thứ tự pad thẻ (D0, CLK, CMD, DAT3): D0 đi làn ngoài phía bắc header, vòng qua đầu W, chui giữa hai pad của pull-up DAT1 rồi tới pad DAT0. Không via.")
     d.r("SD_D1", "R3.2", "d:J2.8", why="Pull-up xuống pad DAT1.")
-    d.r("SD_CLK", "J1.3", [X(-1.795), 4.4], [X(-1.3), 4.895], [X(-1.3), Y(-1.3)], "d:J2.5", w=0.2,
-        why="CLK thẳng xuống, chui giữa hai pad của tụ 10u và tụ 100n (khe 0.9 và 0.75 mm) tới pad CLK nằm giữa VSS và VDD.")
+    d.r("SD_CLK", "J1.3", [X(-1.795), 4.4], [X(-1.325), 4.87], [X(-1.325), Y(-1.3)], "d:J2.5", w=0.2,
+        why="CLK thẳng xuống, chui giữa hai pad của tụ 10u và tụ 100n tới pad CLK nằm giữa VSS và VDD. Hai tụ cùng có tâm pad 1 trên đường VDD nên khe chung giữa "
+            "pad 1 của tụ 10u và pad GND của tụ 100n rộng đúng 0.6 mm: CLK 0.2 mm đi chính giữa, khe hở 0.2 mm mỗi bên, thay vì lượn thêm một bậc giữa hai tụ.")
     d.r("SD_CMD", "J1.4", [X(0.745), Y(-1.875)], "s:J2.3", why="Thẳng xuống pad CMD.")
     d.r("SD_CMD", [X(0.745), Y(-1.875)], "R1.2", why="Nhánh 0.9 mm sang pad pull-up.")
     d.r("SD_CS", "J1.6", [X(5.825), Y(-3.2)], [X(5.325), Y(-2.7)], [X(3.975), Y(-2.7)], "R5.2", "d:J2.2",
@@ -170,11 +171,11 @@ def T44():
         return yp + offset
 
     core = esp32_core(d, mx, my)
-    d.at("J1", mx - 15.5, my + 13.9, 0, "Cạnh W, ngang vùng pull-up của thẻ: từ đây +3V3 lên module trên F.Cu và sang thẻ bằng 4.6 mm B.Cu.")
+    d.at("J1", mx - 15.5, my + 13.9, 0, "Cạnh W, ngang vùng pull-up của thẻ: từ đây +3V3 lên module trên F.Cu và sang thẻ bằng 5.4 mm B.Cu.")
     d.r("+3V3", "J1.1", [mx - 15.5, my - 3.49], [mx - 15.0, my - 3.99], core["vin"], w=0.5, why="Trunk +3V3 lên dọc cạnh W tới đường thẳng tụ 10u -> tụ 100n -> chân 3V3.")
     d.at("J2", sx, sy, 0, "Cạnh S, lệch về W để nút BOOT nằm cạnh bên phải; hàng pad quay lên module.")
     d.at("C5", X(-1.3), Y(-1.9), 180, "Tụ 100n ngay trên pad VDD (khe 0.83 mm); pad GND nằm trên pad VSS.")
-    d.at("C4", X(-1.375), Y(-3.65), 180, "Tụ 10u phía trên tụ 100n, pad 1 cùng đường thẳng xuống VDD.")
+    d.at("C4", X(-1.475), Y(-3.65), 180, "Tụ 10u phía trên tụ 100n, tâm pad 1 nằm đúng trên đường thẳng xuống VDD.")
     d.at("R2", X(1.1), Y(-2.7), -90, "Pull-up CMD đứng ngay trên pad CMD.")
     d.at("R6", X(2.6), Y(-2.7), -90, "Pull-up DAT3 (CS).")
     d.at("R5", X(4.1), Y(-2.7), -90, "Pull-up DAT2.")
@@ -187,17 +188,16 @@ def T44():
             why="Thứ tự bốn chân trên module ngược với thứ tự pad của thẻ: cả bó đi vòng qua đầu E của hàng pad rồi vào pad từ phía nam, dưới thân khe thẻ. Track ngoài cùng của bó tới pad xa nhất nên không cặp nào bắt chéo, không via.")
     d.r("SD_CD", "U1.17", [mx - 4.445, my + 13.55], [mx - 4.845, my + 13.95], [X(-6.2), Y(-5.45)], [X(-6.6), Y(-5.05)], [X(-6.6), Y(-1.475)], [X(-5.875), Y(-0.75)], "J2.9", w=0.2,
         why="CD là chân ngoài cùng phía W ở cả module lẫn thẻ: đi thẳng sang W phía trên hàng pull-up rồi xuống pad, không vào bó.")
-    d.r("+3V3", "J1.1", f"s:{X(-4.7)},{Y(-3.525)}", "via", "layer=F.Cu", "R3.1", w=0.5, layer="B.Cu",
-        why="Vùng pull-up bị đường CD và bó SPI vây kín trên F.Cu: +3V3 chui dưới đường CD bằng 4.6 mm B.Cu từ chân xuyên lỗ của header, lên lại bằng một via giữa hai pull-up.")
-    d.r("+3V3", [X(-4.7), Y(-3.525)], "R4.1", w=0.4, why="Sang pull-up DAT1.")
-    d.r("+3V3", "R3.1", [X(-3.95), Y(-4.4)], [X(-3.55), Y(-4.8)], [X(-0.825), Y(-4.8)], [X(-0.425), Y(-4.4)], "C4.1", w=0.4,
-        why="Thanh +3V3 vòng phía trên pad GND của tụ 10u rồi xuống pad 1 của nó.")
-    d.r("+3V3", "C4.1", [X(-0.525), Y(-2.9)], "C5.1", "J2.4", w=0.4, why="Tụ 10u -> tụ 100n -> pad VDD, một đường thẳng.")
-    d.r("+3V3", [X(-0.2), Y(-3.525)], "R2.1", "R6.1", "R5.1", w=0.4, why="Thanh +3V3 của ba pull-up phía E, xuất phát từ pad tụ 10u.")
+    d.r("+3V3", "J1.1", f"s:{X(-3.95)},{Y(-4.4)}", "via", w=0.5, layer="B.Cu",
+        why="Vùng pull-up bị đường CD và bó SPI vây kín trên F.Cu: +3V3 chui dưới đường CD bằng 5.4 mm B.Cu từ chân xuyên lỗ của header, lên lại bằng một via nằm trên thanh +3V3, cách pad pull-up 0.18 mm (không đè lên pad).")
+    d.r("+3V3", "R4.1", "R3.1", [X(-3.95), Y(-4.4)], [X(-3.55), Y(-4.8)], [X(-0.925), Y(-4.8)], [X(-0.525), Y(-4.4)], "C4.1", w=0.4,
+        why="Thanh +3V3: pull-up DAT1 -> pull-up DAT0 -> lên điểm via -> vòng phía trên pad GND của tụ 10u rồi xuống pad 1 của nó.")
+    d.r("+3V3", "C4.1", "C5.1", "J2.4", w=0.4, why="Tụ 10u -> tụ 100n -> pad VDD, một đường thẳng.")
+    d.r("+3V3", "C4.1", "s:R2.1", "R6.1", "R5.1", w=0.4, why="Thanh +3V3 của ba pull-up phía E, xuất phát từ tâm pad tụ 10u.")
     d.r("SD_CMD", "R2.2", "d:J2.3", w=0.2, why="Pull-up xuống pad CMD.")
     d.r("SD_CS", "R6.2", "d:J2.2", w=0.2, why="Pull-up xuống pad DAT3.")
     d.r("SD_D2", "R5.2", "d:J2.1", w=0.2, why="Pull-up xuống pad DAT2.")
-    d.r("SD_D0", "R3.2", "s:J2.7", w=0.2, why="Pull-up xuống pad DAT0.")
+    d.r("SD_D0", "R3.2", "d:J2.7", w=0.2, why="Pull-up xuống pad DAT0: lệch 0.125 mm ngay trong pad điện trở, rồi thẳng theo trục pad thẻ.")
     d.r("SD_D1", "R4.2", "d:J2.8", w=0.2, why="Pull-up xuống pad DAT1.")
     d.r("GND", "J2.6", "s:C5.2", w=0.3, why="Pad VSS lên pad GND của tụ 100n.")
     d.r("GND", "C4.2", "s:C5.2", w=0.4, why="Pad GND của hai tụ nối nhau.")
@@ -205,7 +205,7 @@ def T44():
     d.gv("J2.SH#3", "s 1.15", w=0.4, why="Pad vỏ phía E bị bó SPI vây kín trên F.Cu: via riêng xuống mặt GND.")
     boot_button(d, mx, my, drop=32.95)
     d.zone()
-    d.accept("Một via trên +3V3 (kèm 4.6 mm B.Cu) để vào vùng pull-up của thẻ; không via nào trên tín hiệu SPI.")
+    d.accept("Một via trên +3V3 (kèm 5.4 mm B.Cu) để vào vùng pull-up của thẻ; không via nào trên tín hiệu SPI.")
     d.accept("Tụ 10u của thẻ cách pad VDD 2.3 mm (ngưỡng 1.5): chỗ sát pad dành cho tụ 100n.")
     d.unverify("Bó SPI và một via GND nằm dưới thân khe thẻ: chỉ tránh các vùng cấm có trong footprint KiCad, chưa đối chiếu bản vẽ Hirose DM3AT.")
     return d

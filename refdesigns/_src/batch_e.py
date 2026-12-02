@@ -3,14 +3,14 @@ from common import Design, usb_esd, ldo_ap2112, ch340_r180
 
 
 def T25():
-    cx, cy = 6.5, 19.5
-    chip_x = cx + 0.15
+    cx, cy = 6.8, 19.5
+    chip_x = cx - 0.15
     d = Design("T25", 14.2, 30.5, "433 mm2 (gợi ý 400). Xếp dọc: USB-C, TVS + IC ESD, CH340C, connector UART.")
     front = usb_esd(d, cx, net="+5V")
     yj = ch340_r180(d, chip_x, cy, "U2", "J2", [front["dp"]], [front["dn"], "y=15.2", "sw 1.15"])
     d.at("C3", chip_x - 4.45, cy + 5.22, -90, "Tụ 100n của VCC đứng ở góc dưới W: pad 1 cùng tung độ chân 16, khe 0.53 mm; +5V gặp pad tụ trước khi vào chân.")
     d.at("C2", chip_x + 5.2, cy + 0.635, 0, "Tụ 100n của V3 thẳng hàng với chân 4, khe 0.58 mm.")
-    d.r("+5V", "J1.A9", "y=8.6", "sw 1.45", "s:C3.1", "U2.16", w=0.4,
+    d.r("+5V", "J1.A9", "y=8.6", "sw 1.75", "s:C3.1", "U2.16", w=0.4,
         why="VCC (chân 16) ở góc dưới W: +5V đi từ pad VBUS trái xuống dọc cạnh W, qua pad tụ rồi vào chân.")
     d.r("V3", "U2.4", "C2.1", w=0.3, why="Thẳng.")
     d.gv("C3.2", "s 1.05")
@@ -49,8 +49,8 @@ def T28():
     d.gv("R2.2", f"x={cx - 2.75}")
     d.gv("R1.2", "s 0.975")
     d.gv("C1.2", f"x={cx - 5.15}", w=0.5)
-    d.r("GND", "J1.A12", "n 0.3", "x=J1.SH#3", w=0.4, why="Pad GND trái sang chân vỏ.")
-    d.r("GND", "J1.A1", "n 0.3", "x=J1.SH#1", w=0.4, why="Pad GND phải sang chân vỏ.")
+    d.r("GND", "J1.A12", "n 0.3", "x=J1.SH#3", "J1.SH#3", w=0.4, why="Pad GND trái sang chân vỏ, kết thúc ở tâm chân vỏ.")
+    d.r("GND", "J1.A1", "n 0.3", "x=J1.SH#1", "J1.SH#1", w=0.4, why="Pad GND phải sang chân vỏ, kết thúc ở tâm chân vỏ.")
     d.zone()
     d.unverify("Đồng F.Cu dưới thân connector USB-C: chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12.")
     return d

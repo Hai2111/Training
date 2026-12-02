@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.0",
+ "tool": "refkit.score 1.1",
  "topology": "T39",
  "name": "rs485_tvs",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "f589cd3de49f7bbd41dd902c0f77298cf75dbcf10313173e68acddf06a4c2113",
+ "pcb_sha256": "bb13dd954639a9a4ea6dcc6bd2bc0f97c93c2ff773e04877648f1419f4174db1",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -24,7 +24,7 @@
    "severity": "SOFT",
    "group": "routing",
    "lost": 1.98,
-   "msg": "net RS485_DE: track 13.0 mm so với cây ngắn nhất 6.4 mm (x2.01)",
+   "msg": "net RS485_DE: track 13.0 mm so với cây ngắn nhất 6.5 mm (x2.01)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "RS485_DE",
    "value": 2.01
@@ -62,7 +62,7 @@
   "area_vs_suggested": 0.8,
   "tracks": 35,
   "vias": 3,
-  "track_len_mm": 71.0,
+  "track_len_mm": 71.4,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -73,17 +73,29 @@
    "C1": 0.0
   },
   "detour_ratio": {
-   "+3V3": 1.2,
+   "+3V3": 1.23,
    "RS485_A": 1.02,
    "RS485_B": 1.02,
    "RS485_DE": 2.01,
    "RS485_TX": 1.0,
-   "RS485_RX": 1.08
+   "RS485_RX": 1.07
   },
   "vias_by_class": {
    "gnd": 3
   },
   "sharp_corners": 0,
+  "geometry": {
+   "off_angle": 0,
+   "sliver": 0,
+   "retrace": 0,
+   "acute_bend": 0,
+   "off_centre": 0,
+   "loose_end": 0,
+   "via_on_pad": 0,
+   "acute_branch": 0,
+   "wider_than_pad": 0,
+   "loop": 0
+  },
   "diff_pairs": [
    {
     "nets": [

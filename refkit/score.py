@@ -11,7 +11,8 @@ Ba tầng:
                       giao cắt ratsnest (chỉ trừ phần vượt thiết kế tham chiếu trong
                       refdesigns/baselines.json), mật độ.
   3. ĐI DÂY (0–100)   bề rộng net nguồn, đường đồng tụ decoupling -> chân nguồn, đường vòng,
-                      via, góc vuông, cặp vi sai, nối đất, đầu track hở.
+                      via, góc vuông, đoạn lệch khỏi bội số 45°, cặp vi sai, nối đất, đầu track hở.
+                      metrics["geometry"] ghi đủ các phép kiểm hình học của refkit/geometry.py.
 
 Ngưỡng nằm trong refkit/limits.json, mỗi ngưỡng ghi căn cứ đo từ thiết kế tham chiếu bên ngoài.
 Trạng thái: FAIL | PLACED | ROUTED_UNVERIFIED | PASS. PASS chỉ khi có DRC native sạch VÀ
@@ -28,9 +29,10 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from refkit import board as model
+from refkit import geometry
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "refkit.score 1.0"
+VERSION = "refkit.score 1.1"
 LDO_PARTS = ("AMS1117", "AP2112")
 
 
@@ -380,9 +382,21 @@ class Scorer:
         # --- góc vuông / góc nhọn
         corners = self._sharp_corners()
         self.metrics["sharp_corners"] = len(corners)
+        corner_lost = min(10.0, lim["corner_penalty"] * len(corners))
         if corners:
-            self.finding("R_CORNER", "routing", min(10.0, lim["corner_penalty"] * len(corners)), f"{len(corners)} góc >= 90° trên track, ví dụ tại {corners[0]}",
+            self.finding("R_CORNER", "routing", corner_lost, f"{len(corners)} góc >= 90° trên track, ví dụ tại {corners[0]}",
                          "vát góc thành hai lần gập 45°", xy=corners[0], value=len(corners))
+
+        # --- hình học từng net (refkit/geometry.py). Ghi nhận mọi phép kiểm; chỉ đoạn lệch khỏi bội số 45° bị trừ điểm,
+        #     chung quỹ 10 điểm với góc vuông: 12 board tham chiếu ngoài chỉ có 1 đoạn lệch góc trên 6750 đoạn,
+        #     còn mẩu vụn, track đè, đầu track lệch tâm pad, via trên pad có ở 6–12/12 board thật (evidence/external/geometry.json).
+        found = geometry.audit(board)
+        self.metrics["geometry"] = geometry.summary(found)
+        skewed = found["off_angle"]
+        if skewed:
+            self.finding("R_OFF_ANGLE", "routing", min(10.0 - corner_lost, lim["off_angle_penalty"] * len(skewed)),
+                         f"{len(skewed)} đoạn track lệch khỏi bội số 45°, ví dụ từ {skewed[0]['at']} tới {skewed[0]['to']} (lệch {skewed[0]['off_deg']}°)",
+                         "dời linh kiện hoặc điểm gập để đoạn này nằm đúng phương ngang, dọc hoặc chéo 45°", xy=skewed[0]["at"], value=len(skewed))
 
         # --- cặp vi sai
         diff = [n for n in self.topo["nets"] if n["class"] == "diff" and n["name"] in pcb_name]

@@ -358,9 +358,10 @@
    "path": [
     "J1.A12",
     "n 0.3",
-    "x=J1.SH#3"
+    "x=J1.SH#3",
+    "J1.SH#3"
    ],
-   "why": "Pad GND trái sang chân vỏ."
+   "why": "Pad GND trái sang chân vỏ, kết thúc ở tâm chân vỏ."
   },
   {
    "net": "GND",
@@ -369,9 +370,10 @@
    "path": [
     "J1.A1",
     "n 0.3",
-    "x=J1.SH#1"
+    "x=J1.SH#1",
+    "J1.SH#1"
    ],
-   "why": "Pad GND phải sang chân vỏ."
+   "why": "Pad GND phải sang chân vỏ, kết thúc ở tâm chân vỏ."
   },
   {
    "net": "+5V",
@@ -437,24 +439,24 @@
    "width": 0.3,
    "path": [
     "U2.9",
-    "x=6.85",
+    "x=6.8",
     "w=0.4",
     "d:C5.1"
    ],
-   "why": "Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào pad tụ."
+   "why": "Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào đúng tâm pad tụ."
   },
   {
    "net": "+5V",
    "layer": "F.Cu",
    "width": 0.4,
    "path": [
-    "R3.1@-0.125,0",
+    "R3.1",
     [
-     4.3,
+     4.425,
      30.525
     ],
     [
-     4.7,
+     4.825,
      30.925
     ],
     "C5.1"
@@ -477,7 +479,7 @@
    "width": 0.25,
    "path": [
     "U2.7",
-    "x=6.6499999999999995",
+    "x=6.6",
     "d:C4.2"
    ],
    "why": "VSS về thẳng pad GND của tụ VCAP."
@@ -520,7 +522,7 @@
    "layer": "F.Cu",
    "width": 0.4,
    "path": [
-    "R3.1@-0.125,0",
+    "R3.1",
     "y=23.3",
     "ne 0.3",
     "s:J2.1"
@@ -683,7 +685,7 @@
     "U2.20",
     "x=11.9",
     "sw 0.3",
-    "y=30.3",
+    "y=30.375",
     "d:R6.1"
    ],
    "why": "PD3 (chân 20) cũng chui dưới thân chip, ra ở đầu dưới rồi chéo sang kênh G."
@@ -698,10 +700,8 @@
     "se 0.3",
     "y=32.900000000000006",
     "se 0.3",
-    "x=15.95",
-    "ne 0.3",
-    "y=32.675000000000004",
-    "ne 0.3",
+    "x=15.9",
+    "ne 0.825",
     "R4.1"
    ],
    "why": "PA3 (chân 10) ra ở phía W nhưng kênh R ở phía E: chạy ngang, chui dưới thân bốn điện trở của hai kênh kia (như T31)."
@@ -709,32 +709,38 @@
   {
    "net": "LED_B",
    "layer": "F.Cu",
-   "width": 0.8,
+   "width": 0.6,
    "path": [
     "Q3.3",
+    "se 0.5",
+    "w=0.8",
     "d:J4.4"
    ],
-   "why": "Chân D chéo về hoành độ chân connector rồi thẳng xuống."
+   "why": "Rời chân D với bề rộng bằng pad (0.6 mm) rồi mở ra 0.8 mm khi đã ra khỏi pad, chéo về hoành độ chân connector và thẳng xuống."
   },
   {
    "net": "LED_G",
    "layer": "F.Cu",
-   "width": 0.8,
+   "width": 0.6,
    "path": [
     "Q2.3",
-    "d:J4.3"
+    "s 0.7",
+    "w=0.8",
+    "J4.3"
    ],
-   "why": "Như trên."
+   "why": "Chân connector nằm ngay dưới chân D: thẳng, cổ 0.6 mm trong 0.7 mm đầu."
   },
   {
    "net": "LED_R",
    "layer": "F.Cu",
-   "width": 0.8,
+   "width": 0.6,
    "path": [
     "Q1.3",
+    "sw 0.5",
+    "w=0.8",
     "d:J4.2"
    ],
-   "why": "Như trên."
+   "why": "Như kênh B, đối xứng."
   },
   {
    "net": "+5V",
@@ -841,11 +847,11 @@
    "width": 0.25,
    "path": [
     "U2.3",
-    "x=8.65",
+    "x=8.799999999999999",
     "via",
     "s:J3.3"
    ],
-   "why": "Như UART_TX; hai via so le 0.65 mm."
+   "why": "Như UART_TX; hai via so le 0.5 mm, via này cách đầu trong của pad 0.03 mm (không đè lên pad)."
   },
   {
    "net": "NRST",

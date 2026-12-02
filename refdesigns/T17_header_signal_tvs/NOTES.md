@@ -13,10 +13,11 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
 | Board | 15.4 x 9.3 mm = 143.2 mm² (dataset gợi ý 225 mm²; tổng courtyard 91.6 mm²) |
-| Track / via | 12 đoạn, 29.1 mm / 2 via ({'gnd': 2}) |
+| Track / via | 11 đoạn, 29.0 mm / 2 via ({'gnd': 2}) |
 | Giao cắt ratsnest / HPWL | 0 / 32.8 mm |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `bb956b270999161b…`, chạy 2026-12-01T09:32:56Z) |
+| DRC thuộc đúng file này | có (SHA256 `3d4ca10db96d5cf0…`, chạy 2026-12-02T05:31:26Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -29,7 +30,7 @@ Board: 143 mm2 (gợi ý 225).
 | D2 | TVS_0402 TVS | 6.4, 7.185 | -90° | TVS của chân 3, cùng cách đặt. |
 | R1 | R_0603 220 | 9.3, 4.7 | 0° | R nối tiếp sau TVS. |
 | R2 | R_0603 220 | 9.3, 6.7 | 0° | R nối tiếp sau TVS. |
-| J2 | HDR_3 MCU | 13.5, 2.2 | 0° | Cạnh E (phía MCU). |
+| J2 | HDR_3 MCU | 13.5, 2.16 | 0° | Cạnh E (phía MCU); chân 2 đặt đúng tung độ chân 2 của J1 để IO2 là một đoạn thẳng. |
 
 ## Vệ tinh so với ngưỡng có căn cứ ngoài
 
@@ -45,7 +46,7 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | Net | Lớp | Rộng | Tuyến | Vì sao |
 |---|---|---|---|---|
 | IO2_EXT | F.Cu | 0.25 | `J1.2 → D1.1 → R1.1` | Chân ngoài -> pad TVS -> R. |
-| IO2 | F.Cu | 0.25 | `R1.2 → s:J2.2` | Thẳng. |
+| IO2 | F.Cu | 0.25 | `R1.2 → J2.2` | Thẳng. |
 | IO3_EXT | F.Cu | 0.25 | `J1.3 → D2.1 → R2.1` | Chân ngoài -> pad TVS -> R. |
 | IO3 | F.Cu | 0.25 | `R2.2 → s:J2.3` | Thẳng. |
 | GND | F.Cu | 0.5 | `J1.1 → s:J2.1` | GND đi kèm. |
@@ -62,7 +63,7 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 | 0.3 mm | 1.00 A |
 | 0.5 mm | 1.45 A |
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: IO2_EXT ×1.0, IO2 ×1.0, IO3_EXT ×1.0, IO3 ×1.06.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: IO2_EXT ×1.0, IO2 ×1.0, IO3_EXT ×1.0, IO3 ×1.05.
 
 ## Chưa kiểm chứng
 

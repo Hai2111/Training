@@ -15,6 +15,7 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Board | 15.0 x 9.4 mm = 141.0 mm² (dataset gợi ý 100 mm²; tổng courtyard 98.2 mm²) |
 | Track / via | 9 đoạn, 21.4 mm / 1 via ({'gnd': 1}) |
 | Giao cắt ratsnest / HPWL | 0 / 25.7 mm |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0); mục chỉ để xem xét: không có |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
 | DRC thuộc đúng file này | có (SHA256 `439128f2c00e3a73…`, chạy 2026-12-01T04:31:25Z) |
 

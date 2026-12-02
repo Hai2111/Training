@@ -155,11 +155,11 @@
    "width": 0.3,
    "path": [
     "U1.9",
-    "x=6.65",
+    "x=6.6000000000000005",
     "w=0.4",
     "d:C2.1"
    ],
-   "why": "Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào pad tụ."
+   "why": "Cổ 0.3 mm tại pad TSSOP rồi mở ra 0.4 mm, chéo 45° vào đúng tâm pad tụ."
   },
   {
    "net": "+5V",
@@ -167,12 +167,12 @@
    "width": 0.4,
    "path": [
     [
-     4.1,
+     4.225,
      9.325
     ],
-    "R1.1@-0.125,0"
+    "R1.1"
    ],
-   "why": "Nhánh lên R kéo NRST, đi ngoài hai tụ."
+   "why": "Nhánh lên R kéo NRST, đi ngoài hai tụ, thẳng trục pad 1 của R."
   },
   {
    "net": "VCAP",
@@ -190,7 +190,7 @@
    "width": 0.25,
    "path": [
     "U1.7",
-    "x=6.45",
+    "x=6.4",
     "d:C1.2"
    ],
    "why": "VSS về thẳng pad GND của tụ VCAP."
@@ -233,7 +233,7 @@
    "layer": "F.Cu",
    "width": 0.4,
    "path": [
-    "R1.1@-0.125,0",
+    "R1.1",
     "y=1.6999999999999995",
     "ne 0.3",
     "s:J2.1"
@@ -366,7 +366,7 @@
     "U1.20",
     "x=11.700000000000001",
     "sw 0.3",
-    "y=8.7",
+    "y=8.774999999999999",
     "d:R4.1"
    ],
    "why": "PD3 (chân 20) cũng chui dưới thân chip, ra ở đầu dưới rồi chéo sang kênh 2."
@@ -374,20 +374,24 @@
   {
    "net": "LOAD1",
    "layer": "F.Cu",
-   "width": 0.8,
+   "width": 0.6,
    "path": [
     "Q1.3",
+    "s 0.7",
+    "w=0.8",
     "s:D1.2",
     "J3.2"
    ],
-   "why": "D -> pad anode D1 -> thẳng xuống connector, chui giữa hai pad của D2."
+   "why": "D (cổ 0.6 mm bằng bề ngang pad, rồi 0.8 mm) -> pad anode D1 -> thẳng xuống connector, chui giữa hai pad của D2."
   },
   {
    "net": "LOAD2",
    "layer": "F.Cu",
-   "width": 0.8,
+   "width": 0.6,
    "path": [
     "Q2.3",
+    "s 0.7",
+    "w=0.8",
     "s:D2.2",
     "J3.3"
    ],

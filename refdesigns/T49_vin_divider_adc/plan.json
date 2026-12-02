@@ -2,14 +2,14 @@
  "topology": "T49",
  "board": {
   "w": 20.4,
-  "h": 33.5,
-  "why": "683 mm2 (gợi ý 20x20 không khả thi). Module xoay -90°: anten nhô ra cạnh E, cạnh N trống cho connector VIN, cạnh W cho header 3V3."
+  "h": 33.65,
+  "why": "686 mm2 (gợi ý 20x20 không khả thi). Module xoay -90°: anten nhô ra cạnh E, cạnh N trống cho connector VIN, cạnh W cho header 3V3."
  },
  "placement": {
   "U1": {
    "at": [
     13.6,
-    23.4
+    23.55
    ],
    "rot": -90,
    "why": "Anten nhô ra ngoài mép board 6 mm (mép board trùng mép vùng cấm anten của footprint): không có đồng, linh kiện hay FR-4 dưới anten."
@@ -17,7 +17,7 @@
   "C2": {
    "at": [
     18.365,
-    12.8
+    12.95
    ],
    "rot": 0,
    "why": "Tụ 100n ngay ngoài chân 3V3: pad 1 cùng hàng chân 2 (khe 0.63 mm), pad GND cùng phía chân 1 (GND)."
@@ -25,7 +25,7 @@
   "C1": {
    "at": [
     18.54,
-    11.0
+    11.15
    ],
    "rot": 0,
    "why": "Tụ 10u ở cột ngoài, pad 1 trên cùng đường thẳng nguồn -> 100n -> chân 3V3 (cách chân 2 2.4 mm)."
@@ -33,34 +33,34 @@
   "C4": {
    "at": [
     14.275,
-    12.8
+    12.95
    ],
    "rot": -180,
    "why": "Tụ lọc ADC ngay ngoài chân IO4: pad 1 cùng hàng chân 4, khe 0.63 mm."
   },
   "C3": {
    "at": [
-    15.265,
-    11.0
+    15.165,
+    11.15
    ],
    "rot": -180,
-   "why": "Tụ EN ở cột ngoài (khe 2.4 mm tới chân EN): chỗ sát chân dành cho tụ lọc ADC."
+   "why": "Tụ EN ở cột ngoài (khe 2.4 mm tới chân EN): chỗ sát chân dành cho tụ lọc ADC. Tâm pad 1 thẳng hàng tuyệt đối với pad 2 của R kéo EN."
   },
   "R1": {
    "at": [
-    16.815,
-    9.2
+    16.765,
+    9.35
    ],
    "rot": -180,
-   "why": "R kéo EN treo dưới đường nguồn: pad 1 nằm trên trunk +3V3, pad 2 thẳng hàng pad 1 của tụ EN."
+   "why": "R kéo EN treo dưới đường nguồn: tâm pad 1 nằm đúng trên trunk +3V3, pad 2 thẳng hàng pad 1 của tụ EN."
   },
   "R3": {
    "at": [
-    13.775,
-    9.4
+    13.725,
+    9.55
    ],
    "rot": -180,
-   "why": "Nhánh dưới của cầu chia: pad 1 trên đường VIN_ADC, pad GND quay ra xa."
+   "why": "Nhánh dưới của cầu chia: tâm pad 1 cùng hàng với pad 2 của R2 trên đường VIN_ADC, pad GND quay ra xa."
   },
   "R2": {
    "at": [
@@ -129,7 +129,7 @@
     "C1.2",
     [
      19.49,
-     9.7
+     9.85
     ],
     "via"
    ],
@@ -182,10 +182,10 @@
    "path": [
     "U1.4",
     "C4.1",
-    "d:15.265,11.0",
+    "d:15.165,11.15",
     [
-     15.265,
-     10.115
+     15.165,
+     10.165
     ],
     "w=0.4",
     "R3.1",
@@ -211,7 +211,7 @@
     "C4.2",
     [
      12.5,
-     12.8
+     12.95
     ],
     "via"
    ],
@@ -225,7 +225,7 @@
     "C3.2",
     [
      13.4,
-     11.0
+     11.15
     ],
     "via"
    ],
@@ -238,8 +238,8 @@
    "path": [
     "R3.2",
     [
-     12.0,
-     9.4
+     11.9,
+     9.55
     ],
     "via"
    ],
