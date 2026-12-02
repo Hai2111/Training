@@ -1,26 +1,12 @@
 # Claude Code instructions — Training STM8 RGB KiCad
 
 ## Start / trust
-1. Read `README.md`, `reviews/REVIEW_2026-11-17-layout.md`, `ROUTING_RULES.md`, `routing/README.md`, `REVIEW.md`, `PLACEMENT_V6_PLAN.md`, `LAYOUT_RULES.md`.
-2. Read **the current target KiCad source**, not the README as a proxy. Print its SHA256, Git HEAD and matched `.kicad_pro/.kicad_sch` status. Owner's local PCB may differ from `main`; preserve it.
-3. **Never modify original schematic/PCB or overwrite manually edited baseline.** All route experiments and reports go into a new work directory.
-4. A planning response is not routing. To claim routing execution, produce actual `.dsn`, `.ses`, candidate `.kicad_pcb` and native KiCad DRC JSON, with the installed Freerouting and KiCad versions.
-5. No unsupported claims that KiCad CLI directly autoroutes; `pcbnew` DSN/SES bridge + Freerouting JAR is the tested architecture **by source inspection**, not yet run by us.
-
-## Task
-- Classify existing net constraints and decide candidate scope **one net group at a time**.
-- First attempt: group `/GATE_G`, `/GATE_B`; but when gate traces remain long, feed placement changes R5/R6/Q2/Q3 into V6 before rerouting.
-- After that: `/LED_B`, `/UART_TX`, `/UART_RX`, then `/USB_DP`+`/USB_DM` as matched group. CC2 last. Do not treat high-current/power net reroute as valid without load budget and return analysis.
-- Read official source repositories (freerouting/freerouting, LGAI-Research/PCBWorld) and `LayoutRule` for decision support; do not copy repo code without license review.
-
-## Execute when desktop dependencies exist
-1. `python routing/audit_pcb.py <board>` and save manifest; hash file.
-2. `python routing/route_controller.py --board <board> --net /GATE_G --net /GATE_B` (plan-only).
-3. If KiCad Python + Freerouting dependencies validated, repeat with `--execute --pcb-python <KiCad-python> --jar <freerouting.jar>`.
-4. Inspect `run.json`, `routing_diff.json`, native `baseline_drc.json` and `candidate_drc.json`. Reject on protected changes, broken parity, new hard DRC, no actual route or worse return current path.
-5. Evaluate phase changes and update `REVIEW.md` with before/after **source SHA, net length, via and DRC**, then consider another candidate. Never label PASS on static reports alone.
-
-Do not ask the owner to repeatedly approve ordinary candidate changes in a sandbox. Do ask only for genuine electrical constraints (LED max current, external UART drive conflict, D1 MPN) that cannot be inferred. The first published route must remain a candidate until native checks pass.
+1. Read local [AGENTS.md](AGENTS.md) first: its current reference-CAD preflight and total Freerouting ban are binding. Then read the mandatory engineering method linked there and current applicable pinned LayoutRule sources. Older Freerouting instructions, DSN/SES workflows and fixed net orders in historical files are not execution instructions.
+2. Read the actual target KiCad schematic/PCB/project, applicable datasheets, README, ROUTING_RULES, relevant historical review reports and owner feedback. Record source hashes and Git HEAD; preserve owner edits and immutable baseline.
+3. Use a new isolated candidate directory. Do not overwrite the original schematic or PCB. Classify all nets and functional blocks; predict interactions and plan placement/routing jointly.
+4. Agent directly controls pad escape, corridors, segments, vias and layer choices using permitted KiCad interactive router/API. No Freerouting, including partial runs or proposals. A plan is not execution; actual candidate PCB, native images, geometry and DRC/ERC/parity evidence are required.
+5. Apply the engineering method continuously: predict, design, observe, diagnose, challenge and verify. Reopen nonmechanical placements and earlier routes when justified. Follow all existing reference gates and native check requirements. Use meaningful alternatives rather than fixed net order or iteration quotas.
+6. Preserve before/after evidence, exact candidate hashes, test outputs and stopping rationale. Do not infer electrical quality or owner approval from DRC. Owner reviews only the final candidate batch; genuine mandatory blockers use the existing BLOCKED report.
 
 ## LayoutRule upstream governance
 - The canonical rules live in [Hai2111/LayoutRule](https://github.com/Hai2111/LayoutRule); consume an explicitly pinned commit or release. Training may generate PCB data, review reports and proposals, **not automatically edit, push or merge upstream rules**.

@@ -1,5 +1,10 @@
 # Quy trình routing của Training
 
+## Mandatory engineering-driven method — upstream adoption
+
+Before the next layout task/resume and every layout-related commit, read the pinned [ENGINEERING_DRIVEN_LAYOUT.md](https://github.com/Hai2111/LayoutRule/blob/85ef8be4ef7beb3c27767c42ff4d0bf86aca6608/ENGINEERING_DRIVEN_LAYOUT.md) and the applicable canonical sources. This is the owner-requested method proposed in [LayoutRule PR #10](https://github.com/Hai2111/LayoutRule/pull/10); adopt the approved upstream revision when merged and record the exact SHA in the existing manifest. Until approved, use it as a working experiment, not as a new canonical electrical rule or override of existing requirements. Record one concrete application and its evidence in the current ledger and link it in the commit/PR description. Do not claim convergence from iteration counts or DRC alone. No extra reviewer or gate; existing reference CAD preflight, native checks and Freerouting ban remain binding.
+
+
 ## Điều kiện bắt buộc trước routing
 
 - Tuyệt đối không sửa, thêm hoặc đi lại bất kỳ tuyến nào trên PCB Training trước khi kiểm thử reference design phù hợp. Áp dụng cả cho candidate thử nghiệm, chỉnh via và thay đổi vùng đồng phục vụ đường hồi.
