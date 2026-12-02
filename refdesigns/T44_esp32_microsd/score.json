@@ -1,0 +1,246 @@
+{
+ "tool": "refkit.score 1.0",
+ "topology": "T44",
+ "name": "esp32_microsd",
+ "pcb": "board.kicad_pcb",
+ "pcb_sha256": "e440d9129205208c3fb65896e43c6dfef68029352f9db8fb3a115c705fb37afe",
+ "status": "PASS",
+ "levels": {
+  "L0_capture": true,
+  "L1_placement": true,
+  "L2_routing": true
+ },
+ "score": {
+  "total": 91.3,
+  "placement": 95.5,
+  "routing": 88.0,
+  "before_hard_cap": 91.3
+ },
+ "hard_count": 0,
+ "gates": [],
+ "findings": [
+  {
+   "check": "P_SAT_GAP",
+   "severity": "SOFT",
+   "group": "placement",
+   "lost": 2.5,
+   "msg": "C4 (decoupling) cách pad đích J2.4 2.32 mm đồng–đồng (tốt <= 1.5, tối đa 3.0)",
+   "fix": "dời C4 về phía J2.4 tại (10.17, 26.15)",
+   "ref": "C4",
+   "target": "J2.4",
+   "value": 2.32
+  },
+  {
+   "check": "P_SAT_GAP",
+   "severity": "SOFT",
+   "group": "placement",
+   "lost": 2.05,
+   "msg": "C1 (decoupling) cách pad đích U1.2 2.18 mm đồng–đồng (tốt <= 1.5, tối đa 3.0)",
+   "fix": "dời C1 về phía U1.2 tại (8.55, 2.76)",
+   "ref": "C1",
+   "target": "U1.2",
+   "value": 2.18
+  },
+  {
+   "check": "R_VIA",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 2,
+   "msg": "0 via trên net tín hiệu, 1 via trên net nguồn",
+   "fix": "ưu tiên đi cùng lớp; chỉ đổi lớp khi có lợi ích cụ thể về thoát pad hoặc đường hồi",
+   "value": 1
+  },
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 1.72,
+   "msg": "net SD_CS: track 16.7 mm so với cây ngắn nhất 7.2 mm (x2.33)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "SD_CS",
+   "value": 2.33
+  },
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 1.67,
+   "msg": "net SD_CMD: track 18.7 mm so với cây ngắn nhất 8.1 mm (x2.30)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "SD_CMD",
+   "value": 2.3
+  },
+  {
+   "check": "R_DECOUPLE_PATH",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 1.64,
+   "msg": "C4 -> J2.VDD: đường đồng 3.66 mm (tốt <= 3.0, tối đa 5.0)",
+   "fix": "rút ngắn đường đồng từ tụ tới chân nguồn; nguồn nên đi qua pad tụ rồi mới vào chân IC",
+   "ref": "C4",
+   "value": 3.66
+  },
+  {
+   "check": "R_DECOUPLE_PATH",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 1.63,
+   "msg": "C1 -> U1.3V3: đường đồng 3.65 mm (tốt <= 3.0, tối đa 5.0)",
+   "fix": "rút ngắn đường đồng từ tụ tới chân nguồn; nguồn nên đi qua pad tụ rồi mới vào chân IC",
+   "ref": "C1",
+   "value": 3.65
+  },
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 1.05,
+   "msg": "net SD_CLK: track 19.8 mm so với cây ngắn nhất 10.3 mm (x1.93)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "SD_CLK",
+   "value": 1.93
+  },
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 0.84,
+   "msg": "net SD_D0: track 25.5 mm so với cây ngắn nhất 14.1 mm (x1.80)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "SD_D0",
+   "value": 1.8
+  },
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 0.27,
+   "msg": "net SD_CD: track 15.5 mm so với cây ngắn nhất 10.6 mm (x1.46)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "SD_CD",
+   "value": 1.46
+  }
+ ],
+ "metrics": {
+  "overlaps": 0,
+  "satellites": {
+   "C1": {
+    "kind": "decoupling",
+    "gap_mm": 2.18,
+    "target": "U1.2"
+   },
+   "C2": {
+    "kind": "decoupling",
+    "gap_mm": 0.63,
+    "target": "U1.2"
+   },
+   "R1": {
+    "kind": "other",
+    "gap_mm": 2.43,
+    "target": "U1.3"
+   },
+   "C3": {
+    "kind": "cap_signal",
+    "gap_mm": 0.63,
+    "target": "U1.3"
+   },
+   "C4": {
+    "kind": "decoupling",
+    "gap_mm": 2.32,
+    "target": "J2.4"
+   },
+   "C5": {
+    "kind": "decoupling",
+    "gap_mm": 0.82,
+    "target": "J2.4"
+   },
+   "R2": {
+    "kind": "other",
+    "gap_mm": 0.88,
+    "target": "J2.3"
+   },
+   "R3": {
+    "kind": "other",
+    "gap_mm": 0.88,
+    "target": "J2.7"
+   },
+   "R4": {
+    "kind": "other",
+    "gap_mm": 0.88,
+    "target": "J2.8"
+   },
+   "R5": {
+    "kind": "other",
+    "gap_mm": 1.01,
+    "target": "J2.1"
+   },
+   "R6": {
+    "kind": "other",
+    "gap_mm": 0.88,
+    "target": "J2.2"
+   }
+  },
+  "ratsnest_crossings": 16,
+  "hpwl_mm": 204.2,
+  "board_mm": [
+   27.4,
+   42.8
+  ],
+  "area_mm2": 1172.7,
+  "courtyard_area_mm2": 1804.6,
+  "area_ratio": 0.65,
+  "suggested_area_mm2": 900,
+  "area_vs_suggested": 1.3,
+  "tracks": 87,
+  "vias": 6,
+  "track_len_mm": 193.3,
+  "routed": true,
+  "thin_tracks": 0,
+  "unrouted_nets": 0,
+  "decoupling_path_mm": {
+   "C1": 3.65,
+   "C2": 1.85,
+   "C4": 3.66,
+   "C5": 1.9
+  },
+  "detour_ratio": {
+   "+3V3": 1.25,
+   "EN": 1.02,
+   "IO0": 1.0,
+   "SD_CMD": 2.3,
+   "SD_D0": 1.8,
+   "SD_D1": 1.07,
+   "SD_D2": 1.06,
+   "SD_CS": 2.33,
+   "SD_CLK": 1.93,
+   "SD_CD": 1.46
+  },
+  "vias_by_class": {
+   "power": 1,
+   "gnd": 5
+  },
+  "sharp_corners": 0,
+  "ground_zone_layers": [
+   "B.Cu",
+   "F.Cu"
+  ],
+  "dangling_ends": 0,
+  "drc": {
+   "errors": 0,
+   "warnings": 2,
+   "unconnected": 0,
+   "parity": 0,
+   "by_kind": {
+    "warning:silk_edge_clearance": 2
+   },
+   "kicad_version": "10.0.4"
+  },
+  "drc_bound_to_this_file": true,
+  "vs_reference": {
+   "area_mm2": 1.0,
+   "hpwl_mm": 1.0,
+   "track_len_mm": 1.0,
+   "vias": "6 / 6"
+  }
+ }
+}

@@ -1,0 +1,98 @@
+# T49 vin_divider_adc — thiết kế tham chiếu
+
+> Cầu chia đo điện áp nguồn vào ADC ESP32 + tụ lọc
+
+Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `score.json`, `drc.json`. Không sửa tay.
+
+![hai lớp đồng](board.png)
+
+## Kết quả
+
+| Mục | Giá trị |
+|---|---|
+| Trạng thái | **PASS** |
+| Điểm | tổng 93.0 · bố trí 91.4 · đi dây 94.2 |
+| Board | 20.4 x 33.5 mm = 683.4 mm² (dataset gợi ý 400 mm²; tổng courtyard 1494.0 mm²) |
+| Track / via | 26 đoạn, 47.9 mm / 4 via ({'gnd': 4}) |
+| Giao cắt ratsnest / HPWL | 1 / 87.8 mm |
+| DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 2 cảnh báo {'warning:silk_edge_clearance': 2} |
+| DRC thuộc đúng file này | có (SHA256 `27531aaf3534f83d…`, chạy 2026-12-01T10:25:34Z) |
+
+## Bố trí (do người viết quyết định, công cụ chỉ đặt)
+
+Board: 683 mm2 (gợi ý 20x20 không khả thi). Module xoay -90°: anten nhô ra cạnh E, cạnh N trống cho connector VIN, cạnh W cho header 3V3.
+
+| Ref | Linh kiện | x, y (mm) | Góc | Vì sao |
+|---|---|---|---|---|
+| U1 | ESP32-S3-WROOM-1 ESP32-S3-WROOM-1-N8 | 13.6, 23.4 | -90° | Anten nhô ra ngoài mép board 6 mm (mép board trùng mép vùng cấm anten của footprint): không có đồng, linh kiện hay FR-4 dưới anten. |
+| C2 | C_0603 100n | 18.365, 12.8 | 0° | Tụ 100n ngay ngoài chân 3V3: pad 1 cùng hàng chân 2 (khe 0.63 mm), pad GND cùng phía chân 1 (GND). |
+| C1 | C_0805 10u | 18.54, 11.0 | 0° | Tụ 10u ở cột ngoài, pad 1 trên cùng đường thẳng nguồn -> 100n -> chân 3V3 (cách chân 2 2.4 mm). |
+| C4 | C_0603 100n | 14.275, 12.8 | -180° | Tụ lọc ADC ngay ngoài chân IO4: pad 1 cùng hàng chân 4, khe 0.63 mm. |
+| C3 | C_0603 1u | 15.265, 11.0 | -180° | Tụ EN ở cột ngoài (khe 2.4 mm tới chân EN): chỗ sát chân dành cho tụ lọc ADC. |
+| R1 | R_0603 10k | 16.815, 9.2 | -180° | R kéo EN treo dưới đường nguồn: pad 1 nằm trên trunk +3V3, pad 2 thẳng hàng pad 1 của tụ EN. |
+| R3 | R_0603 33k | 13.775, 9.4 | -180° | Nhánh dưới của cầu chia: pad 1 trên đường VIN_ADC, pad GND quay ra xa. |
+| R2 | R_0603 100k | 14.55, 7.1 | -90° | Nhánh trên của cầu chia, nối tiếp trên đường VIN -> VIN_ADC. Trunk +3V3 chui giữa hai pad của nó. |
+| J2 | JST_PH_2 VIN | 14.55, 2.3 | 0° | Cạnh N; chân 1 (VIN) thẳng hàng với cầu chia. |
+| J1 | HDR_2 3V3 | 1.85, 7.1 | 0° | Cạnh W; chân 1 (+3V3) thẳng hàng với khe giữa hai pad của R2. |
+
+## Vệ tinh so với ngưỡng có căn cứ ngoài
+
+| Ref | Loại | Pad đích | Khe đồng–đồng | Ngưỡng tốt / tối đa | Đường đồng tới chân |
+|---|---|---|---|---|---|
+| C1 | decoupling | U1.2 | 2.17 mm | 1.5 / 3.0 mm | 3.65 mm |
+| C2 | decoupling | U1.2 | 0.62 mm | 1.5 / 3.0 mm | 1.85 mm |
+| R1 | other | U1.3 | 4.22 mm | 3.0 / 6.0 mm |  |
+| C3 | cap_signal | U1.3 | 2.42 mm | 3.0 / 6.0 mm |  |
+| C4 | decoupling | U1.4 | 0.62 mm | 1.5 / 3.0 mm | 1.85 mm |
+
+Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/README.md`.
+
+## Đi dây (từng tuyến do người viết chọn; không autorouter)
+
+| Net | Lớp | Rộng | Tuyến | Vì sao |
+|---|---|---|---|---|
+| +3V3 | F.Cu | 0.5 | `C1.1 → C2.1 → U1.2` | Nguồn gặp tụ 10u, rồi tụ 100n, rồi mới tới chân 3V3: một đường thẳng 3.7 mm, không via. |
+| GND | F.Cu | 0.4 | `C1.2 → s:C2.2 → s:U1.1` | Pad GND của hai tụ về thẳng chân 1 (GND) của module. |
+| GND | F.Cu | 0.5 | `C1.2 → [19.49, 9.7] → via` | Via hồi của tụ 10u/100n. |
+| +3V3 | F.Cu | 0.5 | `J1.1 → [13.4, 7.1] → w=0.3 → [15.7, 7.1] → w=0.5 → [17.19, 7.1] → [17.59, 7.5] → R1.1 → C1.1` | +3V3 phải cắt đường VIN -> IO4: thay vì via, trunk thắt còn 0.3 mm trong 2.3 mm và chui giữa hai pad của R2 (khe 0.75 mm), rồi gặp R kéo EN, tụ 10u, tụ 100n, chân 3V3. |
+| EN | F.Cu | 0.25 | `U1.3 → s:C3.1 → R1.2` | EN đi giữa tụ 100n và tụ lọc ADC ra cột ngoài: tụ EN rồi R kéo, 5.5 mm, không via. |
+| VIN_ADC | F.Cu | 0.25 | `U1.4 → C4.1 → d:15.265,11.0 → [15.265, 10.115] → w=0.4 → R3.1 → R2.2` | Chân IO4 -> pad tụ lọc -> chui giữa hai pad của tụ EN -> nút cầu chia. Tụ lọc nằm sát chân ADC, cầu chia ở xa hơn. |
+| VIN | F.Cu | 0.4 | `J2.1 → R2.1` | Thẳng. |
+| GND | F.Cu | 0.3 | `C4.2 → [12.5, 12.8] → via` | Via GND của tụ lọc ADC. |
+| GND | F.Cu | 0.3 | `C3.2 → [13.4, 11.0] → via` | Via GND của tụ EN. |
+| GND | F.Cu | 0.3 | `R3.2 → [12.0, 9.4] → via` | Via GND của nhánh dưới cầu chia: điểm tham chiếu của phép đo. |
+| GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. |
+
+## Kiểm tra vật lý
+
+Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), chỉ là ước lượng:
+
+| Bề rộng dùng cho nguồn/GND | Dòng ước lượng |
+|---|---|
+| 0.25 mm | 0.88 A |
+| 0.3 mm | 1.00 A |
+| 0.4 mm | 1.23 A |
+| 0.5 mm | 1.45 A |
+
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.08, EN ×1.02, VIN ×1.0, VIN_ADC ×1.05.
+
+## Điểm bị trừ và lý do chấp nhận
+
+- **P_SAT_GAP** (−4.5): C1 (decoupling) cách pad đích U1.2 2.17 mm đồng–đồng (tốt <= 1.5, tối đa 3.0).
+- **P_SAT_GAP** (−4.08): R1 (other) cách pad đích U1.3 4.22 mm đồng–đồng (tốt <= 3.0, tối đa 6.0).
+- **R_DECOUPLE_PATH** (−2.17): C1 -> U1.3V3: đường đồng 3.65 mm (tốt <= 3.0, tối đa 5.0).
+- **R_POWER_WIDTH** (−2.02): net nguồn VIN_ADC: 4.6 mm track hẹp hơn 0.4 mm.
+- **R_POWER_WIDTH** (−1.01): net nguồn +3V3: 2.3 mm track hẹp hơn 0.4 mm.
+
+- Tụ 10u đứng ở cột ngoài, cách chân 3V3 2.2 mm (ngưỡng 'decoupling' 1.5 mm): chỗ sát chân dành cho tụ 100n và tụ EN; chấp nhận mất điểm P_SAT_GAP/R_DECOUPLE_PATH cho tụ 10u.
+- R kéo EN cách chân EN 4.2 mm (ngưỡng 3.0): nó treo trên trunk +3V3 ở ngoài tụ 10u để không chắn đường VIN_ADC.
+- VIN_ADC rộng 0.25 mm trong 4.5 mm đầu (dataset xếp net này vào lớp power; thực tế là đường đo trở kháng cao, dòng vài chục µA).
+
+## Chưa kiểm chứng
+
+- Module ESP32-S3-WROOM-1: anten nhô khỏi mép board theo khuyến nghị bố trí của Espressif, nhưng chưa đo trở kháng/hiệu suất anten; 12 via tản nhiệt 0.2 mm của pad GND giữa là của footprint KiCad (quy tắc lỗ nhỏ nhất hạ xuống 0.2 mm cho riêng các board này).
+- Tỉ lệ cầu chia 100k/33k và dải VIN: không có trong dataset, không kiểm.
+- Chưa có schematic `.kicad_sch`: netlist được đối chiếu với `dataset/topologies.json` bằng cổng `G_NET` của `refkit/score.py`, không phải bằng `--schematic-parity` của KiCad.
+- Pinout các linh kiện đánh `verify: true` trong `dataset/components.json` chưa được đối chiếu với datasheet đúng MPN.
+- Dòng tải thật không có trong topology; bảng IPC-2221 ở trên chỉ nói bề rộng đã dùng chịu được bao nhiêu.
+- Chưa chế tạo, chưa đo. Đây là thiết kế đã kiểm hình học và DRC, không phải thiết kế đã xác nhận sản xuất.

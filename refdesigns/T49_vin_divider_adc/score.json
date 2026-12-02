@@ -1,0 +1,159 @@
+{
+ "tool": "refkit.score 1.0",
+ "topology": "T49",
+ "name": "vin_divider_adc",
+ "pcb": "board.kicad_pcb",
+ "pcb_sha256": "27531aaf3534f83dd5dfbca71e0d7b748df45978ec3faab86fdea854e472923d",
+ "status": "PASS",
+ "levels": {
+  "L0_capture": true,
+  "L1_placement": true,
+  "L2_routing": true
+ },
+ "score": {
+  "total": 93.0,
+  "placement": 91.4,
+  "routing": 94.2,
+  "before_hard_cap": 93.0
+ },
+ "hard_count": 0,
+ "gates": [],
+ "findings": [
+  {
+   "check": "P_SAT_GAP",
+   "severity": "SOFT",
+   "group": "placement",
+   "lost": 4.5,
+   "msg": "C1 (decoupling) cách pad đích U1.2 2.17 mm đồng–đồng (tốt <= 1.5, tối đa 3.0)",
+   "fix": "dời C1 về phía U1.2 tại (17.59, 14.65)",
+   "ref": "C1",
+   "target": "U1.2",
+   "value": 2.17
+  },
+  {
+   "check": "P_SAT_GAP",
+   "severity": "SOFT",
+   "group": "placement",
+   "lost": 4.08,
+   "msg": "R1 (other) cách pad đích U1.3 4.22 mm đồng–đồng (tốt <= 3.0, tối đa 6.0)",
+   "fix": "dời R1 về phía U1.3 tại (16.32, 14.65)",
+   "ref": "R1",
+   "target": "U1.3",
+   "value": 4.22
+  },
+  {
+   "check": "R_DECOUPLE_PATH",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 2.17,
+   "msg": "C1 -> U1.3V3: đường đồng 3.65 mm (tốt <= 3.0, tối đa 5.0)",
+   "fix": "rút ngắn đường đồng từ tụ tới chân nguồn; nguồn nên đi qua pad tụ rồi mới vào chân IC",
+   "ref": "C1",
+   "value": 3.65
+  },
+  {
+   "check": "R_POWER_WIDTH",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 2.02,
+   "msg": "net nguồn VIN_ADC: 4.6 mm track hẹp hơn 0.4 mm",
+   "fix": "đi net VIN_ADC rộng >= 0.4 mm; chỉ thắt cổ <= 2.0 mm khi vào pad nhỏ",
+   "net": "VIN_ADC",
+   "value": 4.6
+  },
+  {
+   "check": "R_POWER_WIDTH",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 1.01,
+   "msg": "net nguồn +3V3: 2.3 mm track hẹp hơn 0.4 mm",
+   "fix": "đi net +3V3 rộng >= 0.4 mm; chỉ thắt cổ <= 2.0 mm khi vào pad nhỏ",
+   "net": "+3V3",
+   "value": 2.3
+  }
+ ],
+ "metrics": {
+  "overlaps": 0,
+  "satellites": {
+   "C1": {
+    "kind": "decoupling",
+    "gap_mm": 2.17,
+    "target": "U1.2"
+   },
+   "C2": {
+    "kind": "decoupling",
+    "gap_mm": 0.62,
+    "target": "U1.2"
+   },
+   "R1": {
+    "kind": "other",
+    "gap_mm": 4.22,
+    "target": "U1.3"
+   },
+   "C3": {
+    "kind": "cap_signal",
+    "gap_mm": 2.42,
+    "target": "U1.3"
+   },
+   "C4": {
+    "kind": "decoupling",
+    "gap_mm": 0.62,
+    "target": "U1.4"
+   }
+  },
+  "ratsnest_crossings": 1,
+  "hpwl_mm": 87.8,
+  "board_mm": [
+   20.4,
+   33.5
+  ],
+  "area_mm2": 683.4,
+  "courtyard_area_mm2": 1494.0,
+  "area_ratio": 0.46,
+  "suggested_area_mm2": 400,
+  "area_vs_suggested": 1.71,
+  "tracks": 26,
+  "vias": 4,
+  "track_len_mm": 47.9,
+  "routed": true,
+  "thin_tracks": 0,
+  "unrouted_nets": 0,
+  "decoupling_path_mm": {
+   "C1": 3.65,
+   "C2": 1.85,
+   "C4": 1.85
+  },
+  "detour_ratio": {
+   "+3V3": 1.08,
+   "EN": 1.02,
+   "VIN": 1.0,
+   "VIN_ADC": 1.05
+  },
+  "vias_by_class": {
+   "gnd": 4
+  },
+  "sharp_corners": 0,
+  "ground_zone_layers": [
+   "B.Cu",
+   "F.Cu"
+  ],
+  "dangling_ends": 0,
+  "drc": {
+   "errors": 0,
+   "warnings": 2,
+   "unconnected": 0,
+   "parity": 0,
+   "by_kind": {
+    "warning:silk_edge_clearance": 2
+   },
+   "kicad_version": "10.0.4"
+  },
+  "drc_bound_to_this_file": true,
+  "vs_reference": {
+   "area_mm2": 1.0,
+   "hpwl_mm": 1.0,
+   "track_len_mm": 1.0,
+   "vias": "4 / 4"
+  }
+ }
+}

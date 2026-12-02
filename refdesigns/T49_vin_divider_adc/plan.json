@@ -1,0 +1,261 @@
+{
+ "topology": "T49",
+ "board": {
+  "w": 20.4,
+  "h": 33.5,
+  "why": "683 mm2 (gợi ý 20x20 không khả thi). Module xoay -90°: anten nhô ra cạnh E, cạnh N trống cho connector VIN, cạnh W cho header 3V3."
+ },
+ "placement": {
+  "U1": {
+   "at": [
+    13.6,
+    23.4
+   ],
+   "rot": -90,
+   "why": "Anten nhô ra ngoài mép board 6 mm (mép board trùng mép vùng cấm anten của footprint): không có đồng, linh kiện hay FR-4 dưới anten."
+  },
+  "C2": {
+   "at": [
+    18.365,
+    12.8
+   ],
+   "rot": 0,
+   "why": "Tụ 100n ngay ngoài chân 3V3: pad 1 cùng hàng chân 2 (khe 0.63 mm), pad GND cùng phía chân 1 (GND)."
+  },
+  "C1": {
+   "at": [
+    18.54,
+    11.0
+   ],
+   "rot": 0,
+   "why": "Tụ 10u ở cột ngoài, pad 1 trên cùng đường thẳng nguồn -> 100n -> chân 3V3 (cách chân 2 2.4 mm)."
+  },
+  "C4": {
+   "at": [
+    14.275,
+    12.8
+   ],
+   "rot": -180,
+   "why": "Tụ lọc ADC ngay ngoài chân IO4: pad 1 cùng hàng chân 4, khe 0.63 mm."
+  },
+  "C3": {
+   "at": [
+    15.265,
+    11.0
+   ],
+   "rot": -180,
+   "why": "Tụ EN ở cột ngoài (khe 2.4 mm tới chân EN): chỗ sát chân dành cho tụ lọc ADC."
+  },
+  "R1": {
+   "at": [
+    16.815,
+    9.2
+   ],
+   "rot": -180,
+   "why": "R kéo EN treo dưới đường nguồn: pad 1 nằm trên trunk +3V3, pad 2 thẳng hàng pad 1 của tụ EN."
+  },
+  "R3": {
+   "at": [
+    13.775,
+    9.4
+   ],
+   "rot": -180,
+   "why": "Nhánh dưới của cầu chia: pad 1 trên đường VIN_ADC, pad GND quay ra xa."
+  },
+  "R2": {
+   "at": [
+    14.55,
+    7.1
+   ],
+   "rot": -90,
+   "why": "Nhánh trên của cầu chia, nối tiếp trên đường VIN -> VIN_ADC. Trunk +3V3 chui giữa hai pad của nó."
+  },
+  "J2": {
+   "at": [
+    14.55,
+    2.3
+   ],
+   "rot": 0,
+   "why": "Cạnh N; chân 1 (VIN) thẳng hàng với cầu chia."
+  },
+  "J1": {
+   "at": [
+    1.85,
+    7.1
+   ],
+   "rot": 0,
+   "why": "Cạnh W; chân 1 (+3V3) thẳng hàng với khe giữa hai pad của R2."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C1.1",
+    "C2.1",
+    "U1.2"
+   ],
+   "why": "Nguồn gặp tụ 10u, rồi tụ 100n, rồi mới tới chân 3V3: một đường thẳng 3.7 mm, không via."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C1.2",
+    "s:C2.2",
+    "s:U1.1"
+   ],
+   "why": "Pad GND của hai tụ về thẳng chân 1 (GND) của module."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C1.2",
+    [
+     19.49,
+     9.7
+    ],
+    "via"
+   ],
+   "why": "Via hồi của tụ 10u/100n."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.1",
+    [
+     13.4,
+     7.1
+    ],
+    "w=0.3",
+    [
+     15.7,
+     7.1
+    ],
+    "w=0.5",
+    [
+     17.19,
+     7.1
+    ],
+    [
+     17.59,
+     7.5
+    ],
+    "R1.1",
+    "C1.1"
+   ],
+   "why": "+3V3 phải cắt đường VIN -> IO4: thay vì via, trunk thắt còn 0.3 mm trong 2.3 mm và chui giữa hai pad của R2 (khe 0.75 mm), rồi gặp R kéo EN, tụ 10u, tụ 100n, chân 3V3."
+  },
+  {
+   "net": "EN",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.3",
+    "s:C3.1",
+    "R1.2"
+   ],
+   "why": "EN đi giữa tụ 100n và tụ lọc ADC ra cột ngoài: tụ EN rồi R kéo, 5.5 mm, không via."
+  },
+  {
+   "net": "VIN_ADC",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.4",
+    "C4.1",
+    "d:15.265,11.0",
+    [
+     15.265,
+     10.115
+    ],
+    "w=0.4",
+    "R3.1",
+    "R2.2"
+   ],
+   "why": "Chân IO4 -> pad tụ lọc -> chui giữa hai pad của tụ EN -> nút cầu chia. Tụ lọc nằm sát chân ADC, cầu chia ở xa hơn."
+  },
+  {
+   "net": "VIN",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J2.1",
+    "R2.1"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "C4.2",
+    [
+     12.5,
+     12.8
+    ],
+    "via"
+   ],
+   "why": "Via GND của tụ lọc ADC."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "C3.2",
+    [
+     13.4,
+     11.0
+    ],
+    "via"
+   ],
+   "why": "Via GND của tụ EN."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "R3.2",
+    [
+     12.0,
+     9.4
+    ],
+    "via"
+   ],
+   "why": "Via GND của nhánh dưới cầu chia: điểm tham chiếu của phép đo."
+  }
+ ],
+ "rules": {
+  "min_through_hole_diameter": 0.2
+ },
+ "accepted": [
+  "Tụ 10u đứng ở cột ngoài, cách chân 3V3 2.2 mm (ngưỡng 'decoupling' 1.5 mm): chỗ sát chân dành cho tụ 100n và tụ EN; chấp nhận mất điểm P_SAT_GAP/R_DECOUPLE_PATH cho tụ 10u.",
+  "R kéo EN cách chân EN 4.2 mm (ngưỡng 3.0): nó treo trên trunk +3V3 ở ngoài tụ 10u để không chắn đường VIN_ADC.",
+  "VIN_ADC rộng 0.25 mm trong 4.5 mm đầu (dataset xếp net này vào lớp power; thực tế là đường đo trở kháng cao, dòng vài chục µA)."
+ ],
+ "unverified": [
+  "Module ESP32-S3-WROOM-1: anten nhô khỏi mép board theo khuyến nghị bố trí của Espressif, nhưng chưa đo trở kháng/hiệu suất anten; 12 via tản nhiệt 0.2 mm của pad GND giữa là của footprint KiCad (quy tắc lỗ nhỏ nhất hạ xuống 0.2 mm cho riêng các board này).",
+  "Tỉ lệ cầu chia 100k/33k và dải VIN: không có trong dataset, không kiểm."
+ ]
+}

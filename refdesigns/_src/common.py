@@ -3,6 +3,8 @@
 Mỗi khối là hình học đã được viết và kiểm DRC ở một thiết kế tham chiếu (ghi trong docstring),
 rồi tịnh tiến tới vị trí mới. Không khối nào tự tìm đường.
 """
+import math
+
 from refkit.author import Design  # noqa: F401  (các file batch dùng lại)
 
 
@@ -214,3 +216,49 @@ def ch340_r180(d, chip_x, cy, U, J2, dp_path, dn_path, tx="UART_TX", rx="UART_RX
     d.r(tx, f"{U}.2", f"x={chip_x + 3.75}", "se 0.3", f"{J2}.2", why="TXD ra E, gập xuống thẳng chân 2 của connector.")
     d.r(rx, f"{U}.3", f"x={chip_x + 4.25}", "se 0.3", f"y={yj - 1.5}", f"d:{J2}.3", why="RXD song song phía ngoài TXD, cách 0.25 mm, rồi chéo vào chân 3.")
     return yj
+
+
+def frame(mx, my, rot):
+    """Hệ toạ độ gắn với một linh kiện tâm (mx, my) xoay rot độ: trả về hàm đổi điểm cục bộ -> điểm trên board."""
+    cos, sin = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+
+    def point(px, py):
+        return [round(mx + px * cos + py * sin, 4), round(my - px * sin + py * cos, 4)]
+
+    return point
+
+
+def esp32_core(d, mx, my, rot=0, U="U1", CB="C1", CD="C2", RE="R1", CE="C3", en=True):
+    """ESP32-S3-WROOM-1 + tụ 10u/100n ở chân 3V3 + RC của EN. Toạ độ cục bộ: gốc ở tâm module, module không xoay.
+
+    Anten nhô ra ngoài mép board (mép board trùng đường y cục bộ = -6.75), nên vùng cấm quanh anten nằm ngoài board.
+    Bốn linh kiện đứng thành hai cột ngay ngoài cột chân 1-4 (GND, 3V3, EN):
+        cột trong: tụ 100n (pad 1 ngang chân 3V3, pad GND ngang chân 1) và tụ EN (pad 1 ngang chân EN)
+        cột ngoài: tụ 10u và R kéo EN.
+    Nguồn đi một đường thẳng: điểm vào -> pad 10u -> pad 100n -> chân 2. Trả về hàm đổi toạ độ và điểm vào.
+    """
+    P = frame(mx, my, rot)
+    d.rules["min_through_hole_diameter"] = 0.2
+    d.at(U, mx, my, rot, "Anten nhô ra ngoài mép board 6 mm (mép board trùng mép vùng cấm anten của footprint): không có đồng, linh kiện hay FR-4 dưới anten.")
+    d.at(CD, *P(-10.6, -4.765), rot + 90, "Tụ 100n ngay ngoài chân 3V3: pad 1 cùng hàng chân 2 (khe 0.63 mm), pad GND cùng phía chân 1 (GND).")
+    d.at(CB, *P(-12.4, -4.94), rot + 90, "Tụ 10u ở cột ngoài, pad 1 trên cùng đường thẳng nguồn -> 100n -> chân 3V3 (cách chân 2 2.4 mm).")
+    d.r("+3V3", f"{CB}.1", f"{CD}.1", f"{U}.2", w=0.5, why="Nguồn gặp tụ 10u, rồi tụ 100n, rồi mới tới chân 3V3: một đường thẳng 3.7 mm, không via.")
+    if en:
+        d.at(CE, *P(-10.6, -1.7), rot - 90, "Tụ của EN ngay ngoài chân 3: pad 1 lệch chân EN 0.25 mm, khe 0.63 mm; pad GND quay ra xa chân 3V3.")
+        d.at(RE, *P(-12.4, -1.7), rot + 90, "R kéo EN ở cột ngoài, pad 2 (EN) thẳng hàng pad 1 của tụ EN.")
+        d.r("+3V3", P(-13.9, -3.99), P(-13.9, -1.325), P(-13.5, -0.925), f"{RE}.1", w=0.4, why="Nhánh sang R kéo EN tách ra trước tụ 10u và đi vòng ngoài cột linh kiện, không cắt net EN.")
+        d.r("EN", f"{U}.3", f"d:{CE}.1", f"{RE}.2", why="Chân EN -> pad tụ -> pad R kéo: 3.7 mm, không nhánh, không via.")
+        d.gv(f"{CE}.2", P(-10.6, 0.1), w=0.3, why="Via GND của tụ EN.")
+    d.r("GND", f"{CB}.2", f"s:{CD}.2", f"s:{U}.1", w=0.4, why="Pad GND của hai tụ về thẳng chân 1 (GND) của module.")
+    d.gv(f"{CB}.2", P(-13.7, -5.89), w=0.5, why="Via hồi của tụ 10u/100n.")
+    d.accept("Tụ 10u đứng ở cột ngoài, cách chân 3V3 2.2 mm (ngưỡng 'decoupling' 1.5 mm): chỗ sát chân dành cho tụ 100n và tụ EN; chấp nhận mất điểm P_SAT_GAP/R_DECOUPLE_PATH cho tụ 10u.")
+    d.unverify("Module ESP32-S3-WROOM-1: anten nhô khỏi mép board theo khuyến nghị bố trí của Espressif, nhưng chưa đo trở kháng/hiệu suất anten; 12 via tản nhiệt 0.2 mm của pad GND giữa là của footprint KiCad (quy tắc lỗ nhỏ nhất hạ xuống 0.2 mm cho riêng các board này).")
+    return {"P": P, "vin": f"{CB}.1", "entry": P(-13.9, -3.99)}
+
+
+def boot_button(d, mx, my, SW="SW1", U="U1", drop=16.5):
+    """Nút BOOT ở cạnh S, pad 1 bên phải nằm thẳng dưới chân IO0 (chân 27) của module không xoay."""
+    d.at(SW, mx + 5.6, my + drop, 0, "Cạnh S; pad 1 bên phải nằm thẳng dưới chân IO0 (chân 27).")
+    d.r("IO0", f"{U}.27", f"{SW}.1#2", f"{SW}.1#1",
+        why="Thẳng xuống pad nút; rồi nối sang pad cùng số ở phía bên kia, dưới thân nút (hai pad 1 thông nhau trong nút nhưng DRC cần đồng).")
+    d.gv(f"{SW}.2#1", "e 1.3", why="Via GND của nút BOOT, dưới thân nút.")

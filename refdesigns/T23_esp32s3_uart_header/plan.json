@@ -1,0 +1,250 @@
+{
+ "topology": "T23",
+ "board": {
+  "w": 28.2,
+  "h": 26.6,
+  "why": "750 mm2 (gợi ý 15x15 không khả thi). Như T21, rộng thêm 0.8 mm ở cạnh E cho hai via của UART0."
+ },
+ "placement": {
+  "U1": {
+   "at": [
+    17.3,
+    6.75
+   ],
+   "rot": 0,
+   "why": "Anten nhô ra ngoài mép board 6 mm (mép board trùng mép vùng cấm anten của footprint): không có đồng, linh kiện hay FR-4 dưới anten."
+  },
+  "C2": {
+   "at": [
+    6.7,
+    1.985
+   ],
+   "rot": 90,
+   "why": "Tụ 100n ngay ngoài chân 3V3: pad 1 cùng hàng chân 2 (khe 0.63 mm), pad GND cùng phía chân 1 (GND)."
+  },
+  "C1": {
+   "at": [
+    4.9,
+    1.81
+   ],
+   "rot": 90,
+   "why": "Tụ 10u ở cột ngoài, pad 1 trên cùng đường thẳng nguồn -> 100n -> chân 3V3 (cách chân 2 2.4 mm)."
+  },
+  "C3": {
+   "at": [
+    6.7,
+    5.05
+   ],
+   "rot": -90,
+   "why": "Tụ của EN ngay ngoài chân 3: pad 1 lệch chân EN 0.25 mm, khe 0.63 mm; pad GND quay ra xa chân 3V3."
+  },
+  "R1": {
+   "at": [
+    4.9,
+    5.05
+   ],
+   "rot": 90,
+   "why": "R kéo EN ở cột ngoài, pad 2 (EN) thẳng hàng pad 1 của tụ EN."
+  },
+  "J1": {
+   "at": [
+    1.8,
+    2.76
+   ],
+   "rot": 0,
+   "why": "Cạnh W; +3V3 thẳng hàng chân 3V3 của module, rồi GND, TX, RX xuống dưới."
+  },
+  "SW1": {
+   "at": [
+    22.9,
+    23.25
+   ],
+   "rot": 0,
+   "why": "Cạnh S; pad 1 bên phải nằm thẳng dưới chân IO0 (chân 27)."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C1.1",
+    "C2.1",
+    "U1.2"
+   ],
+   "why": "Nguồn gặp tụ 10u, rồi tụ 100n, rồi mới tới chân 3V3: một đường thẳng 3.7 mm, không via."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    [
+     3.4,
+     2.76
+    ],
+    [
+     3.4,
+     5.425
+    ],
+    [
+     3.8,
+     5.825
+    ],
+    "R1.1"
+   ],
+   "why": "Nhánh sang R kéo EN tách ra trước tụ 10u và đi vòng ngoài cột linh kiện, không cắt net EN."
+  },
+  {
+   "net": "EN",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.3",
+    "d:C3.1",
+    "R1.2"
+   ],
+   "why": "Chân EN -> pad tụ -> pad R kéo: 3.7 mm, không nhánh, không via."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "C3.2",
+    [
+     6.7,
+     6.85
+    ],
+    "via"
+   ],
+   "why": "Via GND của tụ EN."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C1.2",
+    "s:C2.2",
+    "s:U1.1"
+   ],
+   "why": "Pad GND của hai tụ về thẳng chân 1 (GND) của module."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C1.2",
+    [
+     3.6,
+     0.86
+    ],
+    "via"
+   ],
+   "why": "Via hồi của tụ 10u/100n."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.1",
+    "C1.1"
+   ],
+   "why": "Thẳng từ header tới pad tụ 10u."
+  },
+  {
+   "net": "UART0_TX",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.37",
+    [
+     27.5,
+     5.3
+    ],
+    "via",
+    [
+     13.3,
+     5.3
+    ],
+    [
+     10.76,
+     7.84
+    ],
+    "J1.3"
+   ],
+   "why": "TXD0 ở cột chân E còn header ở cạnh W: một via ngay ngoài thân module, rồi B.Cu băng dưới module tới thẳng chân xuyên lỗ của header (không cần via thứ hai)."
+  },
+  {
+   "net": "UART0_RX",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.36",
+    [
+     27.5,
+     6.57
+    ],
+    "via",
+    [
+     13.3,
+     6.57
+    ],
+    [
+     9.49,
+     10.38
+    ],
+    "J1.4"
+   ],
+   "why": "RXD0 song song TXD0 trên B.Cu, cách 1.27 mm rồi 0.9 mm ở đoạn chéo; cả hai đi phía bắc pad GND giữa module để không cắt các via tản nhiệt."
+  },
+  {
+   "net": "IO0",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.27",
+    "SW1.1#2",
+    "SW1.1#1"
+   ],
+   "why": "Thẳng xuống pad nút; rồi nối sang pad cùng số ở phía bên kia, dưới thân nút (hai pad 1 thông nhau trong nút nhưng DRC cần đồng)."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "SW1.2#1",
+    "e 1.3",
+    "via"
+   ],
+   "why": "Via GND của nút BOOT, dưới thân nút."
+  }
+ ],
+ "rules": {
+  "min_through_hole_diameter": 0.2
+ },
+ "accepted": [
+  "Tụ 10u đứng ở cột ngoài, cách chân 3V3 2.2 mm (ngưỡng 'decoupling' 1.5 mm): chỗ sát chân dành cho tụ 100n và tụ EN; chấp nhận mất điểm P_SAT_GAP/R_DECOUPLE_PATH cho tụ 10u.",
+  "Hai via tín hiệu (một cho TX, một cho RX): đi vòng quanh module trên F.Cu dài khoảng 70 mm và phải cắt đường IO0.",
+  "Hai track B.Cu dài 17 mm cắt mặt GND dưới module theo hướng E-W; GND F.Cu dưới module và 12 via của pad giữa nối hai nửa."
+ ],
+ "unverified": [
+  "Module ESP32-S3-WROOM-1: anten nhô khỏi mép board theo khuyến nghị bố trí của Espressif, nhưng chưa đo trở kháng/hiệu suất anten; 12 via tản nhiệt 0.2 mm của pad GND giữa là của footprint KiCad (quy tắc lỗ nhỏ nhất hạ xuống 0.2 mm cho riêng các board này)."
+ ]
+}

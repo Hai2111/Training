@@ -1,0 +1,445 @@
+{
+ "topology": "T40",
+ "board": {
+  "w": 39.2,
+  "h": 26.6,
+  "why": "1043 mm2 (gợi ý 900). Khối RS-485 của T39 đặt phía W module, ngang hàng các chân IO17/IO18/IO8; header nguồn ở góc NW trên cạnh N."
+ },
+ "placement": {
+  "U1": {
+   "at": [
+    29.1,
+    6.75
+   ],
+   "rot": 0,
+   "why": "Anten nhô ra ngoài mép board 6 mm (mép board trùng mép vùng cấm anten của footprint): không có đồng, linh kiện hay FR-4 dưới anten."
+  },
+  "C2": {
+   "at": [
+    18.5,
+    1.985
+   ],
+   "rot": 90,
+   "why": "Tụ 100n ngay ngoài chân 3V3: pad 1 cùng hàng chân 2 (khe 0.63 mm), pad GND cùng phía chân 1 (GND)."
+  },
+  "C1": {
+   "at": [
+    16.7,
+    1.81
+   ],
+   "rot": 90,
+   "why": "Tụ 10u ở cột ngoài, pad 1 trên cùng đường thẳng nguồn -> 100n -> chân 3V3 (cách chân 2 2.4 mm)."
+  },
+  "C3": {
+   "at": [
+    18.5,
+    5.05
+   ],
+   "rot": -90,
+   "why": "Tụ của EN ngay ngoài chân 3: pad 1 lệch chân EN 0.25 mm, khe 0.63 mm; pad GND quay ra xa chân 3V3."
+  },
+  "R1": {
+   "at": [
+    16.7,
+    5.05
+   ],
+   "rot": 90,
+   "why": "R kéo EN ở cột ngoài, pad 2 (EN) thẳng hàng pad 1 của tụ EN."
+  },
+  "J1": {
+   "at": [
+    13.9,
+    1.85
+   ],
+   "rot": -90,
+   "why": "Cạnh N, sát góc NW, xa anten nhất có thể trên cạnh này; chân 1 (+3V3) ở phía E, gần đường nguồn của module."
+  },
+  "U2": {
+   "at": [
+    14.1,
+    12.285
+   ],
+   "rot": 180,
+   "why": "Xoay 180°: cột chân 5-8 (GND, A, B, VCC) quay về connector bus, cột 1-4 (RO, RE#, DE, DI) quay về MCU."
+  },
+  "J2": {
+   "at": [
+    3.4,
+    11.285
+   ],
+   "rot": -90,
+   "why": "Connector bus phía W; A ở trên, B ở dưới, đối xứng qua trục giữa chân A/B của IC."
+  },
+  "R2": {
+   "at": [
+    9.5,
+    12.285
+   ],
+   "rot": -90,
+   "why": "Điện trở đầu cuối 120R vắt ngang giữa A và B ngay sau chân IC."
+  },
+  "R3": {
+   "at": [
+    7.9,
+    10.46
+   ],
+   "rot": -90,
+   "why": "Bias A lên nguồn: pad 2 nằm trên đường A."
+  },
+  "R4": {
+   "at": [
+    7.9,
+    14.11
+   ],
+   "rot": -90,
+   "why": "Bias B xuống GND: đối xứng với bias A."
+  },
+  "C4": {
+   "at": [
+    11.5,
+    15.785
+   ],
+   "rot": 0,
+   "why": "Tụ 100n ngay dưới chân VCC (chân 8), khe 0.82 mm (tham chiếu 0.0–1.48)."
+  },
+  "D1": {
+   "at": [
+    6.3,
+    10.8
+   ],
+   "rot": 90,
+   "why": "TVS của A đứng ngay sau connector: cathode trên đường A, khe 1.7 mm; xung gặp TVS trước mọi linh kiện khác."
+  },
+  "D2": {
+   "at": [
+    6.3,
+    13.77
+   ],
+   "rot": -90,
+   "why": "TVS của B, đối xứng."
+  },
+  "SW1": {
+   "at": [
+    34.7,
+    23.25
+   ],
+   "rot": 0,
+   "why": "Cạnh S; pad 1 bên phải nằm thẳng dưới chân IO0 (chân 27)."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C1.1",
+    "C2.1",
+    "U1.2"
+   ],
+   "why": "Nguồn gặp tụ 10u, rồi tụ 100n, rồi mới tới chân 3V3: một đường thẳng 3.7 mm, không via."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    [
+     15.2,
+     2.76
+    ],
+    [
+     15.2,
+     5.425
+    ],
+    [
+     15.6,
+     5.825
+    ],
+    "R1.1"
+   ],
+   "why": "Nhánh sang R kéo EN tách ra trước tụ 10u và đi vòng ngoài cột linh kiện, không cắt net EN."
+  },
+  {
+   "net": "EN",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.3",
+    "d:C3.1",
+    "R1.2"
+   ],
+   "why": "Chân EN -> pad tụ -> pad R kéo: 3.7 mm, không nhánh, không via."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "C3.2",
+    [
+     18.5,
+     6.85
+    ],
+    "via"
+   ],
+   "why": "Via GND của tụ EN."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C1.2",
+    "s:C2.2",
+    "s:U1.1"
+   ],
+   "why": "Pad GND của hai tụ về thẳng chân 1 (GND) của module."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "C1.2",
+    [
+     15.4,
+     0.86
+    ],
+    "via"
+   ],
+   "why": "Via hồi của tụ 10u/100n."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.1",
+    "d:C1.1"
+   ],
+   "why": "Chéo 0.9 mm xuống đường thẳng tụ 10u -> tụ 100n -> chân 3V3."
+  },
+  {
+   "net": "RS485_A",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "U2.6",
+    "s:R2.1",
+    "s:R3.2",
+    "D1.1",
+    "J2.1"
+   ],
+   "why": "A: chân 6 -> pad 120R -> pad bias -> (pad TVS) -> connector, một lớp, không via."
+  },
+  {
+   "net": "RS485_B",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "U2.7",
+    "s:R2.2",
+    "s:R4.1",
+    "D2.1",
+    "J2.2"
+   ],
+   "why": "B: ảnh gương của A nên hai net dài bằng nhau."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "D1.2",
+    "n 0.9",
+    "via"
+   ],
+   "why": "Anode TVS của A xuống mặt GND."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "D2.2",
+    "s 0.68"
+   ],
+   "why": "Anode TVS của B xuống thẳng track GND của connector."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    [
+     13.4,
+     9.185
+    ],
+    "y=13.885",
+    "sw 0.305",
+    "U2.8"
+   ],
+   "why": "VCC nằm ở góc dưới phía bus: nhánh nguồn chui dưới thân SOIC (khe 3.0 mm) thay vì cắt ngang cặp A/B."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "U2.8",
+    "s:C4.1"
+   ],
+   "why": "Chân VCC xuống tụ 100n, 2.0 mm."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C4.2",
+    "s 1.05",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "U2.5",
+    "x=10.100000000000001",
+    "via"
+   ],
+   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "R4.2",
+    "s:J2.3"
+   ],
+   "why": "R bias về chân GND của connector bus."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.1",
+    "y=8.685",
+    "sw 0.5",
+    "x=8.350000000000001",
+    "d:R3.1"
+   ],
+   "why": "Nhánh +3V3 thứ hai từ header xuống thẳng khối RS-485: qua điểm rẽ vào VCC (dưới thân SOIC) rồi tới R bias."
+  },
+  {
+   "net": "RS485_TX",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.10",
+    [
+     19.2,
+     12.92
+    ],
+    [
+     18.8,
+     12.52
+    ],
+    [
+     18.8,
+     10.88
+    ],
+    [
+     18.3,
+     10.38
+    ],
+    "U2.4"
+   ],
+   "why": "IO17 ra W, lên 2.5 mm theo làn giữa hai linh kiện rồi vào chân DI."
+  },
+  {
+   "net": "RS485_RX",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.11",
+    "U2.1"
+   ],
+   "why": "IO18 thẳng hàng chân RO: 2 mm."
+  },
+  {
+   "net": "RS485_DE",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.12",
+    "x=15.200000000000001",
+    "nw 0.3",
+    "y=11.95",
+    "ne 0.3",
+    "U2.3"
+   ],
+   "why": "IO8 nằm dưới IO18 nhưng DE nằm trên RO: DE đi dưới chân RO rồi chui dưới thân SOIC vào đầu trong của pad (như T38), không via."
+  },
+  {
+   "net": "RS485_DE",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U2.2",
+    "x=14.900000000000002"
+   ],
+   "why": "RE# nối chữ T vào đoạn dọc của DE."
+  },
+  {
+   "net": "IO0",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.27",
+    "SW1.1#2",
+    "SW1.1#1"
+   ],
+   "why": "Thẳng xuống pad nút; rồi nối sang pad cùng số ở phía bên kia, dưới thân nút (hai pad 1 thông nhau trong nút nhưng DRC cần đồng)."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "SW1.2#1",
+    "e 1.3",
+    "via"
+   ],
+   "why": "Via GND của nút BOOT, dưới thân nút."
+  }
+ ],
+ "rules": {
+  "min_through_hole_diameter": 0.2
+ },
+ "accepted": [
+  "Tụ 10u đứng ở cột ngoài, cách chân 3V3 2.2 mm (ngưỡng 'decoupling' 1.5 mm): chỗ sát chân dành cho tụ 100n và tụ EN; chấp nhận mất điểm P_SAT_GAP/R_DECOUPLE_PATH cho tụ 10u.",
+  "R_DETOUR trên RS485_DE như T38."
+ ],
+ "unverified": [
+  "Module ESP32-S3-WROOM-1: anten nhô khỏi mép board theo khuyến nghị bố trí của Espressif, nhưng chưa đo trở kháng/hiệu suất anten; 12 via tản nhiệt 0.2 mm của pad GND giữa là của footprint KiCad (quy tắc lỗ nhỏ nhất hạ xuống 0.2 mm cho riêng các board này).",
+  "Header nguồn J1 nằm trên cạnh N cùng phía với anten (cách vùng cấm anten theo footprint nhưng chân header cao 8 mm ở gần anten): ảnh hưởng RF chưa đánh giá."
+ ]
+}

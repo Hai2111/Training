@@ -3,7 +3,7 @@
 Sinh tự động bởi `python -m refkit.reference rebuild`. Mỗi thiết kế là một `plan.json` viết tay, biên dịch bằng `refkit/plan.py`,
 kiểm bằng DRC native của KiCad và chấm bằng `refkit/score.py`. Xem `NOTES.md` trong từng thư mục.
 
-**38 / 50 topology đã có thiết kế tham chiếu.**
+**45 / 50 topology đã có thiết kế tham chiếu.**
 
 | ID | Tên | Khó | Tham chiếu | Trạng thái | Điểm | Board (mm) | Track mm / via | DRC lỗi / chưa nối |
 |---|---|---|---|---|---|---|---|---|
@@ -27,9 +27,9 @@ kiểm bằng DRC native của KiCad và chấm bằng `refkit/score.py`. Xem `N
 | T18 | stm8_min | 1 | [T18_stm8_min](T18_stm8_min/NOTES.md) | **PASS** | 100.0 | 20.5 x 11.6 | 54.7 / 2 | 0 / 0 |
 | T19 | stm8_led | 2 | [T19_stm8_led](T19_stm8_led/NOTES.md) | **PASS** | 100.0 | 20.5 x 11.6 | 62.4 / 2 | 0 / 0 |
 | T20 | stm8_button | 2 | [T20_stm8_button](T20_stm8_button/NOTES.md) | **PASS** | 99.8 | 21.9 x 18.5 | 83.3 / 4 | 0 / 0 |
-| T21 | esp32s3_min | 2 | — | chưa có | | | | |
+| T21 | esp32s3_min | 2 | [T21_esp32s3_min](T21_esp32s3_min/NOTES.md) | **PASS** | 95.5 | 27.4 x 26.6 | 32.0 / 3 | 0 / 0 |
 | T22 | esp32s3_native_usb | 3 | — | chưa có | | | | |
-| T23 | esp32s3_uart_header | 2 | — | chưa có | | | | |
+| T23 | esp32s3_uart_header | 2 | [T23_esp32s3_uart_header](T23_esp32s3_uart_header/NOTES.md) | **PASS** | 91.8 | 28.2 x 26.6 | 89.0 / 5 | 0 / 0 |
 | T24 | ch340c_usb_uart | 2 | [T24_ch340c_usb_uart](T24_ch340c_usb_uart/NOTES.md) | **PASS** | 95.5 | 13.5 x 28.6 | 94.9 / 6 | 0 / 0 |
 | T25 | ch340c_esd | 2 | [T25_ch340c_esd](T25_ch340c_esd/NOTES.md) | **PASS** | 95.0 | 14.2 x 30.5 | 101.3 / 10 | 0 / 0 |
 | T26 | ch340c_stm8 | 3 | — | chưa có | | | | |
@@ -46,14 +46,14 @@ kiểm bằng DRC native của KiCad và chấm bằng `refkit/score.py`. Xem `N
 | T37 | stm8_rgb_full | 3 | — | chưa có | | | | |
 | T38 | rs485_sp3485 | 2 | [T38_rs485_sp3485](T38_rs485_sp3485/NOTES.md) | **PASS** | 98.9 | 21.5 x 13.9 | 64.6 / 2 | 0 / 0 |
 | T39 | rs485_tvs | 2 | [T39_rs485_tvs](T39_rs485_tvs/NOTES.md) | **PASS** | 98.9 | 23.0 x 13.9 | 70.7 / 3 | 0 / 0 |
-| T40 | esp32_rs485 | 3 | — | chưa có | | | | |
+| T40 | esp32_rs485 | 3 | [T40_esp32_rs485](T40_esp32_rs485/NOTES.md) | **PASS** | 96.4 | 39.2 x 26.6 | 101.3 / 6 | 0 / 0 |
 | T41 | i2c_header_pullups | 1 | [T41_i2c_header_pullups](T41_i2c_header_pullups/NOTES.md) | **PASS** | 99.8 | 14.0 x 11.9 | 40.5 / 1 | 0 / 0 |
-| T42 | esp32_i2c_two_ports | 2 | — | chưa có | | | | |
-| T43 | microsd_spi | 2 | — | chưa có | | | | |
-| T44 | esp32_microsd | 3 | — | chưa có | | | | |
+| T42 | esp32_i2c_two_ports | 2 | [T42_esp32_i2c_two_ports](T42_esp32_i2c_two_ports/NOTES.md) | **PASS** | 95.5 | 33.4 x 26.6 | 133.2 / 3 | 0 / 0 |
+| T43 | microsd_spi | 2 | [T43_microsd_spi](T43_microsd_spi/NOTES.md) | **PASS** | 93.9 | 17.0 x 26.1 | 92.7 / 1 | 0 / 0 |
+| T44 | esp32_microsd | 3 | [T44_esp32_microsd](T44_esp32_microsd/NOTES.md) | **PASS** | 91.3 | 27.4 x 42.8 | 193.3 / 6 | 0 / 0 |
 | T45 | spi_header_series_r | 1 | [T45_spi_header_series_r](T45_spi_header_series_r/NOTES.md) | **PASS** | 100.0 | 10.4 x 16.9 | 36.3 / 0 | 0 / 0 |
 | T46 | stm8_buttons_x4 | 3 | [T46_stm8_buttons_x4](T46_stm8_buttons_x4/NOTES.md) | **PASS** | 89.5 | 38.4 x 19.4 | 221.4 / 10 | 0 / 0 |
 | T47 | opto_input_pc817 | 1 | [T47_opto_input_pc817](T47_opto_input_pc817/NOTES.md) | **PASS** | 100.0 | 24.2 x 9.2 | 23.9 / 0 | 0 / 0 |
 | T48 | stm8_ntc_adc | 2 | [T48_stm8_ntc_adc](T48_stm8_ntc_adc/NOTES.md) | **PASS** | 99.6 | 22.9 x 11.7 | 76.8 / 4 | 0 / 0 |
-| T49 | vin_divider_adc | 2 | — | chưa có | | | | |
+| T49 | vin_divider_adc | 2 | [T49_vin_divider_adc](T49_vin_divider_adc/NOTES.md) | **PASS** | 93.0 | 20.4 x 33.5 | 47.9 / 4 | 0 / 0 |
 | T50 | esp32_rs485_sd_logger | 3 | — | chưa có | | | | |

@@ -1,0 +1,340 @@
+{
+ "topology": "T43",
+ "board": {
+  "w": 17.0,
+  "h": 26.1,
+  "why": "444 mm2 (gợi ý 400). Rộng bằng khe thẻ microSD; header ở cạnh N, khe thẻ mở ra cạnh S."
+ },
+ "placement": {
+  "J2": {
+   "at": [
+    8.9,
+    17.175
+   ],
+   "rot": 0,
+   "why": "Cạnh S: hàng pad quay về phía header, thẻ cắm vào từ mép board."
+  },
+  "J1": {
+   "at": [
+    2.025,
+    2.5
+   ],
+   "rot": 90,
+   "why": "Cạnh N, chân 1 ở phía W. Dịch ngang để khe giữa chân 3 và 4 nằm đúng trên pad VDD của thẻ."
+  },
+  "C1": {
+   "at": [
+    7.525,
+    5.8
+   ],
+   "rot": 180,
+   "why": "Tụ 10u trên đường +3V3 đi xuống VDD, trước tụ 100n."
+  },
+  "C2": {
+   "at": [
+    7.6,
+    7.55
+   ],
+   "rot": 180,
+   "why": "Tụ 100n ngay trên pad VDD (khe 0.83 mm); pad GND nằm trên pad VSS."
+  },
+  "R2": {
+   "at": [
+    4.95,
+    6.75
+   ],
+   "rot": -90,
+   "why": "Pull-up DAT0 đứng ngay trên pad DAT0, pad 2 quay xuống."
+  },
+  "R3": {
+   "at": [
+    3.45,
+    6.75
+   ],
+   "rot": -90,
+   "why": "Pull-up DAT1; đường D0 chui giữa hai pad của nó."
+  },
+  "R1": {
+   "at": [
+    10.55,
+    6.75
+   ],
+   "rot": -90,
+   "why": "Pull-up CMD đứng ngay cạnh đường CMD."
+  },
+  "R5": {
+   "at": [
+    12.05,
+    6.75
+   ],
+   "rot": -90,
+   "why": "Pull-up DAT3 (CS)."
+  },
+  "R4": {
+   "at": [
+    13.55,
+    6.75
+   ],
+   "rot": -90,
+   "why": "Pull-up DAT2; đường CS chui giữa hai pad của nó."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.1",
+    [
+     2.025,
+     1.55
+    ],
+    [
+     2.425,
+     1.15
+    ],
+    [
+     10.515,
+     1.15
+    ],
+    [
+     10.915,
+     1.55
+    ],
+    [
+     10.915,
+     5.925
+    ]
+   ],
+   "why": "+3V3 đi làn trong phía bắc header rồi chui xuống giữa chân 4 và 5 (khe 0.84 mm): đưa nguồn vào ô giữa CMD và CS cho ba pull-up phía E mà không cắt tín hiệu nào."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    [
+     8.375,
+     1.15
+    ],
+    [
+     8.375,
+     5.8
+    ],
+    "C2.1",
+    "J2.4"
+   ],
+   "why": "Nhánh thứ hai chui giữa chân 3 và 4, thẳng xuống pad VDD: nguồn gặp tụ 10u, tụ 100n rồi mới tới pad."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "R1.1",
+    "R5.1",
+    "R4.1"
+   ],
+   "why": "Thanh +3V3 của ba pull-up phía E."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.1",
+    [
+     2.025,
+     5.525
+    ],
+    [
+     2.425,
+     5.925
+    ],
+    "R3.1",
+    "R2.1"
+   ],
+   "why": "Nhánh +3V3 phía W cho pull-up DAT1 và DAT0."
+  },
+  {
+   "net": "SD_D0",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.5",
+    [
+     12.185,
+     0.9
+    ],
+    [
+     11.785,
+     0.5
+    ],
+    [
+     0.975,
+     0.5
+    ],
+    [
+     0.575,
+     0.9
+    ],
+    [
+     0.575,
+     6.35
+    ],
+    [
+     0.975,
+     6.75
+    ],
+    [
+     4.125,
+     6.75
+    ],
+    "R2.2",
+    "s:J2.7"
+   ],
+   "why": "Thứ tự chân header (CLK, CMD, D0, CS) không khớp thứ tự pad thẻ (D0, CLK, CMD, DAT3): D0 đi làn ngoài phía bắc header, vòng qua đầu W, chui giữa hai pad của pull-up DAT1 rồi tới pad DAT0. Không via."
+  },
+  {
+   "net": "SD_D1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R3.2",
+    "d:J2.8"
+   ],
+   "why": "Pull-up xuống pad DAT1."
+  },
+  {
+   "net": "SD_CLK",
+   "layer": "F.Cu",
+   "width": 0.2,
+   "path": [
+    "J1.3",
+    [
+     7.105,
+     4.4
+    ],
+    [
+     7.6,
+     4.895
+    ],
+    [
+     7.6,
+     8.15
+    ],
+    "d:J2.5"
+   ],
+   "why": "CLK thẳng xuống, chui giữa hai pad của tụ 10u và tụ 100n (khe 0.9 và 0.75 mm) tới pad CLK nằm giữa VSS và VDD."
+  },
+  {
+   "net": "SD_CMD",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.4",
+    [
+     9.645,
+     7.575
+    ],
+    "s:J2.3"
+   ],
+   "why": "Thẳng xuống pad CMD."
+  },
+  {
+   "net": "SD_CMD",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    [
+     9.645,
+     7.575
+    ],
+    "R1.2"
+   ],
+   "why": "Nhánh 0.9 mm sang pad pull-up."
+  },
+  {
+   "net": "SD_CS",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.6",
+    [
+     14.725,
+     6.25
+    ],
+    [
+     14.225,
+     6.75
+    ],
+    [
+     12.875,
+     6.75
+    ],
+    "R5.2",
+    "d:J2.2"
+   ],
+   "why": "CS xuống phía E, chui giữa hai pad của pull-up DAT2, qua pad pull-up DAT3 rồi chéo vào pad DAT3."
+  },
+  {
+   "net": "SD_D2",
+   "layer": "F.Cu",
+   "width": 0.2,
+   "path": [
+    "R4.2",
+    "d:J2.1"
+   ],
+   "why": "Pull-up xuống pad DAT2."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.3,
+   "path": [
+    "J2.6",
+    "s:C2.2"
+   ],
+   "why": "Pad VSS lên pad GND của tụ 100n: vòng decoupling 2 mm."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C1.2",
+    "s:C2.2"
+   ],
+   "why": "Pad GND của hai tụ nối nhau."
+  },
+  {
+   "net": "GND",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C1.2",
+    "d:6.1000000000000005,4.549999999999999",
+    "via"
+   ],
+   "why": "Via hồi của hai tụ."
+  }
+ ],
+ "accepted": [
+  "Tụ 10u cách pad VDD 2.3 mm (ngưỡng 1.5): chỗ sát pad dành cho tụ 100n."
+ ],
+ "unverified": [
+  "Đồng F.Cu dưới thân khe thẻ: chỉ tránh các vùng cấm có trong footprint KiCad, chưa đối chiếu bản vẽ Hirose DM3AT. Pad 10 và SH nối GND theo dataset (đã sửa ở nhánh này), chưa đối chiếu datasheet."
+ ]
+}

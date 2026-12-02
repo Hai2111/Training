@@ -1,0 +1,133 @@
+{
+ "tool": "refkit.score 1.0",
+ "topology": "T23",
+ "name": "esp32s3_uart_header",
+ "pcb": "board.kicad_pcb",
+ "pcb_sha256": "d795c8761490ff05418f20381624a85c2b9cbaf68af31507780f9538ecca1c57",
+ "status": "PASS",
+ "levels": {
+  "L0_capture": true,
+  "L1_placement": true,
+  "L2_routing": true
+ },
+ "score": {
+  "total": 91.8,
+  "placement": 94.4,
+  "routing": 89.7,
+  "before_hard_cap": 91.8
+ },
+ "hard_count": 0,
+ "gates": [],
+ "findings": [
+  {
+   "check": "R_VIA",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 6,
+   "msg": "2 via trên net tín hiệu, 0 via trên net nguồn",
+   "fix": "ưu tiên đi cùng lớp; chỉ đổi lớp khi có lợi ích cụ thể về thoát pad hoặc đường hồi",
+   "value": 2
+  },
+  {
+   "check": "P_SAT_GAP",
+   "severity": "SOFT",
+   "group": "placement",
+   "lost": 5.63,
+   "msg": "C1 (decoupling) cách pad đích U1.2 2.18 mm đồng–đồng (tốt <= 1.5, tối đa 3.0)",
+   "fix": "dời C1 về phía U1.2 tại (8.55, 2.76)",
+   "ref": "C1",
+   "target": "U1.2",
+   "value": 2.18
+  },
+  {
+   "check": "R_DECOUPLE_PATH",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 3.25,
+   "msg": "C1 -> U1.3V3: đường đồng 3.65 mm (tốt <= 3.0, tối đa 5.0)",
+   "fix": "rút ngắn đường đồng từ tụ tới chân nguồn; nguồn nên đi qua pad tụ rồi mới vào chân IC",
+   "ref": "C1",
+   "value": 3.65
+  }
+ ],
+ "metrics": {
+  "overlaps": 0,
+  "satellites": {
+   "C1": {
+    "kind": "decoupling",
+    "gap_mm": 2.18,
+    "target": "U1.2"
+   },
+   "C2": {
+    "kind": "decoupling",
+    "gap_mm": 0.63,
+    "target": "U1.2"
+   },
+   "R1": {
+    "kind": "other",
+    "gap_mm": 2.43,
+    "target": "U1.3"
+   },
+   "C3": {
+    "kind": "cap_signal",
+    "gap_mm": 0.63,
+    "target": "U1.3"
+   }
+  },
+  "ratsnest_crossings": 0,
+  "hpwl_mm": 126.8,
+  "board_mm": [
+   28.2,
+   26.6
+  ],
+  "area_mm2": 750.1,
+  "courtyard_area_mm2": 1512.0,
+  "area_ratio": 0.5,
+  "suggested_area_mm2": 225,
+  "area_vs_suggested": 3.33,
+  "tracks": 26,
+  "vias": 5,
+  "track_len_mm": 89.0,
+  "routed": true,
+  "thin_tracks": 0,
+  "unrouted_nets": 0,
+  "decoupling_path_mm": {
+   "C1": 3.65,
+   "C2": 1.85
+  },
+  "detour_ratio": {
+   "+3V3": 1.12,
+   "EN": 1.02,
+   "IO0": 1.0,
+   "UART0_TX": 1.16,
+   "UART0_RX": 1.17
+  },
+  "vias_by_class": {
+   "gnd": 3,
+   "signal": 2
+  },
+  "sharp_corners": 0,
+  "ground_zone_layers": [
+   "B.Cu",
+   "F.Cu"
+  ],
+  "dangling_ends": 0,
+  "drc": {
+   "errors": 0,
+   "warnings": 2,
+   "unconnected": 0,
+   "parity": 0,
+   "by_kind": {
+    "warning:silk_edge_clearance": 2
+   },
+   "kicad_version": "10.0.4"
+  },
+  "drc_bound_to_this_file": true,
+  "vs_reference": {
+   "area_mm2": 1.0,
+   "hpwl_mm": 1.0,
+   "track_len_mm": 1.0,
+   "vias": "5 / 5"
+  }
+ }
+}
