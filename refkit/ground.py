@@ -518,14 +518,19 @@ def find_pad(board, name):
     return found[0]
 
 
-def via_room(board, point, net, own=None, size=0.6, drill=0.3, clearance=0.2, hole_gap=0.25, edge=0.3, pad_gap=0.15):
+def via_room(board, point, net, own=None, size=0.6, drill=0.3, clearance=0.2, hole_gap=0.25, edge=0.3, pad_gap=0.15, pour=True):
     """Khe hở nhỏ nhất còn dư (mm; âm = vi phạm) của một via `size`/`drill` thuộc `net` đặt tại `point`, và vật quyết định con số đó.
 
     Xét: mép board, pad khác net (clearance), pad dán cùng net (pad_gap: chỗ cho dải solder mask), lỗ của pad và via khác (hole_gap),
     track và via khác net trên mọi lớp, và vùng cấm via của board lẫn của từng footprint. Đây là phép tính khe hở; DRC của KiCad mới là trọng tài.
+    pour=True (mặc định): via còn phải đứng ngoài DẢI LÙI của đồng đổ quanh mỗi track khác net, tức là mép via cách mép một track rộng w
+    ít nhất pour_needed(w) trừ phần vành được phép hở (ground_house.via_uncovered_max_mm); với track không rộng hơn khe hở gốc của zone thì
+    `clearance` vẫn là số quyết định. Không có điều này, một vị trí đủ luật khe hở vẫn cho ra via bị hở khỏi đồng đổ (via_cover_problems).
     """
     radius, hole = size / 2, drill / 2
     margins = []
+    base, factor = pour_rule() if pour else (0.0, 0.0)
+    bare = via_cover_limit() if pour else 0.0
     if board.outline:
         left, top, right, bottom = board.outline
         margins.append((min(point[0] - left, right - point[0], point[1] - top, bottom - point[1]) - radius - edge, "mép board"))
@@ -539,8 +544,9 @@ def via_room(board, point, net, own=None, size=0.6, drill=0.3, clearance=0.2, ho
             margins.append((math.dist(other.at, point) - other.drill / 2 - hole - hole_gap, f"lỗ {other.name}"))
     for segment in board.segments:
         if segment["net"] != net:
-            margins.append((model.point_segment_distance(point, segment["a"], segment["b"]) - segment["w"] / 2 - radius - clearance,
-                            f"track {segment['net']} ({segment['layer']})"))
+            keep = max(clearance, pour_needed(segment["w"], base, factor) - bare) if pour else clearance
+            margins.append((model.point_segment_distance(point, segment["a"], segment["b"]) - segment["w"] / 2 - radius - keep,
+                            f"track {segment['net']} ({segment['layer']})" + (f", dải lùi {pour_needed(segment['w'], base, factor):g} mm của đồng đổ" if keep > clearance else "")))
     for via in board.vias:
         distance = math.dist(via["at"], point)
         margins.append((distance - via["drill"] / 2 - hole - hole_gap, f"lỗ via {via['net']} ({via['at'][0]:.3f}, {via['at'][1]:.3f})"))

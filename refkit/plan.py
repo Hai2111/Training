@@ -9,6 +9,10 @@ Công cụ KHÔNG tự tìm đường và không gọi autorouter: nó đặt fo
 toạ độ ghi trong plan, fill zone bằng KiCad rồi lưu. Mọi quyết định hình học nằm trong plan,
 mỗi mục có trường "why". Cú pháp tuyến: xem refkit/route_lang.py và refkit/HAND_LAYOUT.md.
 
+Cạnh board nó ghi <tên>.kicad_pro (luật thiết kế, net class) và <tên>.kicad_dru (luật riêng của KiCad:
+vùng đổ đồng cách một track rộng w đúng w, mỗi bề rộng có trên board một luật; xem pour_rules).
+KiCad fill zone và chạy DRC theo cả hai file đó.
+
 plan.json:
   {"topology": "T01",
    "board": {"w": 14, "h": 12},
@@ -16,6 +20,7 @@ plan.json:
    "placement": {"J1": {"at": [7, 3.4], "rot": 0, "why": "..."}, ...},
    "zones": [{"net": "GND", "layers": ["B.Cu"], "solid": false, "rect": [x1, y1, x2, y2], "clearance": 0.25, "why": "..."}],
                                                     "rect" tuỳ chọn; "clearance": khe giữa đồng của zone và đồng khác net, mặc định 0.25 mm
+                                                    (khe hở GỐC: quanh một track rộng w hơn mức đó, khe hở là w theo luật trong .kicad_dru)
    "silk_refs": false                               tuỳ chọn: true để in refdes lên silkscreen
    "routes": [{"net": "CC1", "layer": "F.Cu", "width": 0.25, "path": ["J1.A5", "s 1.0", "d:R1.1"], "why": "..."},
               {"pair": ["USB_DP", "USB_DN"], "from": ["J1.B6", "J1.A7"], "path": ["y=18.0"], "tails": [["sw 0.3", "U1.5"], ["y=19.3", "sw 0.3", "U1.6"]],

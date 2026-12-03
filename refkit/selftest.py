@@ -255,6 +255,13 @@ def main():
         report = scoring.score_file("T10", bare, None)
         expect("xoá via cạnh chân GND của LDO -> vi phạm quy ước (via gần nhất xa hơn ngưỡng); bộ chấm chưa trừ điểm vì còn dưới 2 mm",
                len(problems) == 1 and problems[0].startswith("U1.2:") and "R_GND_TIE" not in checks_of(report), str(problems))
+        bare_board = board_model.Board(bare)
+        pin = ground.find_pad(bare_board, "U1.2")                                 # chân GND của LDO; via của nó vừa bị xoá nên hai chỗ dưới đây đều trống
+        on_axis, shifted = (pin.at[0] - 1.2, pin.at[1]), (pin.at[0] - 1.18, pin.at[1] + 0.2)
+        refused, allowed = ground.via_room(bare_board, on_axis, "GND"), ground.via_room(bare_board, shifted, "GND")
+        expect("via_room biết dải lùi của đồng đổ: via đúng trục pad chân GND (mép cách track VIN 0.5 mm đúng 0.4 mm) bị từ chối, lệch 0.2 mm thì được; không xét đồng đổ thì chỗ đúng trục cũng đủ khe hở",
+               refused[0] < 0 and "dải lùi 0.5 mm" in refused[1] and allowed[0] > 0 and ground.via_room(bare_board, on_axis, "GND", pour=False)[0] > 0,
+               f"{round(refused[0], 3)} ({refused[1]}) / {round(allowed[0], 3)} ({allowed[1]})")
         mutate.mutate(bare, bare + ".2", "drop_ground_via", ref="U1")
         report = scoring.score_file("T10", bare + ".2", None)
         expect("xoá tiếp via gần nhất còn lại -> R_GND_TIE", "R_GND_TIE" in checks_of(report) and report["metrics"]["ground"]["tie_mm"]["max"] > scoring.load_limits()["ground_tie_mm"]["good"],

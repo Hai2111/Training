@@ -263,7 +263,8 @@ Nhìn ảnh này trước khi tin con số: một cổ đồng hẹp, một đ�
 và mặt GND liền khối là B.Cu (một đảo trên cả 50 thiết kế). `--islands` in từng đảo; đảo có pad mà chỉ có một via thì mọi dòng hồi của pad đó đi qua đúng lỗ ấy:
 đủ cho tụ lọc và điện trở, cần thêm via khi pad là đường về của dòng tải.
 
-`--spots` và `--via` xét mép board, pad và track khác net, pad dán cùng net (0.15 mm), lỗ của via và pad khác (0.25 mm), và **vùng cấm vẽ sẵn trong footprint**
+`--spots` và `--via` xét mép board, pad và track khác net, pad dán cùng net (0.15 mm), lỗ của via và pad khác (0.25 mm), **dải lùi của đồng đổ quanh mỗi track rộng** (mép via cách mép track rộng w ít nhất w − 0.06 mm,
+để đồng đổ còn phủ kín via), và **vùng cấm vẽ sẵn trong footprint**
 (khe thẻ microSD DM3AT có năm vùng cấm đồng: via đặt vào đó bị DRC báo `items_not_allowed`). Trọng tài vẫn là DRC của KiCad sau khi fill.
 
 Giới hạn cần biết:

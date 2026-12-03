@@ -14,6 +14,8 @@ Ba tầng:
                       via, góc vuông, đoạn lệch khỏi bội số 45°, cặp vi sai, nối đất, đầu track hở.
                       metrics["ground"] ghi cách từng pad GND dán nối đất (refkit/ground.py): có track không, và via hoặc
                       chân xuyên lỗ GND gần nhất trên cùng vùng đổ đồng cách mép pad bao xa (R_GND_TIE trừ điểm theo số này).
+                      Trong đó "pour_gap" là khe nhỏ nhất giữa đồng đổ và track theo từng bề rộng track, "uncovered_vias" là số
+                      via GND bị hở khỏi đồng đổ: quy ước của bộ tham chiếu (ground_house), chỉ để đọc, không trừ điểm.
                       metrics["diff_pairs"] ghi thêm phần chiều dài hai net thật sự đi cặp (phép đo của DRC KiCad,
                       refkit/diffpair.py): tight_mm, tight_pct, gap_mm. Chỉ để đọc, không trừ điểm.
                       metrics["geometry"] ghi đủ các phép kiểm hình học của refkit/geometry.py;
