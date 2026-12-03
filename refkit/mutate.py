@@ -290,9 +290,32 @@ def ground_via_beside_track(tree, ref, gap=0.2, _source=None, **_):
     raise SystemExit(f"không tìm thấy nút via tại {via['at']}")
 
 
+def bypass_track(tree, ref, onto, net, width=0.25, _source=None, **_):
+    """Vẽ thêm một track thẳng của `net` từ pad của linh kiện `ref` tới pad của linh kiện `onto` (ghi "REF" hoặc "REF.PAD"): board vẫn nối đủ, nhưng giữa hai pad đó
+    có thêm một đường đồng đi tắt, không qua pad tụ (hay pad TVS) đang đứng trên đường cũ. Thứ tự nguồn cấp -> tụ -> tải không còn được bảo đảm (python -m refkit.flow)."""
+    from refkit import board as model
+    board = model.Board(_source)
+    ends = []
+    for name in (ref, onto):                             # "REF" = pad đầu tiên của linh kiện trên net đó; "REF.PAD" = đúng pad đó
+        part = name.split(".")[0]
+        pads = [item for item in board.footprints[part].pads if item.net == net and ("." not in name or item.name == name)] if part in board.footprints else []
+        if not pads:
+            raise SystemExit(f"{name} không có pad nào trên net {net}")
+        ends.append(pads[0])
+    layer = next((name for name in ends[1].layers if name.endswith(".Cu") and ends[0].on_layer(name)), None)
+    if layer is None:
+        raise SystemExit(f"{ref} và {onto} không có pad nào chung một lớp đồng trên net {net}")
+    source = next((node for node in tree if isinstance(node, list) and node and node[0] in ("segment", "via") and _net_name(node) == net), None)
+    if source is None:
+        raise SystemExit(f"net {net} không có track hay via nào để lấy mã net")
+    tree.append(["segment", ["start", _number(ends[0].at[0]), _number(ends[0].at[1])], ["end", _number(ends[1].at[0]), _number(ends[1].at[1])], ["width", _number(width)],
+                 ["layer", sexpr.Str(layer)], copy.deepcopy(sexpr.child(source, "net")), ["uuid", sexpr.Str(str(uuid.uuid4()))]])
+
+
 KINDS = {function.__name__: function for function in
          (far_satellite, flipped_satellite, overlap, drop_net_tracks, thin_track, swap_pad_nets, remove_part, remove_zones, skew_vertex,
-          diagonal_entry, off_axis_entry, bend_at_pad, via_at_pad, drop_ground_via, ground_track, track_under_part, widen_track, ground_via_beside_track)}
+          diagonal_entry, off_axis_entry, bend_at_pad, via_at_pad, drop_ground_via, ground_track, track_under_part, widen_track, ground_via_beside_track,
+          bypass_track)}
 
 
 def mutate(source, destination, kind, **arguments):

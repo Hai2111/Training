@@ -12,35 +12,36 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 |---|---|
 | Trạng thái | **PASS** |
 | Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
-| Board | 22.25 x 9.4 mm = 209.2 mm² (dataset gợi ý 225 mm²; tổng courtyard 106.9 mm²) |
-| Track / via | 6 đoạn, 18.1 mm / 3 via ({'gnd': 3}) |
-| Giao cắt ratsnest / HPWL | 0 / 43.1 mm |
+| Board | 24.2 x 9.4 mm = 227.5 mm² (dataset gợi ý 225 mm²; tổng courtyard 106.9 mm²) |
+| Track / via | 6 đoạn, 17.2 mm / 4 via ({'gnd': 4}) |
+| Giao cắt ratsnest / HPWL | 0 / 44.2 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: under_own 1 |
-| Nối đất (`refkit/ground.py`) | 4 pad GND dán, 4 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 3 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.275 mm, xa nhất 0.313 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
+| Nối đất (`refkit/ground.py`) | 4 pad GND dán, 4 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 4 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.275 mm, xa nhất 0.312 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
 | Khe đồng đổ quanh track (`board.kicad_dru`) | track 0.25 mm: khe nhỏ nhất 0.331 mm; track 0.4 mm: khe nhỏ nhất 0.4 mm; track 0.8 mm: khe nhỏ nhất 0.8 mm (quy ước: khe = 1 × bề rộng track, tối thiểu 0.25 mm); 0 via GND bị hở khỏi đồng đổ |
+| Thứ tự dòng nguồn (`refkit/flow.py`) | 2/2 tụ đứng đúng trên đường nguồn cấp → (TVS) → pad tụ → pad tải; 2/2 cặp (linh kiện, pad phía sau) mà mọi đường đồng từ nguồn đều qua pad linh kiện |
 | Track vào pad | 12 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `aafa9b067e049443…`, chạy 2026-12-03T08:03:39Z; kèm luật riêng `board.kicad_dru` SHA256 `924fb18a25245147…`) |
+| DRC thuộc đúng file này | có (SHA256 `0f58fc42cb794d70…`, chạy 2026-12-03T10:29:30Z; kèm luật riêng `board.kicad_dru` SHA256 `924fb18a25245147…`) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
-Board: 209 mm2 (gợi ý 225). T09 kéo dài về E cho R và LED báo nguồn.
+Board: 227 mm2 (gợi ý 225). T09 kéo dài về E cho R và LED báo nguồn; cả mạch là một hàng W -> E: header, tụ vào, LDO, tụ ra, R, LED.
 
 | Ref | Linh kiện | x, y (mm) | Góc | Vì sao |
 |---|---|---|---|---|
 | J1 | HDR_2 5V | 1.9, 6.4 | 180° | Cạnh W, xoay 180° như T09. |
 | U1 | AMS1117-3.3 AMS1117-3.3 | 10.65, 4.1 | 0° | Ba chân quay về phía nguồn vào; tab (VOUT) quay ra phía tải. |
 | C1 | C_0805 10u | 4.75, 7.35 | -90° | Tụ vào trên đường nguồn, pad 1 cùng tung độ chân VIN; khe 1.03 mm. |
-| C2 | C_0805 22u | 4.75, 3.15 | 90° | Tụ ra: pad 1 cùng tung độ chân VOUT, pad GND cùng phía chân GND; khe 1.03 mm (tham chiếu 0.93): vừa chỗ cho via GND chung của chân GND và tụ ra. |
-| R1 | R_0603 1k | 16.65, 4.1 | 0° | R hạn dòng LED nối thẳng từ tab VOUT. |
-| D1 | LED_0603 green | 19.65, 4.1 | 180° | LED: anode quay về R, cathode ra via GND. |
+| C2 | C_0805 22u | 16.05, 3.15 | 90° | Tụ ra đứng ngay ngoài tab, giữa tab và tải: pad 1 cùng tung độ tâm tab (khe 0.53 mm; tham chiếu ngoài 0.93), pad GND quay lên. Courtyard cách courtyard SOT-223 0.02 mm. |
+| R1 | R_0603 1k | 18.55, 4.1 | 0° | R hạn dòng LED ngay sau tụ ra, cùng hàng với tab và pad 1 của tụ (khe 0.55 mm tới pad tụ). |
+| D1 | LED_0603 green | 21.55, 4.1 | 180° | LED: anode quay về R, cathode ra via GND. |
 
 ## Vệ tinh so với ngưỡng có căn cứ ngoài
 
 | Ref | Loại | Pad đích | Khe đồng–đồng | Ngưỡng tốt / tối đa | Đường đồng tới chân |
 |---|---|---|---|---|---|
 | C1 | ldo_cap | U1.3 | 1.03 mm | 2.0 / 4.0 mm | 2.75 mm |
-| C2 | ldo_cap | U1.2 | 1.03 mm | 2.0 / 4.0 mm | 2.75 mm |
+| C2 | ldo_cap | U1.2 | 0.53 mm | 2.0 / 4.0 mm | 2.25 mm |
 
 Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/README.md`.
 
@@ -48,11 +49,12 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 
 | Net | Lớp | Rộng | Tuyến | Vì sao |
 |---|---|---|---|---|
-| +3V3 | F.Cu | 0.8 | `C2.1 → U1.2#1 → U1.2#2` | Tụ ra -> chân VOUT -> tab; đoạn dưới thân cũng là đồng tản nhiệt. |
 | GND | via, không track | — | `C1.2 → x=6.050000000000001` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
-| GND | via, không track | — | `U1.1 → w 1.5` | Chân GND của LDO: via nằm giữa đầu pad chân GND (khe 0.20 mm) và pad GND của tụ ra (khe 0.23 mm), một via cho cả hai. |
-| +5V | F.Cu | 0.8 | `J1.1 → C1.1 → U1.3` | Đường vào thẳng. |
-| +3V3 | F.Cu | 0.4 | `U1.2#2 → R1.1` | Từ tab sang R LED. |
+| +3V3 | F.Cu | 0.8 | `U1.2#1 → U1.2#2 → C2.1` | Chân VOUT -> tab (đoạn dưới thân cũng là đồng tản nhiệt) -> pad tụ ra, một đường thẳng. Tải lấy nguồn từ pad tụ ra trở đi: nguồn -> tụ -> tải. |
+| GND | via, không track | — | `C2.2 → n 1.05` | Via hồi của tụ ra ngay phía trên pad GND. |
+| GND | via, không track | — | `U1.1 → w 1.5` | Chân GND của LDO: via ngay ngoài đầu pad (khe 0.20 mm). |
+| +5V | F.Cu | 0.8 | `J1.1 → C1.1 → U1.3` | Đường vào thẳng: chân header -> pad tụ vào -> chân VIN. |
+| +3V3 | F.Cu | 0.4 | `C2.1 → R1.1` | Tải (R của LED) lấy +3V3 từ pad tụ ra, không từ tab: tab -> pad tụ ra -> R, một đường thẳng. |
 | PWR_LED | F.Cu | 0.25 | `R1.2 → D1.2` | Thẳng. |
 | GND | via, không track | — | `D1.1 → e 1.05` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
 | GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó. |
@@ -72,7 +74,7 @@ Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.0, +3V3 
 
 ## Chưa kiểm chứng
 
-- Tản nhiệt AMS1117: tab chỉ có pad cộng đoạn track dưới thân; nhiệt trở trên diện tích đồng này chưa tính, chưa đo.
+- Tản nhiệt AMS1117: tab chỉ có pad cộng đoạn track dưới thân và đoạn sang tụ ra; nhiệt trở trên diện tích đồng này chưa tính, chưa đo.
 - Chưa có schematic `.kicad_sch`: netlist được đối chiếu với `dataset/topologies.json` bằng cổng `G_NET` của `refkit/score.py`, không phải bằng `--schematic-parity` của KiCad.
 - Pinout các linh kiện đánh `verify: true` trong `dataset/components.json` chưa được đối chiếu với datasheet đúng MPN.
 - Dòng tải thật không có trong topology; bảng IPC-2221 ở trên chỉ nói bề rộng đã dùng chịu được bao nhiêu.

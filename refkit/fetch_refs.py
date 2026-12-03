@@ -4,8 +4,8 @@
     python -m refkit.fetch_refs [--dir ext] [--check]
 
 Đọc evidence/external/sources.json. Với mỗi nguồn: lấy đúng commit, chỉ checkout file .kicad_pcb
-đã ghi, kiểm SHA256, chạy refkit/measure_ref.py, refkit/geometry.py, refkit/diffpair.py và refkit/ground.py. --check so kết quả đo với các file
-*.measure.json, geometry.json, pairs.json và ground.json đã commit. CAD của bên ngoài KHÔNG được chép vào repo này: chỉ lưu số đo,
+đã ghi, kiểm SHA256, chạy refkit/measure_ref.py, refkit/geometry.py, refkit/diffpair.py, refkit/ground.py và refkit/flow.py (pin_cuts). --check so kết quả đo với các file
+*.measure.json, geometry.json, pairs.json, ground.json và flow.json đã commit. CAD của bên ngoài KHÔNG được chép vào repo này: chỉ lưu số đo,
 URL, commit và giấy phép.
 
     python -m refkit.fetch_refs --kicad-cli "C:\\Program Files\\KiCad\\10.0\\bin\\kicad-cli.exe"
@@ -22,7 +22,7 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from refkit import board as model
-from refkit import diffpair, geometry, ground, measure_ref
+from refkit import diffpair, flow, geometry, ground, measure_ref
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVIDENCE = os.path.join(ROOT, "evidence", "external")
@@ -187,6 +187,31 @@ def ground_evidence(fetched):
 PAIR_KEYS = ("nets", "kicad_recognises", "len_mm", "mismatch_mm", "total_mm", "tight_mm", "tight_pct", "gap_mm", "uncoupled_mm", "arcs")
 
 
+def flow_evidence(fetched, measured):
+    """fetched, measured (kết quả measure_ref của từng board, cùng thứ tự) -> nội dung evidence/external/flow.json: với từng tụ decoupling mà measure_ref đã ghép
+    với một chân nguồn IC, pad tụ có chặn mọi đường đồng từ chân đó tới phần còn lại của net không (refkit/flow.py: pin_cuts)."""
+    boards = {}
+    states = ("in_line", "bypassed", "pour", "cap_on_pour", "missing")
+    for (source, pcb), result in zip(fetched, measured):
+        pairs = [(item["part"], item["net"], item["target"]) for item in result["satellites"] if item.get("role") == "decoupling"]
+        rows = flow.pin_cuts(model.Board(pcb), pairs)
+        name = source["repo"].rsplit("github.com/", 1)[1].replace("/", "__")
+        boards[name] = {"repo": source["repo"], "commit": source["commit"], "pcb": source["pcb"], "pcb_sha256": source["pcb_sha256"],
+                        "pairs": len(rows), **{state: sum(1 for row in rows if row["state"] == state) for state in states}, "rows": rows}
+    total = {state: sum(item[state] for item in boards.values()) for state in states}
+    routed = total["in_line"] + total["bypassed"]
+    stubs = sorted(row["stub_mm"] for item in boards.values() for row in item["rows"] if row["state"] == "bypassed")
+    total.update({"boards": len(boards), "boards_with_pairs": sum(1 for item in boards.values() if item["pairs"]), "pairs": sum(item["pairs"] for item in boards.values()),
+                  "routed_by_track": routed, "in_line_pct": round(100.0 * total["in_line"] / routed, 1) if routed else None,
+                  "bypassed_on_path": sum(1 for value in stubs if value <= 0.05), "bypassed_stub_mm": _spread([value for value in stubs if value > 0.05])})
+    return {"_note": ("Thứ tự dòng nguồn trên board bên ngoài, đo bằng refkit/flow.py (pin_cuts), không cần biết ai là nguồn: với từng tụ decoupling mà refkit/measure_ref.py "
+                      "ghép với một chân nguồn IC, bỏ pad tụ khỏi đồng (track + via, không tính vùng đổ) của net rồi xem chân IC còn nối với linh kiện nào khác không. "
+                      "in_line: không còn (mọi dòng tới chân đều qua pad tụ). bypassed: còn (stub_mm = pad tụ cách đường ngắn nhất chân IC -> linh kiện khác; 0 = pad nằm trên đường đó "
+                      "nhưng còn một đường song song). pour: chân IC chỉ nối với phần còn lại qua vùng đổ đồng / mặt nguồn. cap_on_pour: tụ nối qua vùng đổ. "
+                      "Dùng để biết quy ước 'nguồn cấp -> pad tụ -> pad tải' của bộ thiết kế tham chiếu chặt hơn thông lệ bao nhiêu; KHÔNG dùng để đặt ngưỡng chấm điểm."),
+            "total": total, "boards": boards}
+
+
 def pair_evidence(fetched, saved=None, cli=None):
     """fetched -> nội dung evidence/external/pairs.json: mọi cặp vi sai của từng board, đo bằng refkit/diffpair.py.
 
@@ -236,11 +261,12 @@ def main():
     args = parser.parse_args()
     with open(os.path.join(EVIDENCE, "sources.json"), encoding="utf-8") as handle:
         sources = json.load(handle)["sources"]
-    failed, fetched = [], []
+    failed, fetched, measured = [], [], []
     for source in sources:
         pcb = fetch(source, args.dir)
         fetched.append((source, pcb))
         result = measure_ref.measure(pcb, links=[tuple(item.split(":")) for item in source["links"]])
+        measured.append(result)
         target = os.path.join(EVIDENCE, source["measure"])
         same_file = result["sha256"] == source["pcb_sha256"]
         if args.check:
@@ -298,6 +324,20 @@ def main():
           f"{total['on_pour_with_track']} trong số đó vẫn có track; {total['pour_only']} pad chỉ nối bằng vùng đổ đồng")
     if not same_ground:
         failed.append("ground.json")
+    ordered = flow_evidence(fetched, measured)
+    target = os.path.join(EVIDENCE, "flow.json")
+    if args.check:
+        with open(target, encoding="utf-8") as handle:
+            same_flow = json.load(handle) == json.loads(json.dumps(ordered))
+    else:
+        same_flow = True
+        with open(target, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(json.dumps(ordered, indent=1, ensure_ascii=False) + "\n")
+    total = ordered["total"]
+    print(f"{'ok  ' if same_flow else 'KHÁC'} flow.json: {total['pairs']} cặp tụ decoupling - chân nguồn IC trên {total['boards_with_pairs']} board; {total['routed_by_track']} cặp đi bằng track: "
+          f"{total['in_line']} cặp pad tụ chặn mọi đường tới chân ({total['in_line_pct']} %), {total['bypassed']} cặp có đường không qua pad tụ; {total['pour'] + total['cap_on_pour']} cặp cấp qua vùng đổ đồng")
+    if not same_flow:
+        failed.append("flow.json")
     sys.exit(1 if failed else 0)
 
 

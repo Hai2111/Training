@@ -4,9 +4,10 @@
     python -m refkit.reference rebuild   chấm lại mọi thiết kế, ghi score.json, baselines.json, NOTES.md, README.md
     python -m refkit.reference check     chấm lại và so với file đã commit; khác là lỗi (dùng trong CI)
 
-`check` còn bắt buộc ba chuẩn riêng của bộ tham chiếu (không phải luật chấm điểm): 0 lỗi hình học chặn (refkit/geometry.py), cặp vi sai khớp
-con số DRC của KiCad (pairs.json), và quy ước nối đất (refkit/ground.py: house_problems; ngưỡng ở refkit/limits.json mục ground_house):
-pad GND không đi dây, via cạnh pad + zone; đồng đổ cách một track rộng w không dưới w và phủ kín mọi via GND; board.kicad_dru khớp các bề rộng track.
+`check` còn bắt buộc bốn chuẩn riêng của bộ tham chiếu (không phải luật chấm điểm): 0 lỗi hình học chặn (refkit/geometry.py), cặp vi sai khớp
+con số DRC của KiCad (pairs.json), quy ước nối đất (refkit/ground.py: house_problems; ngưỡng ở refkit/limits.json mục ground_house):
+pad GND không đi dây, via cạnh pad + zone; đồng đổ cách một track rộng w không dưới w và phủ kín mọi via GND; board.kicad_dru khớp các bề rộng track;
+và thứ tự dòng nguồn (refkit/flow.py: problems): nguồn cấp -> (TVS) -> pad tụ -> pad tải, không tụ hay TVS nào treo trên nhánh rẽ.
 
 Mỗi thư mục refdesigns/Txx_<tên>/ gồm:
   plan.json          bản layout viết tay: vị trí, tuyến, lý do (nguồn sự thật)
@@ -15,7 +16,7 @@ Mỗi thư mục refdesigns/Txx_<tên>/ gồm:
   board.kicad_dru    luật riêng của KiCad do refkit/plan.py sinh: khe giữa vùng đổ đồng và một track rộng w bằng w (zone filler và DRC của KiCad đều đọc file này)
   drc.json           DRC native của KiCad;  drc.meta.json: SHA256 của board và của board.kicad_dru lúc chạy DRC
   score.json         kết quả refkit/score.py (metrics.geometry: kiểm hình học từng net; metrics.pad_entry: cách track vào pad; đều từ refkit/geometry.py;
-                     metrics.ground: pad GND nối đất thế nào, từ refkit/ground.py)
+                     metrics.ground: pad GND nối đất thế nào, từ refkit/ground.py; metrics.supply_flow: thứ tự dòng nguồn, từ refkit/flow.py)
   pairs.json         chỉ ở thiết kế có cặp vi sai KiCad nhận ra theo tên net: số đo cặp của refkit/diffpair.py kèm con số DRC của chính KiCad
                      (python -m refkit.diffpair board.kicad_pcb --kicad --json pairs.json); `check` kiểm rằng hai bên khớp nhau trên đúng file board này
   board.png          ảnh hai lớp đồng
@@ -30,7 +31,7 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from refkit import board as model
-from refkit import diffpair, geometry, ground
+from refkit import diffpair, flow, geometry, ground
 from refkit import plan as planning
 from refkit import score as scoring
 
@@ -103,6 +104,13 @@ def notes(topology, folder, plan, report):
             lines.append("| Khe đồng đổ quanh track (`board.kicad_dru`) | " + "; ".join(f"track {width} mm: khe nhỏ nhất {row[1]} mm" for width, row in beside)
                          + f" (quy ước: khe = {house['pour_gap_over_track_width']:g} × bề rộng track, tối thiểu {house['zone_clearance_mm']} mm); "
                          f"{tied.get('uncovered_vias', 0)} via GND bị hở khỏi đồng đổ |")
+    order = metrics.get("supply_flow")
+    if order and order.get("parts"):
+        names = {"cap": "tụ", "tvs": "TVS", "esd": "chân nguồn IC ESD"}
+        counted = ", ".join(f"{value['ordered']}/{value['count']} {names.get(kind, kind)}" for kind, value in order["kinds"].items())
+        lines.append(f"| Thứ tự dòng nguồn (`refkit/flow.py`) | {counted} đứng đúng trên đường nguồn cấp → (TVS) → pad tụ → pad tải; "
+                     f"{order['pairs_ordered']}/{order['pairs']} cặp (linh kiện, pad phía sau) mà mọi đường đồng từ nguồn đều qua pad linh kiện"
+                     + ("" if not order["problems"] else "; SAI: " + " / ".join(order["problems"])) + " |")
     entries = metrics.get("pad_entry")
     if entries and entries.get("crossings"):
         lines.append(f"| Track vào pad | {entries['crossings']} chỗ trục track cắt mép pad cùng net: {entries['clean_pct']} % vuông góc và đúng trục "
@@ -287,6 +295,16 @@ def ground_problems(reports):
     return out
 
 
+def flow_problems(reports):
+    """Quy ước của bộ tham chiếu: dòng nguồn có thứ tự nguồn cấp -> (TVS) -> pad tụ -> pad tải (flow.problems rỗng ở mọi thiết kế)."""
+    components, topologies = scoring.load_dataset()
+    out = []
+    for topology_id, (folder, _) in reports.items():
+        board = model.Board(os.path.join(folder, "board.kicad_pcb"))
+        out += [f"{topology_id}: {text}" for text in flow.problems(flow.check(board, topologies[topology_id], components))]
+    return out
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "check"
     files, reports = build()
@@ -305,6 +323,7 @@ def main():
              if sum(report["metrics"].get("geometry", {}).get(name, 0) for name in geometry.BLOCKING)]
     unpaired = pair_problems(reports)
     ungrounded = ground_problems(reports)
+    unordered = flow_problems(reports)
     if stale:
         print("KHÔNG KHỚP với file đã commit:", stale)
     if bad:
@@ -315,7 +334,9 @@ def main():
         print("Cặp vi sai:", text)
     for text in ungrounded:
         print("Nối đất:", text)
-    sys.exit(1 if stale or bad or rough or unpaired or ungrounded else 0)
+    for text in unordered:
+        print("Thứ tự dòng nguồn:", text)
+    sys.exit(1 if stale or bad or rough or unpaired or ungrounded or unordered else 0)
 
 
 if __name__ == "__main__":

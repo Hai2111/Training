@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.3",
+ "tool": "refkit.score 1.4",
  "topology": "T14",
  "name": "usbc_ap2112k",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "d3911a7064bc24e94148f9eb265b99030db5247050b246f5d7a35898d5a1475c",
+ "pcb_sha256": "9220d13ef386b57c005b192bdde8b8f29281347ac144ff109e67e4045f578e02",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 99.4,
+  "total": 99.8,
   "placement": 100.0,
-  "routing": 99.0,
-  "before_hard_cap": 99.4
+  "routing": 99.7,
+  "before_hard_cap": 99.8
  },
  "hard_count": 0,
  "gates": [],
@@ -23,11 +23,11 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.93,
-   "msg": "net +5V: track 23.5 mm so với cây ngắn nhất 15.4 mm (x1.52)",
+   "lost": 0.31,
+   "msg": "net +5V: track 20.3 mm so với cây ngắn nhất 14.8 mm (x1.37)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "+5V",
-   "value": 1.52
+   "value": 1.37
   }
  ],
  "metrics": {
@@ -60,19 +60,19 @@
    }
   },
   "ratsnest_crossings": 0,
-  "hpwl_mm": 42.3,
+  "hpwl_mm": 40.7,
   "board_mm": [
    13.0,
-   17.0
+   16.2
   ],
-  "area_mm2": 221.0,
+  "area_mm2": 210.6,
   "courtyard_area_mm2": 136.5,
-  "area_ratio": 1.62,
+  "area_ratio": 1.54,
   "suggested_area_mm2": 225,
-  "area_vs_suggested": 0.98,
-  "tracks": 22,
+  "area_vs_suggested": 0.94,
+  "tracks": 28,
   "vias": 5,
-  "track_len_mm": 29.5,
+  "track_len_mm": 26.4,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -84,8 +84,23 @@
    "C1": 0.0,
    "C2": 0.0
   },
+  "supply_flow": {
+   "parts": 3,
+   "ordered": 3,
+   "unordered": [],
+   "unknown": [],
+   "pairs": 3,
+   "pairs_ordered": 3,
+   "kinds": {
+    "cap": {
+     "count": 3,
+     "ordered": 3
+    }
+   },
+   "problems": []
+  },
   "detour_ratio": {
-   "+5V": 1.52,
+   "+5V": 1.37,
    "CC1": 1.05,
    "CC2": 1.05,
    "+3V3": 1.0
@@ -110,7 +125,7 @@
    "under_own": 1
   },
   "pad_entry": {
-   "crossings": 17,
+   "crossings": 19,
    "diagonal": 0,
    "off_axis": 0,
    "grazes": 0,
@@ -139,12 +154,12 @@
    "pour_gap": {
     "by_width": {
      "0.25": [
-      6,
-      0.251,
+      10,
+      0.25,
       0.25
      ],
      "0.4": [
-      11,
+      13,
       0.4,
       0.4
      ],

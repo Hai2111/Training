@@ -2,8 +2,8 @@
  "topology": "T15",
  "board": {
   "w": 15.6,
-  "h": 25.3,
-  "why": "395 mm2 (gợi ý 400). Ba khối xếp dọc: USB, AMS1117, AP2112K; một trunk +5V chạy dọc cạnh W."
+  "h": 23.9,
+  "why": "373 mm2 (gợi ý 400). Ba khối xếp dọc: USB, AMS1117, AP2112K; một trunk +5V chạy thẳng dọc cạnh W và đi xuyên pad tụ vào của từng LDO."
  },
  "placement": {
   "J1": {
@@ -16,39 +16,39 @@
   },
   "R2": {
    "at": [
-    5.05,
-    10.45
+    5.25,
+    10.65
    ],
    "rot": -90,
-   "why": "CC2: pad 1 quay lên, khe 0.8 mm tới pad CC2 (tham chiếu ngoài 1.26–2.40 mm); lệch 0.3 mm về E so với pad B5 để pad 1 cách tuyến VBUS trái 0.33 mm."
+   "why": "CC2: pad 1 quay lên; lệch 0.5 mm về E so với pad B5 để courtyard không chạm courtyard TVS, hạ 0.2 mm cho đoạn chéo 0.5 mm nằm trọn trong khe 0.93 mm."
   },
   "R1": {
    "at": [
     7.45,
-    10.45
+    10.65
    ],
    "rot": -90,
    "why": "CC1: lệch 0.3 mm về W so với pad A5, cùng tung độ với điện trở CC2."
   },
+  "D1": {
+   "at": [
+    3.565,
+    9.4
+   ],
+   "rot": 180,
+   "why": "TVS nằm ngang ngay dưới pad VBUS trái: cathode đúng trục pad VBUS (khe 0.66 mm), nằm TRÊN đường nguồn đi xuống; anode quay ra mép W, dưới chân vỏ connector."
+  },
   "C1": {
    "at": [
     2.6,
-    10.45
+    11.35
    ],
    "rot": 180,
-   "why": "Tụ bulk nằm ngang dưới pad VBUS trái, lệch 0.5 mm về W so với pad VBUS để courtyard không chạm courtyard điện trở CC2; pad GND quay ra mép W. Pad 1 nằm trên nhánh VBUS đi xuống."
-  },
-  "D1": {
-   "at": [
-    10.335,
-    9.6
-   ],
-   "rot": 0,
-   "why": "TVS ngay cạnh pad VBUS phải (khe 0.86 mm; tham chiếu IC ESD: 1.66–2.70 mm): anode nằm thẳng dưới trục chân vỏ connector."
+   "why": "Tụ bulk nằm ngang ngay sau TVS: pad 1 lệch 0.5 mm về W so với cathode TVS (courtyard không chạm điện trở CC2), khe 0.90 mm vừa đủ cho đoạn chéo; pad GND quay ra mép W."
   },
   "U1": {
    "at": [
-    11.0,
+    8.7,
     16.1
    ],
    "rot": 0,
@@ -56,24 +56,24 @@
   },
   "C2": {
    "at": [
-    5.1,
-    19.35
+    2.6,
+    18.4
    ],
-   "rot": -90,
-   "why": "Tụ vào trên đường nguồn, pad 1 cùng tung độ chân VIN; khe 1.03 mm."
+   "rot": 180,
+   "why": "Tụ vào nằm ngang: pad 1 (phía E) nằm trên trunk nguồn đi dọc, cùng tung độ chân VIN (khe 0.50 mm); pad GND quay ra mép W."
   },
   "C3": {
    "at": [
-    5.1,
+    14.1,
     15.15
    ],
    "rot": 90,
-   "why": "Tụ ra: pad 1 cùng tung độ chân VOUT, pad GND cùng phía chân GND; khe 1.03 mm (tham chiếu 0.93): vừa chỗ cho via GND chung của chân GND và tụ ra."
+   "why": "Tụ ra đứng ngay ngoài tab, giữa tab và tải: pad 1 cùng tung độ tâm tab (khe 0.53 mm; tham chiếu ngoài 0.93), pad GND quay lên. Courtyard cách courtyard SOT-223 0.02 mm."
   },
   "C4": {
    "at": [
     5.7,
-    22.825
+    21.425
    ],
    "rot": -90,
    "why": "Tụ vào nằm trên đường nguồn, pad 1 cùng tung độ chân VIN; khe 1.03 mm (tham chiếu 0.98): vừa chỗ cho via GND chung của chân GND và tụ vào."
@@ -81,7 +81,7 @@
   "U2": {
    "at": [
     9.0,
-    23.0
+    21.6
    ],
    "rot": 0,
    "why": "VIN/GND/EN quay về phía nguồn vào, VOUT quay về tụ ra."
@@ -89,7 +89,7 @@
   "C5": {
    "at": [
     12.1,
-    22.825
+    21.425
    ],
    "rot": -90,
    "why": "Tụ ra cùng tung độ chân VOUT; khe 0.83 mm (tham chiếu 1.66)."
@@ -108,24 +108,26 @@
  ],
  "routes": [
   {
-   "net": "CC2",
+   "net": "+5V",
    "layer": "F.Cu",
-   "width": 0.25,
+   "width": 0.4,
    "path": [
-    "J1.B5",
-    "z:R2.1"
+    "J1.A9",
+    "y=7.17",
+    "w=0.25",
+    "y=6.83",
+    "ne 0.32",
+    "w=0.4",
+    "ne 0.61",
+    "x=8.02",
+    "se 0.61",
+    "w=0.25",
+    "se 0.32",
+    "y=7.17",
+    "w=0.4",
+    "J1.A4"
    ],
-   "why": "Thẳng ra khỏi pad, một đoạn chéo 0.3 mm nằm giữa khe 0.8 mm, rồi thẳng vào pad theo trục pad."
-  },
-  {
-   "net": "CC1",
-   "layer": "F.Cu",
-   "width": 0.25,
-   "path": [
-    "J1.A5",
-    "z:R1.1"
-   ],
-   "why": "Như CC2, đoạn chéo về phía W."
+   "why": "Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị. Rộng 0.4 mm; chỉ thắt còn 0.25 mm ở hai chỗ lách qua lỗ định vị (mỗi chỗ 0.79 mm: từ trong pad ra tới hết 0.45 mm đầu của đoạn chéo), để chỗ gập nằm cách mép pad 0.14 mm (không đoạn chéo nào lấn vào pad) mà đồng vẫn cách lỗ định vị 0.28 mm. Hai cổ thắt cộng lại 1.6 mm, dưới mức 2 mm mà quy tắc bề rộng net nguồn cho phép."
   },
   {
    "net": "+5V",
@@ -133,32 +135,18 @@
    "width": 0.4,
    "path": [
     "J1.A9",
+    "D1.1",
     "z:C1.1"
    ],
-   "why": "Pad VBUS trái thẳng xuống, một đoạn chéo 0.5 mm giữa khe 1.3 mm, vào pad tụ bulk từ phía trên đúng trục; trunk của thiết kế rời pad này xuống dưới."
-  },
-  {
-   "net": "+5V",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
-    [
-     3.55,
-     12.2
-    ],
-    "x=8.75",
-    "ne 0.2",
-    "J1.A4"
-   ],
-   "why": "Tách khỏi trunk bằng chữ T vuông góc. Tuyến nối hai pad VBUS vòng phía nam hai điện trở CC: chạy ngang ở y=12.2, cách mép dưới pad GND của hai điện trở 0.33 mm, vát 45° rồi lên thẳng pad VBUS phải. Hai điện trở được để nguyên trong vòng; không track nào đi giữa hai pad của chúng. Không via."
+   "why": "Pad VBUS trái thẳng xuống, đi XUYÊN qua pad cathode của TVS (vào mép trên, ra mép dưới, đúng trục), một đoạn chéo 0.5 mm giữa khe 0.90 mm, rồi vào pad tụ bulk từ phía trên đúng trục: nguồn -> TVS -> tụ, không nhánh rẽ. Trunk của thiết kế rời pad tụ xuống dưới."
   },
   {
    "net": "GND",
    "via_at": [
-    "R2.2",
-    "x=6.25"
+    "D1.2",
+    "w 0.9"
    ],
-   "why": "Hai pad GND của điện trở CC chung một via nằm chính giữa khe 1.45 mm giữa hai pad; hai pad nối với via qua vùng đổ đồng, không track. Via nằm trong vòng VBUS: đảo đồng GND trong vòng xuống mặt B.Cu qua chính via này."
+   "why": "Anode TVS: via ngay ngoài đầu pad (khe 0.3 mm), thẳng dưới chân vỏ connector: dòng xung xuống mặt GND ngay tại TVS."
   },
   {
    "net": "GND",
@@ -169,52 +157,67 @@
    "why": "Via hồi của tụ bulk ngay phía trên pad GND, về phía chân vỏ connector."
   },
   {
-   "net": "+5V",
+   "net": "CC2",
    "layer": "F.Cu",
-   "width": 0.3,
+   "width": 0.25,
    "path": [
-    [
-     8.95,
-     9.6
-    ],
-    "D1.1"
+    "J1.B5",
+    "z:R2.1"
    ],
-   "why": "Cathode vào tuyến VBUS, 0.9 mm, thẳng trục pad."
+   "why": "Thẳng ra khỏi pad, một đoạn chéo nằm giữa khe, rồi thẳng vào pad theo trục pad."
+  },
+  {
+   "net": "CC1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.A5",
+    "z:R1.1"
+   ],
+   "why": "Như CC2, đoạn chéo 0.3 mm về phía W."
   },
   {
    "net": "GND",
    "via_at": [
-    "D1.2",
-    "n 0.9"
+    "R2.2",
+    "x=6.35"
    ],
-   "why": "Anode TVS: via ngay phía trên pad (khe 0.28 mm), nằm giữa anode và chân vỏ của connector: dòng xung xuống mặt GND ngay tại TVS."
+   "why": "Hai pad GND của điện trở CC chung một via nằm chính giữa khe giữa hai pad; hai pad nối với via qua vùng đổ đồng, không track."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C2.2",
+    "n 1.25"
+   ],
+   "why": "Via hồi của tụ vào ngay phía trên pad GND."
   },
   {
    "net": "+3V3",
    "layer": "F.Cu",
    "width": 0.8,
    "path": [
-    "C3.1",
     "U1.2#1",
-    "U1.2#2"
+    "U1.2#2",
+    "C3.1"
    ],
-   "why": "Tụ ra -> chân VOUT -> tab; đoạn dưới thân cũng là đồng tản nhiệt."
+   "why": "Chân VOUT -> tab (đoạn dưới thân cũng là đồng tản nhiệt) -> pad tụ ra, một đường thẳng. Tải lấy nguồn từ pad tụ ra trở đi: nguồn -> tụ -> tải."
   },
   {
    "net": "GND",
    "via_at": [
-    "C2.2",
-    "x=6.4"
+    "C3.2",
+    "n 1.05"
    ],
-   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
+   "why": "Via hồi của tụ ra ngay phía trên pad GND."
   },
   {
    "net": "GND",
    "via_at": [
     "U1.1",
-    "w 1.5"
+    "n 1.25"
    ],
-   "why": "Chân GND của LDO: via nằm giữa đầu pad chân GND (khe 0.20 mm) và pad GND của tụ ra (khe 0.23 mm), một via cho cả hai."
+   "why": "Chân GND của LDO: via ngay phía trên pad (khe 0.20 mm); phía W của chân là trunk nguồn đi dọc."
   },
   {
    "net": "+5V",
@@ -224,7 +227,7 @@
     "U2.1",
     "x=8.725",
     "se 0.275",
-    "y=23.675",
+    "y=22.275000000000002",
     "sw 0.275",
     "U2.3"
    ],
@@ -271,43 +274,28 @@
    "width": 0.6,
    "path": [
     "C1.1",
-    "y=17.9",
-    "se 0.5",
     "C2.1",
     "U1.3"
    ],
-   "why": "Nhánh vào AMS1117 qua pad tụ vào."
+   "why": "+5V rời pad tụ bulk thẳng xuống, vào pad tụ vào của AMS1117 từ phía trên đúng trục, rồi rời pad về E sang chân VIN."
   },
   {
    "net": "+5V",
    "layer": "F.Cu",
    "width": 0.5,
    "path": [
-    [
-     3.55,
-     17.9
-    ],
-    "y=21.55",
+    "C2.1",
+    "y=20.15",
     "se 0.5",
     "C4.1",
     "U2.1"
    ],
-   "why": "Trunk đi tiếp xuống AP2112K: mỗi LDO có tụ vào riêng trên nhánh của nó."
-  },
-  {
-   "net": "GND",
-   "via_at": [
-    "C3.2",
-    "n 1.05"
-   ],
-   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
+   "why": "Trunk đi tiếp: rời pad tụ vào của AMS1117 qua mép dưới (trunk đi XUYÊN pad tụ), xuống AP2112K, vát 45° rồi vào pad tụ vào của nó từ phía W đúng trục, tiếp tới chân VIN. Mỗi LDO có tụ vào riêng nằm trên đường của nó."
   }
  ],
- "accepted": [
-  "R_DETOUR trên +5V: tuyến nối hai pad VBUS vòng phía nam hai điện trở CC, và trunk đi dọc cạnh W để cấp hai LDO."
- ],
  "unverified": [
-  "Tản nhiệt AMS1117: tab chỉ có pad cộng đoạn track dưới thân; nhiệt trở trên diện tích đồng này chưa tính, chưa đo.",
+  "Đồng F.Cu dưới thân connector USB-C (tuyến nối hai pad VBUS): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12.",
+  "Tản nhiệt AMS1117: tab chỉ có pad cộng đoạn track dưới thân và đoạn sang tụ ra; nhiệt trở trên diện tích đồng này chưa tính, chưa đo.",
   "Topology T15 không có connector ra cho hai rail 3V3."
  ]
 }

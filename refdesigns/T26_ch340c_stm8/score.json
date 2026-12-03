@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.3",
+ "tool": "refkit.score 1.4",
  "topology": "T26",
  "name": "ch340c_stm8",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "f1f729618a19d2f755ddc47d39384881890d9b435d31790022e297c9302e49e9",
+ "pcb_sha256": "8290a68fd9900cb20b4c3fd047bc1b02362a145d7c9e11c62d5b26eb8330c08d",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 97.0,
+  "total": 98.1,
   "placement": 100.0,
-  "routing": 94.5,
-  "before_hard_cap": 97.0
+  "routing": 96.6,
+  "before_hard_cap": 98.1
  },
  "hard_count": 0,
  "gates": [],
@@ -29,14 +29,14 @@
    "value": 1
   },
   {
-   "check": "R_POWER_WIDTH",
+   "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 2.28,
-   "msg": "net nguồn +5V: 8.9 mm track hẹp hơn 0.4 mm",
-   "fix": "đi net +5V rộng >= 0.4 mm; chỉ thắt cổ <= 2.0 mm khi vào pad nhỏ",
+   "lost": 0.24,
+   "msg": "net +5V: track 70.3 mm so với cây ngắn nhất 47.4 mm (x1.48)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "+5V",
-   "value": 8.9
+   "value": 1.48
   },
   {
    "check": "R_DETOUR",
@@ -64,13 +64,13 @@
    },
    "D1": {
     "kind": "esd",
-    "gap_mm": 1.01,
+    "gap_mm": 0.66,
     "target": "J1.A4"
    },
    "C1": {
     "kind": "bulk",
-    "gap_mm": 1.26,
-    "target": "J1.A9"
+    "gap_mm": 1.72,
+    "target": "J1.A4"
    },
    "C2": {
     "kind": "decoupling",
@@ -79,7 +79,7 @@
    },
    "C3": {
     "kind": "decoupling",
-    "gap_mm": 0.88,
+    "gap_mm": 0.58,
     "target": "U1.16"
    },
    "C4": {
@@ -109,25 +109,25 @@
    }
   },
   "ratsnest_crossings": 5,
-  "hpwl_mm": 171.1,
+  "hpwl_mm": 171.0,
   "board_mm": [
-   17.9,
-   33.7
+   18.1,
+   33.9
   ],
-  "area_mm2": 603.2,
+  "area_mm2": 613.6,
   "courtyard_area_mm2": 316.0,
-  "area_ratio": 1.91,
+  "area_ratio": 1.94,
   "suggested_area_mm2": 900,
-  "area_vs_suggested": 0.67,
-  "tracks": 72,
+  "area_vs_suggested": 0.68,
+  "tracks": 76,
   "vias": 10,
-  "track_len_mm": 147.6,
+  "track_len_mm": 159.3,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
   "decoupling_path_mm": {
    "C2": 2.12,
-   "C3": 1.65,
+   "C3": 2.03,
    "C4": 2.44,
    "C5": 2.77
   },
@@ -136,8 +136,27 @@
    "C3": 0.0,
    "C5": 0.0
   },
+  "supply_flow": {
+   "parts": 4,
+   "ordered": 4,
+   "unordered": [],
+   "unknown": [],
+   "pairs": 13,
+   "pairs_ordered": 13,
+   "kinds": {
+    "cap": {
+     "count": 3,
+     "ordered": 3
+    },
+    "tvs": {
+     "count": 1,
+     "ordered": 1
+    }
+   },
+   "problems": []
+  },
   "detour_ratio": {
-   "+5V": 1.2,
+   "+5V": 1.48,
    "CC1": 1.05,
    "CC2": 1.0,
    "USB_DP": 1.29,
@@ -166,13 +185,13 @@
    "via_on_pad": 0,
    "pad_entry": 0,
    "under_body": 0,
-   "acute_branch": 1,
+   "acute_branch": 0,
    "wider_than_pad": 0,
    "loop": 0,
    "under_own": 4
   },
   "pad_entry": {
-   "crossings": 47,
+   "crossings": 46,
    "diagonal": 0,
    "off_axis": 0,
    "grazes": 0,
@@ -218,22 +237,22 @@
    "pour_gap": {
     "by_width": {
      "0.25": [
-      49,
+      48,
       0.25,
       0.25
      ],
      "0.3": [
-      3,
+      1,
       0.3,
       0.3
      ],
      "0.4": [
-      16,
+      20,
       0.4,
       0.4
      ],
      "0.5": [
-      4,
+      5,
       0.5,
       0.5
      ]

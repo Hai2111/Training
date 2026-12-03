@@ -27,7 +27,8 @@ Sản phẩm của một bài làm là file `plan.json`. Board `.kicad_pcb` đư
                            under.png: không bụng linh kiện nào tô đỏ (track luồn giữa các pad)
 12. Soát nối đất           python -m refkit.ground board.kicad_pcb --pads --pour --house -> pad GND nào còn track, pad nào xa via, đồng đổ có đứng gần track hơn bề rộng của nó không,
                            via GND nào bị hở khỏi đồng đổ
-13. Đọc findings, sửa plan.json, quay lại bước 7
+13. Soát thứ tự dòng nguồn python -m refkit.flow --topo Txx --pcb board.kicad_pcb --house --png flow.png -> tụ, TVS nào không nằm trên đường nguồn cấp -> tải (vạch đỏ trên flow.png)
+14. Đọc findings, sửa plan.json, quay lại bước 7
 ```
 
 Bước 11 không thay được bằng bước 8 và 10. DRC sạch và điểm cao vẫn để lọt một đoạn xiên 1.6°, một mẩu track 0.05 mm, một track vẽ đè lên chính nó,
@@ -43,7 +44,7 @@ Làm theo thứ tự này; mỗi bước chỉ được dùng tự do mà bướ
 1. **Connector trước**, vì cạnh của chúng đã bị topology cố định (`edge`). Chọn góc quay sao cho thứ tự chân của connector trùng thứ tự chân của IC nó nối tới.
    Ví dụ T09: xoay header 180° để `+5V` ở dưới, `GND` ở trên, trùng với VIN dưới / GND trên của SOT-223: không net nào bắt chéo.
 2. **IC chính**: quay sao cho mỗi cột chân nhìn về connector mà nó phục vụ. T38: SP3485 xoay 180° để A/B nhìn ra bus, RO/DI nhìn về MCU.
-3. **Vệ tinh có pad đích** (`target`): đặt pad cùng net **thẳng hàng** với pad đích, khe hở trong ngưỡng "good" của loại đó. Tụ nằm *trên* đường nguồn đi vào chân IC, không nằm bên cạnh nó: track đi **xuyên qua pad tụ** rồi mới tới chân, không đi thẳng rồi rẽ một nhánh vào tụ, và không vào chân trước rồi mới ra tụ. `score.json` ghi `cap_stub_mm` cho từng tụ; giá trị khác 0 là tụ đang treo trên nhánh cụt dài bấy nhiêu mm.
+3. **Vệ tinh có pad đích** (`target`): đặt pad cùng net **thẳng hàng** với pad đích, khe hở trong ngưỡng "good" của loại đó. Tụ nằm *trên* đường nguồn đi vào chân IC, không nằm bên cạnh nó: track đi **xuyên qua pad tụ** rồi mới tới chân, không đi thẳng rồi rẽ một nhánh vào tụ, và không vào chân trước rồi mới ra tụ. Thứ tự trên cả net nguồn là **nguồn cấp → TVS → tụ bulk → (chia nhánh) → tụ decoupling → chân tải**: đặt TVS và tụ bulk ngay sau pad nguồn, trên đường đi, trước khi nghĩ tới tải (mục "Thứ tự dòng nguồn" bên dưới; `python -m refkit.flow` kiểm).
 4. **Kiểm giao cắt ratsnest** (`P_CROSS`). Giao cắt còn lại phải có lời giải cụ thể bằng **cách xếp linh kiện**: xoay IC cho thứ tự chân khớp thứ tự nơi nhận, đổi góc một connector, dời linh kiện sang phía bên kia đường, nới khe giữa hai linh kiện cho track đi giữa chúng. Không được giải bằng cách cho track luồn giữa hai pad của một linh kiện (xem "Bụng linh kiện" bên dưới). Chỉ khi chứng minh được mạch không vẽ phẳng được mới đổi lớp. Không có lời giải thì quay lại bước 1.
 5. **Kích thước board** quyết định sau cùng, từ courtyard thật. Không tin `board.w_mm` của dataset (xem `EVALUATION.md` mục D3).
 
@@ -52,6 +53,9 @@ Làm theo thứ tự này; mỗi bước chỉ được dùng tự do mà bướ
 | Kỹ thuật | Khi nào | Ví dụ | Số liệu |
 |---|---|---|---|
 | Nguồn đi **qua pad tụ** rồi mới vào chân IC | mọi tụ decoupling, tụ LDO | T10: `J1.1 → C1.1 → U1.1` là một đoạn thẳng | đường đồng tụ–chân 2.16 mm |
+| **Một đường nguồn có thứ tự**: pad nguồn → TVS → tụ bulk → tải | mọi net nguồn | T13: pad VBUS → pad cathode TVS → pad tụ bulk → pad tụ vào → chân VIN, một trunk thẳng dọc cạnh W | 95 tụ, 10 TVS trên net nguồn của 43 thiết kế đều nằm trên đường (`refkit.flow`) |
+| Hai pad VBUS của USB-C **gặp nhau trước mọi linh kiện** | connector có hai pad nguồn | mọi thiết kế USB: tuyến nối phía bắc hàng pad, 0.4 mm, thắt 0.25 mm ở hai chỗ lách qua lỗ định vị; chỉ một pad có đường đi tiếp | 10.3 mΩ; hai cổ thắt 0.79 mm, tổng 1.6 mm (luật bề rộng cho 2 mm) |
+| Tụ ra của LDO SOT-223 đứng **phía tab** | tải lấy nguồn từ tab | T12: chân VOUT → tab → pad tụ ra → R → LED | khe tab–tụ 0.53 mm; tụ dưới tab (T22, T27, T50): 1.98 mm |
 | Net của **chính IC** đi giữa hai hàng chân của nó | chân cần nối nằm ở cột quay lưng lại nơi nhận | T38: `+3V3` và `DE` dưới SOIC-8; T18: `NRST` dưới TSSOP-20; T10: `EN` nối `VIN` dưới SOT-23-5 | khe giữa hai hàng pad: SOIC 3.0 mm, TSSOP-20 4.25 mm, SOT-23-5 0.95 mm; ghi nhận ở `under_own`, không chặn |
 | **Xoay IC** cho thứ tự chân khớp thứ tự nơi nhận | nhiều chân của một IC đi tới một hàng kênh hay một connector | T31: STM8 xoay -90°, ba chân PWM theo thứ tự PA3 - PD3 - PD4 trùng thứ tự ba kênh | 0 via PWM; bản trước cho PWM3 chui giữa hai pad của bốn điện trở |
 | Nguồn đi **vòng theo mép board**, ngón đi lên giữa các linh kiện | đường nguồn ngang cắt các cột tín hiệu dọc | T46: thanh cái +5V dọc mép W-S-E, ba ngón giữa bốn nút; T20; T33: +5V vòng phía nam hàng chân connector | khe giữa pad hai nút 1.3 mm cho ngón 0.4 mm; 0 via |
@@ -60,7 +64,7 @@ Làm theo thứ tự này; mỗi bước chỉ được dùng tự do mà bướ
 | **Cặp vi sai viết bằng một đường tâm** | hai net lớp `diff` có chỗ để đi cạnh nhau | T24: D+/D− rời hai pad kề nhau B6/A7 và đi cặp 10.3 mm xuống dưới thân CH340C; T25: sau IC ESD hai đường chụm lại rồi mới đi cặp | hai track 0.25 mm, khe 0.25 mm; T24 đi cặp 65.9 % chiều dài (trước là 5.7 %) |
 | Vào pad từ **đầu trong** | thứ tự cặp tín hiệu ngược với thứ tự chân | T24: D+/D− vào chân 5/6 của CH340C từ dưới thân | thay cho một cặp via đổi chỗ |
 | **Chân xuyên lỗ làm via** | pad GND dán nằm cạnh chân vỏ/chân header | T01: pad GND của USB-C cách chân vỏ 0.27 mm trên vùng đổ đồng | 0 via thêm, 0 track |
-| Via GND **ngay cạnh pad, không track** | mọi pad GND dán | mọi thiết kế: 296 via cho 388 pad GND dán | mép via cách mép pad 0.13–0.93 mm, trung vị 0.27 mm |
+| Via GND **ngay cạnh pad, không track** | mọi pad GND dán | mọi thiết kế: 297 via cho 388 pad GND dán | mép via cách mép pad 0.13–0.93 mm, trung vị 0.27 mm |
 | **Một via cho hai pad GND kề nhau** | hai pad GND cách nhau 0.9–1.3 mm | T10: via giữa chân GND của LDO và tụ vào; T18: via giữa chân VSS và tụ VCAP; T01: via giữa hai điện trở CC | mỗi pad cách via 0.2–0.45 mm |
 | Via trong **hốc giữa bốn pad** | pad GND bị vây kín mọi phía | T21: via chung của tụ 10u và tụ 100n của module | 0.13 mm tới hai pad GND, 0.24 mm tới pad +3V3; không dời linh kiện nào |
 
@@ -83,10 +87,11 @@ Quy tắc hình học:
 - Không để lại mẩu track ngắn hơn 0.12 mm: chọn điểm gập sao cho đoạn chéo kết thúc đúng tâm pad (ví dụ `x=6.6` thay cho `x=6.65` trước `d:C2.1`).
 - Không vẽ đè lên đoạn đã có. Muốn tách nhánh thì bắt đầu route mới tại một điểm gập hoặc một điểm trên trục của route cũ.
 - Chỗ lệch giữa hai bước chân (1.27 mm của IC, 2.0 hay 2.54 mm của connector) dồn vào **một** đoạn chéo, không chia thành nhiều bậc nhỏ; đoạn chéo đó nằm giữa hai pad, không nằm vắt qua mép pad.
-- Via không đè lên pad dán, và đồng của via cách mép pad cùng net ít nhất 0.1 mm để còn chỗ cho dải solder mask (ở 50 thiết kế này: 0.15 mm trở lên, trừ 12 via ở 0.125–0.127 mm: via GND dưới thân IC ESD của USB và via trong hốc giữa hai tụ của module ESP32). Track đi dọc trục một pad thì không rộng hơn pad: rời pad bằng bề ngang pad rồi mới mở rộng.
+- Via không đè lên pad dán, và đồng của via cách mép pad cùng net ít nhất 0.1 mm để còn chỗ cho dải solder mask (ở 50 thiết kế này: 0.15 mm trở lên, trừ 13 via ở 0.125–0.127 mm: via GND dưới thân IC ESD của USB, via GND trong hốc giữa hai tụ của module ESP32, và via +3V3 đáp ngay ngoài pad tụ V3 của T27). Track đi dọc trục một pad thì không rộng hơn pad: rời pad bằng bề ngang pad rồi mới mở rộng.
 - **Pad GND không đi dây.** Không route nào của net GND có `path`: mỗi pad GND dán nối qua vùng đổ đồng tới một via đặt ngay cạnh nó (`via_at`), hoặc tới một chân
   xuyên lỗ GND nằm sát nó. Xem mục "Nối đất" bên dưới.
 - **Không track nào đi qua bụng một linh kiện khác net**: không luồn giữa hai pad của điện trở, tụ, diode; không đi dưới thân SOT-23 hay IC của net khác. Thiếu chỗ thì xếp lại linh kiện. Xem mục "Bụng linh kiện" bên dưới.
+- **Dòng nguồn có thứ tự.** Trên mỗi net nguồn: pad nguồn → pad TVS → pad tụ bulk → tải; tụ decoupling đứng giữa nhánh của nó và chân IC. Track đi xuyên pad của từng linh kiện đó; không nhánh nào rẽ vào một tụ hay một TVS rồi quay ra, và không tải nào lấy nguồn ở phía trước tụ bulk. Xem mục "Thứ tự dòng nguồn" bên dưới.
 - B.Cu để trống cho mặt GND. Chỉ đổi lớp khi đã thử hết các cách xếp linh kiện ở bảng trên và chỉ ra được vì sao mạch không vẽ phẳng được; ghi lý do và cái giá vào `why` và `accepted`.
 - Bề rộng: tín hiệu 0.25 mm; nguồn ≥ 0.4 mm, chỉ thắt cổ ≤ 2 mm khi vào pad nhỏ; đường mang dòng tải 0.8 mm.
 - Đồng dưới thân một linh kiện là hợp lệ về DRC nhưng **phải ghi vào `unverified`** nếu chưa đối chiếu bản vẽ của linh kiện đó (connector, module có anten).
@@ -191,6 +196,8 @@ Chiều dài không ghép cặp = chiều dài net dài hơn trừ tổng các �
 | T22: USB-C → IC ESD → ESP32-S3 | 11.71 | 1.00 mm = 8.6 % | không đổi | 0.56 |
 | 9 cặp USB trên 6 board ngoài | 5.99–43.18 | | 7.2–86.8 %, trung vị 56.2 %; khe chính 0.20–0.30 mm | 0.00–2.82 |
 
+Sau lần soát thứ bảy (thứ tự dòng nguồn) chỉ cặp của T27 đổi: CH340C lùi xuống 1.3 mm nhường chỗ cho cột nguồn, cặp dài 17.00 mm, đi cặp 11.64 mm = 68.5 %, lệch vẫn 0.60 mm. Năm thiết kế kia giữ nguyên số ở bảng.
+
 Cả 8 cặp của thiết kế tham chiếu và 11 cặp KiCad nhận ra trên board ngoài (9 USB, 2 Ethernet) đều cho **cùng chiều dài không ghép cặp** ở hai phép đo, tới 0.1 µm.
 
 ![T25 trước và sau](img/cap-vi-sai-truoc-sau-T25.png)
@@ -217,7 +224,7 @@ lệch thật giữa hai đường tín hiệu còn tuỳ chiều cắm đầu U
 
 Quy ước của bộ tham chiếu, theo yêu cầu của chủ repo: **không vẽ track nào cho net GND; đặt via gần pad và đổ zone**. Zone GND đổ cả hai lớp. Mỗi pad GND dán nối qua
 vùng đổ đồng F.Cu tới một via nằm ngay cạnh nó, via đưa nó xuống mặt B.Cu. Chân xuyên lỗ GND (chân header, chân vỏ connector) tự nó nối hai lớp nên pad nằm sát nó
-không cần via riêng. 50 thiết kế hiện có 0 đoạn track GND (trước là 486 đoạn, 577.7 mm), 296 via GND cho 388 pad GND dán.
+không cần via riêng. 50 thiết kế hiện có 0 đoạn track GND (trước là 486 đoạn, 577.7 mm), 297 via GND cho 388 pad GND dán.
 
 Cách này chỉ chạy được khi năm điều sau cùng đúng; `refkit/plan.py` đặt ba điều đầu, `python -m refkit.reference check` kiểm cả năm:
 
@@ -318,6 +325,50 @@ Với net nguồn tính theo tên: 33.8 % của 965 mm ở 8 board (`evidence/ex
 
 ![T32: chỉ đổi luật thì via dưới chân S bị hở; sau khi dời via](img/khe-dong-do-truoc-sau-T32.png)
 
+## Thứ tự dòng nguồn: nguồn cấp → (TVS) → pad tụ → pad tải
+
+Yêu cầu của chủ repo: *"dòng chảy có thứ tự từ nguồn cấp -> vào tụ -> pad tải"*, và về một TVS nối bằng nhánh rẽ: *"tại sao đang chạy thẳng lại rẽ nhánh vào diode TVS rồi rẽ ra chạy vào tụ"*.
+Viết đúng net chưa đủ: track phải **đi xuyên pad** của từng linh kiện đứng trên đường nguồn, theo đúng thứ tự.
+
+```
+python -m refkit.flow --topo T26 --pcb board.kicad_pcb --house --png flow.png
+C1    cap  +5V       nguồn J1.VBUS (connector cấp nguồn đầu tiên) -> tụ -> U1.16 đạt, U2.9 đạt, R3.1 đạt, J2.1 đạt
+C3    cap  +5V       nguồn J1.VBUS (connector cấp nguồn đầu tiên) -> tụ -> U1.16 đạt
+C5    cap  +5V       nguồn J1.VBUS (connector cấp nguồn đầu tiên) -> tụ -> U2.9 đạt
+D1    tvs  +5V       nguồn J1.VBUS (connector cấp nguồn đầu tiên) -> TVS -> C1.1 đạt, C3.1 đạt, C5.1 đạt, U1.16 đạt, U2.9 đạt, R3.1 đạt, J2.1 đạt
+{"parts": 4, "ordered": 4, "unordered": [], "unknown": [], "pairs": 13, "pairs_ordered": 13, "kinds": {"cap": {"count": 3, "ordered": 3}, "tvs": {"count": 1, "ordered": 1}}}
+```
+
+Công cụ làm ba việc. (1) Suy ra **ai là nguồn, ai là tải** của từng net lớp `power` từ topology: chân ra của ổn áp; nếu không có thì đầu ra của phần tử nối tiếp (cathode Schottky, ferrite, P-MOS);
+nếu không có thì connector cấp nguồn đầu tiên. Mọi pad khác là tải, trừ tụ, TVS và IC ESD. (2) Dựng đồ thị đồng của net, cắt mọi track ở chỗ nối chữ T, via và tâm pad.
+(3) **Bỏ pad của linh kiện khỏi đồ thị** rồi hỏi: tải còn nối với nguồn không? Còn nối nghĩa là có một đường đồng không qua pad đó: tụ treo trên nhánh, tụ đứng sau chân tải, hoặc một đường song song vòng qua tụ.
+Mã thoát 1 và từng dòng `THỨ TỰ DÒNG NGUỒN: …` kèm chiều dài đường đi tắt; `--png` vẽ đường đó bằng vạch đỏ.
+
+| Linh kiện trên net nguồn | Phải thế nào | Viết trong plan |
+|---|---|---|
+| Tụ bulk ở connector, tụ ra của LDO (`target` là chính nguồn) | mọi tải của net lấy nguồn **sau** pad tụ | path đi xuyên pad tụ: `"J1.A4", "C1.1", …`; mọi nhánh khác bắt đầu từ `"C1.1"` hoặc từ một điểm phía sau nó. Không nhánh nào bắt đầu ở pad nguồn hay giữa nguồn và tụ |
+| Tụ decoupling của một chân IC | dòng tới chân đó qua pad tụ | `…, "C3.1", "U1.16"`: tụ đứng trước chân trên cùng một path. Net đi tiếp sang chân khác thì rời từ pad tụ hoặc từ sau chân, không từ đoạn giữa nguồn và tụ |
+| TVS hai chân | **nối tiếp**: nguồn → pad TVS → pad tụ bulk → tải | pad cathode nằm trên path, ngay sau pad nguồn: `"J1.A9", "D1.1", "z:C1.1"`. TVS đặt sao cho track vào một mép pad và ra mép đối diện (hoặc mép kề), anode quay ra ngoài |
+| Chân nguồn của IC ESD (USBLC6 chân 5) | pad cụt giữa hai đường dữ liệu: rẽ ra **trước mọi linh kiện khác** | nhánh của nó bắt đầu ở via ngay dưới pad nguồn, trước TVS |
+| LDO SOT-223 (hai pad VOUT: chân 2 và tab) | tụ ra đứng ở phía tải lấy nguồn | `ldo_ams1117(co="e")`: tụ ngay ngoài tab; `co="s"`: tụ dưới tab trên làn đi xuống. Tải viết từ `ldo["out"]` (pad tụ), không từ `U1.2#2` (tab) |
+
+Ba điều rút ra khi sửa 24 chỗ sai ở 14 thiết kế:
+
+- **Connector có nhiều pad nguồn thì chỗ các pad gặp nhau quyết định thứ tự.** USB-C có hai pad VBUS. Chúng phải gặp nhau *trước* TVS và tụ bulk (`vbus_link`: phía bắc hàng pad), và chỉ một pad có đường đi tiếp.
+  Tuyến vòng nối hai pad ở phía nam, hay tụ bulk đặt ở pad này còn tải lấy ở pad kia, đều cho dòng của một pad tới tải mà không qua tụ.
+- **Chia nhánh sau tụ bulk, không trước.** Trunk rời pad tụ bulk rồi mới tách: mỗi IC một nhánh, tụ decoupling của IC nằm trên nhánh của nó (T26, T37: trunk ngang, chữ T xuống tụ 100n của CH340C, trunk đi tiếp cho MCU và LED).
+- **Tải ở phía bên kia một hàng rào tín hiệu** (cặp USB, hai đường UART): đi vòng mép board nếu có lối (T25, T26: 36 và 49 mm sau tụ bulk, không via); nếu mọi phía đều kín thì một cặp via trên chính nhánh nguồn đó, đoạn B.Cu ngắn nhất,
+  không cắt dưới cặp vi sai (T37: 3.7 mm dưới hai đường UART). Không lấy nguồn ở pad nguồn "cho gần".
+
+Đây **không phải** thói quen chung và **không phải** luật trừ điểm. Board ngoài không có topology nên không biết nguồn; `flow.pin_cuts` đo điều yếu hơn mà không cần biết nguồn: bỏ pad tụ, chân IC còn nối với linh kiện nào khác không.
+Trên 10 board ngoài có tụ decoupling ghép được với chân nguồn IC: 75 cặp, 47 cặp đi bằng track, trong đó **13 cặp (27.7 %)** có pad tụ chặn mọi đường tới chân; 10 cặp pad tụ nằm trên đường nhưng còn đường song song;
+24 cặp tụ treo trên nhánh (trung vị 1.82 mm, xa nhất 13.8 mm); 28 cặp cấp qua vùng đổ đồng (`evidence/external/flow.json`). `score.json` ghi `metrics.supply_flow` (số linh kiện đạt và từng chỗ sai) nhưng không trừ điểm;
+`python -m refkit.reference check` thì từ chối thiết kế tham chiếu còn chỗ sai.
+
+![T26: tụ bulk và TVS treo ngoài đường; sau khi sửa](img/thu-tu-dong-nguon-truoc-sau-T26.png)
+
+![T12: tụ ra của AMS1117 từ phía chân 2 sang phía tab](img/thu-tu-dong-nguon-truoc-sau-T12.png)
+
 ## Khi DRC hoặc bộ chấm báo lỗi
 
 | Báo | Thường do | Sửa trong plan |
@@ -332,6 +383,10 @@ Với net nguồn tính theo tên: 33.8 % của 965 mm ở 8 board (`evidence/ex
 | `courtyards_overlap` / `G_OVERLAP` | hai courtyard chạm nhau | dời linh kiện đúng bằng độ sâu báo trong thông báo + 0.1 mm |
 | `G_UNROUTED` | đầu track không nằm trong pad | kết thúc path bằng tên pad, không bằng toạ độ gõ tay |
 | `R_DECOUPLE_PATH` | tụ nằm cạnh chứ không nằm trên đường nguồn | đổi thứ tự path thành `nguồn → pad tụ → chân IC` |
+| `Thứ tự dòng nguồn: Txx: C1 (+5V): J1.VBUS tới U1.16 có đường … mm không qua pad tụ … tụ treo trên nhánh` (`refkit.reference check`, `refkit.flow --house`) | tải lấy nguồn ở phía trước tụ: từ pad nguồn kia của connector, từ tab của LDO, từ một chữ T nằm giữa nguồn và tụ | cho path đi xuyên pad tụ và bắt đầu mọi nhánh tải từ pad tụ trở đi; tụ ở sai phía thì dời tụ sang phía tải lấy nguồn. `--png` vẽ đường đi tắt |
+| `… có đường song song từ nguồn tới pad này không qua pad tụ` (nhánh 0.0 mm) | pad tụ nằm trên đường nhưng net còn một vòng kín hoặc một đường thứ hai (hai pad VBUS nối nhau ở phía sau tụ) | bỏ đường thứ hai, hoặc cho hai đường gặp nhau **trước** tụ |
+| `Thứ tự dòng nguồn: Txx: D1 (…): … không qua pad TVS` | TVS nối bằng một nhánh rẽ, hoặc một pad nguồn khác đi vòng qua nó | đặt pad cathode của TVS **trên** path ngay sau pad nguồn (`"J1.A9", "D1.1", …`); các pad nguồn gặp nhau trước TVS |
+| `… chân nguồn của IC ESD lấy nguồn sau C1.1` | nhánh của chân đó tách ra sau tụ hay sau TVS | cho nhánh bắt đầu ở via ngay dưới pad nguồn |
 | `G_DRC_STALE` | sửa board sau khi chạy DRC | chạy lại `refkit.drc` |
 | `off_angle` / `R_OFF_ANGLE` | hai pad định nối thẳng lại lệch nhau vài chục µm | dời một linh kiện để hai tâm pad thẳng hàng; hoặc ghi rõ đoạn chéo bằng `s:` / `d:` |
 | `sliver` | `d:` / `s:` tới một đích không nằm trên đường 45° của điểm trước nó, để lại mẩu 0.02–0.08 mm | đổi điểm gập ngay trước đó đúng bằng chiều dài mẩu |
@@ -406,9 +461,9 @@ nay sinh từ chính các khối đó (`refdesigns/_src/batch_h.py`) để khôn
 
 Còn lại, đều đạt phép kiểm nhưng nên biết khi nhìn ảnh:
 
-- 6 đoạn chéo lệch ngang dưới 0.2 mm (T36 hai chỗ 0.125 mm, T27, T37, T43, T44): bước chân hai linh kiện lệch nhau đúng chừng đó (SOT-23 1.9 mm với 0603 1.65 mm ở T36) và không còn chỗ dời.
-- 109 trong 706 chỗ track rời pad chữ nhật rồi gập hoặc rẽ nhánh có đoạn thẳng ngoài pad ngắn hơn 0.2 mm (ngắn nhất 0.105 mm, luôn từ nửa bề rộng track trở lên).
-- 42 trong 326 via cách pad cùng net của nó dưới 0.2 mm, 12 trong đó dưới 0.15 mm (gần nhất 0.125 mm; ngưỡng của `via_on_pad` là 0.1 mm); board để mặc định của KiCad là phủ mask lên via.
+- 3 đoạn chéo lệch ngang dưới 0.2 mm (T27 `+3V3` 0.15 mm, T37 `NRST` 0.175 mm, T44 `SD_CLK` 0.135 mm): bước chân hai linh kiện lệch nhau đúng chừng đó và không còn chỗ dời. (Ngay sau lần soát thứ hai là 6 chỗ; ba chỗ ở T36 và T43 đã mất đi qua các lần soát sau.)
+- 128 trong 620 chỗ track rời pad chữ nhật rồi gập hoặc rẽ nhánh có đoạn thẳng ngoài pad ngắn hơn 0.2 mm (ngắn nhất 0.105 mm, luôn từ nửa bề rộng track trở lên). Trước lần soát thứ bảy: 100 trong 643; 28 chỗ thêm đều là chỗ gập cách mép pad VBUS 0.14 mm của tuyến nối hai pad VBUS phía bắc hàng pad, ở bảy thiết kế USB-C trước đây dùng tuyến vòng phía nam.
+- 45 trong 329 via cách pad cùng net của nó dưới 0.2 mm, 13 trong đó dưới 0.15 mm (gần nhất 0.125 mm; ngưỡng của `via_on_pad` là 0.1 mm); board để mặc định của KiCad là phủ mask lên via.
 - 6 track vào chân tròn xuyên lỗ theo đường chéo 45° hướng tâm (T26, T35, T37, T38, T39, T48). Pad GND của USB-C không còn track nào: chúng cách chân vỏ ô-van 0.27 mm trên vùng đổ đồng.
 
 ![T22: USB-C, IC ESD, LDO và hàng pad module, trước và sau](img/pad_entry_T22.png)

@@ -28,15 +28,7 @@
     10.45
    ],
    "rot": -90,
-   "why": "CC1: lệch 0.3 mm về W so với pad A5 (nhường chỗ cho linh kiện của nhánh VBUS phải); khe 0.8 mm."
-  },
-  "C1": {
-   "at": [
-    2.8,
-    10.4
-   ],
-   "rot": 180,
-   "why": "Tụ bulk nằm ngang dưới pad VBUS trái: pad 1 lệch 0.8 mm về W (courtyard không chạm điện trở CC2), mép trên pad cách pad connector 1.26 mm, vừa đủ cho đoạn chéo của VBUS; pad GND quay ra mép W."
+   "why": "CC1: lệch 0.3 mm về W so với pad A5 (nhường chỗ cho cột nguồn dưới pad VBUS phải); khe 0.8 mm."
   },
   "U1": {
    "at": [
@@ -54,13 +46,21 @@
    "rot": -90,
    "why": "Tụ 100n của V3: pad 1 thẳng hàng chân 4."
   },
-  "C3": {
+  "C1": {
    "at": [
-    10.5,
-    11.6
+    10.4,
+    9.92
    ],
    "rot": 0,
-   "why": "Tụ 100n của VCC: tâm pad 1 nằm thẳng trên tâm pad chân 16, +5V đi xuyên qua pad tụ rồi thẳng xuống chân (khe 0.88 mm)."
+   "why": "Tụ bulk nằm ngang ngay dưới pad VBUS phải: pad 1 đúng trục pad VBUS, nằm trên đường nguồn đi xuống (khe 0.78 mm), pad GND quay ra mép E."
+  },
+  "C3": {
+   "at": [
+    11.75,
+    14.03
+   ],
+   "rot": -90,
+   "why": "Tụ 100n của VCC đứng ngay ngoài đầu chân 16: pad 1 cùng tung độ chân 16 (khe 0.58 mm), pad GND quay xuống. Nguồn gặp pad tụ trước, rồi mới sang chân."
   },
   "J2": {
    "at": [
@@ -86,26 +86,24 @@
   {
    "net": "+5V",
    "layer": "F.Cu",
-   "width": 0.25,
-   "path": [
-    "J1.A9",
-    "y=6.83",
-    "ne 0.93",
-    "x=8.52",
-    "se 0.93",
-    "J1.A4"
-   ],
-   "why": "Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị. Rộng 0.25 mm (IPC-2221: ~0.9 A cho 10 °C) để chỗ gập nằm cách mép pad 0.14 mm (không đoạn chéo nào lấn vào pad) mà vẫn cách lỗ định vị 0.28 mm."
-  },
-  {
-   "net": "+5V",
-   "layer": "F.Cu",
    "width": 0.4,
    "path": [
     "J1.A9",
-    "z:C1.1"
+    "y=7.17",
+    "w=0.25",
+    "y=6.83",
+    "ne 0.32",
+    "w=0.4",
+    "ne 0.61",
+    "x=8.52",
+    "se 0.61",
+    "w=0.25",
+    "se 0.32",
+    "y=7.17",
+    "w=0.4",
+    "J1.A4"
    ],
-   "why": "Pad VBUS trái xuống tụ bulk: thẳng ra khỏi pad, một đoạn chéo 0.8 mm giữa khe 1.26 mm, rồi thẳng vào pad tụ từ phía trên theo trục pad."
+   "why": "Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị. Rộng 0.4 mm; chỉ thắt còn 0.25 mm ở hai chỗ lách qua lỗ định vị (mỗi chỗ 0.79 mm: từ trong pad ra tới hết 0.45 mm đầu của đoạn chéo), để chỗ gập nằm cách mép pad 0.14 mm (không đoạn chéo nào lấn vào pad) mà đồng vẫn cách lỗ định vị 0.28 mm. Hai cổ thắt cộng lại 1.6 mm, dưới mức 2 mm mà quy tắc bề rộng net nguồn cho phép."
   },
   {
    "net": "USB_DP",
@@ -165,28 +163,6 @@
    "why": "Cặp D+/D- rời hai pad kề nhau B6/A7 (bước 0.5 mm) và đi như một cặp: hai track 0.25 mm song song, khe 0.25 mm, thẳng xuống dưới thân chip. Hàng chân nằm dọc ngay bên cạnh cặp nên D+ (track phía W) rẽ vào chân 5 trước, D- đi tiếp 1.27 mm rồi rẽ vào chân 6."
   },
   {
-   "net": "CC2",
-   "layer": "F.Cu",
-   "width": 0.25,
-   "path": [
-    "J1.B5",
-    "R2.1"
-   ],
-   "why": "Thẳng."
-  },
-  {
-   "net": "CC1",
-   "layer": "F.Cu",
-   "width": 0.25,
-   "path": [
-    "J1.A5",
-    "y=8.75",
-    "sw 0.3",
-    "R1.1"
-   ],
-   "why": "Thẳng xuống qua khỏi chữ U của D- rồi mới chéo 0.3 mm sang cột điện trở (cách đoạn vát của D- 0.21 mm), 0.18 mm thẳng vào pad theo trục pad."
-  },
-  {
    "net": "V3",
    "layer": "F.Cu",
    "width": 0.3,
@@ -213,6 +189,28 @@
    "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
   },
   {
+   "net": "CC2",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.B5",
+    "R2.1"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "CC1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.A5",
+    "y=8.75",
+    "sw 0.3",
+    "R1.1"
+   ],
+   "why": "Thẳng xuống qua khỏi chữ U của D- rồi mới chéo 0.3 mm sang cột điện trở (cách đoạn vát của D- 0.21 mm), 0.18 mm thẳng vào pad theo trục pad."
+  },
+  {
    "net": "GND",
    "via_at": [
     "R2.2",
@@ -229,12 +227,22 @@
    "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
   },
   {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C3.1",
+    "U1.16"
+   ],
+   "why": "Pad tụ 100n sang chân 16, 0.58 mm, vào đầu ngoài của pad đúng trục: nguồn -> tụ 100n -> chân VCC; tụ nằm trên đường, không treo sau chân."
+  },
+  {
    "net": "GND",
    "via_at": [
-    "C1.2",
-    "n 1.25"
+    "C3.2",
+    "e 0.95"
    ],
-   "why": "Via hồi của tụ bulk ngay phía trên pad GND, về phía chân vỏ connector."
+   "why": "Via hồi của tụ VCC ngay ngoài pad GND (khe 0.18 mm)."
   },
   {
    "net": "+5V",
@@ -242,10 +250,22 @@
    "width": 0.5,
    "path": [
     "J1.A4",
-    "z:C3.1",
-    "U1.16"
+    "C1.1",
+    "y=11.95",
+    "se 0.3",
+    "x=11.45",
+    "se 0.3",
+    "C3.1"
    ],
-   "why": "Pad VBUS phải xuống pad tụ 100n: thẳng ra khỏi pad, một đoạn chéo 0.275 mm giữa khe 2.7 mm, thẳng vào pad tụ theo trục pad; rồi thẳng xuống tâm pad chân VCC."
+   "why": "Cột nguồn: pad VBUS phải -> pad tụ bulk, mỗi pad được đi XUYÊN (vào mép trên, ra mép dưới, đúng trục); rồi vát 45° sang E, chạy ngang giữa tụ bulk và chân 16 (cách pad chân 16 0.45 mm), vát 45° xuống pad tụ 100n và vào mép trên đúng trục."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C1.2",
+    "e 1.05"
+   ],
+   "why": "Via hồi của tụ bulk ngay ngoài pad GND."
   },
   {
    "net": "UART_TX",
@@ -278,22 +298,13 @@
     "J2.3"
    ],
    "why": "RXD song song phía trong TXD, cách 0.25 mm, chéo 0.7 mm rồi thẳng xuống chân 3."
-  },
-  {
-   "net": "GND",
-   "via_at": [
-    "C3.2",
-    "x=12.275"
-   ],
-   "why": "Via hồi của tụ VCC."
   }
  ],
  "accepted": [
-  "R_POWER_WIDTH: tuyến nối hai pad VBUS chỉ rộng 0.25 mm vì phải lách giữa hai lỗ định vị của connector mà không lấn vào pad; IPC-2221 cho ~0.9 A, CH340C tiêu thụ cỡ chục mA. Dòng chính vào chân VCC đi từ pad VBUS phải bằng track 0.5 mm, không qua tuyến này.",
   "R_DETOUR trên UART_TX/RX: chân TXD/RXD ở phía trên cột trái còn connector UART ở cạnh S; hai track đi vòng mép W để không cắt cặp USB."
  ],
  "unverified": [
-  "Đồng F.Cu dưới thân connector USB-C (chữ U của D+ và tuyến VBUS 0.25 mm): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12.",
+  "Đồng F.Cu dưới thân connector USB-C (chữ U của D+ và tuyến nối hai pad VBUS): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12.",
   "Cặp D+/D- rộng 0.25 mm, khe 0.25 mm trên board 2 lớp 1.6 mm: trở kháng vi sai ước lượng khoảng 150 Ω (IPC-2141), không phải 90 Ω của chuẩn USB, và chồng lớp này không cho phép kiểm soát nó. Đường dài 15 mm (trễ khoảng 0.1 ns) ngắn về điện so với cạnh 4–20 ns của USB full-speed nên dùng được cho CH340C; không dùng cho high-speed."
  ]
 }

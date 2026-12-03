@@ -19,12 +19,14 @@ import types
 
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from refkit import board as board_model, diffpair, geometry, ground, mutate, plan as planning, route_lang, score as scoring, sexpr
+from refkit import board as board_model, diffpair, flow, geometry, ground, mutate, plan as planning, route_lang, score as scoring, sexpr
 
 ROOT = scoring.ROOT
 DESIGN = os.path.join(ROOT, "refdesigns", "T10_ldo_ap2112k")
 PAIRED = os.path.join(ROOT, "refdesigns", "T24_ch340c_usb_uart")
 SOCKET = os.path.join(ROOT, "refdesigns", "T43_microsd_spi")
+GUARDED = os.path.join(ROOT, "refdesigns", "T02_usbc_sink_tvs")
+SHIELDED = os.path.join(ROOT, "refdesigns", "T03_usbc_sink_tvs_esd_data")
 CASES = [
     # (tên, kiểu đột biến, tham số, các check phải xuất hiện, trạng thái phải có)
     ("tụ vào dời xa 6 mm", "far_satellite", {"ref": "C1"}, {"P_SAT_GAP", "G_UNROUTED", "G_DRC_STALE"}, "FAIL"),
@@ -336,6 +338,78 @@ def main():
         single += sum(1 for item in found if item["pads"] and item["ties"] == 1)
     expect("mọi thiết kế tham chiếu: mặt GND B.Cu liền một khối, đảo đồng nào có pad cũng có via hoặc chân xuyên lỗ", not split, str(split[:6]))
     print(f"  ghi nhận: {single} đảo đồng F.Cu có pad chỉ treo trên một via (python -m refkit.ground board --islands)")
+
+    print("flow: thứ tự dòng nguồn - nguồn cấp -> (TVS) -> pad tụ -> pad tải")
+    components, topologies = scoring.load_dataset()
+    flow_house = scoring.load_limits()["supply_flow_house"]
+    expect("phạm vi của phép kiểm thứ tự dòng nguồn (lớp net) bằng phạm vi ghi trong limits.json, và quy ước không cho phép đường đi tắt nào",
+           tuple(flow_house["net_classes"]) == flow.NET_CLASSES and flow_house["bypass_paths"] == 0, f"{flow.NET_CLASSES} / {flow_house['net_classes']}")
+    role = flow.roles(topologies["T10"], components)
+    expect("T10: +5V có nguồn là chân header, tải là VIN và EN, tụ vào phục vụ chân VIN; +3V3 có nguồn là chân VOUT của LDO",
+           role["+5V"]["sources"] == ["J1.1"] and role["+5V"]["loads"] == ["U1.VIN", "U1.EN"] and role["+5V"]["caps"]["C1"]["serves"] == ["U1.VIN"]
+           and role["+3V3"]["sources"] == ["U1.VOUT"] and not role["+3V3"]["loads"], str(role))
+    role = flow.roles(topologies["T03"], components)["VBUS"]
+    expect("T03: TVS và chân nguồn của IC ESD là linh kiện bảo vệ (không phải tải), nguồn là chân VBUS của connector",
+           {ref: guard["kind"] for ref, guard in role["guards"].items()} == {"D1": "tvs", "U1": "esd"} and role["sources"] == ["J1.VBUS"] and not role["loads"], str(role))
+    role = flow.roles(topologies["T06"], components)
+    expect("T06: anode của Schottky nối tiếp là tải của VBUS, hai cathode là nguồn của +5V",
+           role["VBUS"]["loads"] == ["D1.A"] and role["+5V"]["sources"] == ["D1.K", "D2.K"] and role["+5V"]["why"] == "đầu ra của phần tử nối tiếp", str(role))
+    found = flow.check(board_model.Board(board), topologies["T10"], components)
+    first = found[0]["serves"][0] if found and found[0]["serves"] else {}
+    expect("T10: bỏ pad tụ vào khỏi đồng của +5V thì chân VIN mất nguồn (không có đường đi tắt), và pad tụ nằm ngay trên đường (nhánh 0 mm)",
+           not flow.problems(found) and [item["ok"] for item in found] == [True, True] and found[0]["part"] == "C1" and first.get("load") == "U1.1"
+           and first.get("bypass_mm") is None and first.get("stub_mm") == 0.0, str(found[:1]))
+    guarded = board_model.Board(os.path.join(GUARDED, "board.kicad_pcb"))
+    found = flow.check(guarded, topologies["T02"], components)
+    expect("T02: TVS đứng nối tiếp: mọi đường từ cả hai pad VBUS tới pad tụ bulk đều qua pad cathode của TVS",
+           not flow.problems(found) and {item["part"]: item["ok"] for item in found} == {"C1": True, "D1": True}
+           and [(load["load"], load["bypass_mm"], load["stub_mm"]) for item in found if item["part"] == "D1" for load in item["serves"]] == [("C1.1", None, 0.0)], str(found))
+    shielded = board_model.Board(os.path.join(SHIELDED, "board.kicad_pcb"))
+    found = flow.check(shielded, topologies["T03"], components)
+    graph = flow.NetGraph(shielded, "VBUS")
+    by_name = {pad.name: pad for pad in graph.pads}
+    plugs = [graph.pad_node(pad) for pad in graph.pads if pad.name.startswith("J1.")]
+    behind = lambda name: not any(node in graph.reach(graph.pad_node(by_name[name]), avoid=by_name["D1.1"]) for node in plugs)
+    expect("T03: chân nguồn của IC ESD rẽ ra trước TVS (bỏ pad TVS nó vẫn tới được pad VBUS), còn pad tụ bulk đứng sau TVS (bỏ pad TVS thì mất nguồn)",
+           not flow.problems(found) and next(item for item in found if item["kind"] == "esd")["behind"] == [] and not behind("U1.5") and behind("C1.1"), str(found))
+    try:
+        import PIL  # noqa: F401  (chỉ ảnh soi mới cần Pillow)
+        shot, zoom = flow.render(guarded, topologies["T02"], components, scale=40, labels=False), 40
+        seen = lambda x, y, name: all(abs(got - want) <= 12 for got, want in zip(shot.getpixel((int((x + 1.0) * zoom), int((y + 1.0) * zoom))), flow.RENDER_COLOURS[name]))
+        expect("ảnh soi thứ tự dòng nguồn của T02: pad VBUS vàng, pad cathode TVS tím, pad 1 của tụ bulk lục, track VBUS giữa chúng cam",
+               seen(4.05, 7.7, "source") and seen(4.05, 9.4, "guard") and seen(3.55, 11.35, "cap") and seen(4.05, 8.75, "supply"),
+               str([shot.getpixel((int((x + 1.0) * zoom), int((y + 1.0) * zoom))) for x, y in ((4.05, 7.7), (4.05, 9.4), (3.55, 11.35), (4.05, 8.75))]))
+    except ImportError:
+        print("  bỏ qua ảnh soi thứ tự dòng nguồn (refkit.flow --png): chưa cài Pillow")
+    work = tempfile.mkdtemp(prefix="refkit-selftest-")
+    try:
+        shortcut = os.path.join(work, "bypass.kicad_pcb")
+        mutate.mutate(board, shortcut, "bypass_track", ref="J1.1", onto="U1.3", net="+5V")
+        found = flow.check(board_model.Board(shortcut), topologies["T10"], components)
+        wrong = flow.problems(found)
+        expect("thêm một track đi tắt từ chân header tới chân EN (EN nối VIN dưới thân IC) -> flow báo đúng tụ vào: còn một đường tới VIN không qua pad tụ",
+               len(wrong) == 1 and wrong[0].startswith("C1 (+5V): J1.1 tới U1.1 có đường") and "không qua pad tụ" in wrong[0] and flow.summary(found)["unordered"] == ["C1"], str(wrong))
+        report = scoring.score_file("T10", shortcut, None)
+        expect("... và score.py ghi chỗ sai đó vào metrics.supply_flow mà không trừ điểm (quy ước của bộ tham chiếu, không phải luật chấm)",
+               report["metrics"]["supply_flow"]["problems"] == wrong and report["metrics"]["supply_flow"]["unordered"] == ["C1"]
+               and not any("SUPPLY" in item["check"] or "FLOW" in item["check"] for item in report["findings"] + report["gates"]), str(report["metrics"]["supply_flow"]))
+        mutate.mutate(os.path.join(GUARDED, "board.kicad_pcb"), shortcut, "bypass_track", ref="J1.A4", onto="C1.1", net="VBUS")
+        found = flow.check(board_model.Board(shortcut), topologies["T02"], components)
+        wrong = flow.problems(found)
+        expect("T02 thêm một track từ pad VBUS phải thẳng tới pad tụ bulk -> flow báo TVS: dòng của pad đó tới tụ mà không qua pad TVS",
+               len(wrong) == 1 and wrong[0].startswith("D1 (VBUS): J1.VBUS tới C1.1 có đường") and "không qua pad TVS" in wrong[0], str(wrong))
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    offenders, counted = [], {}
+    for folder in sorted(glob.glob(os.path.join(ROOT, "refdesigns", "T[0-9][0-9]_*"))):
+        if not os.path.exists(os.path.join(folder, "board.kicad_pcb")):
+            continue
+        found = flow.check(board_model.Board(os.path.join(folder, "board.kicad_pcb")), topologies[os.path.basename(folder)[:3]], components)
+        offenders += [f"{os.path.basename(folder)[:3]} {text}" for text in flow.problems(found)]
+        for item in found:
+            counted[item["kind"]] = counted.get(item["kind"], 0) + 1
+    expect("mọi thiết kế tham chiếu: tụ, TVS và chân nguồn IC ESD trên net nguồn đều đứng đúng thứ tự nguồn cấp -> (TVS) -> pad tụ -> pad tải", not offenders and counted.get("cap", 0) > 0, str(offenders[:6]))
+    print(f"  ghi nhận: đã xét {counted.get('cap', 0)} tụ, {counted.get('tvs', 0)} TVS, {counted.get('esd', 0)} chân nguồn IC ESD trên net nguồn (python -m refkit.flow --topo Txx --pcb board)")
 
     print("score: thiết kế tham chiếu")
     drc = os.path.join(DESIGN, "drc.json")

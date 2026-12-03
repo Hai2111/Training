@@ -11,20 +11,21 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Mục | Giá trị |
 |---|---|
 | Trạng thái | **PASS** |
-| Điểm | tổng 95.9 · bố trí 100.0 · đi dây 92.6 |
-| Board | 14.2 x 30.5 mm = 433.1 mm² (dataset gợi ý 400 mm²; tổng courtyard 263.8 mm²) |
-| Track / via | 60 đoạn, 90.3 mm / 10 via ({'gnd': 8, 'power': 2}) |
+| Điểm | tổng 96.9 · bố trí 100.0 · đi dây 94.3 |
+| Board | 14.5 x 30.5 mm = 442.2 mm² (dataset gợi ý 400 mm²; tổng courtyard 263.8 mm²) |
+| Track / via | 68 đoạn, 108.9 mm / 10 via ({'gnd': 8, 'power': 2}) |
 | Giao cắt ratsnest / HPWL | 5 / 113.2 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: under_own 6 |
 | Nối đất (`refkit/ground.py`) | 12 pad GND dán, 12 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 8 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.27 mm, xa nhất 0.305 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
 | Khe đồng đổ quanh track (`board.kicad_dru`) | track 0.25 mm: khe nhỏ nhất 0.25 mm; track 0.3 mm: khe nhỏ nhất 0.301 mm; track 0.4 mm: khe nhỏ nhất 0.4 mm (quy ước: khe = 1 × bề rộng track, tối thiểu 0.25 mm); 0 via GND bị hở khỏi đồng đổ |
-| Track vào pad | 40 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
-| DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 8 cảnh báo {'warning:silk_edge_clearance': 8} |
-| DRC thuộc đúng file này | có (SHA256 `1fbc438d5ded9f05…`, chạy 2026-12-03T08:07:17Z; kèm luật riêng `board.kicad_dru` SHA256 `aeeec41874df3e36…`) |
+| Thứ tự dòng nguồn (`refkit/flow.py`) | 2/2 tụ, 1/1 TVS, 1/1 chân nguồn IC ESD đứng đúng trên đường nguồn cấp → (TVS) → pad tụ → pad tải; 5/5 cặp (linh kiện, pad phía sau) mà mọi đường đồng từ nguồn đều qua pad linh kiện |
+| Track vào pad | 39 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
+| DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 5 cảnh báo {'warning:silk_edge_clearance': 5} |
+| DRC thuộc đúng file này | có (SHA256 `1ea2793c5fa67525…`, chạy 2026-12-03T10:32:02Z; kèm luật riêng `board.kicad_dru` SHA256 `aeeec41874df3e36…`) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
-Board: 433 mm2 (gợi ý 400). Xếp dọc: USB-C, TVS + IC ESD, CH340C, connector UART.
+Board: 442 mm2 (gợi ý 400). Xếp dọc: USB-C, TVS + IC ESD, CH340C, connector UART; +5V của chip đi vòng cạnh E và cạnh S tới chân VCC ở góc dưới W (rộng hơn bản trước 0.3 mm cho làn đó đi ngoài connector UART).
 
 | Ref | Linh kiện | x, y (mm) | Góc | Vì sao |
 |---|---|---|---|---|
@@ -36,7 +37,7 @@ Board: 433 mm2 (gợi ý 400). Xếp dọc: USB-C, TVS + IC ESD, CH340C, connect
 | C1 | C_0805 10u | 12.15, 10.7 | -90° | Tụ bulk ở cuối nhánh VBUS, sau TVS. |
 | U2 | CH340C CH340C | 6.65, 19.5 | 180° | CH340C xoay 180°: UD+/UD- ở cột E nhận cặp dữ liệu từ dưới thân chip đúng thứ tự (D+ làn W -> chân dưới, D- làn E -> chân trên), không via. |
 | J2 | JST_PH_3 UART | 8.7, 27.0 | 0° | Cạnh S; GND, TX, RX từ W sang E, khớp TXD (trong) / RXD (ngoài) đi xuống ở phía E chip. |
-| C3 | C_0603 100n | 2.2, 24.72 | -90° | Tụ 100n của VCC đứng ở góc dưới W: pad 1 cùng tung độ chân 16, khe 0.53 mm; +5V gặp pad tụ trước khi vào chân. |
+| C3 | C_0603 100n | 2.2, 23.17 | 90° | Tụ 100n của VCC đứng ở góc dưới W: pad 1 cùng tung độ chân 16 (khe 0.53 mm), pad GND quay LÊN vì +5V đến từ phía nam: nguồn vào pad 1 từ mép dưới rồi sang chân. |
 | C2 | C_0603 100n | 11.85, 20.135 | 0° | Tụ 100n của V3 thẳng hàng với chân 4, khe 0.58 mm. |
 
 ## Vệ tinh so với ngưỡng có căn cứ ngoài
@@ -63,7 +64,7 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | USB_DP | F.Cu | 0.25 | `[6.05, 8.7] → sw 0.4 → U1.6 → U1.1` | D+ tách khỏi chữ U ở cuối nhánh xuống từ pad B6 (không vẽ đè lên nhánh đó, không gập ngược hướng): chéo 0.4 mm sang cột chân 6, xuống chân 6 rồi đi tiếp dưới thân IC sang chân 1. |
 | CC2 | F.Cu | 0.25 | `J1.B5 → z:R2.1` | Thẳng ra khỏi pad, một đoạn chéo 0.9 mm sang trái nằm giữa khe 1.8 mm, rồi thẳng xuống pad điện trở theo trục pad. |
 | CC1 | F.Cu | 0.25 | `J1.A5 → y=10.0 → se 0.625 → R1.1` | Thẳng xuống dọc IC ESD, vát 45° rồi vào pad điện trở từ phía W theo trục pad (0.2 mm thẳng trước mép pad): đi chéo sớm hơn sẽ áp sát nhánh VBUS phía trên. |
-| +5V | F.Cu | 0.25 | `J1.A9 → y=6.83 → ne 0.93 → x=8.32 → se 0.93 → J1.A4` | Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị (như T24). Rộng 0.25 mm (IPC-2221: ~0.9 A cho 10 °C) để chỗ gập nằm cách mép pad 0.14 mm (không đoạn chéo nào lấn vào pad) mà vẫn cách lỗ định vị 0.28 mm. |
+| +5V | F.Cu | 0.4 | `J1.A9 → y=7.17 → w=0.25 → y=6.83 → ne 0.32 → w=0.4 → ne 0.61 → x=8.32 → se 0.61 → w=0.25 → se 0.32 → y=7.17 → w=0.4 → J1.A4` | Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị. Rộng 0.4 mm; chỉ thắt còn 0.25 mm ở hai chỗ lách qua lỗ định vị (mỗi chỗ 0.79 mm: từ trong pad ra tới hết 0.45 mm đầu của đoạn chéo), để chỗ gập nằm cách mép pad 0.14 mm (không đoạn chéo nào lấn vào pad) mà đồng vẫn cách lỗ định vị 0.28 mm. Hai cổ thắt cộng lại 1.6 mm, dưới mức 2 mm mà quy tắc bề rộng net nguồn cho phép. |
 | +5V | F.Cu | 0.4 | `J1.A4 → y=9.35 → se 0.4 → D1.1 → C1.1` | Nhánh VBUS ra phía E: xuống, vát 45°, rồi một đoạn thẳng qua pad TVS tới pad tụ bulk. |
 | +5V | F.Cu | 0.4 | `[9.25, 9.0] → via → s:6.6,9.95 → via → layer=F.Cu → U1.5` | Chân VBUS của IC ESD nằm giữa D+ và D-: không có đường cùng lớp, phải nhảy 3.0 mm qua B.Cu bằng hai via; via đầu nằm trên đoạn VBUS đi xuống, ngay dưới pad. |
 | GND | via, không track | — | `U1.2 → y=12.25` | Chân GND của IC ESD: via nằm dưới thân IC, giữa pad GND (khe 0.13 mm) và pad VBUS (khe 0.23 mm), để trục giữa hai đường dữ liệu phía sau IC trống cho cặp D+/D- chụm lại. |
@@ -77,9 +78,9 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | GND | via, không track | — | `U2.1 → x=7.55` | Chân GND của CH340C: via dưới thân chip ngay tại đầu trong của pad. |
 | UART_TX | F.Cu | 0.25 | `U2.2 → x=10.399999999999999 → se 0.3 → J2.2` | TXD ra E, gập xuống thẳng chân 2 của connector. |
 | UART_RX | F.Cu | 0.25 | `U2.3 → x=10.899999999999999 → se 0.3 → y=24.3 → se 1.5 → J2.3` | RXD song song phía ngoài TXD, cách 0.25 mm, chéo 1.5 mm sang cột chân 3 rồi 0.3 mm thẳng xuống chân. |
-| +5V | F.Cu | 0.4 | `J1.A9 → y=8.65 → sw 2.15 → C3.1 → U2.16` | VCC (chân 16) ở góc dưới W: +5V rời pad VBUS trái thẳng theo trục pad, chéo 2.15 mm sang cột của tụ, xuống dọc cạnh W, vào pad tụ từ phía trên theo trục pad rồi sang chân 16. |
+| +5V | F.Cu | 0.4 | `C1.1 → x=13.45 → se 0.3 → y=28.1 → sw 0.4 → x=2.6 → nw 0.4 → C3.1 → U2.16` | +5V đi XUYÊN qua pad tụ bulk (vào mép W, ra mép E), vát 45°, xuống dọc cạnh E phía ngoài tụ bulk và tụ V3, vòng phía nam connector UART (cách chân 0.45 mm), lên dọc cạnh W, vào pad tụ 100n từ mép dưới đúng trục rồi sang chân 16: pad VBUS -> TVS -> tụ bulk -> tụ 100n -> chân VCC, không via. (Bản trước lấy +5V cho chip từ pad VBUS trái bằng một track dọc cạnh W: không qua TVS, không qua tụ bulk.) Chip giữ hướng xoay 180° vì hướng đó cho cặp D+/D- lệch nhau 0.01 mm; xoay chip để VCC nằm cạnh tụ bulk thì cặp lệch 2.6 mm. |
 | V3 | F.Cu | 0.3 | `U2.4 → C2.1` | Thẳng. |
-| GND | via, không track | — | `C3.2 → s 1.05` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
+| GND | via, không track | — | `C3.2 → n 1.05` | Via hồi của tụ VCC ngay phía trên pad GND. |
 | GND | via, không track | — | `C2.2 → s 1.0` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
 | GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó. |
 
@@ -89,27 +90,27 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 
 | Bề rộng track của net nguồn | Dòng ước lượng |
 |---|---|
-| 0.25 mm | 0.88 A |
 | 0.4 mm | 1.23 A |
 
 GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo cùng công thức; net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất.
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.29, CC1 ×1.21, CC2 ×1.08, USB_DP ×1.21, USB_DN ×1.43, V3 ×1.0, UART_TX ×1.24, UART_RX ×1.22.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.98, CC1 ×1.21, CC2 ×1.08, USB_DP ×1.21, USB_DN ×1.43, V3 ×1.0, UART_TX ×1.24, UART_RX ×1.22.
 
 Cặp vi sai USB_DP/USB_DN: 15.97 mm / 15.96 mm, lệch 0.01 mm (1 mm ≈ 6 ps trên FR-4; USB full-speed 12 Mbit/s có bit 83 ns). Trở kháng không kiểm soát được trên board 2 lớp 1.6 mm. Hai net đi cặp 4.59 mm = 28.8 % chiều dài, khe 0.25 mm (đoạn song song có khe ≤ 0.3 mm theo phép đo cặp vi sai của DRC KiCad, `refkit/diffpair.py`). DRC của KiCad 10.0.4 trên chính file này, luật dò khe 0–0.3 mm: không ghép cặp 11.3743 mm trên 15.9671 mm, skew -0.0092 mm (`pairs.json`). Ước lượng IPC-2141 cho hai track 0.25 mm, khe 0.25 mm trên lõi 1.5 mm (εr 4.5): mỗi track 130 Ω, vi sai 154 Ω; chuẩn USB là 90 Ω. Đây là ước lượng ngoài vùng chính xác của công thức, chồng lớp thật chưa biết.
 
 ## Điểm bị trừ và lý do chấp nhận
 
 - **R_VIA** (−4): 0 via trên net tín hiệu, 2 via trên net nguồn.
-- **R_POWER_WIDTH** (−3.14): net nguồn +5V: 7.4 mm track hẹp hơn 0.4 mm.
+- **R_DETOUR** (−1.41): net +5V: track 54.1 mm so với cây ngắn nhất 27.4 mm (x1.98).
 - **R_DETOUR** (−0.26): net USB_DN: track 16.0 mm so với cây ngắn nhất 11.2 mm (x1.43).
 
 - Hai via trên VBUS cho chân 5 của USBLC6: chân này bị kẹp giữa hai đường dữ liệu.
 - Cặp D+/D- chỉ ghép được 3.6 mm sau IC ESD: hai kênh của USBLC6 cách nhau 1.9 mm, và từ connector tới IC chỉ có 2 mm.
+- R_DETOUR trên +5V: nguồn của CH340C đi vòng cạnh E và cạnh S (khoảng 36 mm) để giữ thứ tự pad VBUS -> TVS -> tụ bulk -> tải mà không thêm via và không đổi hướng chip.
 
 ## Chưa kiểm chứng
 
-- Đồng F.Cu dưới thân connector USB-C (chữ U của D- và tuyến VBUS 0.25 mm): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12.
+- Đồng F.Cu dưới thân connector USB-C (chữ U của D- và tuyến nối hai pad VBUS): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12.
 - Chưa có schematic `.kicad_sch`: netlist được đối chiếu với `dataset/topologies.json` bằng cổng `G_NET` của `refkit/score.py`, không phải bằng `--schematic-parity` của KiCad.
 - Pinout các linh kiện đánh `verify: true` trong `dataset/components.json` chưa được đối chiếu với datasheet đúng MPN.
 - Dòng tải thật không có trong topology; bảng IPC-2221 ở trên chỉ nói bề rộng đã dùng chịu được bao nhiêu.

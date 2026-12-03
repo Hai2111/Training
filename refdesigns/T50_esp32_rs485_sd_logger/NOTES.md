@@ -11,16 +11,17 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Mục | Giá trị |
 |---|---|
 | Trạng thái | **PASS** |
-| Điểm | tổng 94.0 · bố trí 97.1 · đi dây 91.5 |
+| Điểm | tổng 92.9 · bố trí 97.1 · đi dây 89.4 |
 | Board | 36.15 x 47.9 mm = 1731.6 mm² (dataset gợi ý 1600 mm²; tổng courtyard 2093.9 mm²) |
-| Track / via | 138 đoạn, 299.9 mm / 26 via ({'gnd': 24, 'power': 2}) |
-| Giao cắt ratsnest / HPWL | 18 / 303.0 mm |
+| Track / via | 140 đoạn, 290.4 mm / 26 via ({'power': 2, 'gnd': 24}) |
+| Giao cắt ratsnest / HPWL | 18 / 301.8 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: under_own 16 |
 | Nối đất (`refkit/ground.py`) | 33 pad GND dán, 33 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 24 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.27 mm, xa nhất 0.931 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
 | Khe đồng đổ quanh track (`board.kicad_dru`) | track 0.2 mm: khe nhỏ nhất 0.25 mm; track 0.25 mm: khe nhỏ nhất 0.25 mm; track 0.3 mm: khe nhỏ nhất 0.3 mm; track 0.4 mm: khe nhỏ nhất 0.4 mm; track 0.5 mm: khe nhỏ nhất 0.5 mm; track 0.6 mm: khe nhỏ nhất 0.6 mm; track 0.8 mm: khe nhỏ nhất 0.8 mm (quy ước: khe = 1 × bề rộng track, tối thiểu 0.25 mm); 0 via GND bị hở khỏi đồng đổ |
-| Track vào pad | 97 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
+| Thứ tự dòng nguồn (`refkit/flow.py`) | 8/8 tụ, 1/1 TVS đứng đúng trên đường nguồn cấp → (TVS) → pad tụ → pad tải; 20/20 cặp (linh kiện, pad phía sau) mà mọi đường đồng từ nguồn đều qua pad linh kiện |
+| Track vào pad | 100 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 4 cảnh báo {'warning:silk_edge_clearance': 4} |
-| DRC thuộc đúng file này | có (SHA256 `f8368f326ac93746…`, chạy 2026-12-03T08:10:05Z; kèm luật riêng `board.kicad_dru` SHA256 `3f2b24d1991bd15e…`) |
+| DRC thuộc đúng file này | có (SHA256 `a1a89c364b5de9fc…`, chạy 2026-12-03T10:36:38Z; kèm luật riêng `board.kicad_dru` SHA256 `3f2b24d1991bd15e…`) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -29,13 +30,13 @@ Board: 1732 mm2 (gợi ý 1600). Module xoay -90°, anten nhô ra cạnh E. Trê
 | Ref | Linh kiện | x, y (mm) | Góc | Vì sao |
 |---|---|---|---|---|
 | J1 | USB_C_16P USB-C 16P | 18.5, 3.65 | 180° | Miệng USB-C ra cạnh N; mặt trước thân trùng mép board, hàng pad quay vào trong tại y=7.695. |
-| R2 | R_0603 5.1k | 17.05, 10.45 | -90° | CC2: pad 1 quay lên, khe 0.8 mm tới pad CC2 (tham chiếu ngoài 1.26–2.40 mm); lệch 0.3 mm về E so với pad B5 để pad 1 cách tuyến VBUS trái 0.33 mm. |
-| R1 | R_0603 5.1k | 19.45, 10.45 | -90° | CC1: lệch 0.3 mm về W so với pad A5, cùng tung độ với điện trở CC2. |
-| C1 | C_0805 10u | 14.6, 10.45 | 180° | Tụ bulk nằm ngang dưới pad VBUS trái, lệch 0.5 mm về W so với pad VBUS để courtyard không chạm courtyard điện trở CC2; pad GND quay ra mép W. Pad 1 nằm trên nhánh VBUS đi xuống. |
-| D1 | TVS_0402 TVS 5V | 22.335, 9.6 | 0° | TVS ngay cạnh pad VBUS phải (khe 0.86 mm; tham chiếu IC ESD: 1.66–2.70 mm): anode nằm thẳng dưới trục chân vỏ connector. |
+| R2 | R_0603 5.1k | 17.05, 10.45 | -90° | CC2: pad 1 quay lên, khe 0.8 mm tới pad CC2 (tham chiếu ngoài 1.26–2.40 mm); lệch 0.3 mm về E so với pad B5, đối xứng với điện trở CC1. |
+| R1 | R_0603 5.1k | 19.45, 10.45 | -90° | CC1: lệch 0.3 mm về W so với pad A5, cùng tung độ với điện trở CC2; cách nhánh VBUS đi xuống 0.83 mm. |
+| C1 | C_0805 10u | 23.85, 10.7 | -90° | Tụ bulk ở cuối nhánh VBUS, ngay sau TVS: pad 1 cùng tung độ cathode TVS, pad GND quay xuống. |
+| D1 | TVS_0402 TVS 5V | 22.3, 10.235 | -90° | TVS: cathode nằm TRÊN nhánh VBUS đi ra, cùng tung độ với pad 1 của tụ bulk; khe 1.27 mm tới pad VBUS phải. Anode quay xuống. |
 | U1 | AMS1117-3.3 AMS1117-3.3 | 31.4, 3.8 | 0° | Ba chân quay về phía nguồn vào; tab (VOUT) quay ra phía tải. |
 | C2 | C_0805 10u | 25.5, 7.05 | -90° | Tụ vào trên đường nguồn, pad 1 cùng tung độ chân VIN; khe 1.03 mm. |
-| C3 | C_0805 22u | 25.5, 2.85 | 90° | Tụ ra: pad 1 cùng tung độ chân VOUT, pad GND cùng phía chân GND; khe 1.03 mm (tham chiếu 0.93): vừa chỗ cho via GND chung của chân GND và tụ ra. |
+| C3 | C_0805 22u | 33.6, 8.4 | 180° | Tụ ra nằm ngang ngay dưới tab: pad 1 (phía E) nằm trên làn đi xuống tải, khe 1.98 mm tới tab (courtyard chạm courtyard SOT-223); pad GND quay về W. |
 | U2 | ESP32-S3-WROOM-1 ESP32-S3-WROOM-1-N8 | 29.4, 30.0 | -90° | Anten nhô ra ngoài mép board 6 mm (mép board trùng mép vùng cấm anten của footprint): không có đồng, linh kiện hay FR-4 dưới anten. |
 | C5 | C_0603 100n | 34.165, 19.4 | 0° | Tụ 100n ngay ngoài chân 3V3: pad 1 cùng hàng chân 2 (khe 0.63 mm), pad GND cùng phía chân 1 (GND). |
 | C4 | C_0805 10u | 34.34, 17.6 | 0° | Tụ 10u ở cột ngoài, pad 1 trên cùng đường thẳng nguồn -> 100n -> chân 3V3 (cách chân 2 2.4 mm). |
@@ -67,10 +68,10 @@ Board: 1732 mm2 (gợi ý 1600). Module xoay -90°, anten nhô ra cạnh E. Trê
 |---|---|---|---|---|---|
 | R1 | cc | J1.A5 | 0.8 mm | 2.5 / 5.0 mm |  |
 | R2 | cc | J1.B5 | 0.8 mm | 2.5 / 5.0 mm |  |
-| D1 | esd | J1.A4 | 0.91 mm | 2.0 / 4.0 mm |  |
-| C1 | bulk | J1.A9 | 1.3 mm | 3.5 / 6.0 mm |  |
+| D1 | esd | J1.A4 | 1.27 mm | 2.0 / 4.0 mm |  |
+| C1 | bulk | J1.A4 | 2.05 mm | 3.5 / 6.0 mm |  |
 | C2 | ldo_cap | U1.3 | 1.02 mm | 2.0 / 4.0 mm | 2.75 mm |
-| C3 | ldo_cap | U1.2 | 1.02 mm | 2.0 / 4.0 mm | 2.75 mm |
+| C3 | ldo_cap | U1.2 | 1.98 mm | 2.0 / 4.0 mm | 4.6 mm |
 | C4 | decoupling | U2.2 | 2.17 mm | 1.5 / 3.0 mm | 3.65 mm |
 | C5 | decoupling | U2.2 | 0.62 mm | 1.5 / 3.0 mm | 1.85 mm |
 | R3 | other | U2.3 | 2.42 mm | 3.0 / 6.0 mm |  |
@@ -93,18 +94,18 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 
 | Net | Lớp | Rộng | Tuyến | Vì sao |
 |---|---|---|---|---|
-| CC2 | F.Cu | 0.25 | `J1.B5 → z:R2.1` | Thẳng ra khỏi pad, một đoạn chéo 0.3 mm nằm giữa khe 0.8 mm, rồi thẳng vào pad theo trục pad. |
-| CC1 | F.Cu | 0.25 | `J1.A5 → z:R1.1` | Như CC2, đoạn chéo về phía W. |
-| +5V | F.Cu | 0.4 | `J1.A9 → z:C1.1 → y=12.0 → se 0.2 → x=20.75 → ne 0.2 → J1.A4` | Pad VBUS trái thẳng xuống, một đoạn chéo 0.5 mm giữa khe 1.3 mm, vào pad tụ bulk từ phía trên đúng trục, đi XUYÊN QUA pad tụ và rời pad xuống dưới đúng trục. Tuyến nối hai pad VBUS vòng phía nam hai điện trở CC: chạy ngang ở y=12.2, cách mép dưới pad GND của hai điện trở 0.33 mm, vát 45° rồi lên thẳng pad VBUS phải. Hai điện trở được để nguyên trong vòng; không track nào đi giữa hai pad của chúng. Không via. |
-| GND | via, không track | — | `R2.2 → x=18.25` | Hai pad GND của điện trở CC chung một via nằm chính giữa khe 1.45 mm giữa hai pad; hai pad nối với via qua vùng đổ đồng, không track. Via nằm trong vòng VBUS: đảo đồng GND trong vòng xuống mặt B.Cu qua chính via này. |
-| GND | via, không track | — | `C1.2 → n 1.25` | Via hồi của tụ bulk ngay phía trên pad GND, về phía chân vỏ connector. |
-| +5V | F.Cu | 0.3 | `[20.95, 9.6] → D1.1` | Cathode vào tuyến VBUS, 0.9 mm, thẳng trục pad. |
-| GND | via, không track | — | `D1.2 → n 0.9` | Anode TVS: via ngay phía trên pad (khe 0.28 mm), nằm giữa anode và chân vỏ của connector: dòng xung xuống mặt GND ngay tại TVS. |
-| +3V3 | F.Cu | 0.8 | `C3.1 → U1.2#1 → U1.2#2` | Tụ ra -> chân VOUT -> tab; đoạn dưới thân cũng là đồng tản nhiệt. |
+| +5V | F.Cu | 0.4 | `J1.A9 → y=7.17 → w=0.25 → y=6.83 → ne 0.32 → w=0.4 → ne 0.61 → x=20.02 → se 0.61 → w=0.25 → se 0.32 → y=7.17 → w=0.4 → J1.A4` | Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị. Rộng 0.4 mm; chỉ thắt còn 0.25 mm ở hai chỗ lách qua lỗ định vị (mỗi chỗ 0.79 mm: từ trong pad ra tới hết 0.45 mm đầu của đoạn chéo), để chỗ gập nằm cách mép pad 0.14 mm (không đoạn chéo nào lấn vào pad) mà đồng vẫn cách lỗ định vị 0.28 mm. Hai cổ thắt cộng lại 1.6 mm, dưới mức 2 mm mà quy tắc bề rộng net nguồn cho phép. |
+| +5V | F.Cu | 0.4 | `J1.A4 → y=9.35 → se 0.4 → D1.1 → C1.1` | Pad VBUS phải thẳng xuống, vát 45°, rồi một đường thẳng về E đi XUYÊN qua pad cathode của TVS tới pad tụ bulk: nguồn -> TVS -> tụ, không nhánh rẽ. Trunk của thiết kế rời pad tụ lên phía bắc. |
+| GND | via, không track | — | `D1.2 → s 0.9` | Anode TVS xuống mặt GND ngay dưới pad. |
+| GND | via, không track | — | `C1.2 → s 1.05` | Via hồi của tụ bulk ngay dưới pad GND. |
+| CC2 | F.Cu | 0.25 | `J1.B5 → z:R2.1` | Thẳng ra khỏi pad, một đoạn chéo nằm giữa khe, rồi thẳng vào pad theo trục pad. |
+| CC1 | F.Cu | 0.25 | `J1.A5 → z:R1.1` | Như CC2, đoạn chéo 0.3 mm về phía W. |
+| GND | via, không track | — | `R2.2 → x=18.25` | Hai pad GND của điện trở CC chung một via nằm chính giữa khe giữa hai pad; hai pad nối với via qua vùng đổ đồng, không track. |
 | GND | via, không track | — | `C2.2 → x=26.799999999999997` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
-| GND | via, không track | — | `U1.1 → w 1.5` | Chân GND của LDO: via nằm giữa đầu pad chân GND (khe 0.20 mm) và pad GND của tụ ra (khe 0.23 mm), một via cho cả hai. |
-| +5V | F.Cu | 0.5 | `[20.95, 10.6] → x=23.7 → ne 0.4 → y=6.5 → ne 0.4 → C2.1 → U1.3` | +5V tách khỏi nhánh lên pad VBUS phải bằng chữ T vuông góc, đi dưới TVS, lên phía E chân vỏ connector, qua pad tụ vào rồi tới chân VIN. |
-| GND | via, không track | — | `C3.2 → n 1.05` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
+| +3V3 | F.Cu | 0.8 | `U1.2#1 → U1.2#2 → C3.1` | Chân VOUT -> tab (đoạn dưới thân cũng là đồng tản nhiệt) -> thẳng xuống pad tụ ra, vào mép trên đúng trục. Tải lấy nguồn từ pad tụ ra trở xuống: nguồn -> tụ -> tải. |
+| GND | via, không track | — | `C3.2 → s 1.225` | Via hồi của tụ ra ngay phía dưới pad GND. |
+| GND | via, không track | — | `U1.1 → w 1.5` | Chân GND của LDO: via ngay ngoài đầu pad (khe 0.20 mm). |
+| +5V | F.Cu | 0.5 | `C1.1 → [23.85, 6.6] → [24.35, 6.1] → C2.1 → U1.3` | +5V rời pad tụ bulk lên khối LDO (nguồn -> TVS -> tụ bulk -> tụ vào -> chân VIN), đi phía E chân vỏ connector, vát 45° rồi thẳng vào pad tụ vào theo trục pad, tiếp tới chân VIN. |
 | +3V3 | F.Cu | 0.5 | `C4.1 → C5.1 → U2.2` | Nguồn gặp tụ 10u, rồi tụ 100n, rồi mới tới chân 3V3: một đường thẳng 3.7 mm, không via. |
 | +3V3 | F.Cu | 0.4 | `[33.39, 16.1] → [30.625, 16.1] → [30.225, 16.5] → R3.1` | Nhánh sang R kéo EN tách ra trước tụ 10u và đi vòng ngoài cột linh kiện, không cắt net EN. |
 | EN | F.Cu | 0.25 | `U2.3 → z:C6.1 → R3.2` | Chân EN -> pad tụ -> pad R kéo: 3.7 mm, không nhánh, không via. Thẳng ra khỏi pad module, một đoạn chéo 0.245 mm giữa khe 0.63 mm, thẳng vào pad tụ theo trục pad. |
@@ -112,7 +113,7 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | GND | via, không track | — | `C5.2 → [34.4, 18.5]` | Via hồi chung của tụ 10u và tụ 100n, đặt trong hốc giữa bốn pad của hai tụ: cách hai pad GND 0.13 mm, cách pad +3V3 của tụ 10u 0.24 mm và track +3V3 0.46 mm. Quanh pad GND của tụ 100n không còn chỗ nào khác cho một via trong 2 mm: bắc là mép board, đông là chân 1 của module (khe 0.63 mm), tây là pad GND của tụ 10u (khe 0.60 mm). Dời tụ 10u ra 0.3 mm để via nằm giữa hai pad GND thì tụ xa chân 3V3 thêm 0.3 mm; đặt via vào hốc này không phải dời linh kiện nào. |
 | GND | via, không track | — | `U2.1 → [34.66, 22.55]` | Chân 1 (GND) của module: via ngay đầu trong của pad, dưới thân module (khe 0.25 mm). |
 | GND | via, không track | — | `U2.40 → [34.66, 37.45]` | Chân 40 (GND) ở góc đối diện: via ngay đầu trong của pad, dưới thân module (khe 0.25 mm). |
-| +3V3 | F.Cu | 0.6 | `U1.2#2 → [34.55, 14.94] → [33.39, 16.1] → C4.1` | +3V3 từ tab của LDO xuống dọc cạnh E tới đường thẳng tụ 10u -> tụ 100n -> chân 3V3. |
+| +3V3 | F.Cu | 0.6 | `C3.1 → [34.55, 14.94] → [33.39, 16.1] → C4.1` | +3V3 rời pad tụ ra của LDO (tab -> pad tụ ra -> tải) xuống dọc cạnh E tới đường thẳng tụ 10u -> tụ 100n -> chân 3V3. |
 | RS485_A | F.Cu | 0.3 | `U3.6 → x=11.2 → nw 0.365 → R5.2 → D2.1 → J2.1` | A: chân 6 -> 0.2 mm thẳng -> một đoạn chéo 0.365 mm -> thẳng xuyên qua pad bias -> (pad TVS) -> connector, một lớp, không via. Mọi pad trên đường đều được cắt vuông góc, đúng trục. |
 | RS485_B | F.Cu | 0.3 | `U3.7 → x=11.2 → sw 0.365 → R6.1 → D3.1 → J2.2` | B: ảnh gương của A nên hai net dài bằng nhau. |
 | RS485_A | F.Cu | 0.3 | `[8.775, 15.8] → R4.1` | Nhánh 1.0 mm từ đường A xuống pad 1 của 120R, vào pad từ phía trên theo trục pad. |
@@ -162,7 +163,6 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 
 | Bề rộng track của net nguồn | Dòng ước lượng |
 |---|---|
-| 0.3 mm | 1.00 A |
 | 0.4 mm | 1.23 A |
 | 0.5 mm | 1.45 A |
 | 0.6 mm | 1.65 A |
@@ -170,13 +170,14 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 
 GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo cùng công thức; net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất.
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.53, CC1 ×1.05, CC2 ×1.05, +3V3 ×1.3, EN ×1.02, IO0 ×1.0, RS485_A ×1.08, RS485_B ×1.1, RS485_DE ×2.03, SD_CMD ×1.74, SD_D0 ×1.43, SD_D1 ×1.07, SD_D2 ×1.08, SD_CS ×1.88, SD_CLK ×1.62, SD_CD ×1.34, RS485_TX ×1.39, RS485_RX ×1.31, LED_STAT ×1.0, LED_STAT_A ×1.0.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.27, CC1 ×1.05, CC2 ×1.05, +3V3 ×1.31, EN ×1.02, IO0 ×1.0, RS485_A ×1.08, RS485_B ×1.1, RS485_DE ×2.03, SD_CMD ×1.74, SD_D0 ×1.43, SD_D1 ×1.07, SD_D2 ×1.08, SD_CS ×1.88, SD_CLK ×1.62, SD_CD ×1.34, RS485_TX ×1.39, RS485_RX ×1.31, LED_STAT ×1.0, LED_STAT_A ×1.0.
 
 Cặp vi sai RS485_A/RS485_B: 10.13 mm / 10.13 mm, lệch 0.0 mm (1 mm ≈ 6 ps trên FR-4; SP3485 chạy tối đa 10 Mbit/s, bit 100 ns). Trở kháng không kiểm soát được trên board 2 lớp 1.6 mm. Hai net không có đoạn nào đi cặp với khe ≤ 0.3 mm (phép đo cặp vi sai của DRC KiCad, `refkit/diffpair.py`). KiCad không coi hai net này là cặp vi sai (tên không có hậu tố +/− hay P/N), nên công cụ Route Differential Pair và các ràng buộc diff_pair_* của KiCad không áp dụng cho chúng.
 
 ## Điểm bị trừ và lý do chấp nhận
 
 - **R_VIA** (−4): 0 via trên net tín hiệu, 2 via trên net nguồn.
+- **R_DECOUPLE_PATH** (−2.29): C3 -> U1.VOUT: đường đồng 4.60 mm (tốt <= 3.0, tối đa 5.0).
 - **P_SAT_GAP** (−1.83): C8 (decoupling) cách pad đích J3.4 2.65 mm đồng–đồng (tốt <= 1.5, tối đa 3.0).
 - **R_DECOUPLE_PATH** (−1.39): C8 -> J3.VDD: đường đồng 3.98 mm (tốt <= 3.0, tối đa 5.0).
 - **P_SAT_GAP** (−1.07): C4 (decoupling) cách pad đích U2.2 2.17 mm đồng–đồng (tốt <= 1.5, tối đa 3.0).
@@ -185,20 +186,22 @@ Cặp vi sai RS485_A/RS485_B: 10.13 mm / 10.13 mm, lệch 0.0 mm (1 mm ≈ 6 ps 
 - **R_DETOUR** (−0.48): net SD_CS: track 17.4 mm so với cây ngắn nhất 9.2 mm (x1.88).
 - **R_DETOUR** (−0.37): net SD_CMD: track 18.0 mm so với cây ngắn nhất 10.3 mm (x1.74).
 - **R_DETOUR** (−0.27): net SD_CLK: track 17.3 mm so với cây ngắn nhất 10.7 mm (x1.62).
-- **R_DETOUR** (−0.19): net +5V: track 26.6 mm so với cây ngắn nhất 17.4 mm (x1.53).
 - **R_DETOUR** (−0.11): net SD_D0: track 21.6 mm so với cây ngắn nhất 15.1 mm (x1.43).
 - **R_DETOUR** (−0.07): net RS485_TX: track 12.0 mm so với cây ngắn nhất 8.7 mm (x1.39).
 - **R_DETOUR** (−0.04): net SD_CD: track 21.3 mm so với cây ngắn nhất 15.8 mm (x1.34).
+- **R_DETOUR** (−0.01): net +3V3: track 96.2 mm so với cây ngắn nhất 73.7 mm (x1.31).
 
 - Tụ 10u đứng ở cột ngoài, cách chân 3V3 2.2 mm (ngưỡng 'decoupling' 1.5 mm): chỗ sát chân dành cho tụ 100n và tụ EN; chấp nhận mất điểm P_SAT_GAP/R_DECOUPLE_PATH cho tụ 10u.
 - Via GND chung của hai tụ cách hai pad GND 0.13 mm: dưới mức 0.15 mm dùng cho các via khác, trên mức tối thiểu 0.10 mm của refkit/geometry.py (via_on_pad).
 - RS485_A/RS485_B không đi sát nhau như một cặp: hai đường song song, khe 1.7 mm, hai bên điện trở đầu cuối 120R nằm ngang giữa chúng (connector bước 2.0 mm, chân IC bước 1.27 mm); chúng là ảnh gương của nhau nên lệch chiều dài 0.00 mm. KiCad không coi hai net này là cặp vi sai vì tên không có hậu tố P/N hay +/-.
 - Hai via nguồn (+3V3) để vào vùng pull-up của thẻ; +3V3 của thẻ đi qua đoạn 0.4 mm dưới thân SP3485.
+- R_DECOUPLE_PATH của tụ ra LDO: 4.6 mm đo tâm pad tụ -> tâm tab, trong khi mép tab cách mép pad tụ 1.98 mm: tab SOT-223 dài 3.8 mm và courtyard của nó không cho tụ đứng gần hơn về phía S; phía E là mép board. Bản trước tụ đứng ở phía chân 2 (2.75 mm) nhưng tải lấy nguồn từ tab, không qua tụ.
 - Tụ 10u của module và của thẻ cách chân nguồn hơn 2 mm: chỗ sát chân dành cho tụ 100n.
 
 ## Chưa kiểm chứng
 
-- Tản nhiệt AMS1117: tab chỉ có pad cộng đoạn track dưới thân; nhiệt trở trên diện tích đồng này chưa tính, chưa đo.
+- Đồng F.Cu dưới thân connector USB-C (tuyến nối hai pad VBUS): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12.
+- Tản nhiệt AMS1117: tab chỉ có pad cộng đoạn track dưới thân và đoạn sang tụ ra; nhiệt trở trên diện tích đồng này chưa tính, chưa đo.
 - Module ESP32-S3-WROOM-1: anten nhô khỏi mép board theo khuyến nghị bố trí của Espressif, nhưng chưa đo trở kháng/hiệu suất anten; 12 via tản nhiệt 0.2 mm của pad GND giữa là của footprint KiCad (quy tắc lỗ nhỏ nhất hạ xuống 0.2 mm cho riêng các board này).
 - Bó SPI và năm via GND (cạnh các pad vỏ và pad 10) nằm dưới thân khe thẻ: chỉ tránh năm vùng cấm đồng có trong footprint KiCad, chưa đối chiếu bản vẽ của Hirose DM3AT.
 - Dòng tiêu thụ của thẻ SD và module khi phát Wi-Fi qua AMS1117 (tản nhiệt chỉ có tab + track): chưa tính.

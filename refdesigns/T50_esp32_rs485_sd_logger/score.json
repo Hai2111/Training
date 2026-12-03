@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.3",
+ "tool": "refkit.score 1.4",
  "topology": "T50",
  "name": "esp32_rs485_sd_logger",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "f8368f326ac937464f1ba8ccb030fdb4bbfd61c3013dbe18b6f325fb38346e67",
+ "pcb_sha256": "a1a89c364b5de9fc31abd892e8e3019f7b86b922b589cd383cd623708c7af29b",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 94.0,
+  "total": 92.9,
   "placement": 97.1,
-  "routing": 91.5,
-  "before_hard_cap": 94.0
+  "routing": 89.4,
+  "before_hard_cap": 92.9
  },
  "hard_count": 0,
  "gates": [],
@@ -27,6 +27,16 @@
    "msg": "0 via trên net tín hiệu, 2 via trên net nguồn",
    "fix": "ưu tiên đi cùng lớp; chỉ đổi lớp khi có lợi ích cụ thể về thoát pad hoặc đường hồi",
    "value": 2
+  },
+  {
+   "check": "R_DECOUPLE_PATH",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 2.29,
+   "msg": "C3 -> U1.VOUT: đường đồng 4.60 mm (tốt <= 3.0, tối đa 5.0)",
+   "fix": "rút ngắn đường đồng từ tụ tới chân nguồn; nguồn nên đi qua pad tụ rồi mới vào chân IC",
+   "ref": "C3",
+   "value": 4.6
   },
   {
    "check": "P_SAT_GAP",
@@ -114,16 +124,6 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.19,
-   "msg": "net +5V: track 26.6 mm so với cây ngắn nhất 17.4 mm (x1.53)",
-   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
-   "net": "+5V",
-   "value": 1.53
-  },
-  {
-   "check": "R_DETOUR",
-   "severity": "SOFT",
-   "group": "routing",
    "lost": 0.11,
    "msg": "net SD_D0: track 21.6 mm so với cây ngắn nhất 15.1 mm (x1.43)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
@@ -149,6 +149,16 @@
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "SD_CD",
    "value": 1.34
+  },
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 0.01,
+   "msg": "net +3V3: track 96.2 mm so với cây ngắn nhất 73.7 mm (x1.31)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "+3V3",
+   "value": 1.31
   }
  ],
  "metrics": {
@@ -166,13 +176,13 @@
    },
    "D1": {
     "kind": "esd",
-    "gap_mm": 0.91,
+    "gap_mm": 1.27,
     "target": "J1.A4"
    },
    "C1": {
     "kind": "bulk",
-    "gap_mm": 1.3,
-    "target": "J1.A9"
+    "gap_mm": 2.05,
+    "target": "J1.A4"
    },
    "C2": {
     "kind": "ldo_cap",
@@ -181,7 +191,7 @@
    },
    "C3": {
     "kind": "ldo_cap",
-    "gap_mm": 1.02,
+    "gap_mm": 1.98,
     "target": "U1.2"
    },
    "C4": {
@@ -261,7 +271,7 @@
    }
   },
   "ratsnest_crossings": 18,
-  "hpwl_mm": 303.0,
+  "hpwl_mm": 301.8,
   "board_mm": [
    36.15,
    47.9
@@ -271,15 +281,15 @@
   "area_ratio": 0.83,
   "suggested_area_mm2": 1600,
   "area_vs_suggested": 1.08,
-  "tracks": 138,
+  "tracks": 140,
   "vias": 26,
-  "track_len_mm": 299.9,
+  "track_len_mm": 290.4,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
   "decoupling_path_mm": {
    "C2": 2.75,
-   "C3": 2.75,
+   "C3": 4.6,
    "C4": 3.65,
    "C5": 1.85,
    "C7": 1.59,
@@ -289,7 +299,7 @@
   "cap_stub_mm": {
    "C1": 0.0,
    "C2": 0.0,
-   "C3": 2.75,
+   "C3": 0.0,
    "C4": 0.0,
    "C5": 0.0,
    "C7": 0.0,
@@ -297,11 +307,30 @@
    "C9": 0.0,
    "C6": 0.0
   },
+  "supply_flow": {
+   "parts": 9,
+   "ordered": 9,
+   "unordered": [],
+   "unknown": [],
+   "pairs": 20,
+   "pairs_ordered": 20,
+   "kinds": {
+    "cap": {
+     "count": 8,
+     "ordered": 8
+    },
+    "tvs": {
+     "count": 1,
+     "ordered": 1
+    }
+   },
+   "problems": []
+  },
   "detour_ratio": {
-   "+5V": 1.53,
+   "+5V": 1.27,
    "CC1": 1.05,
    "CC2": 1.05,
-   "+3V3": 1.3,
+   "+3V3": 1.31,
    "EN": 1.02,
    "IO0": 1.0,
    "RS485_A": 1.08,
@@ -320,8 +349,8 @@
    "LED_STAT_A": 1.0
   },
   "vias_by_class": {
-   "gnd": 24,
-   "power": 2
+   "power": 2,
+   "gnd": 24
   },
   "sharp_corners": 0,
   "geometry": {
@@ -340,7 +369,7 @@
    "under_own": 16
   },
   "pad_entry": {
-   "crossings": 97,
+   "crossings": 100,
    "diagonal": 0,
    "off_axis": 0,
    "grazes": 0,
@@ -391,22 +420,22 @@
       0.25
      ],
      "0.25": [
-      19,
+      23,
       0.25,
       0.25
      ],
      "0.3": [
-      13,
+      12,
       0.3,
       0.3
      ],
      "0.4": [
-      32,
+      33,
       0.4,
       0.4
      ],
      "0.5": [
-      11,
+      9,
       0.5,
       0.5
      ],

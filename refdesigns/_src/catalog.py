@@ -14,27 +14,31 @@ GROUPS = [("power_input", "Nguồn vào"), ("regulation", "Ổn áp"), ("protect
           ("driver", "Mạch lái"), ("interface", "Giao tiếp"), ("input", "Ngõ vào"), ("system", "Hệ thống")]
 
 TECHNIQUE = {
-    "T01": "Hai pad VBUS nối bằng một tuyến vòng phía nam hai điện trở CC, không đi giữa hai pad của linh kiện nào",
+    "T01": "Hai pad VBUS gặp nhau phía bắc hàng pad (0.4 mm, hai cổ 0.25 mm cạnh lỗ định vị); pad trái đi thẳng xuống pad tụ bulk",
+    "T02": "Pad VBUS đi xuyên pad cathode của TVS rồi vào pad tụ bulk: nguồn → TVS → tụ trên một đường thẳng, không nhánh rẽ",
     "T03": "Hai chữ U lồng nhau cho D+/D-; IC ESD đặt xuyên dòng, D- là một đoạn thẳng từ pad tới chân IC",
-    "T06": "Hai Schottky OR xếp song song, cathode cùng phía",
-    "T13": "Khối USB và khối LDO xếp dọc, +5V đi giữa tụ bulk và R CC",
-    "T15": "Một trunk +5V dọc cạnh W cấp hai LDO, mỗi LDO có tụ vào riêng",
+    "T06": "Hai Schottky OR xếp song song, cathode cùng phía; VBUS rời pad tụ bulk rồi mới tới anode D1, nút OR nằm ngay trên pad tụ ra",
+    "T09": "Một hàng W→E: header, tụ vào, LDO, tụ ra đứng phía tab (chân VOUT → tab → pad tụ ra)",
+    "T12": "Một hàng W→E theo chiều dòng: header, tụ vào, LDO, tab → pad tụ ra → R → LED",
+    "T13": "Một trunk +5V thẳng dọc cạnh W: pad VBUS → TVS → tụ bulk → pad tụ vào → chân VIN; tụ ra đứng phía tab",
+    "T14": "Khối USB-C ở trên, khối LDO xếp ngang ngay dưới; +5V rời pad tụ bulk rồi mới sang pad tụ vào và chân VIN",
+    "T15": "Một trunk +5V dọc cạnh W: TVS → tụ bulk → xuyên pad tụ vào của AMS1117 → xuống AP2112K; mỗi LDO có tụ vào riêng nằm trên đường của nó",
     "T18": "NRST đi giữa hai hàng chân của chính TSSOP ra phía bắc; nguồn vòng phía nam",
     "T20": "R nối tiếp đứng thẳng trên cột của nút; +5V của header SWIM đi vòng quanh nút theo mép S và E thay vì cắt ngang cột đó",
     "T21": "Anten nhô khỏi mép board; cột 100n/tụ EN sát chân, cột 10u/R kéo ở ngoài",
     "T22": "Module xoay -90° để anten xa USB; D- thẳng một đường từ pad USB qua IC ESD xuống chân IO19",
     "T23": "Mỗi net UART một via, đầu kia của đoạn B.Cu là chân xuyên lỗ của header",
-    "T24": "Cặp USB đi cặp (khe 0.25 mm) từ hai pad kề nhau của connector xuống dưới thân SOIC-16, lần lượt rẽ vào đầu trong của pad chân 5 và 6",
-    "T25": "CH340C xoay 180° để nhận cặp USB đúng thứ tự; sau IC ESD hai đường chụm lại, đi cặp rồi toả đối xứng vào chân 5 và 6",
-    "T26": "UART vào chân 2/3 của STM8 từ phía ngoài: làn ngoài ở CH340C tới chân thấp hơn, hai đường lồng nhau, không bắt chéo, không via",
+    "T24": "Cặp USB đi cặp (khe 0.25 mm) từ hai pad kề nhau của connector xuống dưới thân SOIC-16, lần lượt rẽ vào đầu trong của pad chân 5 và 6; cột nguồn dưới pad VBUS phải: tụ bulk → tụ 100n đứng ngoài đầu chân 16 → chân 16",
+    "T25": "CH340C xoay 180° để nhận cặp USB đúng thứ tự; sau IC ESD hai đường chụm lại, đi cặp rồi toả đối xứng vào chân 5 và 6; +5V rời pad tụ bulk, vòng cạnh E và cạnh S tới tụ 100n (không via)",
+    "T26": "UART vào chân 2/3 của STM8 từ phía ngoài: làn ngoài ở CH340C tới chân thấp hơn, hai đường lồng nhau, không bắt chéo, không via; +5V sau tụ bulk đi cạnh E, xuyên chân 1 của header SWIM, vòng phía nam chip tới tụ VDD (không via)",
     "T27": "Hai chỗ bắt chéo bắt buộc (TXD/RXD và mạch tự nạp DTR/RTS): mỗi chỗ một jumper B.Cu 3 mm ngay cạnh chip, không dùng thân điện trở làm cầu",
-    "T28": "V3 nối VCC bằng track dưới thân SOIC; cặp USB đi cặp dưới thân chip, gập 45° rồi toả đối xứng vào chân 5 và 6",
+    "T28": "V3 nối VCC bằng track dưới thân SOIC, gặp pad tụ 100n trước chân 16; cặp USB đi cặp dưới thân chip, gập 45° rồi toả đối xứng vào chân 5 và 6; pad VBUS → tụ bulk → tụ vào → chân VIN trên một cột",
     "T30": "PWM đi giữa hai hàng chân của chính TSSOP xuống kênh MOSFET",
     "T31": "Chip xoay -90° để thứ tự ba chân PWM (PA3, PD3, PD4) khớp thứ tự ba kênh: không đường PWM nào bắt chéo, không via PWM",
     "T32": "Bốn kênh lặp lại cách nhau 3.6 mm; không hướng xoay nào của chip khớp cả bốn kênh nên PWM3 nhảy 8.5 mm qua B.Cu",
     "T33": "D1 nằm ngang giữa +5V và LOAD1, D2 đứng thẳng dưới chân D của Q2; +5V của D2 vòng phía nam hàng chân connector",
     "T36": "Chuỗi thẳng W→E theo chiều dòng: header, R base, NPN, R kéo gate, P-MOS, connector tải; chân D quay về tải",
-    "T37": "UART đi F.Cu qua header UART vào chân 2/3 từ phía ngoài; +5V của MCU đi làn ngoài cùng dọc cạnh W; PWMR nhảy B.Cu",
+    "T37": "UART đi F.Cu qua header UART vào chân 2/3 từ phía ngoài; sau tụ bulk trunk +5V chia ba chữ T (CH340C, MCU, LED): dòng LED đi cạnh E, nhánh MCU nhảy 3.7 mm qua B.Cu dưới hai đường UART; PWMR nhảy B.Cu",
     "T38": "DE đi giữa hai hàng chân của chính SOIC-8; A/B đối xứng",
     "T39": "TVS đứng ngay sau connector, trước mọi linh kiện khác",
     "T40": "Khối RS-485 đặt ngang hàng các chân IO17/IO18/IO8",
@@ -118,7 +122,7 @@ def main():
             "technique": TECHNIQUE.get(topology["id"]) or fallback(plan["board"].get("why", "")),
             "accepted": len(plan.get("accepted", [])), "unverified": len(plan.get("unverified", [])),
             "geometry": metrics.get("geometry", {}), "pad_entry": metrics.get("pad_entry", {}), "pairs": metrics.get("diff_pairs", []),
-            "ground": metrics.get("ground", {}),
+            "ground": metrics.get("ground", {}), "flow": metrics.get("supply_flow", {}),
         }
     scores = [row["score"]["total"] for row in rows.values()]
     passed = sum(1 for row in rows.values() if row["status"] == "PASS")
@@ -144,6 +148,11 @@ def main():
             wide[width] = (count + beside, min(least, gap))
     pour_short = sum(item["short"] for item in poured)
     bare_vias = sum(row["ground"].get("uncovered_vias", 0) for row in rows.values())
+    ordered = [row["flow"] for row in rows.values() if row["flow"].get("parts")]   # thứ tự dòng nguồn (refkit/flow.py), chỉ các thiết kế có tụ/TVS trên net nguồn
+    flow_kinds = {kind: (sum(item["kinds"].get(kind, {}).get("ordered", 0) for item in ordered), sum(item["kinds"].get(kind, {}).get("count", 0) for item in ordered))
+                  for kind in ("cap", "tvs", "esd")}
+    flow_pairs = (sum(item["pairs_ordered"] for item in ordered), sum(item["pairs"] for item in ordered))
+    flow_wrong = sum(len(item["unordered"]) for item in ordered)
     lines = ["# Danh sách thiết kế tham chiếu", "",
              "Sinh bởi `python refdesigns/_src/catalog.py` từ `score.json` và `plan.json` của từng thiết kế.", "",
              f"**{passed} / {len(rows)} thiết kế PASS** (DRC native KiCad: 0 lỗi, 0 chưa nối). Điểm thấp nhất {min(scores)}, cao nhất {max(scores)}, "
@@ -154,7 +163,10 @@ def main():
              f"**Pad GND không đi dây**: {ground_tracks} đoạn track GND trên {ground_pads} pad GND dán của {len(tied)} thiết kế có pad GND dán; mỗi pad nối qua vùng đổ đồng tới một via hoặc chân xuyên lỗ GND "
              f"nhìn thẳng tới được, xa nhất {ground_far} mm tính từ mép pad ({ground_vias} via GND; `python -m refkit.ground`, quy ước ≤ 1.0 mm). "
              f"**Khe đồng đổ bằng bề rộng track**: vùng đổ đồng cách " + ", ".join(f"track {width} mm ít nhất {gap} mm ({count} đoạn)" for width, (count, gap) in sorted(wide.items(), key=lambda pair: float(pair[0])))
-             + f"; {pour_short} đoạn có đồng đổ đứng gần hơn bề rộng của nó, {bare_vias} via GND bị hở khỏi đồng đổ (`python -m refkit.ground <board> --pour`; luật ở `board.kicad_dru` của từng thiết kế).", "",
+             + f"; {pour_short} đoạn có đồng đổ đứng gần hơn bề rộng của nó, {bare_vias} via GND bị hở khỏi đồng đổ (`python -m refkit.ground <board> --pour`; luật ở `board.kicad_dru` của từng thiết kế). "
+             f"**Dòng nguồn có thứ tự: nguồn cấp → (TVS) → pad tụ → pad tải**: trên các net nguồn của {len(ordered)} thiết kế, {flow_kinds['cap'][0]} / {flow_kinds['cap'][1]} tụ, "
+             f"{flow_kinds['tvs'][0]} / {flow_kinds['tvs'][1]} diode TVS và {flow_kinds['esd'][0]} / {flow_kinds['esd'][1]} chân nguồn IC chống ESD đứng đúng trên đường đồng từ nguồn tới tải "
+             f"({flow_pairs[0]} / {flow_pairs[1]} cặp linh kiện–pad phía sau không còn đường đi tắt; {flow_wrong} linh kiện đứng sai; `python -m refkit.flow --topo Txx --pcb <board> --house`).", "",
              "- *Điểm* chấm bằng `refkit/score.py` với chính thiết kế này làm mốc giao cắt ratsnest (`baselines.json`), nên `P_CROSS` không bị trừ. "
              "Điểm cao chỉ nói thiết kế qua mọi phép kiểm hiện có, không nói nó tối ưu.",
              "- *Via*: số via trên net tín hiệu và nguồn / số via GND. Via GND không phải via đổi lớp của một track: mỗi cái đứng cạnh một pad GND (hoặc giữa hai pad GND kề nhau) và không có track nào nối vào.",

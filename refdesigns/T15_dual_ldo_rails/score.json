@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.3",
+ "tool": "refkit.score 1.4",
  "topology": "T15",
  "name": "dual_ldo_rails",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "2474cb747e7ef30e8a25b310fd0c4751ef64fd5bf00a35e08f52d5e6f646660c",
+ "pcb_sha256": "938e79c5148089de46a23c982001c18f8497cb4d60320ce5f66f02d858b03637",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,56 +11,45 @@
   "L2_routing": true
  },
  "score": {
-  "total": 99.9,
+  "total": 100.0,
   "placement": 100.0,
-  "routing": 99.9,
-  "before_hard_cap": 99.9
+  "routing": 100.0,
+  "before_hard_cap": 100.0
  },
  "hard_count": 0,
  "gates": [],
- "findings": [
-  {
-   "check": "R_DETOUR",
-   "severity": "SOFT",
-   "group": "routing",
-   "lost": 0.09,
-   "msg": "net +5V: track 37.6 mm so với cây ngắn nhất 28.4 mm (x1.33)",
-   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
-   "net": "+5V",
-   "value": 1.33
-  }
- ],
+ "findings": [],
  "metrics": {
   "overlaps": 0,
   "satellites": {
    "R1": {
     "kind": "cc",
-    "gap_mm": 0.8,
+    "gap_mm": 1.01,
     "target": "J1.A5"
    },
    "R2": {
     "kind": "cc",
-    "gap_mm": 0.8,
+    "gap_mm": 1.01,
     "target": "J1.B5"
    },
    "D1": {
     "kind": "esd",
-    "gap_mm": 0.91,
-    "target": "J1.A4"
+    "gap_mm": 0.66,
+    "target": "J1.A9"
    },
    "C1": {
     "kind": "bulk",
-    "gap_mm": 1.3,
+    "gap_mm": 2.21,
     "target": "J1.A9"
    },
    "C2": {
     "kind": "ldo_cap",
-    "gap_mm": 1.03,
+    "gap_mm": 0.5,
     "target": "U1.3"
    },
    "C3": {
     "kind": "ldo_cap",
-    "gap_mm": 1.03,
+    "gap_mm": 0.53,
     "target": "U1.2"
    },
    "C4": {
@@ -75,25 +64,25 @@
    }
   },
   "ratsnest_crossings": 0,
-  "hpwl_mm": 69.5,
+  "hpwl_mm": 67.9,
   "board_mm": [
    15.6,
-   25.3
+   23.9
   ],
-  "area_mm2": 394.7,
+  "area_mm2": 372.8,
   "courtyard_area_mm2": 215.0,
-  "area_ratio": 1.84,
+  "area_ratio": 1.73,
   "suggested_area_mm2": 400,
-  "area_vs_suggested": 0.99,
-  "tracks": 29,
+  "area_vs_suggested": 0.93,
+  "tracks": 33,
   "vias": 9,
-  "track_len_mm": 52.8,
+  "track_len_mm": 45.5,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
   "decoupling_path_mm": {
-   "C2": 2.75,
-   "C3": 2.75,
+   "C2": 2.0,
+   "C3": 2.25,
    "C4": 2.16,
    "C5": 1.96
   },
@@ -101,12 +90,31 @@
    "C1": 0.0,
    "C2": 0.0,
    "C4": 0.0,
-   "C3": 2.75
+   "C3": 2.25
+  },
+  "supply_flow": {
+   "parts": 6,
+   "ordered": 6,
+   "unordered": [],
+   "unknown": [],
+   "pairs": 11,
+   "pairs_ordered": 11,
+   "kinds": {
+    "cap": {
+     "count": 5,
+     "ordered": 5
+    },
+    "tvs": {
+     "count": 1,
+     "ordered": 1
+    }
+   },
+   "problems": []
   },
   "detour_ratio": {
-   "+5V": 1.33,
+   "+5V": 1.27,
    "CC1": 1.05,
-   "CC2": 1.05,
+   "CC2": 1.07,
    "+3V3": 1.0,
    "+3V3_AUX": 1.0
   },
@@ -124,13 +132,13 @@
    "via_on_pad": 0,
    "pad_entry": 0,
    "under_body": 0,
-   "acute_branch": 1,
+   "acute_branch": 0,
    "wider_than_pad": 0,
    "loop": 0,
    "under_own": 2
   },
   "pad_entry": {
-   "crossings": 25,
+   "crossings": 29,
    "diagonal": 0,
    "off_axis": 0,
    "grazes": 0,
@@ -149,8 +157,8 @@
    "vias": 9,
    "tie_mm": {
     "p50": 0.27,
-    "p90": 0.425,
-    "max": 0.425
+    "p90": 0.325,
+    "max": 0.325
    },
    "detour": [],
    "untied": [],
@@ -159,17 +167,12 @@
    "pour_gap": {
     "by_width": {
      "0.25": [
-      6,
-      0.251,
+      10,
+      0.25,
       0.25
      ],
-     "0.3": [
-      1,
-      0.396,
-      0.3
-     ],
      "0.4": [
-      11,
+      14,
       0.4,
       0.4
      ],
@@ -179,7 +182,7 @@
       0.5
      ],
      "0.6": [
-      4,
+      2,
       0.6,
       0.6
      ],

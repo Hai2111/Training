@@ -3,10 +3,9 @@ from common import Design, usb_power, ldo_ap2112, ldo_ams1117
 
 
 def T02():
-    d = Design("T02", 13, 13.6, "Như T01 (13x13.6) cộng TVS ở góc phải dưới connector; gợi ý 15x15.")
+    d = Design("T02", 13, 12.9, "Như T01 cộng TVS nằm trên đường nguồn, ngay dưới pad VBUS trái; tụ bulk lùi xuống 0.9 mm nhường chỗ cho TVS nên board dài hơn T01 0.4 mm. Gợi ý 15x15.")
     usb_power(d, 6.5, tvs="D1")
     d.zone()
-    d.accept("R_DETOUR trên VBUS: tuyến nối hai pad VBUS vòng phía nam hai điện trở CC, đổi lấy không via.")
     return d
 
 
@@ -88,13 +87,13 @@ def T11():
 
 
 def T12():
-    d = Design("T12", 22.25, 9.4, "209 mm2 (gợi ý 225). T09 kéo dài về E cho R và LED báo nguồn.")
+    d = Design("T12", 24.2, 9.4, "227 mm2 (gợi ý 225). T09 kéo dài về E cho R và LED báo nguồn; cả mạch là một hàng W -> E: header, tụ vào, LDO, tụ ra, R, LED.")
     d.at("J1", 1.9, 6.4, 180, "Cạnh W, xoay 180° như T09.")
-    ldo_ams1117(d, 10.65, 4.1)
-    d.at("R1", 16.65, 4.1, 0, "R hạn dòng LED nối thẳng từ tab VOUT.")
-    d.at("D1", 19.65, 4.1, 180, "LED: anode quay về R, cathode ra via GND.")
-    d.r("+5V", "J1.1", "C1.1", "U1.3", w=0.8, why="Đường vào thẳng.")
-    d.r("+3V3", "U1.2#2", "R1.1", w=0.4, why="Từ tab sang R LED.")
+    ldo = ldo_ams1117(d, 10.65, 4.1)
+    d.at("R1", 18.55, 4.1, 0, "R hạn dòng LED ngay sau tụ ra, cùng hàng với tab và pad 1 của tụ (khe 0.55 mm tới pad tụ).")
+    d.at("D1", 21.55, 4.1, 180, "LED: anode quay về R, cathode ra via GND.")
+    d.r("+5V", "J1.1", "C1.1", "U1.3", w=0.8, why="Đường vào thẳng: chân header -> pad tụ vào -> chân VIN.")
+    d.r("+3V3", ldo["out"], "R1.1", w=0.4, why="Tải (R của LED) lấy +3V3 từ pad tụ ra, không từ tab: tab -> pad tụ ra -> R, một đường thẳng.")
     d.r("PWR_LED", "R1.2", "D1.2", why="Thẳng.")
     d.gv("D1.1", "e 1.05")
     d.zone()

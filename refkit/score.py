@@ -20,6 +20,9 @@ Ba tầng:
                       refkit/diffpair.py): tight_mm, tight_pct, gap_mm. Chỉ để đọc, không trừ điểm.
                       metrics["geometry"] ghi đủ các phép kiểm hình học của refkit/geometry.py;
                       metrics["pad_entry"] ghi tỉ lệ chỗ track vào pad vuông góc, đúng trục (không trừ điểm).
+                      metrics["supply_flow"] ghi thứ tự dòng nguồn trên từng net nguồn (refkit/flow.py): bao nhiêu tụ, TVS, IC ESD
+                      đứng đúng trên đường nguồn cấp -> (TVS) -> pad tụ -> pad tải, và từng chỗ sai ("problems"). Quy ước của bộ
+                      tham chiếu, chỉ để đọc, không trừ điểm.
 
 Ngưỡng nằm trong refkit/limits.json, mỗi ngưỡng ghi căn cứ đo từ thiết kế tham chiếu bên ngoài.
 Trạng thái: FAIL | PLACED | ROUTED_UNVERIFIED | PASS. PASS chỉ khi có DRC native sạch VÀ
@@ -36,10 +39,10 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from refkit import board as model
-from refkit import diffpair, geometry, ground
+from refkit import diffpair, flow, geometry, ground
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "refkit.score 1.3"
+VERSION = "refkit.score 1.4"
 LDO_PARTS = ("AMS1117", "AP2112")
 
 
@@ -357,6 +360,11 @@ class Scorer:
                 if best is not None:
                     stubs[ref] = round(best, 2)
         self.metrics["cap_stub_mm"] = stubs
+
+        # --- thứ tự dòng nguồn: nguồn cấp -> (TVS) -> pad tụ -> pad tải (refkit/flow.py). Biết ai là nguồn, ai là tải nên chặt hơn cap_stub_mm ở trên.
+        #     Quy ước của bộ thiết kế tham chiếu; chỉ ghi nhận, không trừ điểm: chưa có phép đo nào trên thiết kế tham chiếu bên ngoài để đặt ngưỡng.
+        ordered = flow.check(board, self.topo, self.comps)
+        self.metrics["supply_flow"] = dict(flow.summary(ordered), problems=flow.problems(ordered))
 
         # --- đường vòng
         signal_like = [n for n in self.topo["nets"] if n["class"] != "gnd" and n["name"] in pcb_name]

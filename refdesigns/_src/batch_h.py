@@ -7,19 +7,20 @@ from common import Design, usb_power, ldo_ap2112, ldo_ams1117, stm8_west, stm8_e
 
 
 def T01():
-    d = Design("T01", 13, 13.6, "Kích thước gợi ý 10x10 của dataset không khả thi: riêng courtyard của J1 đã rộng 10.73 mm. "
-                                "13 mm ngang là nhỏ nhất còn giữ được 0.3 mm đồng–mép; 13.6 mm dọc để tuyến VBUS vòng phía nam hai điện trở CC còn cách mép S 1.0 mm.")
+    d = Design("T01", 13, 12.5, "Kích thước gợi ý 10x10 của dataset không khả thi: riêng courtyard của J1 đã rộng 10.73 mm. "
+                                "13 mm ngang là nhỏ nhất còn giữ được 0.3 mm đồng–mép; 12.5 mm dọc giữ 0.57 mm dưới courtyard của hai điện trở CC "
+                                "(ngắn hơn bản trước 1.1 mm: không còn tuyến VBUS vòng phía nam hai điện trở).")
     usb_power(d, 6.5)
     d.zone()
-    d.accept("R_DETOUR trên VBUS: hai pad VBUS nằm hai bên hàng CC; tuyến nối vòng phía nam R2/R1 (13.5 mm) đổi lấy không via và mặt GND B.Cu nguyên vẹn dưới connector.")
     return d
 
 
 def T09():
-    d = Design("T09", 15.35, 9.4, "Gợi ý 10x10 không khả thi: tổng courtyard 98–102 mm2 trên 100 mm2 board. 15.35x9.4 giữ được 0.5 mm quanh courtyard.")
+    d = Design("T09", 17.55, 9.4, "Gợi ý 10x10 không khả thi: tổng courtyard 98–102 mm2 trên 100 mm2 board. 17.55x9.4 giữ được 0.5 mm quanh courtyard; "
+                                  "dài hơn bản trước 2.2 mm vì tụ ra chuyển sang phía tab, nơi tải sẽ lấy nguồn.")
     d.at("J1", 1.9, 6.4, 180, "Cạnh W, xoay 180° để +5V (chân 1) ở dưới, GND (chân 2) ở trên: trùng thứ tự VIN dưới / GND trên của ba chân SOT-223.")
     ldo_ams1117(d, 10.65, 4.1)
-    d.r("+5V", "J1.1", "C1.1", "U1.3", w=0.8, why="Đường vào thẳng, 0.8 mm (IPC-2221: ~2 A ở 10 °C, lớp ngoài 35 µm).")
+    d.r("+5V", "J1.1", "C1.1", "U1.3", w=0.8, why="Đường vào thẳng, 0.8 mm (IPC-2221: ~2 A ở 10 °C, lớp ngoài 35 µm): chân header -> pad tụ vào -> chân VIN.")
     d.zone()
     d.unverify("Topology T09 không có connector cho +3V3: rail ra chỉ nối tới tụ C2.")
     return d
@@ -36,13 +37,12 @@ def T10():
 
 
 def T14():
-    d = Design("T14", 13.0, 17.0, "221 mm2 (gợi ý 225). Khối USB-C của T01 ở trên, khối LDO của T10 xếp ngang ngay dưới: hai khối giữ nguyên hình học đã kiểm chứng.")
-    taps = usb_power(d, 6.5, net="+5V", trunk=True)
-    ldo_ap2112(d, 8.7, 14.55, U="U1", CI="C2", CO="C3")
-    d.r("+5V", taps["left"], "y=13.1", "se 0.5", "C2.1", "U1.1", w=0.5,
-        why="+5V rời pad tụ bulk xuống dưới theo trục pad, đi giữa tụ bulk và R2, vát 45° rồi vào pad tụ vào của LDO từ phía W theo trục pad, tiếp tới chân VIN.")
+    d = Design("T14", 13.0, 16.2, "211 mm2 (gợi ý 225). Khối USB-C của T01 ở trên, khối LDO của T10 xếp ngang ngay dưới (courtyard cách courtyard hai điện trở CC 0.12 mm).")
+    taps = usb_power(d, 6.5, net="+5V")
+    ldo_ap2112(d, 8.7, 13.75, U="U1", CI="C2", CO="C3")
+    d.r("+5V", taps["left"], "y=12.3", "se 0.5", "C2.1", "U1.1", w=0.5,
+        why="+5V rời pad tụ bulk xuống dưới theo trục pad (nguồn -> pad tụ bulk -> tải), đi giữa tụ bulk và R2, vát 45° rồi vào pad tụ vào của LDO từ phía W theo trục pad, tiếp tới chân VIN.")
     d.zone()
-    d.accept("R_DETOUR trên +5V: như T01, tuyến nối hai pad VBUS vòng phía nam R2/R1.")
     d.unverify("Topology T14 không có connector cho +3V3.")
     return d
 
@@ -61,19 +61,13 @@ def T18():
 def T24():
     cx, cy = 7.0, 17.7
     d = Design("T24", 13.5, 28.6, "Gợi ý 15x15 không khả thi (tổng courtyard khoảng 250 mm2 > 225 mm2). Xếp dọc theo dòng tín hiệu N -> S: USB-C, CC/bulk, CH340C, connector UART; 386 mm2.")
-    chip_x = usb_ch340_r0(d, cx, cy)
-    d.at("C3", cx + 3.5, 11.6, 0, "Tụ 100n của VCC: tâm pad 1 nằm thẳng trên tâm pad chân 16, +5V đi xuyên qua pad tụ rồi thẳng xuống chân (khe 0.88 mm).")
+    chip_x = usb_ch340_r0(d, cx, cy)["chip_x"]
     d.at("J2", chip_x - 4.35, cy + 7.5, 0, "Cạnh S; thứ tự GND, TX, RX từ W sang E khớp với TXD (ngoài) / RXD (trong) đi xuống dọc cạnh W.")
-    d.r("+5V", "J1.A4", "z:C3.1", "U1.16", w=0.5,
-        why="Pad VBUS phải xuống pad tụ 100n: thẳng ra khỏi pad, một đoạn chéo 0.275 mm giữa khe 2.7 mm, thẳng vào pad tụ theo trục pad; rồi thẳng xuống tâm pad chân VCC.")
     d.r("UART_TX", "U1.2", "x=1.45", "sw 0.3", "y=22.5", "se 1.0", "x=4.3", "se 0.6", "J2.2",
         why="TXD ra phía W, xuống dọc mép board, vòng trên chân GND của connector, chéo 0.6 mm rồi thẳng xuống chân 2.")
     d.r("UART_RX", "U1.3", "x=1.95", "sw 0.3", "y=22.2", "se 0.8", "x=6.2", "se 0.7", "J2.3",
         why="RXD song song phía trong TXD, cách 0.25 mm, chéo 0.7 mm rồi thẳng xuống chân 3.")
-    d.gv("C3.2", f"x={cx + 5.275}", why="Via hồi của tụ VCC.")
     d.zone()
-    d.accept("R_POWER_WIDTH: tuyến nối hai pad VBUS chỉ rộng 0.25 mm vì phải lách giữa hai lỗ định vị của connector mà không lấn vào pad; IPC-2221 cho ~0.9 A, CH340C tiêu thụ cỡ chục mA. "
-             "Dòng chính vào chân VCC đi từ pad VBUS phải bằng track 0.5 mm, không qua tuyến này.")
     d.accept("R_DETOUR trên UART_TX/RX: chân TXD/RXD ở phía trên cột trái còn connector UART ở cạnh S; hai track đi vòng mép W để không cắt cặp USB.")
     d.unverify("Cặp D+/D- rộng 0.25 mm, khe 0.25 mm trên board 2 lớp 1.6 mm: trở kháng vi sai ước lượng khoảng 150 Ω (IPC-2141), không phải 90 Ω của chuẩn USB, "
                "và chồng lớp này không cho phép kiểm soát nó. Đường dài 15 mm (trễ khoảng 0.1 ns) ngắn về điện so với cạnh 4–20 ns của USB full-speed "
