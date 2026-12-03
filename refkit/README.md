@@ -133,4 +133,4 @@ Mọi board hỏng còn bị `G_DRC_STALE` vì `drc.json` cũ không còn thuộ
 - Cặp vi sai chỉ bị trừ điểm theo lệch chiều dài. Phần chiều dài hai net đi sát nhau đã được đo (`metrics.diff_pairs`) nhưng chưa trừ điểm; trở kháng không được tính.
 - Công cụ Route Differential Pair của KiCad không gọi được từ dòng lệnh hay API; cặp trong `plan.json` là hình học tương đương do người viết quyết định, kiểm lại bằng DRC của KiCad, không phải sản phẩm của công cụ đó.
 - `refkit/diffpair.py` chưa xét cung tròn (KiCad ghép cung với cung đồng tâm) và coi pad là hình chữ nhật; không board nào trong bộ tham chiếu hay bằng chứng có cung trong cặp vi sai.
-- 50/50 topology có thiết kế tham chiếu. Điểm của chúng (86.4–100) không chứng minh thiết kế tối ưu, chỉ chứng minh chúng qua mọi phép kiểm hiện có.
+- 50/50 topology có thiết kế tham chiếu. Điểm của chúng (86.5–100) không chứng minh thiết kế tối ưu, chỉ chứng minh chúng qua mọi phép kiểm hiện có.

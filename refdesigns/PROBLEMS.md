@@ -11,8 +11,8 @@ Số liệu tổng (đọc từ `score.json` của 50 thiết kế):
 - 29/50 board lớn hơn diện tích gợi ý của dataset (xem A2).
 - **Còn chỗ thì giãn ra** (mục K): ngoài vùng thoát 1.5 mm quanh pad của nó, không đoạn track nào (từ 0.5 mm) đứng cách đồng khác net dưới 0.5 mm trong khi phía bên kia còn chỗ; chỗ hành lang hẹp hơn thế thì track đứng giữa hành lang, cặp vi sai tính như một dây (`python -m refkit.room`). Trước lần soát thứ tám: 391.0 mm trong 1601.7 mm track (24.4 %), 170 đoạn ở 20 thiết kế, trong đó cặp USB của 5 thiết kế đi dọc đầu pad CH340C ở 0.375 mm. Cái giá: 20 thiết kế vẽ lại, 12 board to ra (tổng diện tích +1.3 %; T27 +1.35 mm, T37 +1.1 mm bề rộng), điểm của 12 thiết kế giảm 0.1–0.5, trung bình 97.59 → 97.56. Trên 12 board ngoài cùng phép đo cho 29.1 % nên đây là chuẩn riêng của bộ này, không phải luật chấm.
 - **Dòng nguồn có thứ tự: nguồn cấp → (TVS) → pad tụ → pad tải** (mục J): cả 95 tụ, 10 TVS và 3 chân nguồn IC ESD nằm trên net nguồn của 43 thiết kế đều đứng đúng trên đường; ở 145/145 cặp (linh kiện, pad phía sau) không còn đường đồng nào từ nguồn đi tắt qua pad linh kiện (`python -m refkit.flow`). Trước lần soát thứ bảy: 24 linh kiện đứng sai ở 14 thiết kế (16 tụ, 8 trong 10 TVS), 83/145 cặp. Cái giá: 17 thiết kế vẽ lại, 2 via nguồn thêm (T37), 12 board đổi kích thước (6 nhỏ đi, 6 to ra; tổng diện tích +0.1 %); điểm của 11 thiết kế tăng, 3 giảm (T22, T37, T50), trung bình 97.37 → 97.59.
-- **Vùng đổ đồng cách mỗi track đúng bằng bề rộng của track đó** (mục I): quanh track rộng 0.3 / 0.4 / 0.5 / 0.6 / 0.8 mm khe hở là 0.3 / 0.4 / 0.5 / 0.6 / 0.8 mm, đo trên vùng đổ thật ở cả 716 đoạn
-  track rộng hơn 0.25 mm của 48 thiết kế (712 đoạn có đồng đổ bên cạnh). Trước lần soát thứ sáu vùng đổ đứng cách mọi track 0.25 mm (634 đoạn có đồng đổ gần hơn bề rộng của chúng). Cái giá: vùng đổ F.Cu nhỏ đi 3.7 %,
+- **Vùng đổ đồng cách mỗi track đúng bằng bề rộng của track đó** (mục I): quanh track rộng 0.3 / 0.4 / 0.5 / 0.6 / 0.8 mm khe hở là 0.3 / 0.4 / 0.5 / 0.6 / 0.8 mm, đo trên vùng đổ thật ở cả 724 đoạn
+  track rộng hơn 0.25 mm của 48 thiết kế (719 đoạn có đồng đổ bên cạnh). Trước lần soát thứ sáu vùng đổ đứng cách mọi track 0.25 mm (634 đoạn có đồng đổ gần hơn bề rộng của chúng). Cái giá: vùng đổ F.Cu nhỏ đi 3.7 %,
   14 via GND thêm, 11 thiết kế phải dời via hoặc dời một trunk; không thiết kế nào đổi kích thước hay đổi điểm tổng.
 - **Không track nào đi qua bụng linh kiện** (mục H): 0 chỗ ở cả 50 thiết kế. Trước lần soát thứ năm: 45 chỗ ở 19 thiết kế, và 42 trong 309 linh kiện hai pad (13.6 %) có track khác net
   đi giữa hai pad, nhiều hơn tỉ lệ ở 12 board tham chiếu ngoài (32 trong 324, 9.9 %). Cái giá: 7 via thêm, 8 board to ra, điểm trung bình của 50 thiết kế từ 97.67 xuống 97.37.
@@ -99,7 +99,7 @@ Không track nào đi giữa các pad của một linh kiện khác net (mục H
   chỗ nào chưa đối chiếu bản vẽ của linh kiện thì đã khai ở `unverified`. Tụ 10u của khe thẻ ở T44, T50 cách via 0.93 mm, sát ngưỡng 1.0 mm.
 - **Chưa kiểm** (khai ở `unverified` của từng thiết kế): đồng dưới thân connector USB-C và khe thẻ microSD so với bản vẽ nhà sản xuất; hiệu suất anten;
   nhiệt của AMS1117; dòng tải thực; khoảng cách cách ly ở T47. Không có schematic nên chưa chạy ERC; không datasheet nào được đọc trong quá trình làm.
-- **Điểm số.** Điểm 86.4–100 chỉ nói thiết kế qua mọi phép kiểm hiện có, không nói nó tối ưu. T43 thấp nhất: sau khi bỏ các đường luồn giữa pad, tụ 10u của khe thẻ cách pad VDD 4.5 mm.
+- **Điểm số.** Điểm 86.5–100 chỉ nói thiết kế qua mọi phép kiểm hiện có, không nói nó tối ưu. T43 thấp nhất: sau khi bỏ các đường luồn giữa pad, tụ 10u của khe thẻ cách pad VDD 4.5 mm.
 
 ## D. Sửa sau khi tô sáng từng net (lần soát đầu)
 
@@ -603,10 +603,10 @@ Quy ước mà nhánh này đọc từ câu trên, và chỗ chủ repo cần x�
 | Cặp USB đang đi cặp: phần có đồng khác net cách phía ngoài của cặp dưới 0.5 mm | T24, T26, T37: 88.2 %; T27: 76.4 %; T28: 46.9 % | T24, T26, T37: 26.3 %; T27: 22.6 % (giữa hai điện trở CC, 0.4 / 0.6 mm); T28: 0 % |
 | Cặp USB dưới thân CH340C (T24, T26, T27, T37) | cách đầu pad cột W 0.375 mm, cột E 1.875 mm | cách đầu pad mỗi cột 1.125 mm |
 | Thiết kế có `plan.json` thay đổi | | 20 |
-| Kích thước board | | 12 board to ra (bảng dưới), 8 giữ nguyên. Tổng diện tích 22 029 → 22 322 mm² (+1.3 %) |
+| Kích thước board | | 12 board to ra (bảng dưới), 8 giữ nguyên. Tổng diện tích 22 030 → 22 322 mm² (+1.3 %) |
 | Via | 32 trên net tín hiệu và nguồn, 297 via GND | không đổi |
 | Đảo đồng GND trên F.Cu | 83 | 81 |
-| Tổng track | 1704 đoạn, 3828.1 mm | 1718 đoạn, 3880.1 mm |
+| Tổng track | 1704 đoạn, 3828.1 mm (bảng ở mục J ghi 3828.3 mm vì cộng số đã làm tròn của từng thiết kế) | 1718 đoạn, 3880.1 mm |
 | Track vào pad | 1262 chỗ, cả 1262 vuông góc và đúng trục | 1261 chỗ, cả 1261 |
 | Cặp USB nối tới CH340C: phần đi cặp (phép đo của DRC KiCad) | 28.8–68.5 % | 28.8–65.6 % (hai đuôi vào chân 5/6 dài thêm 0.75 mm) |
 | DRC native, lỗi hình học chặn, quy ước nối đất, khe đồng đổ, thứ tự dòng nguồn | 0 / 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 / 0 |
