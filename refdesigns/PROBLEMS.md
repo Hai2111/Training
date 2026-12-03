@@ -156,13 +156,13 @@ Cái giá, đo trên 50 board:
   Lý do là hình học: đoạn chéo nằm ngoài pad thì khe giữa hai mép pad phải rộng ít nhất bằng độ lệch cộng bề rộng track; trước đây đoạn chéo đâm thẳng vào pad nên khe ngắn hơn.
   Trừ những cái vốn đã ngoài ngưỡng từ trước (ba tụ 10u của thẻ microSD, nhóm RC của T46, diode của T33), mọi cái vẫn trong ngưỡng "tốt" đo từ board ngoài (tụ decoupling 1.5 mm), nên điểm hầu như không đổi; nhưng đây là đánh đổi thật giữa hai luật.
 
-Đạt phép kiểm nhưng vẫn nên biết khi nhìn ảnh:
+Đạt phép kiểm nhưng vẫn nên biết khi nhìn ảnh (đếm lại trên board hiện tại, sau khi bỏ track GND ở mục G):
 
-- 6 đoạn chéo ngắn hơn 0.2 mm: T36 hai chỗ 0.125 mm (bước chân SOT-23 1.9 mm, bước pad 0603 1.65 mm, điện trở phải nằm cân trên đường tải), T27 0.15, T37 0.175, T43 0.17, T44 0.135 mm.
-- 180 trong 737 chỗ track rời pad rồi gập có đoạn thẳng ngắn hơn 0.2 mm trước chỗ gập (ngắn nhất 0.1 mm, luôn từ nửa bề rộng track trở lên).
-- 18 trong 233 via cách pad cùng net dưới 0.2 mm (gần nhất 0.15 mm).
-- 7 track vào chân tròn xuyên lỗ bằng đoạn chéo 45° hướng tâm (T09, T12, T35, T37, T38, T39, T48).
-- 34 chỗ pad GND của USB-C nối ngang sang chân vỏ ô-van cách nó 0.27 mm: track vào phần đầu tròn của chân vỏ, không có chỗ cho cách nào khác trên cùng lớp.
+- 6 đoạn chéo lệch ngang dưới 0.2 mm: T36 hai chỗ 0.125 mm (bước chân SOT-23 1.9 mm, bước pad 0603 1.65 mm, điện trở phải nằm cân trên đường tải), T27 0.15, T37 0.175, T43 0.17, T44 0.135 mm.
+- 109 trong 706 chỗ track rời pad chữ nhật rồi gập hoặc rẽ nhánh có đoạn thẳng ngoài pad ngắn hơn 0.2 mm (ngắn nhất 0.105 mm, luôn từ nửa bề rộng track trở lên). Trước khi bỏ track GND: 177 trong 890.
+- 39 trong 304 via cách pad dán cùng net dưới 0.2 mm, 12 trong đó dưới 0.15 mm (gần nhất 0.125 mm). Trước khi bỏ track GND: 21 trong 233, 3 dưới 0.15 mm; phần tăng là via GND đặt sát pad theo quy ước ở mục G.
+- 6 track vào chân tròn xuyên lỗ bằng đoạn chéo 45° hướng tâm (T26, T35, T37, T38, T39, T48).
+- Pad GND của USB-C không còn track sang chân vỏ ô-van (trước đó là 34 đoạn track ngang dài 0.27 mm): chúng nối qua vùng đổ đồng.
 
 ![T22 trước và sau](../refkit/img/pad_entry_T22.png)
 

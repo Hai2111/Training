@@ -347,10 +347,10 @@ nay sinh từ chính các khối đó (`refdesigns/_src/batch_h.py`) để khôn
 
 Còn lại, đều đạt phép kiểm nhưng nên biết khi nhìn ảnh:
 
-- 6 đoạn chéo ngắn hơn 0.2 mm (T36 hai chỗ 0.125 mm, T27, T37, T43, T44): bước chân hai linh kiện lệch nhau đúng chừng đó (SOT-23 1.9 mm với 0603 1.65 mm ở T36) và không còn chỗ dời.
-- 180 trong 737 chỗ track rời pad rồi gập có đoạn thẳng trước chỗ gập ngắn hơn 0.2 mm (ngắn nhất 0.1 mm, luôn từ nửa bề rộng track trở lên).
+- 6 đoạn chéo lệch ngang dưới 0.2 mm (T36 hai chỗ 0.125 mm, T27, T37, T43, T44): bước chân hai linh kiện lệch nhau đúng chừng đó (SOT-23 1.9 mm với 0603 1.65 mm ở T36) và không còn chỗ dời.
+- 109 trong 706 chỗ track rời pad chữ nhật rồi gập hoặc rẽ nhánh có đoạn thẳng ngoài pad ngắn hơn 0.2 mm (ngắn nhất 0.105 mm, luôn từ nửa bề rộng track trở lên).
 - 39 trong 304 via cách pad cùng net của nó dưới 0.2 mm, 12 trong đó dưới 0.15 mm (gần nhất 0.125 mm; ngưỡng của `via_on_pad` là 0.1 mm); board để mặc định của KiCad là phủ mask lên via.
-- 7 track vào chân tròn xuyên lỗ theo đường chéo 45° hướng tâm (T09, T12, T35, T37, T38, T39, T48). Pad GND của USB-C không còn track nào: chúng cách chân vỏ ô-van 0.27 mm trên vùng đổ đồng.
+- 6 track vào chân tròn xuyên lỗ theo đường chéo 45° hướng tâm (T26, T35, T37, T38, T39, T48). Pad GND của USB-C không còn track nào: chúng cách chân vỏ ô-van 0.27 mm trên vùng đổ đồng.
 
 ![T22: USB-C, IC ESD, LDO và hàng pad module, trước và sau](img/pad_entry_T22.png)
 
