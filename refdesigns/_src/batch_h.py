@@ -20,7 +20,6 @@ def T09():
     d.at("J1", 1.9, 6.4, 180, "Cạnh W, xoay 180° để +5V (chân 1) ở dưới, GND (chân 2) ở trên: trùng thứ tự VIN dưới / GND trên của ba chân SOT-223.")
     ldo_ams1117(d, 10.65, 4.1)
     d.r("+5V", "J1.1", "C1.1", "U1.3", w=0.8, why="Đường vào thẳng, 0.8 mm (IPC-2221: ~2 A ở 10 °C, lớp ngoài 35 µm).")
-    d.r("GND", "C2.2", "s:J1.2", w=0.6, why="Về chân GND của header: ra khỏi pad tụ theo trục pad, rồi chéo vào chân tròn xuyên lỗ.")
     d.zone()
     d.unverify("Topology T09 không có connector cho +3V3: rail ra chỉ nối tới tụ C2.")
     return d
@@ -31,8 +30,6 @@ def T10():
     d.at("J1", 1.9, 2.55, 0, "Cạnh W; chân 1 (+5V) đặt cùng tung độ y=2.55 với chân VIN của U1 để đường nguồn là một đoạn thẳng.")
     ldo_ap2112(d, 8.0, 3.5)
     d.r("+5V", "J1.1", "C1.1", "U1.1", w=0.5, why="Một đoạn thẳng 0.5 mm: header -> pad tụ -> VIN.")
-    d.r("GND", "C1.2", "z:J1.2", w=0.4,
-        why="Đường hồi về chân GND của header (chân xuyên lỗ, nối luôn xuống mặt B.Cu): ra khỏi pad tụ theo trục pad, một đoạn chéo 0.99 mm giữa khe 1.48 mm, thẳng vào chân.")
     d.zone()
     d.unverify("Topology T10 không có connector cho +3V3: rail ra chỉ nối tới tụ C2.")
     return d
@@ -57,7 +54,7 @@ def T18():
     stm8_east_t18(d, ux, uy)
     d.zone()
     d.accept("NRST dài (x1.3): chân NRST ở cột trái còn header nạp ở cạnh phải; đi dưới thân chip là đường ngắn nhất không cần via.")
-    d.unverify("Track NRST chạy dưới thân TSSOP-20 và via GND dưới thân: hợp lệ về DRC; chưa kiểm nhiễu ghép vào NRST (net reset có R kéo 10k, không có tụ trong topology).")
+    d.unverify("Track NRST chạy dưới thân TSSOP-20: hợp lệ về DRC; chưa kiểm nhiễu ghép vào NRST (net reset có R kéo 10k, không có tụ trong topology).")
     return d
 
 
@@ -88,7 +85,7 @@ def T29():
     d = Design("T29", 16.3, 9.6, "156 mm2 < 225 mm2 gợi ý. Tín hiệu đi W -> E: header, R nối tiếp, gate; tải ra cạnh E.")
     d.at("J1", 1.9, 2.5, 0, "Cạnh W. Chân 2 (PWM) ở y=5.04 là trục của R1 và chân gate.")
     d.at("R1", 5.2, 5.04, 0, "R nối tiếp gate nằm thẳng hàng giữa chân PWM và chân G; khe tới pad G 0.60 mm (tham chiếu: 0.53–1.08).")
-    d.at("R2", 6.025, 7.25, -90, "R kéo xuống: pad 1 ngay dưới pad 2 của R1 (cùng nút gate), pad 2 nằm TRÊN đường GND của chân S về header.")
+    d.at("R2", 6.025, 7.25, -90, "R kéo xuống: pad 1 ngay dưới pad 2 của R1 (cùng nút gate), pad 2 (GND) nằm cạnh via hồi của chân S (khe 0.56 mm): hai pad GND chung một via.")
     d.at("Q1", 8.7, 5.99, 0, "G và S quay về phía tín hiệu/GND (W), D quay ra connector tải (E).")
     d.at("J2", 14.0, 3.99, -90, "Cạnh E; chân 2 (LOAD) cùng tung độ chân D (y=5.99), chân 1 (+5V) ở trên, cùng phía với +5V của header.")
     d.r("PWM1", "J1.2", "R1.1", why="Thẳng, 2.5 mm.")
@@ -96,9 +93,7 @@ def T29():
     d.r("GATE1", "R1.2", "R2.1", why="Nhánh thẳng xuống R kéo, 1.4 mm.")
     d.r("LOAD1", "Q1.3", "e 0.7", "w=0.8", "J2.2", w=0.6, why="Dòng tải: thẳng từ D ra connector, 0.8 mm. Rời chân D với bề rộng bằng pad (0.6 mm) trong 0.7 mm đầu.")
     d.r("+5V", "J1.1", "x=11.0", "se 1.49", "J2.1", w=0.8, why="Dòng tải vào: dọc cạnh N, tách khỏi nút gate; chéo 1.49 mm xuống hàng chân của connector rồi 0.64 mm thẳng vào chân 1 theo trục pad.")
-    d.r("GND", "Q1.2", "y=7.675", "sw 0.4", "via", "layer=F.Cu", "R2.2", "x=3.9", "nw 0.495", "J1.3", w=0.8,
-        why="Đường hồi của dòng tải, 0.8 mm: rời chân S xuống dưới theo trục pad, vát 45° (via xuống mặt B.Cu nằm ngay cuối đoạn vát, cách pad S 0.54 mm), "
-            "đi ngang xuyên qua pad GND của R kéo theo trục pad, chéo 0.5 mm rồi thẳng vào chân GND của header.")
+    d.gv("Q1.2", "y=7.675", "sw 0.4", why="Via hồi của dòng tải ngay dưới chân S, cách mép pad 0.54 mm: dòng tải về chân GND của header qua mặt B.Cu và vùng đổ đồng F.Cu, không track.")
     d.zone()
     d.unverify("Dòng tải không có trong topology. Track tải 0.8 mm chịu ~2.0 A theo IPC-2221; AO3400A chịu được nhiều hơn track.")
     return d

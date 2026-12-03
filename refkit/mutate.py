@@ -201,9 +201,43 @@ def via_at_pad(tree, net, gap=0.04, size=0.6, drill=0.3, _source=None, **_):
     tree.insert(next(position for position, item in enumerate(tree) if item is node) + 1, via)
 
 
+def _ground_pad(source, ref):
+    """(board, pad GND dán đầu tiên của `ref`, via cùng net gần mép pad đó nhất)."""
+    from refkit import board as model
+    from refkit import ground
+    board = model.Board(source)
+    nets = ground.ground_nets(board)
+    pad = next((item for item in board.pads() if item.name.split(".")[0] == ref and item.net in nets and not item.through), None)
+    if pad is None:
+        raise SystemExit(f"{ref} không có pad GND dán nào")
+    vias = [via for via in board.vias if via["net"] == pad.net]
+    if not vias:
+        raise SystemExit(f"net {pad.net} không có via nào")
+    return board, pad, min(vias, key=lambda via: ground.edge_distance(pad, via["at"]))
+
+
+def drop_ground_via(tree, ref, _source=None, **_):
+    """Xoá via GND nằm cạnh pad GND của linh kiện `ref`: pad vẫn nằm trên vùng đổ đồng nhưng via gần nhất giờ ở xa."""
+    _, pad, via = _ground_pad(_source, ref)
+    for node in sexpr.children(tree, "via"):
+        if _net_name(node) == pad.net and math.dist(sexpr.numbers(node, "at")[:2], via["at"]) < 1e-4:
+            tree.remove(node)
+            return
+    raise SystemExit(f"không tìm thấy nút via tại {via['at']}")
+
+
+def ground_track(tree, ref, width=0.25, _source=None, **_):
+    """Nối pad GND của linh kiện `ref` với via GND gần nhất bằng một track: board vẫn đúng điện, nhưng pad GND đã bị đi dây."""
+    _, pad, via = _ground_pad(_source, ref)
+    layer = next(name for name in pad.layers if name.endswith(".Cu"))
+    net = next(copy.deepcopy(sexpr.child(node, "net")) for node in sexpr.children(tree, "via") if _net_name(node) == pad.net)
+    tree.append(["segment", ["start", _number(pad.at[0]), _number(pad.at[1])], ["end", _number(via["at"][0]), _number(via["at"][1])],
+                 ["width", _number(width)], ["layer", sexpr.Str(layer)], net, ["uuid", sexpr.Str(str(uuid.uuid4()))]])
+
+
 KINDS = {function.__name__: function for function in
          (far_satellite, flipped_satellite, overlap, drop_net_tracks, thin_track, swap_pad_nets, remove_part, remove_zones, skew_vertex,
-          diagonal_entry, off_axis_entry, bend_at_pad, via_at_pad)}
+          diagonal_entry, off_axis_entry, bend_at_pad, via_at_pad, drop_ground_via, ground_track)}
 
 
 def mutate(source, destination, kind, **arguments):

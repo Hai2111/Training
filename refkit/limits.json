@@ -89,7 +89,13 @@
  "ground_tie_mm": {
   "good": 2.0,
   "max": 4.0,
-  "evidence": "kinh nghiệm: pad GND của linh kiện dán phải có via/đồng GND ngay cạnh"
+  "evidence": "evidence/external/ground.json (refkit/ground.py trên 12 board ngoài): trong 326 pad GND dán đo được, via hoặc chân xuyên lỗ GND gần nhất cách mép pad trung vị 1.36 mm; 61.3 % trong 2.0 mm, 81.3 % trong 4.0 mm. R_GND_TIE trừ dần từ 2.0 tới 4.0 mm; nó không trừ điểm vì board còn track GND"
+ },
+ "ground_house": {
+  "tie_max_mm": 1.0,
+  "tracks": 0,
+  "zone_clearance_mm": 0.25,
+  "evidence": "Quy ước của chủ repo cho refdesigns/ (2026-12): pad GND không đi dây, đặt via gần pad và đổ zone. `python -m refkit.reference check` bắt buộc: 0 đoạn track GND, mọi pad GND dán nằm trên vùng đổ đồng và có via/chân xuyên lỗ GND trong tầm nhìn cách mép pad <= tie_max_mm. Đây KHÔNG phải thói quen chung: trên 12 board ngoài, 77.9 % pad GND nằm trên vùng đổ đồng vẫn có track GND (155/199), chỉ 44/338 pad (13.0 %) nối thuần bằng vùng đổ đồng, và trong số đó 47.7 % có via trong 1.0 mm (trung vị 1.19 mm). 1.0 mm là cách nhánh này diễn giải chữ 'gần' (một via 0.6 mm nằm sát pad cho 0.15–0.5 mm), không lấy từ chuẩn nào. zone_clearance_mm 0.25: khe hở zone phổ biến nhất ở board ngoài là 0.254 mm (0.2–0.508 mm); với mặc định 0.5 mm của KiCad đồng đổ không vào tới đầu pad TSSOP bước 0.65 mm"
  },
  "weights": {
   "placement": 0.45,

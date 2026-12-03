@@ -14,16 +14,17 @@ Nhánh `vector/refkit-2026-12-01`, tách từ `restructure/topology-dataset` (43
 
 | Lệnh | Cần KiCad | Làm gì |
 |---|---|---|
-| `python.exe -m refkit.plan --topo T10 --plan P --out B [--stage place] [--pads]` | Python của KiCad (`pcbnew`) | Biên dịch `plan.json` viết tay thành `.kicad_pcb` + `.kicad_pro`, fill zone. Không tự tìm đường. Cặp vi sai viết bằng một đường tâm (route `"pair"`); net class `DiffPair` ghi sẵn DP Width / DP Gap cho công cụ đi cặp của KiCad |
+| `python.exe -m refkit.plan --topo T10 --plan P --out B [--stage place] [--pads]` | Python của KiCad (`pcbnew`) | Biên dịch `plan.json` viết tay thành `.kicad_pcb` + `.kicad_pro`, fill zone (nối đặc, khe hở 0.25 mm). Không tự tìm đường. Cặp vi sai viết bằng một đường tâm (route `"pair"`); net class `DiffPair` ghi sẵn DP Width / DP Gap cho công cụ đi cặp của KiCad. Pad GND không đi dây: route `"via_at"` chỉ đặt một via cạnh pad |
 | `python -m refkit.drc B` | `kicad-cli` | DRC native → `drc.json` và `drc.meta.json` (SHA256 của board lúc kiểm) |
 | `python -m refkit.score --topo T10 --pcb B --drc drc.json --out score.json` | không | Chấm ba tầng, in lỗi kèm gợi ý sửa |
 | `python -m refkit.diffpair B [--pair P N] [--kicad] [--json pairs.json]` | không; `--kicad` cần `kicad-cli` | Đo cặp vi sai bằng phép kiểm của DRC KiCad, viết lại bằng Python thuần: hai net đi cặp bao nhiêu mm, khe bao nhiêu, lệch bao nhiêu. `--kicad` chạy thêm `kicad-cli pcb drc` với luật dò trên một bản sao và so hai kết quả |
+| `python -m refkit.ground B [--pads] [--house] [--spots REF.PAD] [--via X,Y] [--islands] [--png FILE]` | không | Pad GND dán nối đất thế nào: có track không, via hoặc chân xuyên lỗ GND gần nhất **nhìn thẳng tới được trên đồng đổ** cách mép pad bao xa (đọc đa giác fill của zone). `--spots` liệt kê chỗ đặt được một via quanh pad kèm khe hở còn dư, `--via` thử một toạ độ (cả hai biết vùng cấm vẽ trong footprint); `--house` kiểm quy ước của bộ tham chiếu: 0 track GND, via trong 1.0 mm; `--islands` in từng đảo đồng GND (diện tích, số via, pad nằm trên nó); `--png` vẽ ảnh soi (cần Pillow): vùng đổ đồng thật, pad/via/track GND tô sáng, vạch từ mỗi pad tới via được tính |
 | `python -m refkit.geometry B [--sheet nets.png] [--net EN --png en.png] [--overview all.png]` | không (ảnh cần Pillow) | Kiểm hình học từng net: đoạn lệch góc, mẩu vụn, track đè, đầu track lệch tâm pad, via trên hoặc sát pad, track vào pad chéo hay lệch trục; vẽ ảnh tô sáng từng net. Nhận nhiều board một lần (`"refdesigns/*/board.kicad_pcb"`) |
-| `python -m refkit.mutate --pcb B --kind far_satellite --ref C1 --out X` | không | Sinh board hỏng có chủ ý (đề L4): 13 kiểu, trong đó 4 kiểu làm hỏng cách track vào pad; xem `--list` |
+| `python -m refkit.mutate --pcb B --kind far_satellite --ref C1 --out X` | không | Sinh board hỏng có chủ ý (đề L4): 15 kiểu, trong đó 4 kiểu làm hỏng cách track vào pad và 2 kiểu về nối đất (xoá via cạnh pad GND, đi dây cho pad GND); xem `--list` |
 | `python -m refkit.measure_ref any.kicad_pcb [--link U1:J1]` | không | Đo khe hở, đường đồng, bề rộng, via, cặp vi sai trên board bất kỳ (KiCad 5–10) |
-| `python -m refkit.fetch_refs [--check] [--kicad-cli …]` | không (cần git, mạng) | Tải lại 12 thiết kế ngoài đúng commit và đo lại, kể cả kiểm hình học (`geometry.json`) và cặp vi sai (`pairs.json`) |
-| `python -m refkit.reference rebuild` / `check` | không | Chấm lại `refdesigns/`, sinh `NOTES.md`, `baselines.json`, bảng tổng hợp; `check` từ chối thiết kế còn lỗi hình học chặn, hoặc có `pairs.json` không khớp board hay không khớp con số DRC của KiCad |
-| `python -m refkit.selftest` | không | Tự kiểm: ngôn ngữ tuyến (kể cả `z:` và cặp vi sai), phép đo cặp vi sai (so với số của KiCad, và hai board bị tách cặp có chủ ý), đọc/ghi S-expression, kiểm hình học (6 board hỏng có chủ ý, trong đó 4 kiểu vào pad sai), 9 phép đột biến cho bộ chấm |
+| `python -m refkit.fetch_refs [--check] [--kicad-cli …]` | không (cần git, mạng) | Tải lại 12 thiết kế ngoài đúng commit và đo lại, kể cả kiểm hình học (`geometry.json`), cặp vi sai (`pairs.json`) và cách pad GND nối đất (`ground.json`) |
+| `python -m refkit.reference rebuild` / `check` | không | Chấm lại `refdesigns/`, sinh `NOTES.md`, `baselines.json`, bảng tổng hợp; `check` từ chối thiết kế còn lỗi hình học chặn, có `pairs.json` không khớp board hay không khớp con số DRC của KiCad, hoặc trái quy ước nối đất (còn track GND, pad GND xa via quá `ground_house.tie_max_mm`, zone không nối đặc hay sai khe hở) |
+| `python -m refkit.selftest` | không | Tự kiểm: ngôn ngữ tuyến (kể cả `z:` và cặp vi sai), phép đo cặp vi sai (so với số của KiCad, và hai board bị tách cặp có chủ ý), đọc/ghi S-expression, kiểm hình học (6 board hỏng có chủ ý, trong đó 4 kiểu vào pad sai), nối đất (`via_at`, ba board hỏng có chủ ý, tầm nhìn trên một đảo đồng chữ U, vùng cấm trong footprint, cả 50 thiết kế đạt quy ước), 9 phép đột biến cho bộ chấm |
 
 `python.exe` là `C:\Program Files\KiCad\10.0\bin\python.exe`. Đã chạy trên KiCad 10.0.4, Windows.
 
@@ -62,7 +63,7 @@ Ba tầng, tách bạch "sai" với "chưa tốt":
 | `R_VIA` | 15 | 3 điểm mỗi via tín hiệu, 2 điểm mỗi via nguồn; via GND không trừ |
 | `R_CORNER`, `R_OFF_ANGLE` | 10 | góc gập ≥ 90° (2 điểm mỗi góc); đoạn lệch quá 0.5° khỏi bội số 45° (2 điểm mỗi đoạn) |
 | `R_DIFF` | 10 | lệch chiều dài cặp vi sai, hai net khác lớp |
-| `R_GND_ZONE`, `R_GND_TIE` | 10 | có zone GND; pad GND dán không nằm trên lớp có zone phải có via trong 2 mm |
+| `R_GND_ZONE`, `R_GND_TIE` | 10 | có zone GND (5); mỗi pad GND dán có via hoặc chân xuyên lỗ GND trong 2 mm tính từ mép pad, trừ dần tới 4 mm (5, chia đều cho các pad). Pad trên vùng đổ đồng: đo trên đồng đổ; pad ngoài vùng đổ đồng: đo dọc track |
 | `R_DANGLING` | −2 mỗi đầu | đầu track không chạm gì |
 
 `metrics.geometry` trong `score.json` ghi đủ mười một phép kiểm của `refkit/geometry.py`. Chỉ `off_angle` bị trừ điểm: ở 12 board tham chiếu ngoài nó xuất hiện 1 lần trên 6750 đoạn,
@@ -73,9 +74,13 @@ còn mẩu track ngắn, track đè, đầu track lệch tâm pad, via trên ho�
 không có đồng khác chen giữa, theo đúng phép kiểm cặp vi sai của DRC KiCad (`refkit/diffpair.py`). `kicad_pair` cho biết KiCad có nhận hai tên net đó là một cặp không.
 Phần đi cặp **không bị trừ điểm**: ở 9 cặp USB trên 6 board ngoài nó trải từ 7.2 đến 86.8 % (trung vị 56.2 %), nên chưa có ngưỡng nào tách được thiết kế vụng khỏi thiết kế bị linh kiện ép.
 
+`metrics.ground` ghi cách pad GND nối đất (`refkit/ground.py`): số pad GND dán, bao nhiêu pad nằm trên vùng đổ đồng, bao nhiêu pad còn track chạm vào, tổng track GND, số via GND, và phân bố khoảng cách
+mép pad → via hoặc chân xuyên lỗ GND gần nhất nhìn thẳng tới được trên đồng. `R_GND_TIE` dùng đúng số đó. **Có track GND không bị trừ điểm**: trên 12 board ngoài, 77.9 % pad GND nằm trên vùng đổ đồng vẫn có track
+(`evidence/external/ground.json`). "Pad GND không đi dây, via cạnh pad + zone" là quy ước riêng của `refdesigns/` (yêu cầu của chủ repo), do `refkit.reference check` và `refkit.ground --house` kiểm.
+
 Điểm tổng = 0.45 × bố trí + 0.55 × đi dây. Trạng thái: `FAIL` · `PLACED` (chưa đi dây) · `ROUTED_UNVERIFIED` (chưa có DRC gắn với file) · `PASS`.
 
-Mọi ngưỡng nằm trong [limits.json](limits.json), mỗi ngưỡng có trường `evidence` ghi nó được đo ở đâu. Ba ngưỡng còn là kinh nghiệm, chưa có số đo: `area_ratio`, `detour_ratio`, `ground_tie_mm`.
+Mọi ngưỡng nằm trong [limits.json](limits.json), mỗi ngưỡng có trường `evidence` ghi nó được đo ở đâu. Hai ngưỡng còn là kinh nghiệm, chưa có số đo: `area_ratio`, `detour_ratio`. `ground_house` không phải ngưỡng chấm điểm: nó là quy ước của bộ tham chiếu, và 1.0 mm trong đó là cách nhánh này diễn giải chữ "gần".
 
 ### Bộ chấm có phân biệt được đúng sai không
 
@@ -106,6 +111,8 @@ Mọi board hỏng còn bị `G_DRC_STALE` vì `drc.json` cũ không còn thuộ
 - Chưa sinh schematic: `--schematic-parity` chưa dùng được, parity do `G_NET` đảm nhận.
 - `cap_stub_mm` (tụ treo trên nhánh cụt) mới chỉ được ghi vào `metrics`, chưa trừ điểm: chưa có ngưỡng đo từ thiết kế tham chiếu bên ngoài.
 - `refkit/geometry.py` coi pad là hình chữ nhật bao (riêng `pad_entry` xét pad tròn và ô-van theo đúng hình) và không biết ý đồ: nó không phân biệt via cố ý đặt trong pad lớn với via đặt nhầm, cũng không thấy một đường đi vòng vèo mà mọi đoạn đều đúng 45°. Ảnh tô sáng từng net là để người xem nốt phần đó.
+- `refkit/ground.py` đo hình học của đồng đổ đã lưu trong file (đa giác fill): via có nằm trên cùng đảo đồng và có đoạn thẳng nào từ pad tới nó nằm trọn trên đồng không. Nó không tính trở kháng hay điện cảm của đường hồi,
+  không biết dòng qua via, và coi pad là hình chữ nhật. Zone chưa fill thì nó lấy đường bao zone và ghi `unfilled`. Pad có nối thật hay không vẫn do DRC của KiCad phán.
 - Cặp vi sai chỉ bị trừ điểm theo lệch chiều dài. Phần chiều dài hai net đi sát nhau đã được đo (`metrics.diff_pairs`) nhưng chưa trừ điểm; trở kháng không được tính.
 - Công cụ Route Differential Pair của KiCad không gọi được từ dòng lệnh hay API; cặp trong `plan.json` là hình học tương đương do người viết quyết định, kiểm lại bằng DRC của KiCad, không phải sản phẩm của công cụ đó.
 - `refkit/diffpair.py` chưa xét cung tròn (KiCad ghép cung với cung đồng tâm) và coi pad là hình chữ nhật; không board nào trong bộ tham chiếu hay bằng chứng có cung trong cặp vi sai.

@@ -2,7 +2,7 @@
 
 Mục đích: ngưỡng chấm trong `refkit/limits.json` và các quyết định trong `refdesigns/` phải dựa trên **CAD gốc đo được**, không dựa trên ảnh sản phẩm hay cảm tính.
 Mọi con số dưới đây do `refkit/measure_ref.py` đo trực tiếp trên file `.kicad_pcb` của bên thứ ba, đúng commit ghi trong `sources.json`.
-CAD của họ **không** được chép vào repo này; chỉ có số đo (`*.measure.json`, `geometry.json`, `pairs.json`), URL, commit, SHA256 và giấy phép. Đo lại: `python -m refkit.fetch_refs --check`.
+CAD của họ **không** được chép vào repo này; chỉ có số đo (`*.measure.json`, `geometry.json`, `pairs.json`, `ground.json`), URL, commit, SHA256 và giấy phép. Đo lại: `python -m refkit.fetch_refs --check`.
 
 ## Nguồn
 
@@ -176,6 +176,47 @@ nên KiCad không đo được; chúng được khai trong `sources.json` mục 
 | nrfmicro | 0.2 / 0.2 / 0.2 | 0.2 / 0.2 / 0.2 | 0.6/0.33 | 2 / 25 | không |
 | ESP32-POE | 0.254 / 1.016 / 1.27 | 0.152 / 0.152 / 3.048 | 0.7/0.4 | 68 / 233 | B.Cu, F.Cu, In1.Cu, In2.Cu |
 
+## Pad GND nối đất bằng gì
+
+Chủ repo yêu cầu bộ thiết kế tham chiếu **không đi dây cho pad GND**: đặt via gần pad và đổ zone. `refkit/ground.py` đo trên file board việc đó đã được làm tới đâu:
+pad có nằm trên vùng đổ đồng GND của chính lớp nó không (đọc đa giác fill), có track GND chạm vào không, và via hoặc chân xuyên lỗ GND gần nhất mà từ pad nhìn thẳng tới được trên đồng cách mép pad bao xa.
+Số liệu gốc ở `ground.json`; đo lại bằng `python -m refkit.fetch_refs --check`.
+
+| Board | Pad GND dán | Trên vùng đổ đồng GND | … trong đó còn track | Chỉ nối bằng đồng đổ | Ngoài vùng đổ đồng | Đoạn track GND | Via GND | Zone GND: lớp, kiểu nối pad, khe hở (mm) |
+|---|---|---|---|---|---|---|---|---|
+| ez-uart-adapter | 21 | 0 | 0 | 0 | 21 | 26 | 19 | B.Cu: chỉ chân xuyên lỗ, 0.5 |
+| esp32-s3-devkit | 30 | 30 | 30 | 0 | 0 | 108 | 21 | B.Cu, F.Cu, In1.Cu, In2.Cu: chỉ chân xuyên lỗ, 0.2 |
+| RP2040-designguide | 30 | 26 | 22 | 4 | 4 | 43 | 25 | B.Cu, F.Cu: nan nhiệt, 0.3 |
+| ESP32-S3-DevKit-LiPo | 46 | 44 | 44 | 0 | 2 | 318 | 47 | B.Cu, F.Cu: nan nhiệt, 0.254; B.Cu, F.Cu: đặc, 0.2286; B.Cu, F.Cu: đặc, 0.254 |
+| bitaxe | 89 | 27 | 1 | 26 | 62 | 134 | 83 | B.Cu: nan nhiệt, 0.4; B.Cu, F.Cu: đặc, 0.4; F.Cu: đặc, 0.01; In1.Cu: nan nhiệt, 0.508 |
+| STM8S003F3_PCB_Breakou | 9 | 9 | 4 | 5 | 0 | 10 | 13 | B.Cu, F.Cu: nan nhiệt, 0.254 |
+| stm8s001rs485 | 14 | 0 | 0 | 0 | 14 | 43 | 2 | không có zone GND |
+| RS-485-FW | 12 | 6 | 3 | 3 | 6 | 9 | 7 | B.Cu, F.Cu: nan nhiệt, 0.508 |
+| RS-485-Transceiver-bre | 5 | 5 | 0 | 5 | 0 | 0 | 16 | B.Cu, F.Cu: nan nhiệt, 0.254 |
+| hardware | 4 | 0 | 0 | 0 | 4 | 4 | 13 | B.Cu: nan nhiệt, 0.3 |
+| nrfmicro | 13 | 0 | 0 | 0 | 13 | 88 | 2 | không có zone GND |
+| ESP32-POE | 65 | 52 | 51 | 1 | 13 | 449 | 68 | B.Cu, F.Cu: nan nhiệt, 0.3048; F.Cu, In1.Cu, In2.Cu: nan nhiệt, 0.254; In2.Cu: đặc, 0 |
+| **Tổng 12 board** | **338** | **199** | **155** (77.9 %) | **44** (13.0 % số pad) | **139** | **1232** | **316** | |
+| 50 thiết kế của nhánh này | 388 | 388 | 0 | 388 | 0 | 0 | 281 | F.Cu, B.Cu: đặc, 0.25 |
+
+| Mép pad → via hoặc chân xuyên lỗ GND gần nhất (mm) | Số pad đo được | Trung vị | 90 % trong | ≤ 1.0 mm | ≤ 2.0 mm | ≤ 4.0 mm |
+|---|---|---|---|---|---|---|
+| 12 board ngoài, mọi pad GND dán | 326 | 1.36 | 6.17 | 40.2 % | 61.3 % | 81.3 % |
+| 12 board ngoài, pad chỉ nối bằng đồng đổ | 44 | 1.19 | 7.81 | 47.7 % | 54.5 % | 77.3 % |
+| 50 thiết kế của nhánh này | 388 | 0.27 | 0.40 | 100 % | 100 % | 100 % |
+
+Đọc bảng:
+
+- **Board thật vẫn đi dây GND.** 11/12 board có track GND. Trong 199 pad GND nằm sẵn trên vùng đổ đồng, 155 pad (77.9 %) vẫn có track chạm vào; chỉ 44/338 pad nối thuần bằng đồng đổ, 26 trong đó thuộc một board (bitaxe).
+  Board duy nhất không có đoạn track GND nào là breakout RS-485 của Soldered (5 pad).
+- 139 pad nằm ở lớp không có đồng đổ GND tại chỗ đó (board chỉ đổ B.Cu, hoặc không có zone gán net GND): chúng buộc phải có track tới via.
+- Khe hở của zone GND: 0.2–0.508 mm, nhiều nhất là 0.254 mm (10 trong 29 kiểu zone). Kiểu nối pad: nan nhiệt 16, nối đặc 8, chỉ nối chân xuyên lỗ 5.
+- Vì vậy "không track GND" là **quy ước riêng của `refdesigns/`** (`refkit/limits.json`: `ground_house`, do `refkit.reference check` kiểm), không phải căn cứ trừ điểm.
+  Ngưỡng 1.0 mm trong quy ước đó là do nhánh này chọn: ở board ngoài chưa tới một nửa số pad chỉ nối bằng đồng đổ đạt mức đó.
+  `R_GND_TIE` của bộ chấm lấy ngưỡng từ dòng đầu của bảng thứ hai: trừ dần từ 2.0 mm (61.3 % pad của board ngoài đạt) tới 4.0 mm (81.3 %).
+- Giới hạn: phép đo coi pad là hình chữ nhật; "trên vùng đổ đồng" là xét hình học của đa giác fill lưu trong file (board ngoài có thể đã sửa sau lần fill cuối); pad ngoài vùng đổ đồng được đo dọc track,
+  12 pad không tới được via hay chân xuyên lỗ nào theo cách đo này.
+
 ## Thiết kế tham chiếu của nhánh này, đo bằng cùng công cụ
 
 | Topology | Khe tụ nguồn (min–max) | Đường đồng tụ (max) | Khe điện trở (min–max) | Bề rộng nguồn trung vị | Via GND / tổng | Lệch cặp vi sai |
@@ -243,6 +284,7 @@ Cung tròn không tính vào `off_angle` và `sliver`.
 | 50 thiết kế của nhánh này, trước lần soát đầu | 1736 | 81.3 % | 194 | 131 | 94 |
 | sau lần soát đầu | 1737 | 84.6 % | 160 | 108 | 88 |
 | sau lần soát cách track vào pad | 1717 | 100.0 % | 0 | 0 | 0 |
+| sau khi bỏ hết track GND | 1259 | 100.0 % | 0 | 0 | 0 |
 
 Không board ngoài nào đạt 100 %: tốt nhất 91.1 % (breakout STM8S003F3), kém nhất 47.3 % (stm8s001rs485); hai board sản xuất của OLIMEX đạt 62.5 % và 51.7 %.
 Vì vậy vào pad vuông góc, đúng trục là **chuẩn riêng của bộ thiết kế tham chiếu** trong repo này, theo yêu cầu của chủ repo, chứ không phải điều board thật nào cũng làm;
@@ -261,5 +303,7 @@ Giới hạn của phép đo này: trừ `pad_entry`, các phép kiểm coi pad 
 5. **Cặp USB** (9 cặp ở 6 board): rộng 0.2–0.3 mm, lệch chiều dài dưới 1 mm ở 7/9 cặp, và 6/9 cặp không có via nào. Khe của đoạn đi cặp 0.20–0.30 mm; phần chiều dài đi cặp 7.2–86.8 %, trung vị 56.2 %.
    `refkit` viết cặp bằng một đường tâm với khe 0.25 mm và đo lại bằng phép kiểm của DRC KiCad; 6 thiết kế USB + CH340C của nhánh này đi cặp 28.8–65.9 %. Phần trăm đi cặp không bị trừ điểm.
 6. **GND**: 10/12 board có zone GND. Trong 9 board 2 lớp: 5 đổ cả hai mặt, 2 chỉ đổ B.Cu, 2 không có zone gán net GND. Mọi thiết kế trong `refdesigns/` đổ GND hai mặt; 37/50 không có via nào trên net tín hiệu hay nguồn, 13 thiết kế còn lại đặt tổng cộng 23 via ngoài GND.
+   Pad GND: 77.9 % pad GND nằm trên vùng đổ đồng ở board ngoài vẫn có track GND, nên `refkit` không trừ điểm track GND; nó đo khoảng cách mép pad → via gần nhất (`R_GND_TIE`, 2.0–4.0 mm).
+   Riêng 50 thiết kế tham chiếu theo quy ước của chủ repo: 0 track GND, via trong 1.0 mm (thực tế trung vị 0.27 mm).
 7. **Hình học track.** Đoạn lệch khỏi bội số 45° gần như không tồn tại ở board thật (1 trên 6750 đoạn, 11/12 board không có), nên `refkit` trừ điểm nó (`R_OFF_ANGLE`). Mẩu track ngắn, track đè, đầu track lệch tâm pad, via trên pad thì có ở 6–12 trên 12 board: `refkit` chỉ ghi các số đó vào `metrics.geometry`, và chỉ bộ thiết kế tham chiếu của nhánh này tự buộc mình phải bằng 0.
 8. **Track vào pad.** Ở 12 board ngoài chỉ 64.9 % chỗ track cắt mép pad là vuông góc và đúng trục (47.3–91.1 % tuỳ board), và 7/12 board có via nằm trên hoặc sát pad dưới 0.1 mm. `refkit` không trừ điểm việc này; nó ghi `metrics.pad_entry` và buộc riêng 50 thiết kế tham chiếu phải đạt 100 %.

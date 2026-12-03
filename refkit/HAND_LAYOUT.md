@@ -24,7 +24,8 @@ Sản phẩm của một bài làm là file `plan.json`. Board `.kicad_pcb` đư
 9. Đo cặp vi sai           python -m refkit.diffpair board.kicad_pcb --kicad --json pairs.json   (chỉ khi topology có net lớp diff)
 10. Chấm                   python -m refkit.score --topo Txx --pcb … --drc drc.json --out score.json
 11. Tô sáng từng net       python -m refkit.geometry board.kicad_pcb --sheet nets.png   -> "blocking" phải bằng 0; nhìn từng ô của nets.png
-12. Đọc findings, sửa plan.json, quay lại bước 7
+12. Soát nối đất           python -m refkit.ground board.kicad_pcb --pads --house        -> pad GND nào còn track, pad nào xa via
+13. Đọc findings, sửa plan.json, quay lại bước 7
 ```
 
 Bước 11 không thay được bằng bước 8 và 10. DRC sạch và điểm cao vẫn để lọt một đoạn xiên 1.6°, một mẩu track 0.05 mm, một track vẽ đè lên chính nó,
@@ -54,10 +55,12 @@ Làm theo thứ tự này; mỗi bước chỉ được dùng tự do mà bướ
 | **Hai chữ U lồng nhau** tại USB-C | nối A6–B6 và A7–B7 mà không via | T24: D+ nối phía bắc hàng pad, D− nối phía nam; net đi tiếp tách khỏi chữ U tại một điểm gập, không vẽ đè lên nhánh của chữ U | lệch cặp 0.60 mm, 0 via |
 | **Cặp vi sai viết bằng một đường tâm** | hai net lớp `diff` có chỗ để đi cạnh nhau | T24: D+/D− rời hai pad kề nhau B6/A7 và đi cặp 10.3 mm xuống dưới thân CH340C; T25: sau IC ESD hai đường chụm lại rồi mới đi cặp | hai track 0.25 mm, khe 0.25 mm; T24 đi cặp 65.9 % chiều dài (trước là 5.7 %) |
 | Vào pad từ **đầu trong** | thứ tự cặp tín hiệu ngược với thứ tự chân | T24: D+/D− vào chân 5/6 của CH340C từ dưới thân | thay cho một cặp via đổi chỗ |
-| **Chân xuyên lỗ làm via** | pad GND dán nằm cạnh chân vỏ/chân header | T01: pad GND của USB-C nối sang chân vỏ | 0 via thêm |
-| Via GND **ngay cạnh pad** | mọi pad GND dán không nằm trên đường hồi bằng track | mọi thiết kế | 1.0–1.6 mm từ tâm pad |
+| **Chân xuyên lỗ làm via** | pad GND dán nằm cạnh chân vỏ/chân header | T01: pad GND của USB-C cách chân vỏ 0.27 mm trên vùng đổ đồng | 0 via thêm, 0 track |
+| Via GND **ngay cạnh pad, không track** | mọi pad GND dán | mọi thiết kế: 281 via cho 388 pad GND dán | mép via cách mép pad 0.13–0.93 mm, trung vị 0.27 mm |
+| **Một via cho hai pad GND kề nhau** | hai pad GND cách nhau 0.9–1.3 mm | T10: via giữa chân GND của LDO và tụ vào; T18: via giữa chân VSS và tụ VCAP; T01: via giữa hai điện trở CC | mỗi pad cách via 0.2–0.45 mm |
+| Via trong **hốc giữa bốn pad** | pad GND bị vây kín mọi phía | T21: via chung của tụ 10u và tụ 100n của module | 0.13 mm tới hai pad GND, 0.24 mm tới pad +3V3; không dời linh kiện nào |
 
-Bảng trên là các kỹ thuật của 8 thiết kế đầu tiên. Toàn bộ 19 bài toán đi dây gặp ở 50 thiết kế, kèm cách giải và nơi dùng, ở [`refdesigns/PROBLEMS.md`](../refdesigns/PROBLEMS.md).
+Bảng trên là các kỹ thuật của 8 thiết kế đầu tiên cộng cách nối đất dùng ở cả 50. Toàn bộ các bài toán đi dây gặp ở 50 thiết kế, kèm cách giải và nơi dùng, ở [`refdesigns/PROBLEMS.md`](../refdesigns/PROBLEMS.md).
 
 Quy tắc hình học:
 
@@ -76,7 +79,9 @@ Quy tắc hình học:
 - Không để lại mẩu track ngắn hơn 0.12 mm: chọn điểm gập sao cho đoạn chéo kết thúc đúng tâm pad (ví dụ `x=6.6` thay cho `x=6.65` trước `d:C2.1`).
 - Không vẽ đè lên đoạn đã có. Muốn tách nhánh thì bắt đầu route mới tại một điểm gập hoặc một điểm trên trục của route cũ.
 - Chỗ lệch giữa hai bước chân (1.27 mm của IC, 2.0 hay 2.54 mm của connector) dồn vào **một** đoạn chéo, không chia thành nhiều bậc nhỏ; đoạn chéo đó nằm giữa hai pad, không nằm vắt qua mép pad.
-- Via không đè lên pad dán, và đồng của via cách mép pad cùng net ít nhất 0.1 mm để còn chỗ cho dải solder mask (ở 50 thiết kế này: 0.15 mm trở lên). Track đi dọc trục một pad thì không rộng hơn pad: rời pad bằng bề ngang pad rồi mới mở rộng.
+- Via không đè lên pad dán, và đồng của via cách mép pad cùng net ít nhất 0.1 mm để còn chỗ cho dải solder mask (ở 50 thiết kế này: 0.15 mm trở lên, trừ 12 via ở 0.125–0.127 mm: via GND dưới thân IC ESD của USB và via trong hốc giữa hai tụ của module ESP32). Track đi dọc trục một pad thì không rộng hơn pad: rời pad bằng bề ngang pad rồi mới mở rộng.
+- **Pad GND không đi dây.** Không route nào của net GND có `path`: mỗi pad GND dán nối qua vùng đổ đồng tới một via đặt ngay cạnh nó (`via_at`), hoặc tới một chân
+  xuyên lỗ GND nằm sát nó. Xem mục "Nối đất" bên dưới.
 - B.Cu để trống cho mặt GND. Chỉ đổi lớp khi đã thử hết các cách cùng lớp ở bảng trên, và ghi cái giá vào `why`.
 - Bề rộng: tín hiệu 0.25 mm; nguồn ≥ 0.4 mm, chỉ thắt cổ ≤ 2 mm khi vào pad nhỏ; đường mang dòng tải 0.8 mm.
 - Đồng dưới thân một linh kiện là hợp lệ về DRC nhưng **phải ghi vào `unverified`** nếu chưa đối chiếu bản vẽ của linh kiện đó (connector, module có anten).
@@ -89,7 +94,8 @@ Quy tắc hình học:
  "board": {"w": 12.5, "h": 7.2, "why": "…"},
  "placement": {"U1": {"at": [8.0, 3.5], "rot": 0, "why": "…"}},
  "zones": [{"net": "GND", "layers": ["F.Cu", "B.Cu"], "solid": true, "why": "…"}],
- "routes": [{"net": "+5V", "layer": "F.Cu", "width": 0.5, "path": ["J1.1", "C1.1", "U1.1"], "why": "…"}],
+ "routes": [{"net": "+5V", "layer": "F.Cu", "width": 0.5, "path": ["J1.1", "C1.1", "U1.1"], "why": "…"},
+            {"net": "GND", "via_at": ["C1.2", "s 1.05"], "why": "…"}],
  "accepted": ["điểm bị trừ nào được chấp nhận và vì sao"],
  "unverified": ["cái gì chưa kiểm"]
 }
@@ -118,6 +124,10 @@ Token của `path` (đọc từ trái sang phải, token đầu là điểm xu�
 | `"layer=B.Cu"` | đổi lớp không qua via (chỉ trên chân xuyên lỗ; hoặc quay lại F.Cu sau một via GND) |
 
 `d:`, `s:` và `z:` vẫn là quyết định của người viết: chúng chỉ là cách ghi gọn hai hoặc ba đoạn có hình dạng xác định, không tìm đường. `z:` cần kích thước pad nên chỉ dùng được khi biên dịch bằng `refkit.plan`.
+
+Một route có `via_at` thay cho `path` **chỉ đặt một via, không vẽ track**: `via_at` là lời chỉ chỗ gồm điểm đầu (pad mà via phục vụ) rồi các bước đi như một tuyến, và via nằm ở điểm cuối
+(`["C1.2", "s 1.05"]`: 1.05 mm phía nam tâm pad C1.2; `["U1.7", [6.2, 6.9]]`: tại toạ độ đó). Nó không nhận `via`, `w=` hay `layer=`. Trong Python: `d.gv("C1.2", "s 1.05", why="…")`.
+Zone nhận thêm `"clearance"` (khe giữa đồng đổ và đồng khác net, mặc định 0.25 mm) và `"rect"` (chỉ đổ trong một hình chữ nhật, như phía MCU của T47).
 
 Một cặp vi sai là **một** mục trong `routes`, viết bằng đường tâm của cặp:
 
@@ -198,13 +208,70 @@ không phải 90 Ω của chuẩn USB, và chồng lớp này không cho phép c
 của USB full-speed (CH340C, USB gốc của ESP32-S3), nên chấp nhận được; không áp dụng cho high-speed. Lệch chiều dài ở bảng trên là hiệu **tổng đồng** của hai net, kể cả chữ U của connector;
 lệch thật giữa hai đường tín hiệu còn tuỳ chiều cắm đầu USB-C và chưa được tính riêng.
 
+## Nối đất: pad GND không đi dây
+
+Quy ước của bộ tham chiếu, theo yêu cầu của chủ repo: **không vẽ track nào cho net GND; đặt via gần pad và đổ zone**. Zone GND đổ cả hai lớp. Mỗi pad GND dán nối qua
+vùng đổ đồng F.Cu tới một via nằm ngay cạnh nó, via đưa nó xuống mặt B.Cu. Chân xuyên lỗ GND (chân header, chân vỏ connector) tự nó nối hai lớp nên pad nằm sát nó
+không cần via riêng. 50 thiết kế hiện có 0 đoạn track GND (trước là 486 đoạn, 577.7 mm), 281 via GND cho 388 pad GND dán.
+
+Cách này chỉ chạy được khi ba điều sau cùng đúng; `refkit/plan.py` đặt hai điều đầu, `python -m refkit.reference check` kiểm cả ba:
+
+| Điều kiện | Giá trị | Vì sao |
+|---|---|---|
+| Zone nối đặc vào pad | `"solid": true` | nan nhiệt là bốn cổ hẹp nằm đúng trên đường hồi; pad nhỏ bị kẹp còn thiếu nan (`starved_thermal`) |
+| Khe hở của zone | 0.25 mm (`"clearance"`, `ground_house.zone_clearance_mm`) | mặc định của KiCad là 0.5 mm. Tâm đầu pad VSS của TSSOP-20 bước 0.65 mm chỉ cách góc hai pad bên cạnh 0.45 mm, nên với 0.5 mm đồng đổ không chạm được đầu pad ở bất kỳ điểm nào và DRC báo chưa nối; với 0.25 mm nó chạm trọn bề ngang pad. 12 board ngoài dùng 0.2–0.508 mm, nhiều nhất là 0.254 mm |
+| Mỗi pad có via hoặc chân xuyên lỗ GND **nhìn thẳng tới được trên đồng** | mép pad tới mép via ≤ 1.0 mm (`ground_house.tie_max_mm`) | "gần" phải đo được. Via ở gần mà giữa nó và pad có đồng khác net (một pad, một track) thì đồng đổ phải đi vòng: không tính. Ở 50 thiết kế: trung vị 0.27 mm, 383/388 pad trong 0.5 mm, xa nhất 0.93 mm |
+
+Chọn chỗ đặt via, theo thứ tự ưu tiên:
+
+1. Pad đã nằm sát một chân xuyên lỗ GND (dưới 1 mm): không cần via (pad GND của USB-C và chân vỏ, 60 pad ở 50 thiết kế).
+2. Hai pad GND kề nhau (tụ và chân GND của IC nó phục vụ): **một via trong khe giữa hai pad**, cách mỗi pad 0.15–0.45 mm. Vòng tụ–chân khép kín ngay trên đồng đổ F.Cu, via đưa cả hai xuống B.Cu
+   (AP2112K: chân GND và tụ vào; AMS1117: chân GND và tụ ra; STM8: chân VSS và tụ VCAP; hai điện trở CC của USB-C).
+3. Ngay ngoài đầu pad, về phía chân GND của connector hoặc phía dòng hồi đi về (chân S của MOSFET, anode của TVS).
+4. Dưới thân linh kiện khi bốn phía ngoài đã kín (chân 1 và 40 của module ESP32, pad GND của nút nhấn, pad vỏ của khe thẻ). Ghi vào `unverified` nếu chưa đối chiếu bản vẽ của linh kiện.
+5. Hốc giữa các pad, khi không còn chỗ nào khác; khe tới pad cùng net không dưới 0.1 mm.
+
+Công cụ chỉ **tính khe hở**, không tự đặt via; toạ độ vẫn do người viết chọn và ghi lý do:
+
+```
+python -m refkit.ground board.kicad_pcb --pads           từng pad GND dán: có track không, via gần nhất cách bao xa, có nhìn thẳng tới không
+python -m refkit.ground board.kicad_pcb --spots U1.7     24 vị trí quanh pad (8 hướng x 3 cự ly) kèm khe hở còn dư và vật cản gần nhất
+python -m refkit.ground board.kicad_pcb --via 6.2,6.9    khe hở còn dư của một via đặt tại toạ độ đó (thêm --pad-gap 0.1 để thử hốc hẹp)
+python -m refkit.ground board.kicad_pcb --house          kiểm cả board theo quy ước; mã thoát 1 nếu vi phạm
+python -m refkit.ground board.kicad_pcb --islands        từng đảo đồng GND của từng lớp: diện tích, số via, số chân xuyên lỗ, pad dán nằm trên nó
+python -m refkit.ground board.kicad_pcb --png gnd.png    ảnh soi nối đất (cần Pillow); thêm --region x0,y0,x1,y1 --scale 80 để soi một góc
+```
+
+Ảnh `--png` vẽ **vùng đổ đồng thật** (đa giác fill KiCad lưu trong file, không phải đường bao zone) màu lục sẫm, pad GND lục sáng, via GND trắng,
+track GND cam, đồng net khác đỏ sẫm, track của lớp kia xanh lam. Mỗi pad GND dán có một vạch vàng tới via hoặc chân xuyên lỗ được tính là chỗ nối đất của nó;
+vạch đỏ là via gần nhất bị đồng khác net chắn hoặc xa quá ngưỡng, khoanh đỏ là pad không chạm vùng đổ đồng hoặc đảo đồng của nó không có via nào.
+Nhìn ảnh này trước khi tin con số: một cổ đồng hẹp, một đảo đồng bị track cắt rời hiện ra ngay, còn bảng `--pads` thì không cho thấy.
+
+Đồng đổ F.Cu thường **không phải một khối**: track tín hiệu cắt nó thành đảo (14/50 thiết kế tham chiếu có 2–7 đảo F.Cu). Vì vậy via phải nằm trên chính đảo của pad,
+và mặt GND liền khối là B.Cu (một đảo trên cả 50 thiết kế). `--islands` in từng đảo; đảo có pad mà chỉ có một via thì mọi dòng hồi của pad đó đi qua đúng lỗ ấy:
+đủ cho tụ lọc và điện trở, cần thêm via khi pad là đường về của dòng tải.
+
+`--spots` và `--via` xét mép board, pad và track khác net, pad dán cùng net (0.15 mm), lỗ của via và pad khác (0.25 mm), và **vùng cấm vẽ sẵn trong footprint**
+(khe thẻ microSD DM3AT có năm vùng cấm đồng: via đặt vào đó bị DRC báo `items_not_allowed`). Trọng tài vẫn là DRC của KiCad sau khi fill.
+
+Giới hạn cần biết:
+
+- Dòng: một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo công thức IPC-2221 trên tiết diện thành lỗ. Chân S của mỗi MOSFET ở T29–T33 và T37 có một via cộng đồng đổ F.Cu;
+  dòng tải lớn hơn thế cần thêm via, và topology không cho biết dòng tải (`unverified`).
+- Nối đặc tản nhiệt nhanh: hàn tay một pad nối đặc vào mặt đồng lớn khó hơn hàn pad có nan nhiệt, và ở 12 board ngoài nan nhiệt phổ biến hơn (16 kiểu zone GND dùng nan nhiệt, 8 nối đặc, 5 chỉ nối chân xuyên lỗ).
+  Bộ tham chiếu nối đặc vì pad bước 0.65 mm chỉ ra được một nan (`starved_thermal`) và nhắm tới hàn lò; đổi `"solid": false` thì phải đo lại, vì đồng chỉ còn đi qua các nan.
+- Đây **không phải** thói quen chung và **không phải** luật trừ điểm. Trên 12 board ngoài, 155/199 pad GND nằm trên vùng đổ đồng (77.9 %) vẫn có track GND, và chỉ 44/338 pad (13.0 %) nối thuần bằng đồng đổ
+  (`evidence/external/ground.json`). Bộ chấm không trừ điểm một board vì đi dây GND; nó chỉ trừ khi pad GND cách mọi via và chân xuyên lỗ hơn 2 mm (`R_GND_TIE`).
+
 ## Khi DRC hoặc bộ chấm báo lỗi
 
 | Báo | Thường do | Sửa trong plan |
 |---|---|---|
 | `clearance` | track sát pad/track khác net | dời điểm gập đúng bằng phần thiếu; vát sớm hơn; giảm bề rộng trong đoạn cổ |
-| `starved_thermal` | pad GND bị kẹp, zone chỉ ra được một nan | `"solid": true` cho zone, và nối pad bằng track tới chân xuyên lỗ gần nhất |
-| `unconnected_items` trên GND | zone không len tới pad | thêm một route GND tới via hoặc chân xuyên lỗ; đừng trông vào zone F.Cu |
+| `starved_thermal` | pad GND bị kẹp, zone chỉ ra được một nan | `"solid": true` cho zone (nối đặc) |
+| `unconnected_items` trên GND | đồng đổ không tới được pad: khe hở zone quá lớn so với bước chân, hoặc pad nằm trên một đảo đồng không có via | giữ khe hở zone 0.25 mm; đặt một via GND **trên chính đảo đồng của pad** (`python -m refkit.ground board --spots REF.PAD`). Không thêm track GND |
+| `items_not_allowed` tại một via | via nằm trong vùng cấm vẽ sẵn trong footprint (khe thẻ microSD có năm vùng) | `--spots` và `--via x,y` của `refkit.ground` đọc các vùng cấm đó: chọn hướng khác |
+| `Nối đất: Txx: …` (`refkit.reference check`, `refkit.ground --house`) | còn track GND; pad GND không nằm trên đồng đổ; via gần nhất xa hơn 1.0 mm hoặc bị đồng khác net chắn | bỏ `path` của route GND, thay bằng `via_at` ngay cạnh pad; hai pad kề nhau thì một via ở giữa |
 | `courtyards_overlap` / `G_OVERLAP` | hai courtyard chạm nhau | dời linh kiện đúng bằng độ sâu báo trong thông báo + 0.1 mm |
 | `G_UNROUTED` | đầu track không nằm trong pad | kết thúc path bằng tên pad, không bằng toạ độ gõ tay |
 | `R_DECOUPLE_PATH` | tụ nằm cạnh chứ không nằm trên đường nguồn | đổi thứ tự path thành `nguồn → pad tụ → chân IC` |
@@ -269,7 +336,8 @@ lệch khỏi trục, via nằm sát cạnh pad. Phép kiểm `pad_entry` đo đ
 |---|---|---|---|---|---|---|
 | 12 board ngoài | 2072 | 64.9 % (từng board: 47.3–91.1 %) | 493 | 235 | 360 | 159 via ở 7 board |
 | 50 thiết kế ở đây, trước (commit `b64bd4c`) | 1737 | 84.6 % | 160 | 108 | 88 | 4 via ở 4 board |
-| 50 thiết kế ở đây, sau | 1717 | 100 % | 0 | 0 | 0 | 0 (via gần nhất cách pad 0.15 mm) |
+| 50 thiết kế ở đây, sau | 1717 | 100 % | 0 | 0 | 0 | 0 |
+| 50 thiết kế ở đây, sau khi bỏ hết track GND | 1259 | 100 % | 0 | 0 | 0 | 0 (via gần nhất cách pad 0.125 mm) |
 
 Cách sửa không phải là nắn từng đầu track mà là xếp lại: 14 trong 17 khối dùng chung của `refdesigns/_src/common.py` được viết lại hoặc thêm mới để tâm các pad cần nối nằm thẳng hàng
 (tụ bulk của USB-C nằm đúng trên tuyến VBUS, R termination RS-485 nằm ngang giữa A và B, tụ của STM8 dời theo bước chân TSSOP…), chỗ nào bước chân hai linh kiện
@@ -281,8 +349,8 @@ Còn lại, đều đạt phép kiểm nhưng nên biết khi nhìn ảnh:
 
 - 6 đoạn chéo ngắn hơn 0.2 mm (T36 hai chỗ 0.125 mm, T27, T37, T43, T44): bước chân hai linh kiện lệch nhau đúng chừng đó (SOT-23 1.9 mm với 0603 1.65 mm ở T36) và không còn chỗ dời.
 - 180 trong 737 chỗ track rời pad rồi gập có đoạn thẳng trước chỗ gập ngắn hơn 0.2 mm (ngắn nhất 0.1 mm, luôn từ nửa bề rộng track trở lên).
-- 18 trong 233 via cách pad cùng net của nó dưới 0.2 mm (gần nhất 0.15 mm); board để mặc định của KiCad là phủ mask lên via.
-- 7 track vào chân tròn xuyên lỗ theo đường chéo 45° hướng tâm (T09, T12, T35, T37, T38, T39, T48), và 34 chỗ pad GND của USB-C nối ngang sang chân vỏ ô-van cách nó 0.27 mm, vào phần đầu tròn của chân vỏ.
+- 39 trong 304 via cách pad cùng net của nó dưới 0.2 mm, 12 trong đó dưới 0.15 mm (gần nhất 0.125 mm; ngưỡng của `via_on_pad` là 0.1 mm); board để mặc định của KiCad là phủ mask lên via.
+- 7 track vào chân tròn xuyên lỗ theo đường chéo 45° hướng tâm (T09, T12, T35, T37, T38, T39, T48). Pad GND của USB-C không còn track nào: chúng cách chân vỏ ô-van 0.27 mm trên vùng đổ đồng.
 
 ![T22: USB-C, IC ESD, LDO và hàng pad module, trước và sau](img/pad_entry_T22.png)
 

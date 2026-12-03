@@ -114,6 +114,7 @@ def main():
             "technique": TECHNIQUE.get(topology["id"]) or fallback(plan["board"].get("why", "")),
             "accepted": len(plan.get("accepted", [])), "unverified": len(plan.get("unverified", [])),
             "geometry": metrics.get("geometry", {}), "pad_entry": metrics.get("pad_entry", {}), "pairs": metrics.get("diff_pairs", []),
+            "ground": metrics.get("ground", {}),
         }
     scores = [row["score"]["total"] for row in rows.values()]
     passed = sum(1 for row in rows.values() if row["status"] == "PASS")
@@ -122,16 +123,23 @@ def main():
     crossings = sum(row["pad_entry"].get("crossings", 0) for row in rows.values())
     faulty = sum(row["pad_entry"].get(name, 0) for row in rows.values() for name in ("diagonal", "off_axis"))
     grazes = sum(row["pad_entry"].get("grazes", 0) for row in rows.values())
+    tied = [row["ground"] for row in rows.values() if row["ground"].get("smd_pads")]
+    ground_pads = sum(item["smd_pads"] for item in tied)
+    ground_tracks = sum(item["track_segments"] for item in tied)
+    ground_vias = sum(item["vias"] for item in tied)
+    ground_far = max(item["tie_mm"]["max"] for item in tied)
     lines = ["# Danh sách thiết kế tham chiếu", "",
              "Sinh bởi `python refdesigns/_src/catalog.py` từ `score.json` và `plan.json` của từng thiết kế.", "",
              f"**{passed} / {len(rows)} thiết kế PASS** (DRC native KiCad: 0 lỗi, 0 chưa nối). Điểm thấp nhất {min(scores)}, cao nhất {max(scores)}, "
              f"trung bình {sum(scores) / len(scores):.1f}. "
              f"**{clean} / {len(rows)} không còn lỗi hình học chặn** khi kiểm từng net bằng `python -m refkit.geometry` (đoạn lệch góc, mẩu vụn, track đè, đầu track lệch tâm pad, "
              f"via trên hoặc sát pad, track vào pad chéo hay lệch trục). Trên cả {len(rows)} board có {crossings} chỗ trục track cắt mép pad chữ nhật hoặc ô-van: "
-             f"{crossings - faulty} chỗ vuông góc và đúng trục, {faulty} chỗ chéo hoặc lệch trục, {grazes} chỗ đồng của đoạn gập lấn vào pad.", "",
+             f"{crossings - faulty} chỗ vuông góc và đúng trục, {faulty} chỗ chéo hoặc lệch trục, {grazes} chỗ đồng của đoạn gập lấn vào pad. "
+             f"**Pad GND không đi dây**: {ground_tracks} đoạn track GND trên {ground_pads} pad GND dán của {len(tied)} thiết kế có pad GND dán; mỗi pad nối qua vùng đổ đồng tới một via hoặc chân xuyên lỗ GND "
+             f"nhìn thẳng tới được, xa nhất {ground_far} mm tính từ mép pad ({ground_vias} via GND; `python -m refkit.ground`, quy ước ≤ 1.0 mm).", "",
              "- *Điểm* chấm bằng `refkit/score.py` với chính thiết kế này làm mốc giao cắt ratsnest (`baselines.json`), nên `P_CROSS` không bị trừ. "
              "Điểm cao chỉ nói thiết kế qua mọi phép kiểm hiện có, không nói nó tối ưu.",
-             "- *Via*: số via trên net tín hiệu và nguồn / số via GND.",
+             "- *Via*: số via trên net tín hiệu và nguồn / số via GND. Via GND không phải via đổi lớp của một track: mỗi cái đứng cạnh một pad GND (hoặc giữa hai pad GND kề nhau) và không có track nào nối vào.",
              "- *Giao cắt*: số cặp đường ratsnest cắt nhau ở bố trí này (không tính GND). Mỗi giao cắt đã được giải bằng một kỹ thuật đi dây, không phải bằng cách bỏ qua.",
              "- *Chấp nhận / chưa kiểm*: số mục người viết tự khai trong `plan.json` (xem `NOTES.md` của từng thiết kế).",
              "- Cách giải từng loại bài toán: [PROBLEMS.md](PROBLEMS.md).", ""]

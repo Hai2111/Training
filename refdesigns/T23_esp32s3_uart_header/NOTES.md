@@ -13,12 +13,13 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 91.8 · bố trí 94.4 · đi dây 89.7 |
 | Board | 28.2 x 26.6 mm = 750.1 mm² (dataset gợi ý 225 mm²; tổng courtyard 1512.0 mm²) |
-| Track / via | 29 đoạn, 89.0 mm / 5 via ({'gnd': 3, 'signal': 2}) |
+| Track / via | 20 đoạn, 81.5 mm / 8 via ({'gnd': 6, 'signal': 2}) |
 | Giao cắt ratsnest / HPWL | 0 / 126.8 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
-| Track vào pad | 24 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
+| Nối đất (`refkit/ground.py`) | 8 pad GND dán, 8 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 6 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.15 mm, xa nhất 0.275 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
+| Track vào pad | 17 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 2 cảnh báo {'warning:silk_edge_clearance': 2} |
-| DRC thuộc đúng file này | có (SHA256 `611050c1624851bc…`, chạy 2026-12-02T06:55:16Z) |
+| DRC thuộc đúng file này | có (SHA256 `7ddbb22be2cb522c…`, chạy 2026-12-02T11:14:57Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -52,27 +53,28 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | +3V3 | F.Cu | 0.5 | `C1.1 → C2.1 → U1.2` | Nguồn gặp tụ 10u, rồi tụ 100n, rồi mới tới chân 3V3: một đường thẳng 3.7 mm, không via. |
 | +3V3 | F.Cu | 0.4 | `[3.4, 2.76] → [3.4, 5.525] → [3.8, 5.925] → R1.1` | Nhánh sang R kéo EN tách ra trước tụ 10u và đi vòng ngoài cột linh kiện, không cắt net EN. |
 | EN | F.Cu | 0.25 | `U1.3 → z:C3.1 → R1.2` | Chân EN -> pad tụ -> pad R kéo: 3.7 mm, không nhánh, không via. Thẳng ra khỏi pad module, một đoạn chéo 0.245 mm giữa khe 0.63 mm, thẳng vào pad tụ theo trục pad. |
-| GND | F.Cu | 0.3 | `C3.2 → [6.7, 6.85] → via` | Via GND của tụ EN. |
-| GND | F.Cu | 0.3 | `U1.1 → z:C2.2` | Chân 1 (GND) của module về pad GND của tụ 100n: thẳng ra khỏi pad, một đoạn chéo 0.28 mm giữa khe 0.63 mm (bước chân module 1.27 mm, bước pad 0603 1.55 mm), thẳng vào pad tụ theo trục pad. |
-| GND | F.Cu | 0.25 | `C1.2 → z:C2.2` | Pad GND của tụ 10u sang pad GND của tụ 100n: đoạn chéo 0.35 mm nằm giữa khe 0.6 mm; 0.25 mm là bề rộng còn đủ 0.125 mm thẳng ở mỗi đầu (đường hồi chính của tụ 10u là via ngay cạnh pad). |
-| GND | F.Cu | 0.5 | `C1.2 → [3.6, 0.86] → via` | Via hồi của tụ 10u/100n. |
+| GND | via, không track | — | `C3.2 → [6.7, 6.85]` | Via GND của tụ EN. |
+| GND | via, không track | — | `C2.2 → [5.8, 1.75]` | Via hồi chung của tụ 10u và tụ 100n, đặt trong hốc giữa bốn pad của hai tụ: cách hai pad GND 0.13 mm, cách pad +3V3 của tụ 10u 0.24 mm và track +3V3 0.46 mm. Quanh pad GND của tụ 100n không còn chỗ nào khác cho một via trong 2 mm: bắc là mép board, đông là chân 1 của module (khe 0.63 mm), tây là pad GND của tụ 10u (khe 0.60 mm). Dời tụ 10u ra 0.3 mm để via nằm giữa hai pad GND thì tụ xa chân 3V3 thêm 0.3 mm; đặt via vào hốc này không phải dời linh kiện nào. |
+| GND | via, không track | — | `U1.1 → [9.85, 1.49]` | Chân 1 (GND) của module: via ngay đầu trong của pad, dưới thân module (khe 0.25 mm). |
+| GND | via, không track | — | `U1.40 → [24.75, 1.49]` | Chân 40 (GND) ở góc đối diện: via ngay đầu trong của pad, dưới thân module (khe 0.25 mm). |
 | +3V3 | F.Cu | 0.5 | `J1.1 → C1.1` | Thẳng từ header tới pad tụ 10u. |
 | UART0_TX | F.Cu | 0.25 | `U1.37 → [27.5, 5.3] → via → [13.3, 5.3] → [10.76, 7.84] → J1.3` | TXD0 ở cột chân E còn header ở cạnh W: một via ngay ngoài thân module, rồi B.Cu băng dưới module tới thẳng chân xuyên lỗ của header (không cần via thứ hai). |
 | UART0_RX | F.Cu | 0.25 | `U1.36 → [27.5, 6.57] → via → [13.3, 6.57] → [9.49, 10.38] → J1.4` | RXD0 song song TXD0 trên B.Cu, cách 1.27 mm rồi 0.9 mm ở đoạn chéo; cả hai đi phía bắc pad GND giữa module để không cắt các via tản nhiệt. |
 | IO0 | F.Cu | 0.25 | `U1.27 → SW1.1#2 → SW1.1#1` | Thẳng xuống pad nút; rồi nối sang pad cùng số ở phía bên kia, dưới thân nút (hai pad 1 thông nhau trong nút nhưng DRC cần đồng). |
-| GND | F.Cu | 0.4 | `SW1.2#1 → e 1.3 → via` | Via GND của nút BOOT, dưới thân nút. |
-| GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. |
+| GND | via, không track | — | `SW1.2#1 → e 1.3` | Via GND của nút BOOT, dưới thân nút. |
+| GND | via, không track | — | `SW1.2#2 → w 1.3` | Pad GND thứ hai của nút (hai pad cách nhau 4.9 mm): via riêng, đối xứng, dưới thân nút. |
+| GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó. |
 
 ## Kiểm tra vật lý
 
 Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), chỉ là ước lượng:
 
-| Bề rộng dùng cho nguồn/GND | Dòng ước lượng |
+| Bề rộng track của net nguồn | Dòng ước lượng |
 |---|---|
-| 0.25 mm | 0.88 A |
-| 0.3 mm | 1.00 A |
 | 0.4 mm | 1.23 A |
 | 0.5 mm | 1.45 A |
+
+GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo cùng công thức; net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất.
 
 Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.13, EN ×1.02, IO0 ×1.0, UART0_TX ×1.16, UART0_RX ×1.17.
 
@@ -83,6 +85,7 @@ Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.13, EN 
 - **R_DECOUPLE_PATH** (−3.25): C1 -> U1.3V3: đường đồng 3.65 mm (tốt <= 3.0, tối đa 5.0).
 
 - Tụ 10u đứng ở cột ngoài, cách chân 3V3 2.2 mm (ngưỡng 'decoupling' 1.5 mm): chỗ sát chân dành cho tụ 100n và tụ EN; chấp nhận mất điểm P_SAT_GAP/R_DECOUPLE_PATH cho tụ 10u.
+- Via GND chung của hai tụ cách hai pad GND 0.13 mm: dưới mức 0.15 mm dùng cho các via khác, trên mức tối thiểu 0.10 mm của refkit/geometry.py (via_on_pad).
 - Hai via tín hiệu (một cho TX, một cho RX): đi vòng quanh module trên F.Cu dài khoảng 70 mm và phải cắt đường IO0.
 - Hai track B.Cu dài 17 mm cắt mặt GND dưới module theo hướng E-W; GND F.Cu dưới module và 12 via của pad giữa nối hai nửa.
 

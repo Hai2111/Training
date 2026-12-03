@@ -20,7 +20,7 @@
     6.55
    ],
    "rot": 90,
-   "why": "Tụ VCAP dọc trước chân 7-8: pad 1 ĐÚNG tung độ chân VCAP nên VCAP là một đoạn thẳng (khe 1.23 mm; tham chiếu TLDR STM8S003: 2.68 mm), pad GND ở phía trên. Khe 1.23 mm là chỗ để các đoạn chéo của GND và VDD nằm gọn giữa mép pad chân IC và mép pad tụ."
+   "why": "Tụ VCAP dọc trước chân 7-8: pad 1 ĐÚNG tung độ chân VCAP nên VCAP là một đoạn thẳng (khe 1.23 mm; tham chiếu TLDR STM8S003: 2.68 mm), pad GND ở phía trên. Khe 1.23 mm là chỗ cho đoạn chéo của VDD và cho via GND chung của chân VSS và tụ VCAP."
   },
   "C2": {
    "at": [
@@ -95,7 +95,7 @@
     "B.Cu"
    ],
    "solid": true,
-   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó."
   }
  ],
  "routes": [
@@ -144,33 +144,20 @@
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.25,
-   "path": [
+   "via_at": [
     "U1.7",
-    "z:C1.2"
+    [
+     6.2,
+     6.5
+    ]
    ],
-   "why": "VSS về pad GND của tụ VCAP: thẳng ra khỏi pad chân IC, một đoạn chéo 0.9 mm giữa khe, thẳng vào pad tụ theo trục pad."
+   "why": "Via GND chung của chân VSS và tụ VCAP, nằm trong khe 1.23 mm giữa cột tụ và cột chân IC: cách đầu pad VSS 0.30 mm, pad GND của tụ VCAP 0.38 mm, pad chân 6 0.35 mm và track VCAP 0.40 mm. Vòng VCAP -> tụ -> VSS khép kín trên vùng đổ đồng F.Cu ngay tại hai pad, via đưa cả hai xuống mặt B.Cu; gầm chip để trống cho tín hiệu."
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.3,
-   "path": [
-    "U1.7",
-    "x=9.200000000000001",
-    "via"
-   ],
-   "why": "Via GND dưới thân chip: VSS xuống mặt B.Cu ngay tại chân."
-  },
-  {
-   "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
+   "via_at": [
     "C2.2",
-    "x=4.0",
-    "via"
+    "x=4.0"
    ],
    "why": "Via hồi của tụ 100n."
   },
@@ -270,35 +257,27 @@
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
+   "via_at": [
     "SW1.2#1",
-    "SW1.2#2"
+    "n 1.1"
    ],
-   "why": "Hai pad GND của nút nối nhau."
+   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
-    "SW1.2#1",
-    "n 1.1",
-    "via"
+   "via_at": [
+    "SW1.2#2",
+    "n 1.1"
    ],
-   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+   "why": "Pad GND thứ hai của nút cách pad kia 6.3 mm: via riêng, cùng vị trí dưới thân nút."
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.3,
-   "path": [
+   "via_at": [
     "C3.2",
-    "e 1.05",
-    "via"
+    "e 1.05"
    ],
-   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
   }
  ],
  "accepted": [

@@ -15,14 +15,16 @@ import os
 import shutil
 import sys
 import tempfile
+import types
 
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from refkit import board as board_model, diffpair, geometry, mutate, route_lang, score as scoring, sexpr
+from refkit import board as board_model, diffpair, geometry, ground, mutate, plan as planning, route_lang, score as scoring, sexpr
 
 ROOT = scoring.ROOT
 DESIGN = os.path.join(ROOT, "refdesigns", "T10_ldo_ap2112k")
 PAIRED = os.path.join(ROOT, "refdesigns", "T24_ch340c_usb_uart")
+SOCKET = os.path.join(ROOT, "refdesigns", "T43_microsd_spi")
 CASES = [
     # (tên, kiểu đột biến, tham số, các check phải xuất hiện, trạng thái phải có)
     ("tụ vào dời xa 6 mm", "far_satellite", {"ref": "C1"}, {"P_SAT_GAP", "G_UNROUTED", "G_DRC_STALE"}, "FAIL"),
@@ -72,6 +74,16 @@ def main():
     for name, path, sizes in (("z: khe không đủ chỗ cho đoạn chéo -> lỗi", ["U1.2", "z:C9.1"], boxes), ("z: thiếu kích thước pad -> lỗi", ["U1.2", "z:C1.2"], None)):
         try:
             route_lang.expand(path, pads, "F.Cu", 0.4, boxes=sizes)
+            expect(name, False)
+        except route_lang.RouteError:
+            expect(name, True)
+
+    pads = {"C1.2": [(4.7, 4.1)], "U1.7": [(7.538, 7.075)], "SW1.2": [(1.0, 9.0), (7.3, 9.0)]}
+    expect("via_at: via nằm ở điểm cuối của lời chỉ chỗ, không sinh track", route_lang.via_spot(["C1.2", "s 1.05"], pads) == (4.7, 5.15)
+           and route_lang.via_spot(["U1.7", [6.2, 6.9]], pads) == (6.2, 6.9) and route_lang.via_spot(["SW1.2#2", "n 1.1"], pads) == (7.3, 7.9))
+    for name, path in (("via_at không nhận 'via'", ["C1.2", "via", "s 1.0"]), ("via_at không nhận đổi bề rộng", ["C1.2", "s 0.5", "w=0.5", "s 0.5"])):
+        try:
+            route_lang.via_spot(path, pads)
             expect(name, False)
         except route_lang.RouteError:
             expect(name, True)
@@ -178,6 +190,87 @@ def main():
              if os.path.exists(os.path.join(folder, "board.kicad_pcb"))
              and geometry.blocking(geometry.audit(board_model.Board(os.path.join(folder, "board.kicad_pcb"))))]
     expect("mọi thiết kế tham chiếu sạch lỗi hình học chặn", not dirty, str(dirty))
+
+    print("ground: pad GND không đi dây, via cạnh pad + zone")
+    house = scoring.load_limits()["ground_house"]
+    expect("khe hở zone của trình biên dịch plan bằng khe hở ghi trong limits.json", planning.ZONE_CLEARANCE == house["zone_clearance_mm"] and ground.house_limit() == house["tie_max_mm"],
+           f"{planning.ZONE_CLEARANCE} / {house['zone_clearance_mm']}")
+    tied = ground.survey(board_model.Board(board))
+    brief = ground.summary(tied)
+    expect("T10: không có đoạn track GND nào, mọi pad GND dán chỉ nối bằng vùng đổ đồng", brief["track_segments"] == 0 and brief["smd_pads"] == brief["on_zone"] == brief["pour_only"] > 0, str(brief))
+    expect("T10: mỗi pad có via hoặc chân xuyên lỗ GND trong tầm nhìn, không xa hơn ngưỡng của bộ tham chiếu", not ground.house_problems(tied) and brief["tie_mm"]["max"] <= house["tie_max_mm"],
+           f"xa nhất {brief['tie_mm']['max']} mm, ngưỡng {house['tie_max_mm']} mm")
+    expect("T10: mỗi pad ghi đoạn thẳng từ mép pad tới đúng via được tính", all(pad.get("line") and "via ({:.3f}, {:.3f})".format(*pad["line"][1]) == pad["tie"] for pad in tied["pads"]),
+           str([(pad["pad"], pad.get("line"), pad["tie"]) for pad in tied["pads"]]))
+    try:
+        import PIL  # noqa: F401  (chỉ ảnh soi mới cần Pillow)
+        shot, zoom = ground.render(board_model.Board(board), tied, scale=40), 40
+        seen = lambda x, y, name: all(abs(got - want) <= 12 for got, want in zip(shot.getpixel((int((x + 1.0) * zoom), int((y + 1.0) * zoom))), ground.RENDER_COLOURS[name]))
+        expect("ảnh soi nối đất của T10: pad GND của tụ lục sáng, vùng đổ đồng THẬT lục sẫm, khe hở 0.25 mm quanh chân +5V là màu nền",
+               seen(4.7, 4.1, "ground_pad") and seen(9.0, 6.0, "pour") and seen(0.92, 2.55, "background"),
+               str([shot.getpixel((int((x + 1.0) * zoom), int((y + 1.0) * zoom))) for x, y in ((4.7, 4.1), (9.0, 6.0), (0.92, 2.55))]))
+    except ImportError:
+        print("  bỏ qua ảnh soi nối đất (refkit.ground --png): chưa cài Pillow")
+    work = tempfile.mkdtemp(prefix="refkit-selftest-")
+    try:
+        bare = os.path.join(work, "bare.kicad_pcb")
+        mutate.mutate(board, bare, "drop_ground_via", ref="U1")
+        problems = ground.house_problems(ground.survey(board_model.Board(bare)))
+        report = scoring.score_file("T10", bare, None)
+        expect("xoá via cạnh chân GND của LDO -> vi phạm quy ước (via gần nhất xa hơn ngưỡng); bộ chấm chưa trừ điểm vì còn dưới 2 mm",
+               len(problems) == 1 and problems[0].startswith("U1.2:") and "R_GND_TIE" not in checks_of(report), str(problems))
+        mutate.mutate(bare, bare + ".2", "drop_ground_via", ref="U1")
+        report = scoring.score_file("T10", bare + ".2", None)
+        expect("xoá tiếp via gần nhất còn lại -> R_GND_TIE", "R_GND_TIE" in checks_of(report) and report["metrics"]["ground"]["tie_mm"]["max"] > scoring.load_limits()["ground_tie_mm"]["good"],
+               str(report["metrics"]["ground"]["tie_mm"]))
+        wired = os.path.join(work, "wired.kicad_pcb")
+        mutate.mutate(board, wired, "ground_track", ref="C1")
+        tied = ground.survey(board_model.Board(wired))
+        problems = ground.house_problems(tied)
+        report = scoring.score_file("T10", wired, None)
+        expect("đi dây cho pad GND của tụ -> vi phạm quy ước của bộ tham chiếu, nhưng bộ chấm không trừ điểm board vì có track GND",
+               ground.summary(tied)["traced_pads"] == 1 and any("track GND" in text for text in problems) and not any(item["check"].startswith("R_GND") for item in report["findings"]), str(problems))
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    horseshoe = [(0.0, 0.0), (5.0, 0.0), (5.0, 5.0), (4.0, 5.0), (4.0, 1.0), (1.0, 1.0), (1.0, 5.0), (0.0, 5.0)]
+    islands = ground.Islands(types.SimpleNamespace(zones=[{"net": "GND", "keepout": False, "layers": ["F.Cu"], "outline": horseshoe, "fills": [("F.Cu", horseshoe)],
+                                                           "connect": "yes", "thermal_gap": 0.5}]), "GND")
+    expect("tầm nhìn trên đồng: hai nhánh của một đảo chữ U cùng đảo nhưng không nhìn thẳng thấy nhau", islands.of_points("F.Cu", [(0.5, 4.0)]) == islands.of_points("F.Cu", [(4.5, 4.0)]) == {0}
+           and not islands.clear("F.Cu", 0, (0.5, 4.0), (4.5, 4.0)) and islands.clear("F.Cu", 0, (0.5, 4.0), (0.5, 0.5)))
+    socket = board_model.Board(os.path.join(SOCKET, "board.kicad_pcb"))
+    expect("đọc được vùng cấm đồng vẽ sẵn trong footprint khe thẻ microSD", len(socket.keepouts) == 5 and {area["owner"] for area in socket.keepouts} == {"J2"}
+           and all("vias" in area["deny"] for area in socket.keepouts), str([(area["owner"], area["deny"]) for area in socket.keepouts][:1]))
+    strip = next(area["outline"] for area in socket.keepouts if any(abs(x - 3.475) < 1e-6 for x, _ in area["outline"]) and any(abs(y - 23.95) < 1e-6 for _, y in area["outline"]))
+    inside = (sum(x for x, _ in strip) / len(strip), sum(y for _, y in strip) / len(strip))
+    margin, blocker = ground.via_room(socket, inside, "GND")
+    expect("via đặt trong vùng cấm của footprint -> không được", margin < 0 and "vùng cấm via của J2" in blocker, f"dư {margin:.3f} mm so với {blocker}")
+    try:
+        ground.find_pad(socket, "J2.SH")
+        expect("pad trùng số phải ghi #k", False)
+    except KeyError:
+        expect("pad trùng số phải ghi #k", True)
+    shell = ground.find_pad(socket, "J2.SH#3")
+    expect("J2.SH#3 là pad vỏ ở đầu E của hàng pad", (round(shell.at[0], 3), round(shell.at[1], 3)) == (13.225, 10.05), str(shell.at))
+    east = [item for item in ground.spots(socket, "J2.10") if item["move"].startswith("e ")]
+    expect("spots: phía đông pad 10 của khe thẻ bị vùng cấm của footprint chặn", east and all(item["blocked_by"] and "vùng cấm" in item["blocked_by"] for item in east),
+           str([(item["move"], item["blocked_by"]) for item in east]))
+    offenders = []
+    for folder in sorted(glob.glob(os.path.join(ROOT, "refdesigns", "T[0-9][0-9]_*"))):
+        if os.path.exists(os.path.join(folder, "board.kicad_pcb")):
+            offenders += [f"{os.path.basename(folder)[:3]} {text}" for text in ground.house_problems(ground.survey(board_model.Board(os.path.join(folder, "board.kicad_pcb"))))]
+    expect("mọi thiết kế tham chiếu đạt quy ước nối đất", not offenders, str(offenders[:6]))
+    split, single = [], 0
+    for folder in sorted(glob.glob(os.path.join(ROOT, "refdesigns", "T[0-9][0-9]_*"))):
+        if not os.path.exists(os.path.join(folder, "board.kicad_pcb")):
+            continue
+        found = ground.islands_report(board_model.Board(os.path.join(folder, "board.kicad_pcb")))
+        back = [item for item in found if item["layer"] == "B.Cu"]
+        if len(back) != 1:
+            split.append(f"{os.path.basename(folder)[:3]} B.Cu {len(back)} đảo")
+        split += [f"{os.path.basename(folder)[:3]} đảo {item['layer']} có pad {item['pads']} mà không có via" for item in found if item["pads"] and item["ties"] == 0]
+        single += sum(1 for item in found if item["pads"] and item["ties"] == 1)
+    expect("mọi thiết kế tham chiếu: mặt GND B.Cu liền một khối, đảo đồng nào có pad cũng có via hoặc chân xuyên lỗ", not split, str(split[:6]))
+    print(f"  ghi nhận: {single} đảo đồng F.Cu có pad chỉ treo trên một via (python -m refkit.ground board --islands)")
 
     print("score: thiết kế tham chiếu")
     drc = os.path.join(DESIGN, "drc.json")

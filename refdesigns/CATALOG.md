@@ -2,10 +2,10 @@
 
 Sinh bởi `python refdesigns/_src/catalog.py` từ `score.json` và `plan.json` của từng thiết kế.
 
-**50 / 50 thiết kế PASS** (DRC native KiCad: 0 lỗi, 0 chưa nối). Điểm thấp nhất 89.4, cao nhất 100.0, trung bình 97.7. **50 / 50 không còn lỗi hình học chặn** khi kiểm từng net bằng `python -m refkit.geometry` (đoạn lệch góc, mẩu vụn, track đè, đầu track lệch tâm pad, via trên hoặc sát pad, track vào pad chéo hay lệch trục). Trên cả 50 board có 1717 chỗ trục track cắt mép pad chữ nhật hoặc ô-van: 1717 chỗ vuông góc và đúng trục, 0 chỗ chéo hoặc lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad.
+**50 / 50 thiết kế PASS** (DRC native KiCad: 0 lỗi, 0 chưa nối). Điểm thấp nhất 89.4, cao nhất 100.0, trung bình 97.7. **50 / 50 không còn lỗi hình học chặn** khi kiểm từng net bằng `python -m refkit.geometry` (đoạn lệch góc, mẩu vụn, track đè, đầu track lệch tâm pad, via trên hoặc sát pad, track vào pad chéo hay lệch trục). Trên cả 50 board có 1259 chỗ trục track cắt mép pad chữ nhật hoặc ô-van: 1259 chỗ vuông góc và đúng trục, 0 chỗ chéo hoặc lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad. **Pad GND không đi dây**: 0 đoạn track GND trên 388 pad GND dán của 48 thiết kế có pad GND dán; mỗi pad nối qua vùng đổ đồng tới một via hoặc chân xuyên lỗ GND nhìn thẳng tới được, xa nhất 0.931 mm tính từ mép pad (281 via GND; `python -m refkit.ground`, quy ước ≤ 1.0 mm).
 
 - *Điểm* chấm bằng `refkit/score.py` với chính thiết kế này làm mốc giao cắt ratsnest (`baselines.json`), nên `P_CROSS` không bị trừ. Điểm cao chỉ nói thiết kế qua mọi phép kiểm hiện có, không nói nó tối ưu.
-- *Via*: số via trên net tín hiệu và nguồn / số via GND.
+- *Via*: số via trên net tín hiệu và nguồn / số via GND. Via GND không phải via đổi lớp của một track: mỗi cái đứng cạnh một pad GND (hoặc giữa hai pad GND kề nhau) và không có track nào nối vào.
 - *Giao cắt*: số cặp đường ratsnest cắt nhau ở bố trí này (không tính GND). Mỗi giao cắt đã được giải bằng một kỹ thuật đi dây, không phải bằng cách bỏ qua.
 - *Chấp nhận / chưa kiểm*: số mục người viết tự khai trong `plan.json` (xem `NOTES.md` của từng thiết kế).
 - Cách giải từng loại bài toán: [PROBLEMS.md](PROBLEMS.md).
@@ -15,25 +15,25 @@ Sinh bởi `python refdesigns/_src/catalog.py` từ `score.json` và `plan.json`
 | ID | Bài | Linh kiện / net | Board (mm) | mm² (gợi ý) | Điểm | Via | Giao cắt | Chấp nhận / chưa kiểm | Kỹ thuật chính |
 |---|---|---|---|---|---|---|---|---|---|
 | [T01](T01_usbc_sink_5v/NOTES.md) | USB-C sink 5V: CC1/CC2 5.1k, bulk cap ([ảnh](T01_usbc_sink_5v/board.png)) | 4 / 4 | 13.0 x 13.0 | 169 (100) | 99.6 | 0 / 2 | 0 | 1 / 1 | Hai pad VBUS nối bằng track chui dưới thân hai điện trở CC |
-| [T02](T02_usbc_sink_tvs/NOTES.md) | USB-C sink + TVS VBUS ([ảnh](T02_usbc_sink_tvs/board.png)) | 5 / 4 | 13.0 x 13.0 | 169 (225) | 100.0 | 0 / 2 | 0 | 1 / 1 | — |
+| [T02](T02_usbc_sink_tvs/NOTES.md) | USB-C sink + TVS VBUS ([ảnh](T02_usbc_sink_tvs/board.png)) | 5 / 4 | 13.0 x 13.0 | 169 (225) | 100.0 | 0 / 3 | 0 | 1 / 1 | — |
 | [T03](T03_usbc_sink_tvs_esd_data/NOTES.md) | USB-C sink + TVS + ESD array cho D+/D- ([ảnh](T03_usbc_sink_tvs_esd_data/board.png)) | 6 / 6 | 12.8 x 15.3 | 196 (225) | 94.0 | 2 / 5 | 4 | 2 / 2 | Hai chữ U lồng nhau cho D+/D-; IC ESD đặt xuyên dòng, D- là một đoạn thẳng từ pad tới chân IC |
 | [T04](T04_jst2_schottky_input/NOTES.md) | Nguồn JST2 qua Schottky chống ngược, bulk cap ([ảnh](T04_jst2_schottky_input/board.png)) | 3 / 3 | 15.5 x 7.4 | 115 (100) | 100.0 | 0 / 1 | 0 | 0 / 1 | — |
-| [T05](T05_jst2_pmos_reverse_polarity/NOTES.md) | Chống ngược cực bằng P-MOS AO3401 ([ảnh](T05_jst2_pmos_reverse_polarity/board.png)) | 4 / 4 | 13.0 x 7.8 | 101 (100) | 100.0 | 0 / 1 | 0 | 0 / 1 | — |
+| [T05](T05_jst2_pmos_reverse_polarity/NOTES.md) | Chống ngược cực bằng P-MOS AO3401 ([ảnh](T05_jst2_pmos_reverse_polarity/board.png)) | 4 / 4 | 13.0 x 7.8 | 101 (100) | 100.0 | 0 / 2 | 0 | 0 / 1 | — |
 | [T06](T06_usbc_jst_diode_oring/NOTES.md) | OR nguồn USB-C và JST2 bằng 2 Schottky ([ảnh](T06_usbc_jst_diode_oring/board.png)) | 8 / 6 | 13.5 x 23.5 | 317 (225) | 100.0 | 0 / 3 | 0 | 1 / 2 | Hai Schottky OR xếp song song, cathode cùng phía |
 | [T07](T07_ferrite_pi_filter/NOTES.md) | Lọc pi C-FB-C từ +5V sang +5V_F, có header vào/ra ([ảnh](T07_ferrite_pi_filter/board.png)) | 5 / 3 | 15.8 x 7.0 | 111 (225) | 100.0 | 0 / 2 | 0 | 0 / 1 | Một hàng thẳng: vào, C, FB, C, ra |
-| [T08](T08_header_3v3_in_decouple/NOTES.md) | Header 3V3 vào, bulk + decoupling gần đầu vào ([ảnh](T08_header_3v3_in_decouple/board.png)) | 3 / 2 | 8.8 x 7.0 | 62 (100) | 100.0 | 0 / 1 | 0 | 0 / 1 | — |
+| [T08](T08_header_3v3_in_decouple/NOTES.md) | Header 3V3 vào, bulk + decoupling gần đầu vào ([ảnh](T08_header_3v3_in_decouple/board.png)) | 3 / 2 | 8.8 x 7.0 | 62 (100) | 100.0 | 0 / 2 | 0 | 0 / 1 | — |
 
 ## Ổn áp (7)
 
 | ID | Bài | Linh kiện / net | Board (mm) | mm² (gợi ý) | Điểm | Via | Giao cắt | Chấp nhận / chưa kiểm | Kỹ thuật chính |
 |---|---|---|---|---|---|---|---|---|---|
-| [T09](T09_ldo_ams1117/NOTES.md) | AMS1117 5V->3V3 với tụ vào/ra ([ảnh](T09_ldo_ams1117/board.png)) | 4 / 3 | 15.35 x 9.4 | 144 (100) | 100.0 | 0 / 1 | 0 | 0 / 2 | 15.35x9.4 giữ được 0.5 mm quanh courtyard |
-| [T10](T10_ldo_ap2112k/NOTES.md) | AP2112K 5V->3V3, EN nối VIN ([ảnh](T10_ldo_ap2112k/board.png)) | 4 / 3 | 12.5 x 7.2 | 90 (100) | 100.0 | 0 / 2 | 0 | 0 / 1 | Dòng chảy một chiều W -> E: header, tụ vào, LDO, tụ ra |
-| [T11](T11_ldo_ap2112k_en_rc/NOTES.md) | AP2112K có trễ EN bằng RC ([ảnh](T11_ldo_ap2112k_en_rc/board.png)) | 6 / 4 | 12.5 x 7.5 | 94 (225) | 100.0 | 0 / 3 | 0 | 0 / 1 | T10 cộng hàng RC của EN phía dưới |
-| [T12](T12_ldo_ams1117_power_led/NOTES.md) | AMS1117 + LED báo nguồn ([ảnh](T12_ldo_ams1117_power_led/board.png)) | 6 / 4 | 22.25 x 9.4 | 209 (225) | 100.0 | 0 / 2 | 0 | 0 / 1 | T09 kéo dài về E cho R và LED báo nguồn |
-| [T13](T13_usbc_tvs_ams1117/NOTES.md) | USB-C + TVS -> AMS1117 3V3 ([ảnh](T13_usbc_tvs_ams1117/board.png)) | 8 / 5 | 15.6 x 21.4 | 334 (225) | 100.0 | 0 / 4 | 0 | 1 / 3 | Khối USB và khối LDO xếp dọc, +5V đi giữa tụ bulk và R CC |
-| [T14](T14_usbc_ap2112k/NOTES.md) | USB-C -> AP2112K 3V3 ([ảnh](T14_usbc_ap2112k/board.png)) | 7 / 5 | 13.0 x 17.0 | 221 (225) | 99.7 | 0 / 4 | 0 | 1 / 2 | Khối USB-C của T01 ở trên, khối LDO của T10 xếp ngang ngay dưới: hai khối giữ nguyên hình học đã kiểm chứng |
-| [T15](T15_dual_ldo_rails/NOTES.md) | Hai rail 3V3 và 3V3_AUX tách decoupling ([ảnh](T15_dual_ldo_rails/board.png)) | 11 / 6 | 15.6 x 25.3 | 395 (400) | 100.0 | 0 / 6 | 0 | 1 / 3 | Một trunk +5V dọc cạnh W cấp hai LDO, mỗi LDO có tụ vào riêng |
+| [T09](T09_ldo_ams1117/NOTES.md) | AMS1117 5V->3V3 với tụ vào/ra ([ảnh](T09_ldo_ams1117/board.png)) | 4 / 3 | 15.35 x 9.4 | 144 (100) | 100.0 | 0 / 2 | 0 | 0 / 2 | 15.35x9.4 giữ được 0.5 mm quanh courtyard |
+| [T10](T10_ldo_ap2112k/NOTES.md) | AP2112K 5V->3V3, EN nối VIN ([ảnh](T10_ldo_ap2112k/board.png)) | 4 / 3 | 12.5 x 7.2 | 90 (100) | 100.0 | 0 / 3 | 0 | 0 / 1 | Dòng chảy một chiều W -> E: header, tụ vào, LDO, tụ ra |
+| [T11](T11_ldo_ap2112k_en_rc/NOTES.md) | AP2112K có trễ EN bằng RC ([ảnh](T11_ldo_ap2112k_en_rc/board.png)) | 6 / 4 | 12.5 x 7.5 | 94 (225) | 100.0 | 0 / 4 | 0 | 0 / 1 | T10 cộng hàng RC của EN phía dưới |
+| [T12](T12_ldo_ams1117_power_led/NOTES.md) | AMS1117 + LED báo nguồn ([ảnh](T12_ldo_ams1117_power_led/board.png)) | 6 / 4 | 22.25 x 9.4 | 209 (225) | 100.0 | 0 / 3 | 0 | 0 / 1 | T09 kéo dài về E cho R và LED báo nguồn |
+| [T13](T13_usbc_tvs_ams1117/NOTES.md) | USB-C + TVS -> AMS1117 3V3 ([ảnh](T13_usbc_tvs_ams1117/board.png)) | 8 / 5 | 15.6 x 21.4 | 334 (225) | 100.0 | 0 / 6 | 0 | 1 / 3 | Khối USB và khối LDO xếp dọc, +5V đi giữa tụ bulk và R CC |
+| [T14](T14_usbc_ap2112k/NOTES.md) | USB-C -> AP2112K 3V3 ([ảnh](T14_usbc_ap2112k/board.png)) | 7 / 5 | 13.0 x 17.0 | 221 (225) | 99.7 | 0 / 5 | 0 | 1 / 2 | Khối USB-C của T01 ở trên, khối LDO của T10 xếp ngang ngay dưới: hai khối giữ nguyên hình học đã kiểm chứng |
+| [T15](T15_dual_ldo_rails/NOTES.md) | Hai rail 3V3 và 3V3_AUX tách decoupling ([ảnh](T15_dual_ldo_rails/board.png)) | 11 / 6 | 15.6 x 25.3 | 395 (400) | 100.0 | 0 / 9 | 0 | 1 / 3 | Một trunk +5V dọc cạnh W cấp hai LDO, mỗi LDO có tụ vào riêng |
 
 ## Bảo vệ (2)
 
@@ -47,11 +47,11 @@ Sinh bởi `python refdesigns/_src/catalog.py` từ `score.json` và `plan.json`
 | ID | Bài | Linh kiện / net | Board (mm) | mm² (gợi ý) | Điểm | Via | Giao cắt | Chấp nhận / chưa kiểm | Kỹ thuật chính |
 |---|---|---|---|---|---|---|---|---|---|
 | [T18](T18_stm8_min/NOTES.md) | STM8S003 tối thiểu: VCAP, VDD, NRST, SWIM ([ảnh](T18_stm8_min/board.png)) | 6 / 5 | 20.5 x 11.6 | 238 (225) | 100.0 | 0 / 2 | 1 | 1 / 1 | NRST chui dưới thân TSSOP ra phía bắc; nguồn vòng phía nam |
-| [T19](T19_stm8_led/NOTES.md) | STM8 tối thiểu + 1 LED ([ảnh](T19_stm8_led/board.png)) | 8 / 7 | 20.5 x 11.6 | 238 (225) | 100.0 | 0 / 2 | 1 | 1 / 0 | — |
-| [T20](T20_stm8_button/NOTES.md) | STM8 + nút nhấn có pull-up và RC chống dội ([ảnh](T20_stm8_button/board.png)) | 10 / 7 | 21.9 x 18.5 | 405 (400) | 99.8 | 0 / 4 | 1 | 1 / 0 | Lõi T18 ở trên, nút nhấn ở cạnh S |
-| [T21](T21_esp32s3_min/NOTES.md) | ESP32-S3 module tối thiểu: decoupling, EN RC, BOOT ([ảnh](T21_esp32s3_min/board.png)) | 7 / 4 | 27.4 x 26.6 | 729 (225) | 95.5 | 0 / 3 | 0 | 1 / 1 | Anten nhô khỏi mép board; cột 100n/tụ EN sát chân, cột 10u/R kéo ở ngoài |
-| [T22](T22_esp32s3_native_usb/NOTES.md) | ESP32-S3 USB native: USB-C + ESD + AMS1117 ([ảnh](T22_esp32s3_native_usb/board.png)) | 15 / 9 | 22.93 x 40.9 | 938 (900) | 94.8 | 2 / 10 | 4 | 3 / 4 | Module xoay -90° để anten xa USB; D- thẳng một đường từ pad USB qua IC ESD xuống chân IO19 |
-| [T23](T23_esp32s3_uart_header/NOTES.md) | ESP32-S3 + header UART0 lập trình ([ảnh](T23_esp32s3_uart_header/board.png)) | 7 / 6 | 28.2 x 26.6 | 750 (225) | 91.8 | 2 / 3 | 0 | 3 / 1 | Mỗi net UART một via, đầu kia của đoạn B.Cu là chân xuyên lỗ của header |
+| [T19](T19_stm8_led/NOTES.md) | STM8 tối thiểu + 1 LED ([ảnh](T19_stm8_led/board.png)) | 8 / 7 | 20.5 x 11.6 | 238 (225) | 100.0 | 0 / 3 | 1 | 1 / 0 | — |
+| [T20](T20_stm8_button/NOTES.md) | STM8 + nút nhấn có pull-up và RC chống dội ([ảnh](T20_stm8_button/board.png)) | 10 / 7 | 21.9 x 18.5 | 405 (400) | 99.8 | 0 / 5 | 1 | 1 / 0 | Lõi T18 ở trên, nút nhấn ở cạnh S |
+| [T21](T21_esp32s3_min/NOTES.md) | ESP32-S3 module tối thiểu: decoupling, EN RC, BOOT ([ảnh](T21_esp32s3_min/board.png)) | 7 / 4 | 27.4 x 26.6 | 729 (225) | 95.5 | 0 / 6 | 0 | 2 / 1 | Anten nhô khỏi mép board; cột 100n/tụ EN sát chân, cột 10u/R kéo ở ngoài |
+| [T22](T22_esp32s3_native_usb/NOTES.md) | ESP32-S3 USB native: USB-C + ESD + AMS1117 ([ảnh](T22_esp32s3_native_usb/board.png)) | 15 / 9 | 22.93 x 40.9 | 938 (900) | 94.8 | 2 / 14 | 4 | 4 / 4 | Module xoay -90° để anten xa USB; D- thẳng một đường từ pad USB qua IC ESD xuống chân IO19 |
+| [T23](T23_esp32s3_uart_header/NOTES.md) | ESP32-S3 + header UART0 lập trình ([ảnh](T23_esp32s3_uart_header/board.png)) | 7 / 6 | 28.2 x 26.6 | 750 (225) | 91.8 | 2 / 6 | 0 | 4 / 1 | Mỗi net UART một via, đầu kia của đoạn B.Cu là chân xuyên lỗ của header |
 
 ## USB-UART (5)
 
@@ -60,8 +60,8 @@ Sinh bởi `python refdesigns/_src/catalog.py` từ `score.json` và `plan.json`
 | [T24](T24_ch340c_usb_uart/NOTES.md) | USB-C -> CH340C -> header TX/RX ([ảnh](T24_ch340c_usb_uart/board.png)) | 8 / 9 | 13.5 x 28.6 | 386 (225) | 95.4 | 0 / 6 | 5 | 2 / 2 | Cặp USB đi cặp (khe 0.25 mm) từ hai pad kề nhau của connector xuống dưới thân SOIC-16, lần lượt rẽ vào đầu trong của pad chân 5 và 6 |
 | [T25](T25_ch340c_esd/NOTES.md) | CH340C + ESD array + TVS ([ảnh](T25_ch340c_esd/board.png)) | 10 / 9 | 14.2 x 30.5 | 433 (400) | 95.9 | 2 / 8 | 5 | 2 / 1 | CH340C xoay 180° để nhận cặp USB đúng thứ tự; sau IC ESD hai đường chụm lại, đi cặp rồi toả đối xứng vào chân 5 và 6 |
 | [T26](T26_ch340c_stm8/NOTES.md) | CH340C nối chéo UART với STM8, 1k chống tranh chấp với header ngoài ([ảnh](T26_ch340c_stm8/board.png)) | 15 / 14 | 17.9 x 33.7 | 603 (900) | 96.1 | 1 / 9 | 5 | 2 / 1 | R 1k vắt ngang đường UART kia: hai net đổi chỗ không cần via |
-| [T27](T27_ch340c_esp32_autoprog/NOTES.md) | CH340C + 2 NPN DTR/RTS tự nạp ESP32-S3 ([ảnh](T27_ch340c_esp32_autoprog/board.png)) | 20 / 15 | 23.65 x 45.0 | 1064 (900) | 89.8 | 4 / 11 | 12 | 4 / 3 | Chỉ ra chỗ bắt chéo bắt buộc (TXD/RXD), đặt jumper B.Cu 3 mm ngay cạnh chip |
-| [T28](T28_ch340c_3v3_supply/NOTES.md) | CH340C chạy 3V3 (V3 nối VCC) sau LDO ([ảnh](T28_ch340c_3v3_supply/board.png)) | 10 / 9 | 18.3 x 28.6 | 523 (400) | 98.2 | 0 / 7 | 1 | 0 / 1 | V3 nối VCC bằng track dưới thân SOIC; cặp USB đi cặp dưới thân chip, gập 45° rồi toả đối xứng vào chân 5 và 6 |
+| [T27](T27_ch340c_esp32_autoprog/NOTES.md) | CH340C + 2 NPN DTR/RTS tự nạp ESP32-S3 ([ảnh](T27_ch340c_esp32_autoprog/board.png)) | 20 / 15 | 23.65 x 45.0 | 1064 (900) | 89.8 | 4 / 13 | 12 | 5 / 3 | Chỉ ra chỗ bắt chéo bắt buộc (TXD/RXD), đặt jumper B.Cu 3 mm ngay cạnh chip |
+| [T28](T28_ch340c_3v3_supply/NOTES.md) | CH340C chạy 3V3 (V3 nối VCC) sau LDO ([ảnh](T28_ch340c_3v3_supply/board.png)) | 10 / 9 | 18.3 x 28.6 | 523 (400) | 98.2 | 0 / 8 | 1 | 0 / 1 | V3 nối VCC bằng track dưới thân SOIC; cặp USB đi cặp dưới thân chip, gập 45° rồi toả đối xứng vào chân 5 và 6 |
 
 ## Mạch lái (9)
 
@@ -72,38 +72,38 @@ Sinh bởi `python refdesigns/_src/catalog.py` từ `score.json` và `plan.json`
 | [T31](T31_stm8_nmos_rgb3/NOTES.md) | STM8 + 3 kênh RGB (topology singleRgbCtrl rút gọn) ([ảnh](T31_stm8_nmos_rgb3/board.png)) | 16 / 14 | 21.5 x 24.0 | 516 (900) | 98.2 | 1 / 8 | 9 | 1 / 1 | PWM thứ ba chạy ngang dưới thân bốn điện trở 0603 |
 | [T32](T32_stm8_nmos_4ch/NOTES.md) | STM8 + 4 kênh MOSFET lặp ([ảnh](T32_stm8_nmos_4ch/board.png)) | 19 / 17 | 25.1 x 24.8 | 622 (900) | 98.2 | 1 / 10 | 10 | 1 / 1 | Bốn kênh lặp lại cách nhau 3.6 mm, cùng thứ tự với chân connector |
 | [T33](T33_stm8_nmos_2ch_flyback/NOTES.md) | 2 kênh tải cảm (motor/solenoid) có diode dập ([ảnh](T33_stm8_nmos_2ch_flyback/board.png)) | 15 / 11 | 20.5 x 30.4 | 623 (900) | 96.7 | 1 / 6 | 7 | 2 / 1 | Hai diode SMA xếp dọc; LOAD1 chui giữa hai pad của D2 |
-| [T34](T34_npn_buzzer/NOTES.md) | NPN MMBT3904 lái buzzer + diode dập ([ảnh](T34_npn_buzzer/board.png)) | 5 / 5 | 23.9 x 12.75 | 305 (225) | 100.0 | 0 / 0 | 1 | 0 / 0 | — |
+| [T34](T34_npn_buzzer/NOTES.md) | NPN MMBT3904 lái buzzer + diode dập ([ảnh](T34_npn_buzzer/board.png)) | 5 / 5 | 23.9 x 12.75 | 305 (225) | 100.0 | 0 / 1 | 1 | 0 / 0 | — |
 | [T35](T35_stm8_led_x4/NOTES.md) | STM8 + 4 LED báo trạng thái lặp lại ([ảnh](T35_stm8_led_x4/board.png)) | 14 / 13 | 27.3 x 11.7 | 319 (400) | 98.8 | 0 / 6 | 4 | 1 / 0 | Bốn hàng R+LED nằm trong túi giữa SWIM (bắc), NRST (nam, đông) và chip (tây) |
-| [T36](T36_pmos_highside_switch/NOTES.md) | Công tắc high-side AO3401 lái bằng NPN ([ảnh](T36_pmos_highside_switch/board.png)) | 6 / 6 | 17.5 x 9.6 | 168 (225) | 100.0 | 0 / 0 | 0 | 1 / 0 | — |
+| [T36](T36_pmos_highside_switch/NOTES.md) | Công tắc high-side AO3401 lái bằng NPN ([ảnh](T36_pmos_highside_switch/board.png)) | 6 / 6 | 17.5 x 9.6 | 168 (225) | 100.0 | 0 / 1 | 0 | 1 / 0 | — |
 | [T37](T37_stm8_rgb_full/NOTES.md) | Tham chiếu singleRgbCtrl: USB-C+TVS, CH340C, STM8, 3 MOSFET, J2 RGB, SWIM, UART ([ảnh](T37_stm8_rgb_full/board.png)) | 24 / 21 | 22.6 x 44.8 | 1012 (900) | 94.1 | 3 / 15 | 19 | 2 / 2 | Chân xuyên lỗ của header UART/SWIM làm chỗ đổi lớp: mỗi net một via |
 
 ## Giao tiếp (8)
 
 | ID | Bài | Linh kiện / net | Board (mm) | mm² (gợi ý) | Điểm | Via | Giao cắt | Chấp nhận / chưa kiểm | Kỹ thuật chính |
 |---|---|---|---|---|---|---|---|---|---|
-| [T38](T38_rs485_sp3485/NOTES.md) | SP3485 + termination 120R + bias 680R ([ảnh](T38_rs485_sp3485/board.png)) | 7 / 7 | 22.75 x 13.9 | 316 (225) | 98.8 | 0 / 2 | 4 | 3 / 1 | DE đi dưới chân RO rồi chui dưới thân SOIC-8; A/B đối xứng |
-| [T39](T39_rs485_tvs/NOTES.md) | SP3485 + TVS trên A/B ([ảnh](T39_rs485_tvs/board.png)) | 9 / 7 | 23.75 x 13.9 | 330 (400) | 98.8 | 0 / 3 | 4 | 2 / 0 | TVS đứng ngay sau connector, trước mọi linh kiện khác |
-| [T40](T40_esp32_rs485/NOTES.md) | ESP32-S3 + SP3485 điều khiển DE/RE ([ảnh](T40_esp32_rs485/board.png)) | 15 / 9 | 39.95 x 26.6 | 1063 (900) | 96.4 | 0 / 6 | 3 | 3 / 2 | Khối RS-485 đặt ngang hàng các chân IO17/IO18/IO8 |
-| [T41](T41_i2c_header_pullups/NOTES.md) | Header I2C 4 chân + pull-up 4.7k + decoupling ([ảnh](T41_i2c_header_pullups/board.png)) | 5 / 4 | 14.0 x 11.9 | 167 (225) | 99.8 | 0 / 1 | 0 | 1 / 0 | — |
-| [T42](T42_esp32_i2c_two_ports/NOTES.md) | ESP32-S3 + 2 cổng I2C song song (lặp) ([ảnh](T42_esp32_i2c_two_ports/board.png)) | 11 / 6 | 33.4 x 26.6 | 888 (400) | 95.5 | 0 / 3 | 5 | 2 / 1 | +3V3 sang cạnh E bằng B.Cu giữa hai chân xuyên lỗ: không via |
-| [T43](T43_microsd_spi/NOTES.md) | microSD SPI + pull-up + decoupling, header MCU ([ảnh](T43_microsd_spi/board.png)) | 9 / 8 | 17.0 x 26.7 | 454 (400) | 93.2 | 0 / 1 | 6 | 2 / 1 | Hai làn phía bắc header, chui xuống giữa hai chân; CLK chui giữa pad hai tụ |
-| [T44](T44_esp32_microsd/NOTES.md) | ESP32-S3 + microSD SPI ([ảnh](T44_esp32_microsd/board.png)) | 15 / 11 | 27.4 x 42.8 | 1173 (900) | 90.3 | 1 / 5 | 16 | 3 / 2 | Bó SPI ngược thứ tự: vòng qua đầu hàng pad, vào pad từ phía nam dưới khe thẻ |
+| [T38](T38_rs485_sp3485/NOTES.md) | SP3485 + termination 120R + bias 680R ([ảnh](T38_rs485_sp3485/board.png)) | 7 / 7 | 22.75 x 13.9 | 316 (225) | 98.8 | 0 / 3 | 4 | 3 / 1 | DE đi dưới chân RO rồi chui dưới thân SOIC-8; A/B đối xứng |
+| [T39](T39_rs485_tvs/NOTES.md) | SP3485 + TVS trên A/B ([ảnh](T39_rs485_tvs/board.png)) | 9 / 7 | 23.75 x 13.9 | 330 (400) | 98.8 | 0 / 4 | 4 | 2 / 0 | TVS đứng ngay sau connector, trước mọi linh kiện khác |
+| [T40](T40_esp32_rs485/NOTES.md) | ESP32-S3 + SP3485 điều khiển DE/RE ([ảnh](T40_esp32_rs485/board.png)) | 15 / 9 | 39.95 x 26.6 | 1063 (900) | 96.4 | 0 / 10 | 3 | 4 / 2 | Khối RS-485 đặt ngang hàng các chân IO17/IO18/IO8 |
+| [T41](T41_i2c_header_pullups/NOTES.md) | Header I2C 4 chân + pull-up 4.7k + decoupling ([ảnh](T41_i2c_header_pullups/board.png)) | 5 / 4 | 14.0 x 11.9 | 167 (225) | 99.8 | 0 / 1 | 0 | 0 / 0 | — |
+| [T42](T42_esp32_i2c_two_ports/NOTES.md) | ESP32-S3 + 2 cổng I2C song song (lặp) ([ảnh](T42_esp32_i2c_two_ports/board.png)) | 11 / 6 | 33.4 x 26.6 | 888 (400) | 95.5 | 0 / 6 | 5 | 3 / 1 | +3V3 sang cạnh E bằng B.Cu giữa hai chân xuyên lỗ: không via |
+| [T43](T43_microsd_spi/NOTES.md) | microSD SPI + pull-up + decoupling, header MCU ([ảnh](T43_microsd_spi/board.png)) | 9 / 8 | 17.0 x 26.7 | 454 (400) | 93.2 | 0 / 7 | 6 | 2 / 1 | Hai làn phía bắc header, chui xuống giữa hai chân; CLK chui giữa pad hai tụ |
+| [T44](T44_esp32_microsd/NOTES.md) | ESP32-S3 + microSD SPI ([ảnh](T44_esp32_microsd/board.png)) | 15 / 11 | 27.4 x 42.8 | 1173 (900) | 90.3 | 1 / 13 | 16 | 4 / 2 | Bó SPI ngược thứ tự: vòng qua đầu hàng pad, vào pad từ phía nam dưới khe thẻ |
 | [T45](T45_spi_header_series_r/NOTES.md) | Header SPI 6 chân, 33R nối tiếp SCK/MOSI gần nguồn phát ([ảnh](T45_spi_header_series_r/board.png)) | 4 / 8 | 10.4 x 16.9 | 176 (100) | 100.0 | 0 / 0 | 0 | 0 / 0 | — |
 
 ## Ngõ vào (4)
 
 | ID | Bài | Linh kiện / net | Board (mm) | mm² (gợi ý) | Điểm | Via | Giao cắt | Chấp nhận / chưa kiểm | Kỹ thuật chính |
 |---|---|---|---|---|---|---|---|---|---|
-| [T46](T46_stm8_buttons_x4/NOTES.md) | STM8 + 4 nút nhấn RC lặp lại ([ảnh](T46_stm8_buttons_x4/board.png)) | 22 / 13 | 38.5 x 19.5 | 751 (900) | 89.4 | 0 / 10 | 1 | 2 / 0 | Chiều rộng do bốn nút 8.5 mm xếp một hàng ở cạnh S quyết định |
-| [T47](T47_opto_input_pc817/NOTES.md) | Ngõ vào cách ly PC817 -> pull-up về MCU ([ảnh](T47_opto_input_pc817/board.png)) | 5 / 6 | 24.2 x 9.2 | 223 (225) | 100.0 | 0 / 0 | 0 | 0 / 1 | Phía vào ở W, phía MCU ở E, opto ở giữa làm hàng rào |
+| [T46](T46_stm8_buttons_x4/NOTES.md) | STM8 + 4 nút nhấn RC lặp lại ([ảnh](T46_stm8_buttons_x4/board.png)) | 22 / 13 | 38.5 x 19.5 | 751 (900) | 89.4 | 0 / 14 | 1 | 2 / 0 | Chiều rộng do bốn nút 8.5 mm xếp một hàng ở cạnh S quyết định |
+| [T47](T47_opto_input_pc817/NOTES.md) | Ngõ vào cách ly PC817 -> pull-up về MCU ([ảnh](T47_opto_input_pc817/board.png)) | 5 / 6 | 24.2 x 9.2 | 223 (225) | 100.0 | 0 / 1 | 0 | 0 / 1 | Phía vào ở W, phía MCU ở E, opto ở giữa làm hàng rào |
 | [T48](T48_stm8_ntc_adc/NOTES.md) | STM8 đọc NTC qua cầu phân áp + tụ lọc ADC ([ảnh](T48_stm8_ntc_adc/board.png)) | 9 / 6 | 22.9 x 11.7 | 268 (400) | 99.7 | 0 / 4 | 2 | 0 / 0 | — |
-| [T49](T49_vin_divider_adc/NOTES.md) | Cầu chia đo điện áp nguồn vào ADC ESP32 + tụ lọc ([ảnh](T49_vin_divider_adc/board.png)) | 10 / 5 | 20.4 x 33.65 | 686 (400) | 92.7 | 0 / 4 | 1 | 4 / 2 | Trunk +3V3 thắt 0.3 mm chui giữa hai pad của R cầu chia |
+| [T49](T49_vin_divider_adc/NOTES.md) | Cầu chia đo điện áp nguồn vào ADC ESP32 + tụ lọc ([ảnh](T49_vin_divider_adc/board.png)) | 10 / 5 | 20.4 x 33.65 | 686 (400) | 92.7 | 0 / 6 | 1 | 5 / 2 | Trunk +3V3 thắt 0.3 mm chui giữa hai pad của R cầu chia |
 
 ## Hệ thống (1)
 
 | ID | Bài | Linh kiện / net | Board (mm) | mm² (gợi ý) | Điểm | Via | Giao cắt | Chấp nhận / chưa kiểm | Kỹ thuật chính |
 |---|---|---|---|---|---|---|---|---|---|
-| [T50](T50_esp32_rs485_sd_logger/NOTES.md) | Mini logger: USB-C nguồn, AMS1117, ESP32-S3, RS485, microSD, LED, nút ([ảnh](T50_esp32_rs485_sd_logger/board.png)) | 32 / 21 | 36.15 x 47.9 | 1732 (1600) | 94.1 | 2 / 13 | 18 | 4 / 5 | Ghép các khối đã kiểm: USB+LDO, RS-485, microSD, lõi ESP32 |
+| [T50](T50_esp32_rs485_sd_logger/NOTES.md) | Mini logger: USB-C nguồn, AMS1117, ESP32-S3, RS485, microSD, LED, nút ([ảnh](T50_esp32_rs485_sd_logger/board.png)) | 32 / 21 | 36.15 x 47.9 | 1732 (1600) | 94.1 | 2 / 24 | 18 | 5 / 5 | Ghép các khối đã kiểm: USB+LDO, RS-485, microSD, lõi ESP32 |
 
 ## Cặp vi sai
 

@@ -222,11 +222,26 @@ class Board:
                 self.net_names[str(net[1])] = str(net[2])
         self.footprints = {}
         self.duplicate_refs = []
+        area_nodes = [(None, node) for node in sexpr.children(tree, "zone")]
         for node in sexpr.children(tree, "footprint") + sexpr.children(tree, "module"):
             footprint = self._footprint(node)
             if footprint.ref in self.footprints:
                 self.duplicate_refs.append(footprint.ref)
             self.footprints[footprint.ref] = footprint
+            area_nodes += [(footprint.ref, zone) for zone in sexpr.children(node, "zone")]
+        self.keepouts = []                           # vùng cấm (rule area) của board và của từng footprint; đường bao luôn ở toạ độ board
+        for owner, node in area_nodes:
+            rules = sexpr.child(node, "keepout")
+            shape = sexpr.child(node, "polygon")
+            if rules is None or not shape:
+                continue
+            layers = []
+            for item in (sexpr.child(node, "layers") or sexpr.child(node, "layer") or [])[1:]:
+                layers += ["F.Cu", "B.Cu"] if str(item) in ("F&B.Cu", "*.Cu") else [str(item)]
+            points = [tuple(float(v) for v in xy[1:3]) for xy in sexpr.children(sexpr.child(shape, "pts"), "xy")]
+            deny = sorted(str(item[0]) for item in rules[1:] if isinstance(item, list) and len(item) >= 2 and str(item[1]) == "not_allowed")
+            if len(points) >= 3:
+                self.keepouts.append({"owner": owner, "layers": layers, "outline": points, "deny": deny})
         self.segments = []
         for node in sexpr.children(tree, "segment"):
             start, end = sexpr.numbers(node, "start"), sexpr.numbers(node, "end")
@@ -253,8 +268,18 @@ class Board:
             points = [tuple(float(v) for v in xy[1:3]) for xy in sexpr.children(sexpr.child(outline, "pts"), "xy")] if outline else []
             name = sexpr.value(node, "net_name")
             keepout = sexpr.child(node, "keepout") is not None
+            fills = []                                   # [(lớp, đa giác)]: mỗi đảo đồng sau khi fill là một đa giác; lỗ được nối vào biên bằng khe rộng 0
+            for fill in sexpr.children(node, "filled_polygon"):
+                shape = [tuple(float(v) for v in xy[1:3]) for xy in sexpr.children(sexpr.child(fill, "pts") or [], "xy")]
+                if len(shape) >= 3:
+                    fills.append((str(sexpr.value(fill, "layer", default=layers[0] if layers else "")), shape))
+            connect = sexpr.child(node, "connect_pads") or []
+            mode = next((str(item) for item in connect[1:] if not isinstance(item, list)), "thermal")     # yes = nối đặc; không ghi = nan nhiệt
+            settings = sexpr.child(node, "fill") or []
             self.zones.append({"net": str(name) if name is not None else self._net(node), "layers": layers, "outline": points,
-                               "filled": bool(sexpr.children(node, "filled_polygon")), "keepout": keepout})
+                               "filled": bool(fills), "keepout": keepout, "fills": fills, "connect": mode,
+                               "clearance": next((float(item[1]) for item in connect[1:] if isinstance(item, list) and item[0] == "clearance"), None),
+                               "thermal_gap": float(sexpr.value(settings, "thermal_gap", default=0.5)) if settings else 0.5})
         self.outline = self._outline(tree)
 
     # ------------------------------------------------------------------ đọc

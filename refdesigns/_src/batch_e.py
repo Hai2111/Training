@@ -1,5 +1,5 @@
 """Đợt E: USB-UART CH340C."""
-from common import Design, usb_esd, ldo_ap2112, ch340_r180, vbus_link, usb_shield_gnd
+from common import Design, usb_esd, ldo_ap2112, ch340_r180, vbus_link
 
 
 def T25():
@@ -41,8 +41,8 @@ def T28():
     ux, uy = cx + 6.8, 10.6
     ldo_ap2112(d, ux, uy, U="U1", CI="C2", CO="C3")
     d.at("C3", ux + 3.1, uy - 1.725, 90, "Tụ ra của LDO: pad 1 cùng tung độ chân VOUT, pad GND quay LÊN để đường +3V3 đi tiếp xuống phía dưới không bị chắn; khe 0.83 mm.")
-    d.routes = [route for route in d.routes if route["path"][0] != "C3.2"]
-    d.gv("C3.2", "n 1.05", w=0.5)
+    d.routes = [route for route in d.routes if (route.get("path") or route.get("via_at") or route.get("from"))[0] != "C3.2"]
+    d.gv("C3.2", "n 1.05")
     d.r("+5V", "J1.A4", "y=9.35", "se 0.3", "C2.1", "U1.1", w=0.5, why="Pad VBUS phải -> vát 45° -> pad tụ vào (0.28 mm thẳng trước mép pad) -> chân VIN của LDO.")
     d.at("C4", chip_x - 5.2, cy + 4.445, 180, "Tụ 100n của VCC (chân 16, góc dưới W): pad 1 thẳng hàng với chân, khe 0.55 mm.")
     d.r("+3V3", "C3.1", f"y={cy + 0.335}", "sw 0.3", "U2.4", w=0.4, why="+3V3 từ tụ ra của LDO xuống dọc phía E rồi vào chân V3 (chân 4).")
@@ -51,8 +51,7 @@ def T28():
     d.gv("C4.2", "s 1.05")
     d.gv("R2.2", "s 0.975")
     d.gv("R1.2", "s 0.975")
-    d.gv("C1.2", "n 1.25", w=0.5, why="Via hồi của tụ bulk ngay phía trên pad GND, về phía chân vỏ connector.")
-    usb_shield_gnd(d)
+    d.gv("C1.2", "n 1.25", why="Via hồi của tụ bulk ngay phía trên pad GND, về phía chân vỏ connector.")
     d.zone()
     d.unverify("Đồng F.Cu dưới thân connector USB-C: chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12.")
     return d

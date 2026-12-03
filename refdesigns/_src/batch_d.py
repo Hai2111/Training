@@ -9,7 +9,7 @@ def _stm8_mosfets(tid, count, width, height, why):
     ux, uy = 10.4, 6.1
     qy = uy + 9.4
     d = Design(tid, width, height, why)
-    stm8_west(d, ux, uy, under_via=False)
+    stm8_west(d, ux, uy)
     stm8_east_n(d, ux, uy, xj=ux + {2: 8.2, 3: 9.2, 4: 12.75}[count])
     stm8_nrst_bcu(d, ux, uy)
     centres = [ux - 1.55 + 3.6 * index for index in range(count)]

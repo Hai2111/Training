@@ -13,12 +13,13 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 95.4 · bố trí 100.0 · đi dây 91.6 |
 | Board | 13.5 x 28.6 mm = 386.1 mm² (dataset gợi ý 225 mm²; tổng courtyard 248.9 mm²) |
-| Track / via | 55 đoạn, 97.5 mm / 6 via ({'gnd': 6}) |
+| Track / via | 45 đoạn, 86.7 mm / 6 via ({'gnd': 6}) |
 | Giao cắt ratsnest / HPWL | 5 / 100.2 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
-| Track vào pad | 41 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
+| Nối đất (`refkit/ground.py`) | 10 pad GND dán, 10 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 6 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.27 mm, xa nhất 0.3 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
+| Track vào pad | 29 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 2 cảnh báo {'warning:silk_edge_clearance': 2} |
-| DRC thuộc đúng file này | có (SHA256 `914b16d5f116a50d…`, chạy 2026-12-02T08:47:39Z) |
+| DRC thuộc đúng file này | có (SHA256 `4cd9b17537e243d0…`, chạy 2026-12-02T11:10:16Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -59,28 +60,28 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | CC2 | F.Cu | 0.25 | `J1.B5 → R2.1` | Thẳng. |
 | CC1 | F.Cu | 0.25 | `J1.A5 → y=8.75 → sw 0.3 → R1.1` | Thẳng xuống qua khỏi chữ U của D- rồi mới chéo 0.3 mm sang cột điện trở (cách đoạn vát của D- 0.21 mm), 0.18 mm thẳng vào pad theo trục pad. |
 | V3 | F.Cu | 0.3 | `U1.4 → C2.1` | Chân V3 ra tụ 100n, thẳng. |
-| GND | F.Cu | 0.4 | `U1.1 → x=3.2 → via` | Chân GND của CH340C. |
-| GND | F.Cu | 0.4 | `C2.2 → s 1.05 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
-| GND | F.Cu | 0.4 | `R2.2 → s 0.975 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
-| GND | F.Cu | 0.4 | `R1.2 → s 0.975 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
-| GND | F.Cu | 0.5 | `C1.2 → n 1.25 → via` | Via hồi của tụ bulk ngay phía trên pad GND, về phía chân vỏ connector. |
-| GND | F.Cu | 0.4 | `J1.A12 → x=J1.SH#3 → J1.SH#3` | Pad GND trái ra ngang theo trục pad sang chân vỏ, rồi lên tâm chân vỏ. |
-| GND | F.Cu | 0.4 | `J1.A1 → x=J1.SH#1 → J1.SH#1` | Pad GND phải ra ngang theo trục pad sang chân vỏ, rồi lên tâm chân vỏ. |
+| GND | via, không track | — | `U1.1 → x=3.2` | Chân GND của CH340C. |
+| GND | via, không track | — | `C2.2 → s 1.05` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
+| GND | via, không track | — | `R2.2 → s 0.975` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
+| GND | via, không track | — | `R1.2 → s 0.975` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
+| GND | via, không track | — | `C1.2 → n 1.25` | Via hồi của tụ bulk ngay phía trên pad GND, về phía chân vỏ connector. |
 | +5V | F.Cu | 0.5 | `J1.A4 → z:C3.1 → U1.16` | Pad VBUS phải xuống pad tụ 100n: thẳng ra khỏi pad, một đoạn chéo 0.275 mm giữa khe 2.7 mm, thẳng vào pad tụ theo trục pad; rồi thẳng xuống tâm pad chân VCC. |
 | UART_TX | F.Cu | 0.25 | `U1.2 → x=1.45 → sw 0.3 → y=22.5 → se 1.0 → x=4.3 → se 0.6 → J2.2` | TXD ra phía W, xuống dọc mép board, vòng trên chân GND của connector, chéo 0.6 mm rồi thẳng xuống chân 2. |
 | UART_RX | F.Cu | 0.25 | `U1.3 → x=1.95 → sw 0.3 → y=22.2 → se 0.8 → x=6.2 → se 0.7 → J2.3` | RXD song song phía trong TXD, cách 0.25 mm, chéo 0.7 mm rồi thẳng xuống chân 3. |
-| GND | F.Cu | 0.4 | `C3.2 → x=12.275 → via` | Via hồi của tụ VCC. |
-| GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. |
+| GND | via, không track | — | `C3.2 → x=12.275` | Via hồi của tụ VCC. |
+| GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó. |
 
 ## Kiểm tra vật lý
 
 Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), chỉ là ước lượng:
 
-| Bề rộng dùng cho nguồn/GND | Dòng ước lượng |
+| Bề rộng track của net nguồn | Dòng ước lượng |
 |---|---|
 | 0.25 mm | 0.88 A |
 | 0.4 mm | 1.23 A |
 | 0.5 mm | 1.45 A |
+
+GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo cùng công thức; net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất.
 
 Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.21, CC1 ×1.05, CC2 ×1.0, USB_DP ×1.29, USB_DN ×1.2, V3 ×1.0, UART_TX ×1.59, UART_RX ×1.73.
 

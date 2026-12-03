@@ -63,7 +63,7 @@
     "B.Cu"
    ],
    "solid": true,
-   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó."
   }
  ],
  "routes": [
@@ -189,80 +189,43 @@
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.3,
-   "path": [
+   "via_at": [
     "U1.2",
-    "y=12.25",
-    "via"
+    "y=12.25"
    ],
    "why": "Chân GND của IC ESD: via nằm dưới thân IC, giữa pad GND (khe 0.13 mm) và pad VBUS (khe 0.23 mm), để trục giữa hai đường dữ liệu phía sau IC trống cho cặp D+/D- chụm lại."
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.3,
-   "path": [
+   "via_at": [
     "D1.2",
-    "s 0.9",
-    "via"
+    "s 0.9"
    ],
    "why": "Anode TVS xuống mặt GND."
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
+   "via_at": [
     "R2.2",
-    "s 0.975",
-    "via"
+    "s 0.975"
    ],
-   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
+   "via_at": [
     "R1.2",
-    "s 0.975",
-    "via"
+    "s 0.975"
    ],
-   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.5,
-   "path": [
+   "via_at": [
     "C1.2",
-    "s 1.05",
-    "via"
+    "s 1.05"
    ],
-   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
-  },
-  {
-   "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
-    "J1.A12",
-    "x=J1.SH#3",
-    "J1.SH#3"
-   ],
-   "why": "Pad GND trái ra ngang theo trục pad sang chân vỏ, rồi lên tâm chân vỏ."
-  },
-  {
-   "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
-    "J1.A1",
-    "x=J1.SH#1",
-    "J1.SH#1"
-   ],
-   "why": "Pad GND phải ra ngang theo trục pad sang chân vỏ, rồi lên tâm chân vỏ."
+   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
   }
  ],
  "accepted": [

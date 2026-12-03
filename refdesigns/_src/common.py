@@ -15,6 +15,8 @@ def usb_power(d, cx, J="J1", RA="R1", RB="R2", C="C1", net="VBUS", c_via="east",
     tâm pad 1 nằm đúng trên tuyến đó: VBUS vào pad tụ từ phía trên và rời pad sang phải, cả hai lần đều vuông góc mép pad và
     đúng trục pad; dòng đi xuyên qua pad tụ, không rẽ nhánh. Mọi chỗ lệch ngang (0.3 mm ở hai điện trở CC, 0.5 mm ở tụ) được
     nuốt bằng một đoạn chéo 45° nằm giữa khe hở giữa hai mép pad, không đoạn chéo nào chạm pad.
+    Hai pad GND của connector (A1/B12 và A12/B1) không đi dây và không cần via riêng: mỗi pad cách chân vỏ xuyên lỗ cùng net 0.27 mm trên vùng đổ đồng,
+    chân vỏ là chỗ nối xuống mặt GND.
     Trả về các điểm lấy nguồn: "left" là pad 1 của tụ bulk (x = cx-2.95), "right" là góc dưới của nhánh phải. (c_via giữ lại cho tương thích.)
     """
     d.at(J, cx, 3.65, 180, "Miệng USB-C ra cạnh N; mặt trước thân trùng mép board, hàng pad quay vào trong tại y=7.695.")
@@ -26,16 +28,12 @@ def usb_power(d, cx, J="J1", RA="R1", RB="R2", C="C1", net="VBUS", c_via="east",
     d.r(net, f"{J}.A9", f"z:{C}.1", f"x={cx + 2.25}", "ne 0.2", f"{J}.A4", w=0.4,
         why="Pad VBUS trái thẳng xuống, một đoạn chéo 0.5 mm giữa khe 1.3 mm, vào pad tụ bulk từ phía trên đúng trục; đi XUYÊN QUA pad tụ, rời pad sang phải đúng trục "
             "rồi chui giữa hai pad của hai điện trở CC (khe 0.85 mm) sang pad VBUS phải: không via, không nhánh cụt vào tụ.")
-    d.r("GND", f"{RB}.2", f"x={cx - 0.25}", "via", "layer=F.Cu", f"{RA}.2", w=0.4,
-        why="Hai pad GND của điện trở CC chung một via nằm chính giữa khe 1.45 mm giữa hai pad: via không đè lên pad nào, track vào hai pad theo trục pad.")
-    d.gv(f"{C}.2", "n 1.25", w=0.5, why="Via hồi của tụ bulk ngay phía trên pad GND, về phía chân vỏ connector.")
-    d.r("GND", f"{J}.A12", f"x={J}.SH#3", f"{J}.SH#3", w=0.4, why="Pad GND trái ra ngang theo trục pad sang chân vỏ xuyên lỗ (làm via), rồi lên tâm chân vỏ.")
-    d.r("GND", f"{J}.A1", f"x={J}.SH#1", f"{J}.SH#1", w=0.4, why="Pad GND phải ra ngang theo trục pad sang chân vỏ, rồi lên tâm chân vỏ.")
+    d.gv(f"{RB}.2", f"x={cx - 0.25}", why="Hai pad GND của điện trở CC chung một via nằm chính giữa khe 1.45 mm giữa hai pad; hai pad nối với via qua vùng đổ đồng, không track.")
+    d.gv(f"{C}.2", "n 1.25", why="Via hồi của tụ bulk ngay phía trên pad GND, về phía chân vỏ connector.")
     if tvs:
         d.at(tvs, cx + 3.835, 9.6, 0, "TVS ngay cạnh pad VBUS phải (khe 0.86 mm; tham chiếu IC ESD: 1.66–2.70 mm): anode nằm thẳng dưới trục chân vỏ connector.")
         d.r(net, [cx + 2.45, 9.6], f"{tvs}.1", w=0.3, why="Cathode vào tuyến VBUS, 0.9 mm, thẳng trục pad.")
-        d.r("GND", f"{tvs}.2", [cx + 4.32, 7.695], w=0.3,
-            why="Anode lên thẳng theo trục pad tới chân vỏ xuyên lỗ, nhập vào track GND của pad A1 ngay trong pad chân vỏ: đường xả ngắn nhất về vỏ connector.")
+        d.gv(f"{tvs}.2", "n 0.9", why="Anode TVS: via ngay phía trên pad (khe 0.28 mm), nằm giữa anode và chân vỏ của connector: dòng xung xuống mặt GND ngay tại TVS.")
     d.unverify("Tuyến VBUS 0.4 mm chạy dưới thân hai điện trở CC (0603): qua DRC, chưa kiểm với quy định lắp ráp của nhà sản xuất.")
     return {"left": f"{C}.1", "left_x": round(cx - 2.95, 4), "right": (cx + 2.45, 10.25)}
 
@@ -49,26 +47,19 @@ def vbus_link(d, cx, J="J1", net="VBUS"):
     d.r(net, f"{J}.A9", "y=6.83", "ne 0.93", f"x={cx + 1.52}", "se 0.93", f"{J}.A4", w=0.25, why=VBUS_LINK_WHY)
 
 
-def usb_shield_gnd(d, J="J1"):
-    """Hai pad GND của USB-C ra ngang theo trục pad sang chân vỏ xuyên lỗ (làm via), rồi lên tâm chân vỏ."""
-    d.r("GND", f"{J}.A12", f"x={J}.SH#3", f"{J}.SH#3", w=0.4, why="Pad GND trái ra ngang theo trục pad sang chân vỏ, rồi lên tâm chân vỏ.")
-    d.r("GND", f"{J}.A1", f"x={J}.SH#1", f"{J}.SH#1", w=0.4, why="Pad GND phải ra ngang theo trục pad sang chân vỏ, rồi lên tâm chân vỏ.")
-
-
 def ldo_ap2112(d, ux, uy, U="U1", CI="C1", CO="C2", vin="+5V", vout="+3V3", en_tie=True, ci_via=True):
     """AP2112K đi từ W sang E (từ T10). Tụ vào nằm trên đường nguồn, EN nối VIN dưới thân IC."""
-    d.at(CI, ux - 3.3, uy - 0.175, -90, "Tụ vào nằm trên đường nguồn, pad 1 cùng tung độ chân VIN; khe 1.03 mm (tham chiếu 0.98): đủ chỗ để đoạn chéo 0.6 mm của đường GND nằm gọn giữa hai mép pad.")
+    d.at(CI, ux - 3.3, uy - 0.175, -90, "Tụ vào nằm trên đường nguồn, pad 1 cùng tung độ chân VIN; khe 1.03 mm (tham chiếu 0.98): vừa chỗ cho via GND chung của chân GND và tụ vào.")
     d.at(U, ux, uy, 0, "VIN/GND/EN quay về phía nguồn vào, VOUT quay về tụ ra.")
     d.at(CO, ux + 3.1, uy - 0.175, -90, "Tụ ra cùng tung độ chân VOUT; khe 0.83 mm (tham chiếu 1.66).")
     if en_tie:
         d.r(vin, f"{U}.1", f"x={ux - 0.275}", "se 0.275", f"y={uy + 0.675}", "sw 0.275", f"{U}.3", w=0.4,
             why="EN nối VIN dưới thân SOT-23-5 (khe 0.95 mm) để không chắn chân GND khỏi tụ vào; mỗi đầu ra khỏi pad 0.2 mm thẳng (nửa bề rộng track) rồi mới vát.")
-    d.r("GND", f"{U}.2", f"z:{CI}.2", w=0.4,
-        why="Chân GND về pad GND của tụ vào: thẳng ra khỏi pad chân IC, một đoạn chéo 0.6 mm giữa khe (bước chân SOT-23 0.95 mm, bước pad 0603 1.55 mm), rồi thẳng vào pad tụ theo trục pad.")
     if ci_via:
-        d.gv(f"{CI}.2", "s 1.05", w=0.5)
+        d.gv(f"{CI}.2", "s 1.05")
+    d.gv(f"{U}.2", "w 1.2", why="Chân GND của LDO: via ngay ngoài đầu pad (khe 0.24 mm), giữa chân GND và pad GND của tụ vào (khe 0.21 mm): hai pad chung một đường xuống mặt GND.")
     d.r(vout, f"{U}.5", f"{CO}.1", w=0.5, why="VOUT thẳng vào tụ ra.")
-    d.gv(f"{CO}.2", "s 1.05", w=0.5)
+    d.gv(f"{CO}.2", "s 1.05")
     return {"in": (ux - 3.3, uy - 0.95), "pin": f"{U}.1", "out": f"{CO}.1"}
 
 
@@ -76,11 +67,10 @@ def ldo_ams1117(d, ux, uy, U="U1", CI="C1", CO="C2", vin="+5V", vout="+3V3"):
     """AMS1117 SOT-223 (từ T09): ba chân quay về W, tab quay về E. VIN ở dưới (y=uy+2.3), GND ở trên."""
     d.at(U, ux, uy, 0, "Ba chân quay về phía nguồn vào; tab (VOUT) quay ra phía tải.")
     d.at(CI, ux - 5.9, uy + 3.25, -90, "Tụ vào trên đường nguồn, pad 1 cùng tung độ chân VIN; khe 1.03 mm.")
-    d.at(CO, ux - 5.9, uy - 0.95, 90, "Tụ ra: pad 1 cùng tung độ chân VOUT, pad GND cùng phía chân GND; khe 1.03 mm (tham chiếu 0.93): đủ chỗ để đoạn chéo 0.4 mm của đường GND rộng 0.6 mm nằm gọn giữa hai mép pad.")
+    d.at(CO, ux - 5.9, uy - 0.95, 90, "Tụ ra: pad 1 cùng tung độ chân VOUT, pad GND cùng phía chân GND; khe 1.03 mm (tham chiếu 0.93): vừa chỗ cho via GND chung của chân GND và tụ ra.")
     d.r(vout, f"{CO}.1", f"{U}.2#1", f"{U}.2#2", w=0.8, why="Tụ ra -> chân VOUT -> tab; đoạn dưới thân cũng là đồng tản nhiệt.")
-    d.r("GND", f"{U}.1", f"z:{CO}.2", w=0.6,
-        why="Chân GND về pad GND của tụ ra: thẳng ra khỏi pad chân IC, một đoạn chéo 0.4 mm giữa khe (bước chân SOT-223 2.3 mm, bước pad 0805 1.9 mm), rồi thẳng vào pad tụ theo trục pad.")
-    d.gv(f"{CI}.2", f"x={ux - 4.6}", w=0.6)
+    d.gv(f"{CI}.2", f"x={ux - 4.6}")
+    d.gv(f"{U}.1", "w 1.5", why="Chân GND của LDO: via nằm giữa đầu pad chân GND (khe 0.20 mm) và pad GND của tụ ra (khe 0.23 mm), một via cho cả hai.")
     d.unverify("Tản nhiệt AMS1117: tab chỉ có pad cộng đoạn track dưới thân; nhiệt trở trên diện tích đồng này chưa tính, chưa đo.")
     return {"in": f"{CI}.1", "pin": f"{U}.3", "tab": (ux + 3.15, uy)}
 
@@ -118,24 +108,22 @@ def usb_esd(d, cx, J="J1", RA="R1", RB="R2", C="C1", D="D1", U="U1", net="VBUS")
     d.r(net, f"{J}.A4", "y=9.35", "se 0.4", f"{D}.1", f"{C}.1", w=0.4, why="Nhánh VBUS ra phía E: xuống, vát 45°, rồi một đoạn thẳng qua pad TVS tới pad tụ bulk.")
     d.r(net, [cx + 2.45, 9.0], "via", f"s:{ux},{uy - 2.25}", "via", "layer=F.Cu", f"{U}.5", w=0.4,
         why="Chân VBUS của IC ESD nằm giữa D+ và D-: không có đường cùng lớp, phải nhảy 3.0 mm qua B.Cu bằng hai via; via đầu nằm trên đoạn VBUS đi xuống, ngay dưới pad.")
-    d.gv(f"{U}.2", f"y={round(uy + 0.05, 4)}", w=0.3,
+    d.gv(f"{U}.2", f"y={round(uy + 0.05, 4)}",
          why="Chân GND của IC ESD: via nằm dưới thân IC, giữa pad GND (khe 0.13 mm) và pad VBUS (khe 0.23 mm), để trục giữa hai đường dữ liệu phía sau IC trống cho cặp D+/D- chụm lại.")
-    d.gv(f"{D}.2", "s 0.9", w=0.3, why="Anode TVS xuống mặt GND.")
+    d.gv(f"{D}.2", "s 0.9", why="Anode TVS xuống mặt GND.")
     d.gv(f"{RB}.2", "s 0.975")
     d.gv(f"{RA}.2", "s 0.975")
-    d.gv(f"{C}.2", "s 1.05", w=0.5)
-    d.r("GND", f"{J}.A12", f"x={J}.SH#3", f"{J}.SH#3", w=0.4, why="Pad GND trái ra ngang theo trục pad sang chân vỏ, rồi lên tâm chân vỏ.")
-    d.r("GND", f"{J}.A1", f"x={J}.SH#1", f"{J}.SH#1", w=0.4, why="Pad GND phải ra ngang theo trục pad sang chân vỏ, rồi lên tâm chân vỏ.")
+    d.gv(f"{C}.2", "s 1.05")
     d.unverify("Đồng F.Cu dưới thân connector USB-C (chữ U của D- và tuyến VBUS 0.25 mm): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12.")
     d.accept("Hai via trên VBUS cho chân 5 của USBLC6: chân này bị kẹp giữa hai đường dữ liệu.")
     return {"dp": f"{U}.1", "dn": f"{U}.3", "x_dp": ux - 0.95, "x_dn": ux + 0.95, "vbus_east": f"{C}.1"}
 
 
-def stm8_west(d, ux, uy, U="U1", CV="C1", CD="C2", RN="R1", J="J1", vdd="+5V", under_via=True):
+def stm8_west(d, ux, uy, U="U1", CV="C1", CD="C2", RN="R1", J="J1", vdd="+5V"):
     """Nửa W của lõi STM8S003 (từ T18): header nguồn, tụ VCAP, tụ VDD, R kéo NRST. Chip không xoay, tâm (ux, uy)."""
     d.at(U, ux, uy, 0, "Chân 1 ở góc trên trái. Cột trái (NRST, VSS, VCAP, VDD) quay về header nguồn.")
     d.at(CV, ux - 5.3, uy + 0.85, 90, "Tụ VCAP dọc trước chân 7-8: pad 1 ĐÚNG tung độ chân VCAP nên VCAP là một đoạn thẳng (khe 1.23 mm; tham chiếu TLDR STM8S003: 2.68 mm), pad GND ở phía trên. "
-                                      "Khe 1.23 mm là chỗ để các đoạn chéo của GND và VDD nằm gọn giữa mép pad chân IC và mép pad tụ.")
+                                      "Khe 1.23 mm là chỗ cho đoạn chéo của VDD và cho via GND chung của chân VSS và tụ VCAP.")
     d.at(CD, ux - 5.3, uy + 3.85, -90, "Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên, thấp hơn chân 9 0.8 mm (khe 1.23 mm; tham chiếu 1.34).")
     d.at(RN, ux - 6.15, uy - 2.0, 0, "R kéo NRST nằm ngang phía trên cột tụ: pad 2 quay về chân 4 (khe 1.33 mm).")
     if J:
@@ -149,11 +137,9 @@ def stm8_west(d, ux, uy, U="U1", CV="C1", CD="C2", RN="R1", J="J1", vdd="+5V", u
         d.r(vdd, f"{RN}.1", f"y={uy + 2.675}", "se 0.4", f"{CD}.1", w=0.4,
             why="Nhánh nối pad 1 của R kéo NRST với pad tụ VDD, đi ngoài hai tụ, vát 45° rồi vào pad tụ từ phía W theo trục pad.")
     d.r("VCAP", f"{U}.8", f"{CV}.1", why="Một đoạn thẳng 2.4 mm, không nhánh, không via.")
-    d.r("GND", f"{U}.7", f"z:{CV}.2", why="VSS về pad GND của tụ VCAP: thẳng ra khỏi pad chân IC, một đoạn chéo 0.9 mm giữa khe, thẳng vào pad tụ theo trục pad.")
-    if under_via:
-        d.gv(f"{U}.7", f"x={ux - 1.2}", w=0.3, why="Via GND dưới thân chip: VSS xuống mặt B.Cu ngay tại chân.")
-    else:
-        d.gv(f"{CV}.2", "n 1.025", w=0.3, why="Via GND của VSS/tụ VCAP ngay trên pad tụ (dưới thân chip dành cho track tín hiệu).")
+    d.gv(f"{U}.7", [round(ux - 4.2, 4), round(uy + 0.8, 4)],
+         why="Via GND chung của chân VSS và tụ VCAP, nằm trong khe 1.23 mm giữa cột tụ và cột chân IC: cách đầu pad VSS 0.30 mm, pad GND của tụ VCAP 0.38 mm, "
+             "pad chân 6 0.35 mm và track VCAP 0.40 mm. Vòng VCAP -> tụ -> VSS khép kín trên vùng đổ đồng F.Cu ngay tại hai pad, via đưa cả hai xuống mặt B.Cu; gầm chip để trống cho tín hiệu.")
     d.gv(f"{CD}.2", f"x={ux - 6.4}", why="Via hồi của tụ 100n.")
     d.r("NRST", f"{U}.4", f"z:{RN}.2", why="Chân 4 sang R kéo: thẳng ra khỏi pad chân IC, một đoạn chéo 1.03 mm giữa khe, thẳng vào pad R theo trục pad.")
 
@@ -206,8 +192,8 @@ def nmos_channel(d, qx, qy, Q, RS, RP, pwm, gate):
                                      "Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad.")
     d.r(gate, f"{RS}.2", f"{Q}.1", why="R nối tiếp thẳng xuống chân G, 1.6 mm.")
     d.r(gate, f"{RS}.2", f"{RP}.1", why="Sang R kéo xuống, 2.05 mm, thẳng trục hai pad.")
-    d.gv(f"{RP}.2", "n 0.975", w=0.3, why="Via GND của R kéo xuống.")
-    d.gv(f"{Q}.2", "s 1.5375", w=0.5, why="Via GND ngay dưới chân S: dòng tải hồi về mặt B.Cu.")
+    d.gv(f"{RP}.2", "n 0.975", why="Via GND của R kéo xuống.")
+    d.gv(f"{Q}.2", "s 1.5375", why="Via GND ngay dưới chân S: dòng tải hồi về mặt B.Cu.")
     return {"pwm": f"{RS}.1", "drain": f"{Q}.3"}
 
 
@@ -248,14 +234,15 @@ def rs485_block(d, ux, uy, U="U1", C="C1", J="J2", RT="R1", RU="R2", RD="R3", DA
     if DA:
         d.at(DA, ux - 8.75, uy - 1.485, 90, "TVS của A đứng ngay sau connector: cathode trên đường A, khe 1.7 mm; xung gặp TVS trước mọi linh kiện khác.")
         d.at(DB, ux - 8.75, uy + 1.485, -90, "TVS của B, đối xứng.")
-        d.gv(f"{DA}.2", "n 0.9", w=0.3, why="Anode TVS của A xuống mặt GND.")
-        d.r("GND", f"{DB}.2", "s 0.68", w=0.3, why="Anode TVS của B xuống thẳng track GND của connector.")
+        d.gv(f"{DA}.2", "n 0.9", why="Anode TVS của A xuống mặt GND.")
+        d.gv(f"{DB}.2", "s 0.9", why="Anode TVS của B xuống mặt GND, đối xứng với TVS của A; via này cũng là via của pad GND của R bias B (khe 0.48 mm).")
+    else:
+        d.gv(f"{RD}.2", "s 0.95", why="Pad GND của R bias B: via ngay dưới pad (khe 0.25 mm).")
     d.r(vcc, [ux - 0.7, uy + trunk_y], f"y={uy + 3.1}", "sw 0.4", f"{C}.1", f"{U}.8", w=0.4,
         why="VCC nằm ở góc dưới phía bus: nhánh nguồn chui dưới thân SOIC (khe 3.0 mm) thay vì cắt ngang cặp A/B, ra khỏi gầm chip, vát 45° rồi vào pad tụ 100n từ phía E theo trục pad, "
             "gặp pad tụ TRƯỚC rồi mới lên thẳng tâm pad chân VCC (1.6 mm). Vào ngang, ra dọc: không tạo góc nhọn tại pad tụ.")
     d.gv(f"{C}.2", "s 1.05")
     d.gv(f"{U}.5", f"x={ux - 4.0}")
-    d.r("GND", f"{RD}.2", f"z:{J}.3", w=0.4, why="R bias về chân GND của connector bus: thẳng ra khỏi pad, một đoạn chéo 0.35 mm giữa khe, thẳng vào chân.")
     return {"trunk_y": uy + trunk_y, "bias": f"{RU}.1", "bias_x": ux - 7.5, "DI": f"{U}.4", "DE": f"{U}.3", "RE": f"{U}.2", "RO": f"{U}.1"}
 
 
@@ -312,13 +299,15 @@ def esp32_core(d, mx, my, rot=0, U="U1", CB="C1", CD="C2", RE="R1", CE="C3", en=
             d.r("+3V3", P(-13.9, -3.99), P(-13.9, -1.225), P(-13.5, -0.825), f"{RE}.1", w=0.4, why="Nhánh sang R kéo EN tách ra trước tụ 10u và đi vòng ngoài cột linh kiện, không cắt net EN.")
         d.r("EN", f"{U}.3", f"z:{CE}.1", f"{RE}.2",
             why="Chân EN -> pad tụ -> pad R kéo: 3.7 mm, không nhánh, không via. Thẳng ra khỏi pad module, một đoạn chéo 0.245 mm giữa khe 0.63 mm, thẳng vào pad tụ theo trục pad.")
-        d.gv(f"{CE}.2", P(-10.6, 0.1), w=0.3, why="Via GND của tụ EN.")
-    d.r("GND", f"{U}.1", f"z:{CD}.2", w=0.3,
-        why="Chân 1 (GND) của module về pad GND của tụ 100n: thẳng ra khỏi pad, một đoạn chéo 0.28 mm giữa khe 0.63 mm (bước chân module 1.27 mm, bước pad 0603 1.55 mm), thẳng vào pad tụ theo trục pad.")
-    d.r("GND", f"{CB}.2", f"z:{CD}.2", w=0.25,
-        why="Pad GND của tụ 10u sang pad GND của tụ 100n: đoạn chéo 0.35 mm nằm giữa khe 0.6 mm; 0.25 mm là bề rộng còn đủ 0.125 mm thẳng ở mỗi đầu (đường hồi chính của tụ 10u là via ngay cạnh pad).")
-    d.gv(f"{CB}.2", P(-13.7, -5.89), w=0.5, why="Via hồi của tụ 10u/100n.")
+        d.gv(f"{CE}.2", P(-10.6, 0.1), why="Via GND của tụ EN.")
+    d.gv(f"{CD}.2", P(-11.5, -5.0),
+         why="Via hồi chung của tụ 10u và tụ 100n, đặt trong hốc giữa bốn pad của hai tụ: cách hai pad GND 0.13 mm, cách pad +3V3 của tụ 10u 0.24 mm và track +3V3 0.46 mm. "
+             "Quanh pad GND của tụ 100n không còn chỗ nào khác cho một via trong 2 mm: bắc là mép board, đông là chân 1 của module (khe 0.63 mm), tây là pad GND của tụ 10u (khe 0.60 mm). "
+             "Dời tụ 10u ra 0.3 mm để via nằm giữa hai pad GND thì tụ xa chân 3V3 thêm 0.3 mm; đặt via vào hốc này không phải dời linh kiện nào.")
+    d.gv(f"{U}.1", P(-7.45, -5.26), why="Chân 1 (GND) của module: via ngay đầu trong của pad, dưới thân module (khe 0.25 mm).")
+    d.gv(f"{U}.40", P(7.45, -5.26), why="Chân 40 (GND) ở góc đối diện: via ngay đầu trong của pad, dưới thân module (khe 0.25 mm).")
     d.accept("Tụ 10u đứng ở cột ngoài, cách chân 3V3 2.2 mm (ngưỡng 'decoupling' 1.5 mm): chỗ sát chân dành cho tụ 100n và tụ EN; chấp nhận mất điểm P_SAT_GAP/R_DECOUPLE_PATH cho tụ 10u.")
+    d.accept("Via GND chung của hai tụ cách hai pad GND 0.13 mm: dưới mức 0.15 mm dùng cho các via khác, trên mức tối thiểu 0.10 mm của refkit/geometry.py (via_on_pad).")
     d.unverify("Module ESP32-S3-WROOM-1: anten nhô khỏi mép board theo khuyến nghị bố trí của Espressif, nhưng chưa đo trở kháng/hiệu suất anten; 12 via tản nhiệt 0.2 mm của pad GND giữa là của footprint KiCad (quy tắc lỗ nhỏ nhất hạ xuống 0.2 mm cho riêng các board này).")
     return {"P": P, "vin": f"{CB}.1", "entry": P(-13.9, -3.99), "re1": f"{RE}.1", "re1_at": P(-12.4, -0.825)}
 
@@ -329,6 +318,7 @@ def boot_button(d, mx, my, SW="SW1", U="U1", drop=16.5):
     d.r("IO0", f"{U}.27", f"{SW}.1#2", f"{SW}.1#1",
         why="Thẳng xuống pad nút; rồi nối sang pad cùng số ở phía bên kia, dưới thân nút (hai pad 1 thông nhau trong nút nhưng DRC cần đồng).")
     d.gv(f"{SW}.2#1", "e 1.3", why="Via GND của nút BOOT, dưới thân nút.")
+    d.gv(f"{SW}.2#2", "w 1.3", why="Pad GND thứ hai của nút (hai pad cách nhau 4.9 mm): via riêng, đối xứng, dưới thân nút.")
 
 
 def usb_ch340_r0(d, cx, cy=17.7, J="J1", RA="R1", RB="R2", C="C1", U="U1", CV3="C2", v3_dx=-4.6, v3_net="V3", vbus="+5V"):
@@ -360,7 +350,6 @@ def usb_ch340_r0(d, cx, cy=17.7, J="J1", RA="R1", RB="R2", C="C1", U="U1", CV3="
     d.gv(f"{CV3}.2", "s 1.05")
     d.gv(f"{RB}.2", "s 0.975")
     d.gv(f"{RA}.2", "s 0.975")
-    d.gv(f"{C}.2", "n 1.25", w=0.5, why="Via hồi của tụ bulk ngay phía trên pad GND, về phía chân vỏ connector.")
-    usb_shield_gnd(d, J)
+    d.gv(f"{C}.2", "n 1.25", why="Via hồi của tụ bulk ngay phía trên pad GND, về phía chân vỏ connector.")
     d.unverify("Đồng F.Cu dưới thân connector USB-C (chữ U của D+ và tuyến VBUS 0.25 mm): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12.")
     return chip_x

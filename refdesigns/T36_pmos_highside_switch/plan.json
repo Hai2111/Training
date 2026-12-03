@@ -63,7 +63,7 @@
     "B.Cu"
    ],
    "solid": true,
-   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó."
   }
  ],
  "routes": [
@@ -141,15 +141,11 @@
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.5,
-   "path": [
+   "via_at": [
     "Q2.2",
-    "x=14.3",
-    "ne 0.9",
-    "J2.2"
+    "e 0.85"
    ],
-   "why": "E sang phía dưới connector tải, vát 45° rồi lên thẳng chân GND theo trục chân."
+   "why": "Chân E của NPN: via ngay cạnh pad (khe 0.25 mm), về phía connector tải."
   }
  ],
  "accepted": [

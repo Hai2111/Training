@@ -17,10 +17,7 @@ def T04():
     d.at("C1", 14.1, 3.65, -90, "Tụ bulk sau diode, pad 1 cùng tung độ cathode; khe 0.73 mm.")
     d.r("VIN", "J1.1", "D1.2", w=0.8, why="Thẳng, 0.8 mm.")
     d.r("+5V", "D1.1", "C1.1", w=0.8, why="Thẳng vào tụ.")
-    d.gv("C1.2", "s 1.05", w=0.5)
-    d.r("GND", "J1.2", "e 1.2", "se 0.95", "x=14.1", w=0.6,
-        why="Đường hồi chạy song song ngay dưới đường đi (vòng dòng hẹp) và kết thúc ở via của tụ, thẳng dưới pad GND: chân JST cách nhau 2.0 mm còn pad 0805 cách nhau 1.9 mm, "
-            "nên đi thẳng vào pad sẽ lệch trục 0.1 mm; vào qua via thì pad tụ chỉ có một track, đúng trục.")
+    d.gv("C1.2", "s 1.05")
     d.zone()
     d.unverify("Topology T04 không có connector ra cho +5V.")
     return d
@@ -35,9 +32,8 @@ def T05():
     d.r("VIN", "J1.1", "Q1.3", w=0.6, why="Thẳng vào D.")
     d.r("+5V", "Q1.2", "C1.1", w=0.6, why="S thẳng vào tụ.")
     d.r("PMOS_G", "Q1.1", "R1.1", why="Thẳng xuống, 1.1 mm.")
-    d.r("GND", "J1.2", "x=4.75", "se 2.025", "R1.2", w=0.5,
-        why="GND của connector tới chân dưới của R gate: rời pad ô-van theo trục dài của pad (0.38 mm thẳng sau mép pad), một đoạn chéo 2.0 mm, rồi thẳng vào pad điện trở theo trục pad.")
-    d.gv("C1.2", "s 1.05", w=0.5)
+    d.gv("C1.2", "s 1.05")
+    d.gv("R1.2", "e 1.05", why="Pad GND của R kéo gate: via ngay cạnh pad (khe 0.28 mm), về phía tụ ra.")
     d.zone()
     d.unverify("Topology T05 không có connector ra cho +5V.")
     return d
@@ -52,10 +48,8 @@ def T07():
     d.at("J2", 13.9, 2.5, 0, "Cạnh E, cùng tung độ với J1.")
     d.r("+5V", "J1.1", "C1.1", "FB1.1", w=0.5, why="Thẳng: header -> pad tụ -> ferrite.")
     d.r("+5V_F", "FB1.2", "C2.1", "J2.1", w=0.5, why="Thẳng: ferrite -> pad tụ -> header ra.")
-    d.r("GND", "C1.2", "z:J1.2", w=0.5, why="Tụ vào về GND của header vào: ra khỏi pad theo trục pad, một đoạn chéo 0.64 mm giữa khe, thẳng vào chân header.")
-    d.r("GND", "C2.2", "z:J2.2", w=0.5, why="Tụ ra về GND của header ra, đối xứng.")
-    d.gv("C1.2", "s 1.05", w=0.5)
-    d.gv("C2.2", "s 1.05", w=0.5)
+    d.gv("C1.2", "s 1.05")
+    d.gv("C2.2", "s 1.05")
     d.zone()
     d.unverify("GND hai phía bộ lọc chung một mặt đồng: tách nhiễu vi sai, không tách nhiễu đồng pha.")
     return d
@@ -67,9 +61,8 @@ def T08():
     d.at("C1", 4.9, 3.45, -90, "Tụ bulk sát chân vào, pad 1 trên đường nguồn; khe 1.43 mm.")
     d.at("C2", 7.4, 3.275, -90, "Tụ 100n tiếp sau trên cùng đường nguồn.")
     d.r("+3V3", "J1.1", "C1.1", "C2.1", w=0.5, why="Thẳng qua hai pad tụ.")
-    d.r("GND", "C1.2", "z:J1.2", w=0.5, why="Về chân GND của header: ra khỏi pad theo trục pad, một đoạn chéo 0.64 mm giữa khe, thẳng vào chân header.")
-    d.r("GND", "C2.2", "z:C1.2", w=0.4, why="Hai pad GND nối nhau; pad 0603 và 0805 lệch nhau 0.35 mm, đoạn chéo nằm giữa khe 1.3 mm giữa hai pad.")
-    d.gv("C1.2", "s 1.05", w=0.5)
+    d.gv("C1.2", "s 1.05")
+    d.gv("C2.2", "s 1.0", why="Via hồi riêng của tụ 100n ngay dưới pad GND (khe 0.25 mm): mỗi tụ một via, không dùng chung qua 1.9 mm đồng đổ.")
     d.zone()
     d.unverify("Topology T08 không có tải: +3V3 chỉ tới hai tụ.")
     return d
@@ -101,7 +94,6 @@ def T12():
     d.at("R1", 16.65, 4.1, 0, "R hạn dòng LED nối thẳng từ tab VOUT.")
     d.at("D1", 19.65, 4.1, 180, "LED: anode quay về R, cathode ra via GND.")
     d.r("+5V", "J1.1", "C1.1", "U1.3", w=0.8, why="Đường vào thẳng.")
-    d.r("GND", "C2.2", "s:J1.2", w=0.6, why="Về chân GND của header.")
     d.r("+3V3", "U1.2#2", "R1.1", w=0.4, why="Từ tab sang R LED.")
     d.r("PWR_LED", "R1.2", "D1.2", why="Thẳng.")
     d.gv("D1.1", "e 1.05")
@@ -119,7 +111,6 @@ def T16():
     d.r("UART_TX", "R1.2", "J2.2", why="Thẳng.")
     d.r("UART_RX_EXT", "J1.3", "R2.1", why="Thẳng.")
     d.r("UART_RX", "R2.2", "z:J2.3", why="Thẳng, một đoạn chéo 0.54 mm giữa khe, thẳng vào chân header (bước 2.0 mm bên này, 2.54 mm bên kia).")
-    d.r("GND", "J1.1", "z:J2.1", w=0.5, why="GND đi kèm hai tín hiệu; đoạn chéo 0.54 mm nằm giữa hai connector, vào chân vuông của header theo trục pad.")
     d.zone()
     return d
 
@@ -136,9 +127,8 @@ def T17():
     d.r("IO2", "R1.2", "J2.2", why="Thẳng.")
     d.r("IO3_EXT", "J1.3", "D2.1", "R2.1", why="Chân ngoài -> pad TVS -> R.")
     d.r("IO3", "R2.2", "z:J2.3", why="Thẳng, một đoạn chéo 0.54 mm giữa khe, thẳng vào chân header.")
-    d.r("GND", "J1.1", "z:J2.1", w=0.5, why="GND đi kèm; đoạn chéo 0.54 mm nằm giữa hai connector, vào chân vuông của header theo trục pad.")
-    d.gv("D1.2", "e 0.95", w=0.3, why="Anode TVS xuống mặt GND ngay cạnh pad.")
-    d.gv("D2.2", "e 0.95", w=0.3, why="Anode TVS xuống mặt GND ngay cạnh pad.")
+    d.gv("D1.2", "e 0.95", why="Anode TVS xuống mặt GND ngay cạnh pad.")
+    d.gv("D2.2", "e 0.95", why="Anode TVS xuống mặt GND ngay cạnh pad.")
     d.zone()
     return d
 
@@ -157,7 +147,7 @@ def T34():
     d.r("+5V", "J1.1", "D1.1", w=0.5, why="+5V thẳng vào cathode, đúng trục pad.")
     d.r("+5V", "D1.1", "y=1.2", "ne 0.35", "x=18.3", "se 3.0", "BZ1.1", w=0.5,
         why="Từ tâm pad cathode đi thẳng lên theo trục pad, gập 45° cách mép pad 0.4 mm, chạy dọc cạnh N phía trên anode (khe 0.5 mm), chéo xuống dưới thân buzzer rồi vào chân + từ phía trên theo trục pad.")
-    d.r("GND", "Q1.2", "z:J1.3", w=0.5, why="E về chân GND của header: thẳng ra khỏi pad, một đoạn chéo 0.64 mm giữa khe, thẳng vào chân.")
+    d.gv("Q1.2", "w 1.3", why="Chân E của transistor: via ngay đầu ngoài của pad (khe 0.26 mm), về phía chân GND của header. Dòng buzzer hồi về qua vùng đổ đồng hai lớp, không track.")
     d.zone()
     return d
 
@@ -178,7 +168,7 @@ def T36():
     d.r("HS_G", "Q1.1", "Q2.3", why="G xuống C của NPN, 1.8 mm.")
     d.r("HS_CTRL", "J1.2", "x=3.2", "se 1.175", "R2.1", why="Ra khỏi chân header theo phương ngang, chéo 45° rồi thẳng xuống pad R base theo trục pad.")
     d.r("HS_B", "R2.2", "Q2.1", why="Thẳng.")
-    d.r("GND", "Q2.2", "x=14.3", "ne 0.9", "J2.2", w=0.5, why="E sang phía dưới connector tải, vát 45° rồi lên thẳng chân GND theo trục chân.")
+    d.gv("Q2.2", "e 0.85", why="Chân E của NPN: via ngay cạnh pad (khe 0.25 mm), về phía connector tải.")
     d.zone()
     d.accept("Tuyến tải chỉ rộng 0.4 mm (IPC-2221: ~1.2 A): giới hạn bởi khe giữa hai pad 0603 và giữa pad S/G.")
     return d
@@ -200,7 +190,6 @@ def T41():
     d.r("I2C_SCL", "R2.2", "y=9.82", why="Pull-up SCL xuống đường SCL.")
     d.gv("C1.2", "s 1.05")
     d.zone()
-    d.accept("GND giữa hai connector đi bằng zone (hai chân GND đều xuyên lỗ): để dành lớp F.Cu cho hai nhánh pull-up.")
     return d
 
 
@@ -211,7 +200,6 @@ def T45():
     d.at("R2", 5.2, 9.82, 0, "33R của MOSI sát chân phát.")
     d.at("J2", 8.5, 2.2, 0, "Cạnh E, cùng hàng với J1.")
     d.r("+3V3", "J1.1", "J2.1", w=0.5, why="Thẳng.")
-    d.r("GND", "J1.2", "J2.2", w=0.5, why="Thẳng.")
     d.r("SPI_SCK_SRC", "J1.3", "R1.1", why="Thẳng.")
     d.r("SPI_SCK", "R1.2", "J2.3", why="Thẳng.")
     d.r("SPI_MOSI_SRC", "J1.4", "R2.1", why="Thẳng.")
@@ -234,7 +222,7 @@ def T47():
     d.r("IN_N", "J1.2", "z:U1.2", why="Thẳng, một đoạn chéo 0.54 mm giữa khe (bước 2.0 mm bên connector, 2.54 mm bên opto), thẳng vào pad cathode theo trục pad.")
     d.r("OPTO_OUT", "U1.4", "R2.2", "J2.2", why="Thẳng qua pad pull-up.")
     d.r("+3V3", "J2.1", "x=19.95", "sw 0.2", "R2.1", w=0.4, why="Ra khỏi chân vuông +3V3 theo trục pad, vát 45° rồi xuống pad trên của pull-up theo trục pad (0.29 mm thẳng trước mép pad).")
-    d.r("GND", "U1.3", "J2.3", w=0.4, why="Emitter thẳng về GND.")
+    d.gv("U1.3", "e 1.55", why="Chân E của opto (GND phía MCU): via ngay đầu ngoài của pad (khe 0.25 mm), giữa opto và chân GND của header.")
     d.zone(rect=(15.5, 0, 24.2, 9.2), why="Zone GND chỉ đổ ở phía MCU (x > 15.5 mm). Phía vào và vùng dưới thân opto không có đồng đổ để giữ khoảng cách cách ly.")
     d.unverify("Khoảng cách cách ly (creepage/clearance) theo tiêu chuẩn an toàn chưa được xét: cần biết điện áp phía vào và tiêu chuẩn áp dụng.")
     return d

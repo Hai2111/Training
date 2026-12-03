@@ -13,12 +13,12 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
 | Board | 10.4 x 16.9 mm = 175.8 mm² (dataset gợi ý 100 mm²; tổng courtyard 123.6 mm²) |
-| Track / via | 8 đoạn, 36.3 mm / 0 via ({}) |
+| Track / via | 7 đoạn, 29.7 mm / 0 via ({}) |
 | Giao cắt ratsnest / HPWL | 0 / 36.3 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
 | Track vào pad | 6 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `95047b30c3125a73…`, chạy 2026-12-01T09:33:16Z) |
+| DRC thuộc đúng file này | có (SHA256 `fa8e408422e05809…`, chạy 2026-12-02T11:05:33Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -45,20 +45,19 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | Net | Lớp | Rộng | Tuyến | Vì sao |
 |---|---|---|---|---|
 | +3V3 | F.Cu | 0.5 | `J1.1 → J2.1` | Thẳng. |
-| GND | F.Cu | 0.5 | `J1.2 → J2.2` | Thẳng. |
 | SPI_SCK_SRC | F.Cu | 0.25 | `J1.3 → R1.1` | Thẳng. |
 | SPI_SCK | F.Cu | 0.25 | `R1.2 → J2.3` | Thẳng. |
 | SPI_MOSI_SRC | F.Cu | 0.25 | `J1.4 → R2.1` | Thẳng. |
 | SPI_MOSI | F.Cu | 0.25 | `R2.2 → J2.4` | Thẳng. |
 | SPI_MISO | F.Cu | 0.25 | `J1.5 → J2.5` | Thẳng. |
 | SPI_CS | F.Cu | 0.25 | `J1.6 → J2.6` | Thẳng. |
-| GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. |
+| GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó. |
 
 ## Kiểm tra vật lý
 
 Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), chỉ là ước lượng:
 
-| Bề rộng dùng cho nguồn/GND | Dòng ước lượng |
+| Bề rộng track của net nguồn | Dòng ước lượng |
 |---|---|
 | 0.5 mm | 1.45 A |
 

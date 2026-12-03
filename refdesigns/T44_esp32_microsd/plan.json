@@ -68,7 +68,7 @@
     24.125
    ],
    "rot": 180,
-   "why": "Tụ 100n ngay trên pad VDD (khe 0.95 mm, vừa đủ cho đoạn chéo của đường VSS); pad GND nằm chếch trên pad VSS."
+   "why": "Tụ 100n ngay trên pad VDD (khe 0.95 mm); pad GND nằm chếch trên pad VSS, hai pad nối nhau qua vùng đổ đồng, mỗi pad có via ngay cạnh."
   },
   "C4": {
    "at": [
@@ -135,7 +135,7 @@
     "B.Cu"
    ],
    "solid": true,
-   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó."
   }
  ],
  "routes": [
@@ -184,51 +184,47 @@
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.3,
-   "path": [
+   "via_at": [
     "C3.2",
     [
      6.7,
      6.85
-    ],
-    "via"
+    ]
    ],
    "why": "Via GND của tụ EN."
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.3,
-   "path": [
-    "U1.1",
-    "z:C2.2"
-   ],
-   "why": "Chân 1 (GND) của module về pad GND của tụ 100n: thẳng ra khỏi pad, một đoạn chéo 0.28 mm giữa khe 0.63 mm (bước chân module 1.27 mm, bước pad 0603 1.55 mm), thẳng vào pad tụ theo trục pad."
-  },
-  {
-   "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.25,
-   "path": [
-    "C1.2",
-    "z:C2.2"
-   ],
-   "why": "Pad GND của tụ 10u sang pad GND của tụ 100n: đoạn chéo 0.35 mm nằm giữa khe 0.6 mm; 0.25 mm là bề rộng còn đủ 0.125 mm thẳng ở mỗi đầu (đường hồi chính của tụ 10u là via ngay cạnh pad)."
-  },
-  {
-   "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.5,
-   "path": [
-    "C1.2",
+   "via_at": [
+    "C2.2",
     [
-     3.6,
-     0.86
-    ],
-    "via"
+     5.8,
+     1.75
+    ]
    ],
-   "why": "Via hồi của tụ 10u/100n."
+   "why": "Via hồi chung của tụ 10u và tụ 100n, đặt trong hốc giữa bốn pad của hai tụ: cách hai pad GND 0.13 mm, cách pad +3V3 của tụ 10u 0.24 mm và track +3V3 0.46 mm. Quanh pad GND của tụ 100n không còn chỗ nào khác cho một via trong 2 mm: bắc là mép board, đông là chân 1 của module (khe 0.63 mm), tây là pad GND của tụ 10u (khe 0.60 mm). Dời tụ 10u ra 0.3 mm để via nằm giữa hai pad GND thì tụ xa chân 3V3 thêm 0.3 mm; đặt via vào hốc này không phải dời linh kiện nào."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "U1.1",
+    [
+     9.85,
+     1.49
+    ]
+   ],
+   "why": "Chân 1 (GND) của module: via ngay đầu trong của pad, dưới thân module (khe 0.25 mm)."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "U1.40",
+    [
+     24.75,
+     1.49
+    ]
+   ],
+   "why": "Chân 40 (GND) ở góc đối diện: via ngay đầu trong của pad, dưới thân module (khe 0.25 mm)."
   },
   {
    "net": "+3V3",
@@ -482,45 +478,62 @@
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.3,
-   "path": [
-    "J2.6",
-    "z:C5.2"
-   ],
-   "why": "Pad VSS lên pad GND của tụ 100n: thẳng ra khỏi pad, một đoạn chéo 0.65 mm giữa khe 0.95 mm, thẳng vào pad tụ theo trục pad."
-  },
-  {
-   "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.3,
-   "path": [
-    "C4.2",
-    "z:C5.2"
-   ],
-   "why": "Pad GND của hai tụ nối nhau: đoạn chéo 0.35 mm nằm giữa khe 0.75 mm, 0.2 mm thẳng ở mỗi đầu."
-  },
-  {
-   "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.3,
-   "path": [
+   "via_at": [
     "C5.2",
-    "x=7.650000000000001",
-    "via"
+    "x=7.650000000000001"
    ],
-   "why": "Via hồi của hai tụ và pad VSS, ngay cạnh pad GND của tụ 100n: vùng này bị track vây kín trên F.Cu."
+   "why": "Via hồi của hai tụ, ngay cạnh pad GND của tụ 100n (khe 0.23 mm) và chếch dưới pad GND của tụ 10u (khe 0.93 mm): vùng này bị track vây kín trên F.Cu."
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
+   "via_at": [
+    "J2.6",
+    [
+     7.925,
+     25.0
+    ]
+   ],
+   "why": "Pad VSS của thẻ: via riêng ngay trên pad (khe 0.25 mm), lệch 0.05 mm về W để cách pad GND của tụ 100n 0.17 mm. Via của hai tụ cách pad này 1.13 mm; khoảng giữa pad GND của tụ 10u và pad VSS dài 2.65 mm, một via không gần được cả hai."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "J2.SH#1",
+    "e 1.2"
+   ],
+   "why": "Pad vỏ phía W của khe thẻ: via riêng ngay cạnh pad về phía trong khe thẻ (khe 0.4 mm), không track."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "J2.10",
+    "n 1.1"
+   ],
+   "why": "Pad 10 (tiếp điểm công tắc phát hiện thẻ, nối GND): via ngay phía trên pad (khe 0.4 mm). Phía E của pad, cách mép pad 0.2 mm, là một dải cấm đồng rộng 0.7 mm của footprint, nên via nằm dọc theo cạnh khe thẻ, giữa hai vùng cấm."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "J2.SH#2",
+    "e 1.2"
+   ],
+   "why": "Pad vỏ dài phía W: via ngay cạnh pad (khe 0.4 mm)."
+  },
+  {
+   "net": "GND",
+   "via_at": [
     "J2.SH#3",
-    "s 1.15",
-    "via"
+    "s 1.15"
    ],
    "why": "Pad vỏ phía E bị bó SPI vây kín trên F.Cu: via riêng xuống mặt GND."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "J2.SH#4",
+    "n 1.5"
+   ],
+   "why": "Pad vỏ ở góc SE: via ngay phía trên pad (khe 0.25 mm). Phía W của pad là vùng cấm đồng của footprint."
   },
   {
    "net": "IO0",
@@ -535,14 +548,19 @@
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
+   "via_at": [
     "SW1.2#1",
-    "e 1.3",
-    "via"
+    "e 1.3"
    ],
    "why": "Via GND của nút BOOT, dưới thân nút."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "SW1.2#2",
+    "w 1.3"
+   ],
+   "why": "Pad GND thứ hai của nút (hai pad cách nhau 4.9 mm): via riêng, đối xứng, dưới thân nút."
   }
  ],
  "rules": {
@@ -550,11 +568,12 @@
  },
  "accepted": [
   "Tụ 10u đứng ở cột ngoài, cách chân 3V3 2.2 mm (ngưỡng 'decoupling' 1.5 mm): chỗ sát chân dành cho tụ 100n và tụ EN; chấp nhận mất điểm P_SAT_GAP/R_DECOUPLE_PATH cho tụ 10u.",
+  "Via GND chung của hai tụ cách hai pad GND 0.13 mm: dưới mức 0.15 mm dùng cho các via khác, trên mức tối thiểu 0.10 mm của refkit/geometry.py (via_on_pad).",
   "Một via trên +3V3 (kèm 5.4 mm B.Cu) để vào vùng pull-up của thẻ; không via nào trên tín hiệu SPI.",
   "Tụ 10u của thẻ cách pad VDD 2.5 mm (ngưỡng 1.5): chỗ sát pad dành cho tụ 100n."
  ],
  "unverified": [
   "Module ESP32-S3-WROOM-1: anten nhô khỏi mép board theo khuyến nghị bố trí của Espressif, nhưng chưa đo trở kháng/hiệu suất anten; 12 via tản nhiệt 0.2 mm của pad GND giữa là của footprint KiCad (quy tắc lỗ nhỏ nhất hạ xuống 0.2 mm cho riêng các board này).",
-  "Bó SPI và một via GND nằm dưới thân khe thẻ: chỉ tránh các vùng cấm có trong footprint KiCad, chưa đối chiếu bản vẽ Hirose DM3AT."
+  "Bó SPI và năm via GND (cạnh các pad vỏ và pad 10) nằm dưới thân khe thẻ: chỉ tránh năm vùng cấm đồng có trong footprint KiCad, chưa đối chiếu bản vẽ của Hirose DM3AT."
  ]
 }

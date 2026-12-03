@@ -13,12 +13,13 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 89.8 · bố trí 98.4 · đi dây 82.7 |
 | Board | 23.65 x 45.0 mm = 1064.2 mm² (dataset gợi ý 900 mm²; tổng courtyard 1727.6 mm²) |
-| Track / via | 119 đoạn, 299.2 mm / 15 via ({'gnd': 11, 'signal': 2, 'power': 2}) |
+| Track / via | 98 đoạn, 278.4 mm / 17 via ({'power': 2, 'gnd': 13, 'signal': 2}) |
 | Giao cắt ratsnest / HPWL | 12 / 285.1 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: acute_branch 1 |
-| Track vào pad | 86 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
+| Nối đất (`refkit/ground.py`) | 20 pad GND dán, 20 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 13 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.27 mm, xa nhất 0.59 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
+| Track vào pad | 65 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 4 cảnh báo {'warning:silk_edge_clearance': 4} |
-| DRC thuộc đúng file này | có (SHA256 `a1f460c3ba166b0c…`, chạy 2026-12-02T08:47:51Z) |
+| DRC thuộc đúng file này | có (SHA256 `602f5adf972676b8…`, chạy 2026-12-02T11:15:48Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -80,26 +81,24 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | CC2 | F.Cu | 0.25 | `J1.B5 → R2.1` | Thẳng. |
 | CC1 | F.Cu | 0.25 | `J1.A5 → y=8.75 → sw 0.3 → R1.1` | Thẳng xuống qua khỏi chữ U của D- rồi mới chéo 0.3 mm sang cột điện trở (cách đoạn vát của D- 0.21 mm), 0.18 mm thẳng vào pad theo trục pad. |
 | +3V3 | F.Cu | 0.3 | `U1.4 → C2.1` | Chân V3 ra tụ 100n, thẳng. |
-| GND | F.Cu | 0.4 | `U1.1 → x=3.5 → via` | Chân GND của CH340C. |
-| GND | F.Cu | 0.4 | `C2.2 → s 1.05 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
-| GND | F.Cu | 0.4 | `R2.2 → s 0.975 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
-| GND | F.Cu | 0.4 | `R1.2 → s 0.975 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
-| GND | F.Cu | 0.5 | `C1.2 → n 1.25 → via` | Via hồi của tụ bulk ngay phía trên pad GND, về phía chân vỏ connector. |
-| GND | F.Cu | 0.4 | `J1.A12 → x=J1.SH#3 → J1.SH#3` | Pad GND trái ra ngang theo trục pad sang chân vỏ, rồi lên tâm chân vỏ. |
-| GND | F.Cu | 0.4 | `J1.A1 → x=J1.SH#1 → J1.SH#1` | Pad GND phải ra ngang theo trục pad sang chân vỏ, rồi lên tâm chân vỏ. |
+| GND | via, không track | — | `U1.1 → x=3.5` | Chân GND của CH340C. |
+| GND | via, không track | — | `C2.2 → s 1.05` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
+| GND | via, không track | — | `R2.2 → s 0.975` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
+| GND | via, không track | — | `R1.2 → s 0.975` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
+| GND | via, không track | — | `C1.2 → n 1.25` | Via hồi của tụ bulk ngay phía trên pad GND, về phía chân vỏ connector. |
 | +5V | F.Cu | 0.4 | `J1.A4 → y=9.0 → d:D1.1 → C4.1 → U2.3` | Pad VBUS phải -> pad TVS -> pad tụ vào -> chân VIN: sau đoạn vát 45° là một đường thẳng qua tâm ba pad. |
 | +3V3 | F.Cu | 0.8 | `U2.2#1 → U2.2#2` | Chân VOUT nối tab dưới thân SOT-223. |
-| GND | F.Cu | 0.3 | `D1.2 → w 0.9 → via` | Anode TVS xuống mặt GND. |
-| GND | F.Cu | 0.5 | `U2.1 → w 1.6 → via` | Chân GND của LDO. |
-| GND | F.Cu | 0.5 | `C4.2 → n 1.0 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
-| GND | F.Cu | 0.5 | `C5.2 → s 1.225 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
+| GND | via, không track | — | `D1.2 → w 0.9` | Anode TVS xuống mặt GND. |
+| GND | via, không track | — | `U2.1 → w 1.6` | Chân GND của LDO. |
+| GND | via, không track | — | `C4.2 → n 1.0` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
+| GND | via, không track | — | `C5.2 → s 1.225` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
 | +3V3 | F.Cu | 0.5 | `C6.1 → C7.1 → U3.2` | Nguồn gặp tụ 10u, rồi tụ 100n, rồi mới tới chân 3V3: một đường thẳng 3.7 mm, không via. |
 | +3V3 | F.Cu | 0.4 | `[20.89, 19.3] → [18.125, 19.3] → [17.725, 19.7] → R3.1` | Nhánh sang R kéo EN tách ra trước tụ 10u và đi vòng ngoài cột linh kiện, không cắt net EN. |
 | EN | F.Cu | 0.25 | `U3.3 → z:C8.1 → R3.2` | Chân EN -> pad tụ -> pad R kéo: 3.7 mm, không nhánh, không via. Thẳng ra khỏi pad module, một đoạn chéo 0.245 mm giữa khe 0.63 mm, thẳng vào pad tụ theo trục pad. |
-| GND | F.Cu | 0.3 | `C8.2 → [16.8, 22.6] → via` | Via GND của tụ EN. |
-| GND | F.Cu | 0.3 | `U3.1 → z:C7.2` | Chân 1 (GND) của module về pad GND của tụ 100n: thẳng ra khỏi pad, một đoạn chéo 0.28 mm giữa khe 0.63 mm (bước chân module 1.27 mm, bước pad 0603 1.55 mm), thẳng vào pad tụ theo trục pad. |
-| GND | F.Cu | 0.25 | `C6.2 → z:C7.2` | Pad GND của tụ 10u sang pad GND của tụ 100n: đoạn chéo 0.35 mm nằm giữa khe 0.6 mm; 0.25 mm là bề rộng còn đủ 0.125 mm thẳng ở mỗi đầu (đường hồi chính của tụ 10u là via ngay cạnh pad). |
-| GND | F.Cu | 0.5 | `C6.2 → [22.79, 19.5] → via` | Via hồi của tụ 10u/100n. |
+| GND | via, không track | — | `C8.2 → [16.8, 22.6]` | Via GND của tụ EN. |
+| GND | via, không track | — | `C7.2 → [21.9, 21.7]` | Via hồi chung của tụ 10u và tụ 100n, đặt trong hốc giữa bốn pad của hai tụ: cách hai pad GND 0.13 mm, cách pad +3V3 của tụ 10u 0.24 mm và track +3V3 0.46 mm. Quanh pad GND của tụ 100n không còn chỗ nào khác cho một via trong 2 mm: bắc là mép board, đông là chân 1 của module (khe 0.63 mm), tây là pad GND của tụ 10u (khe 0.60 mm). Dời tụ 10u ra 0.3 mm để via nằm giữa hai pad GND thì tụ xa chân 3V3 thêm 0.3 mm; đặt via vào hốc này không phải dời linh kiện nào. |
+| GND | via, không track | — | `U3.1 → [22.16, 25.75]` | Chân 1 (GND) của module: via ngay đầu trong của pad, dưới thân module (khe 0.25 mm). |
+| GND | via, không track | — | `U3.40 → [22.16, 40.65]` | Chân 40 (GND) ở góc đối diện: via ngay đầu trong của pad, dưới thân module (khe 0.25 mm). |
 | +3V3 | F.Cu | 0.6 | `U2.2#2 → [22.25, 10.2] → C5.1 → [22.25, 17.94] → [20.89, 19.3] → C6.1` | +3V3 từ tab xuống dọc cạnh E: qua pad tụ ra của LDO rồi tới đường thẳng tụ 10u -> tụ 100n -> chân 3V3 của module. |
 | +3V3 | F.Cu | 0.4 | `[22.25, 10.2] → [21.85, 10.6] → x=13.175 → sw 1.15 → C3.1 → y=13.105 → sw 0.15 → U1.16` | Nhánh +3V3 sang CH340C đi giữa LDO và transistor Q1, chéo 1.15 mm rồi 0.2 mm thẳng vào pad tụ 100n từ phía E theo trục pad; rời pad tụ thẳng xuống, vát 45° rồi vào chân VCC từ đầu ngoài của pad theo trục pad. |
 | +3V3 | F.Cu | 0.4 | `U1.16 → x=8.45 → via → d:3.65,17.064999999999998 → via` | V3 (cột W) phải nối VCC (cột E) khi chip chạy 3.3 V. Phía bắc bị cặp USB chắn, phía đông bị DTR/RTS chắn: nhảy 6.4 mm qua B.Cu dưới thân chip, via thứ hai nằm trên đoạn chân 4 -> tụ V3. |
@@ -113,13 +112,13 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | IO0 | F.Cu | 0.25 | `Q2.3 → [13.4, 22.8] → [13.0, 23.2] → [2.7, 23.2] → [2.3, 23.6] → [2.3, 43.0] → [2.7, 43.4] → [5.25, 43.4] → [5.65, 43.0] → U3.27` | IO0 ở hàng chân phía nam của module: collector Q2 đi về W giữa chip và module, xuống hành lang cạnh W (làn trong cùng) rồi vào chân 27. |
 | UART0_RX | F.Cu | 0.25 | `U1.2 → x=3.5 → via → s:1.5999999999999996,17.099999999999998 → via → [1.6, 43.5] → [2.0, 43.9] → [16.68, 43.9] → [17.08, 43.5] → U3.36` | TXD của CH340C -> RXD0. Thứ tự TXD/RXD trên chip ngược chiều với RXD0/TXD0 trên module ở mọi cách xoay: TXD nhảy 3 mm qua B.Cu chui dưới nhánh RXD ngay cạnh chip, rồi đi làn giữa của hành lang cạnh W. |
 | UART0_TX | F.Cu | 0.25 | `U1.3 → x=1.2999999999999998 → sw 0.4 → y=44.0 → se 0.4 → x=17.95 → ne 0.4 → U3.37` | RXD của CH340C -> TXD0: làn ngoài cùng, không via. |
-| GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. |
+| GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó. |
 
 ## Kiểm tra vật lý
 
 Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), chỉ là ước lượng:
 
-| Bề rộng dùng cho nguồn/GND | Dòng ước lượng |
+| Bề rộng track của net nguồn | Dòng ước lượng |
 |---|---|
 | 0.25 mm | 0.88 A |
 | 0.3 mm | 1.00 A |
@@ -127,6 +126,8 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 | 0.5 mm | 1.45 A |
 | 0.6 mm | 1.65 A |
 | 0.8 mm | 2.03 A |
+
+GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo cùng công thức; net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất.
 
 Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.23, CC1 ×1.05, CC2 ×1.0, USB_DP ×1.29, USB_DN ×1.2, +3V3 ×1.21, EN ×1.32, UART0_RX ×1.63, UART0_TX ×1.77, DTR ×1.03, RTS ×1.04, Q1_B ×1.0, Q2_B ×1.0, IO0 ×1.68.
 
@@ -147,6 +148,7 @@ Cặp vi sai USB_DP/USB_DN: 15.09 mm / 15.7 mm, lệch 0.6 mm (1 mm ≈ 6 ps tr�
 - **R_DETOUR** (−0.02): net EN: track 18.7 mm so với cây ngắn nhất 14.2 mm (x1.32).
 
 - Tụ 10u đứng ở cột ngoài, cách chân 3V3 2.2 mm (ngưỡng 'decoupling' 1.5 mm): chỗ sát chân dành cho tụ 100n và tụ EN; chấp nhận mất điểm P_SAT_GAP/R_DECOUPLE_PATH cho tụ 10u.
+- Via GND chung của hai tụ cách hai pad GND 0.13 mm: dưới mức 0.15 mm dùng cho các via khác, trên mức tối thiểu 0.10 mm của refkit/geometry.py (via_on_pad).
 - Hai via tín hiệu trên UART0_RX: TXD/RXD của CH340C và RXD0/TXD0 của module ngược chiều nhau ở mọi cách xoay phẳng, phải có một chỗ bắt chéo.
 - Hai via nguồn (+3V3) nối V3 với VCC dưới thân CH340C; đoạn B.Cu 6.4 mm cắt ngang dưới cặp USB.
 - UART0 và IO0 dài 35–50 mm vì đi vòng quanh module tới hàng chân phía nam: chấp nhận ở 115200–921600 baud.

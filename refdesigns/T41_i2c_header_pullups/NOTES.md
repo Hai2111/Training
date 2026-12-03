@@ -13,12 +13,13 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 99.8 · bố trí 100.0 · đi dây 99.7 |
 | Board | 14.0 x 11.9 mm = 166.6 mm² (dataset gợi ý 225 mm²; tổng courtyard 112.4 mm²) |
-| Track / via | 13 đoạn, 40.5 mm / 1 via ({'gnd': 1}) |
+| Track / via | 12 đoạn, 39.5 mm / 1 via ({'gnd': 1}) |
 | Giao cắt ratsnest / HPWL | 0 / 46.7 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
-| Track vào pad | 12 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
+| Nối đất (`refkit/ground.py`) | 1 pad GND dán, 1 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 1 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.3 mm, xa nhất 0.3 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
+| Track vào pad | 11 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `64b9eecb204daaeb…`, chạy 2026-12-02T06:27:14Z) |
+| DRC thuộc đúng file này | có (SHA256 `7161319dab706c16…`, chạy 2026-12-02T11:05:26Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -42,24 +43,24 @@ Board: 167 mm2 (gợi ý 225).
 | I2C_SDA | F.Cu | 0.25 | `J1.3 → R1.2 → J2.3` | Thẳng; chui dưới thân R2. |
 | I2C_SCL | F.Cu | 0.25 | `J1.4 → x=9.5 → ne 0.54 → J2.4` | Thẳng, chéo 0.54 mm (bước 2.54 mm bên này, 2.0 mm bên kia), rồi 0.8 mm thẳng vào chân. |
 | I2C_SCL | F.Cu | 0.25 | `R2.2 → y=9.82` | Pull-up SCL xuống đường SCL. |
-| GND | F.Cu | 0.4 | `C1.2 → s 1.05 → via` | Via GND ngay cạnh pad, xuống mặt hồi B.Cu. |
-| GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. |
+| GND | via, không track | — | `C1.2 → s 1.05` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
+| GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó. |
 
 ## Kiểm tra vật lý
 
 Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), chỉ là ước lượng:
 
-| Bề rộng dùng cho nguồn/GND | Dòng ước lượng |
+| Bề rộng track của net nguồn | Dòng ước lượng |
 |---|---|
 | 0.4 mm | 1.23 A |
+
+GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo cùng công thức; net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất.
 
 Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.35, I2C_SDA ×1.0, I2C_SCL ×1.15.
 
 ## Điểm bị trừ và lý do chấp nhận
 
 - **R_DETOUR** (−0.27): net +3V3: track 17.9 mm so với cây ngắn nhất 13.3 mm (x1.35).
-
-- GND giữa hai connector đi bằng zone (hai chân GND đều xuyên lỗ): để dành lớp F.Cu cho hai nhánh pull-up.
 
 ## Chưa kiểm chứng
 

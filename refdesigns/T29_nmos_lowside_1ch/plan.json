@@ -28,7 +28,7 @@
     7.25
    ],
    "rot": -90,
-   "why": "R kéo xuống: pad 1 ngay dưới pad 2 của R1 (cùng nút gate), pad 2 nằm TRÊN đường GND của chân S về header."
+   "why": "R kéo xuống: pad 1 ngay dưới pad 2 của R1 (cùng nút gate), pad 2 (GND) nằm cạnh via hồi của chân S (khe 0.56 mm): hai pad GND chung một via."
   },
   "Q1": {
    "at": [
@@ -55,7 +55,7 @@
     "B.Cu"
    ],
    "solid": true,
-   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó."
   }
  ],
  "routes": [
@@ -115,20 +115,12 @@
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.8,
-   "path": [
+   "via_at": [
     "Q1.2",
     "y=7.675",
-    "sw 0.4",
-    "via",
-    "layer=F.Cu",
-    "R2.2",
-    "x=3.9",
-    "nw 0.495",
-    "J1.3"
+    "sw 0.4"
    ],
-   "why": "Đường hồi của dòng tải, 0.8 mm: rời chân S xuống dưới theo trục pad, vát 45° (via xuống mặt B.Cu nằm ngay cuối đoạn vát, cách pad S 0.54 mm), đi ngang xuyên qua pad GND của R kéo theo trục pad, chéo 0.5 mm rồi thẳng vào chân GND của header."
+   "why": "Via hồi của dòng tải ngay dưới chân S, cách mép pad 0.54 mm: dòng tải về chân GND của header qua mặt B.Cu và vùng đổ đồng F.Cu, không track."
   }
  ],
  "unverified": [

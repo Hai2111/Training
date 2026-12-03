@@ -185,6 +185,17 @@ def expand(path, pads, layer="F.Cu", width=0.25, boxes=None):
 _UNITS = {(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)}
 
 
+def via_spot(tokens, pads, boxes=None):
+    """Điểm đặt via của một mục "via_at": lời chỉ chỗ gồm một điểm đầu (thường là pad mà via phục vụ) rồi các bước đi; via nằm ở điểm cuối.
+
+    Không vẽ track nào: pad nối với via qua vùng đổ đồng. Lời chỉ chỗ không được chứa "via", "w=" hay "layer=".
+    """
+    tracks, vias = expand(tokens, pads, "F.Cu", 0.25, boxes)
+    if vias or len(tracks) > 1:
+        raise RouteError("via_at chỉ nhận một điểm đầu và các bước đi; không có via, w= hay layer=")
+    return tracks[0]["points"][-1] if tracks else target_point(tokens[0], pads)
+
+
 def _unit(start, end):
     """Hướng của đoạn start-end trong tám hướng (bội số 45°); báo lỗi nếu đoạn lệch khỏi tám hướng đó."""
     dx, dy = end[0] - start[0], end[1] - start[1]

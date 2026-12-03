@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.2",
+ "tool": "refkit.score 1.3",
  "topology": "T37",
  "name": "stm8_rgb_full",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "a4e67e761f34d6a7aedd3661a83adb5ae4776a3494aa05f5b7ad717915fac3d3",
+ "pcb_sha256": "3afc925a08c2c2b11ce871afb84b0e7645835fcc9c18723228a92fc4b55933e0",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -169,9 +169,9 @@
   "area_ratio": 2.24,
   "suggested_area_mm2": 900,
   "area_vs_suggested": 1.12,
-  "tracks": 127,
+  "tracks": 105,
   "vias": 18,
-  "track_len_mm": 291.2,
+  "track_len_mm": 267.0,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -209,9 +209,9 @@
    "LED_B": 1.08
   },
   "vias_by_class": {
-   "sensitive": 1,
    "gnd": 15,
-   "signal": 2
+   "signal": 2,
+   "sensitive": 1
   },
   "sharp_corners": 0,
   "geometry": {
@@ -228,7 +228,7 @@
    "loop": 0
   },
   "pad_entry": {
-   "crossings": 92,
+   "crossings": 69,
    "diagonal": 0,
    "off_axis": 0,
    "grazes": 0,
@@ -251,6 +251,26 @@
     "kicad_pair": true
    }
   ],
+  "ground": {
+   "nets": [
+    "GND"
+   ],
+   "smd_pads": 20,
+   "on_zone": 20,
+   "traced_pads": 0,
+   "pour_only": 20,
+   "track_segments": 0,
+   "track_mm": 0,
+   "vias": 15,
+   "tie_mm": {
+    "p50": 0.275,
+    "p90": 0.5,
+    "max": 0.5
+   },
+   "detour": [],
+   "untied": [],
+   "unfilled": false
+  },
   "ground_zone_layers": [
    "B.Cu",
    "F.Cu"

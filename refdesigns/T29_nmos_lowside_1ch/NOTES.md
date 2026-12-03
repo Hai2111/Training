@@ -13,12 +13,13 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
 | Board | 16.3 x 9.6 mm = 156.5 mm² (dataset gợi ý 225 mm²; tổng courtyard 86.6 mm²) |
-| Track / via | 14 đoạn, 29.6 mm / 1 via ({'gnd': 1}) |
+| Track / via | 8 đoạn, 22.7 mm / 1 via ({'gnd': 1}) |
 | Giao cắt ratsnest / HPWL | 0 / 30.5 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
-| Track vào pad | 12 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
+| Nối đất (`refkit/ground.py`) | 2 pad GND dán, 2 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 1 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.562 mm, xa nhất 0.562 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
+| Track vào pad | 9 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `458554d3cd390901…`, chạy 2026-12-02T07:34:32Z) |
+| DRC thuộc đúng file này | có (SHA256 `0b1fe208cb24f8a4…`, chạy 2026-12-02T11:10:28Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -28,7 +29,7 @@ Board: 156 mm2 < 225 mm2 gợi ý. Tín hiệu đi W -> E: header, R nối tiế
 |---|---|---|---|---|
 | J1 | HDR_3 IN | 1.9, 2.5 | 0° | Cạnh W. Chân 2 (PWM) ở y=5.04 là trục của R1 và chân gate. |
 | R1 | R_0603 100 | 5.2, 5.04 | 0° | R nối tiếp gate nằm thẳng hàng giữa chân PWM và chân G; khe tới pad G 0.60 mm (tham chiếu: 0.53–1.08). |
-| R2 | R_0603 10k | 6.025, 7.25 | -90° | R kéo xuống: pad 1 ngay dưới pad 2 của R1 (cùng nút gate), pad 2 nằm TRÊN đường GND của chân S về header. |
+| R2 | R_0603 10k | 6.025, 7.25 | -90° | R kéo xuống: pad 1 ngay dưới pad 2 của R1 (cùng nút gate), pad 2 (GND) nằm cạnh via hồi của chân S (khe 0.56 mm): hai pad GND chung một via. |
 | Q1 | AO3400A AO3400A | 8.7, 5.99 | 0° | G và S quay về phía tín hiệu/GND (W), D quay ra connector tải (E). |
 | J2 | JST_PH_2 LOAD | 14.0, 3.99 | -90° | Cạnh E; chân 2 (LOAD) cùng tung độ chân D (y=5.99), chân 1 (+5V) ở trên, cùng phía với +5V của header. |
 
@@ -50,16 +51,18 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | GATE1 | F.Cu | 0.25 | `R1.2 → R2.1` | Nhánh thẳng xuống R kéo, 1.4 mm. |
 | LOAD1 | F.Cu | 0.6 | `Q1.3 → e 0.7 → w=0.8 → J2.2` | Dòng tải: thẳng từ D ra connector, 0.8 mm. Rời chân D với bề rộng bằng pad (0.6 mm) trong 0.7 mm đầu. |
 | +5V | F.Cu | 0.8 | `J1.1 → x=11.0 → se 1.49 → J2.1` | Dòng tải vào: dọc cạnh N, tách khỏi nút gate; chéo 1.49 mm xuống hàng chân của connector rồi 0.64 mm thẳng vào chân 1 theo trục pad. |
-| GND | F.Cu | 0.8 | `Q1.2 → y=7.675 → sw 0.4 → via → layer=F.Cu → R2.2 → x=3.9 → nw 0.495 → J1.3` | Đường hồi của dòng tải, 0.8 mm: rời chân S xuống dưới theo trục pad, vát 45° (via xuống mặt B.Cu nằm ngay cuối đoạn vát, cách pad S 0.54 mm), đi ngang xuyên qua pad GND của R kéo theo trục pad, chéo 0.5 mm rồi thẳng vào chân GND của header. |
-| GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. |
+| GND | via, không track | — | `Q1.2 → y=7.675 → sw 0.4` | Via hồi của dòng tải ngay dưới chân S, cách mép pad 0.54 mm: dòng tải về chân GND của header qua mặt B.Cu và vùng đổ đồng F.Cu, không track. |
+| GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó. |
 
 ## Kiểm tra vật lý
 
 Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), chỉ là ước lượng:
 
-| Bề rộng dùng cho nguồn/GND | Dòng ước lượng |
+| Bề rộng track của net nguồn | Dòng ước lượng |
 |---|---|
 | 0.8 mm | 2.03 A |
+
+GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo cùng công thức; net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất.
 
 Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.04, PWM1 ×1.0, GATE1 ×1.0, LOAD1 ×1.0.
 

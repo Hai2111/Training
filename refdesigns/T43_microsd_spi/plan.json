@@ -36,7 +36,7 @@
     8.025
    ],
    "rot": 180,
-   "why": "Tụ 100n ngay trên pad VDD (khe 0.95 mm, vừa đủ cho đoạn chéo của đường VSS); pad GND nằm chếch trên pad VSS."
+   "why": "Tụ 100n ngay trên pad VDD (khe 0.95 mm); pad GND nằm chếch trên pad VSS, hai pad nối nhau qua vùng đổ đồng, mỗi pad có via ngay cạnh."
   },
   "R3": {
    "at": [
@@ -87,7 +87,7 @@
     "B.Cu"
    ],
    "solid": true,
-   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó."
   }
  ],
  "routes": [
@@ -303,34 +303,62 @@
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.3,
-   "path": [
-    "J2.6",
-    "z:C2.2"
+   "via_at": [
+    "C1.2",
+    "n 1.25"
    ],
-   "why": "Pad VSS lên pad GND của tụ 100n: vòng decoupling 2.2 mm; thẳng ra khỏi pad, một đoạn chéo 0.65 mm giữa khe 0.95 mm, thẳng vào pad tụ theo trục pad."
+   "why": "Via hồi của tụ 10u, ngay phía trên pad GND."
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.2,
-   "path": [
-    "C1.2",
-    "z:C2.2"
+   "via_at": [
+    "C2.2",
+    [
+     5.85,
+     8.75
+    ]
    ],
-   "why": "Pad GND của hai tụ nối nhau: đoạn chéo 0.35 mm nằm giữa khe 0.55 mm; 0.2 mm là bề rộng còn đủ 0.1 mm thẳng ở mỗi đầu."
+   "why": "Via hồi chung của tụ 100n và pad VSS của thẻ: nằm chếch giữa pad GND của tụ (khe 0.28 mm) và pad VSS (khe 0.40 mm), cách đường D0 0.38 mm."
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
-    "C1.2",
-    "n 1.25",
-    "via"
+   "via_at": [
+    "J2.SH#1",
+    "e 1.2"
    ],
-   "why": "Via hồi của hai tụ, ngay phía trên pad GND của tụ 10u."
+   "why": "Pad vỏ phía W của khe thẻ: via riêng ngay cạnh pad về phía trong khe thẻ (khe 0.4 mm), không track."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "J2.10",
+    "n 1.1"
+   ],
+   "why": "Pad 10 (tiếp điểm công tắc phát hiện thẻ, nối GND): via ngay phía trên pad (khe 0.4 mm). Phía E của pad, cách mép pad 0.2 mm, là một dải cấm đồng rộng 0.7 mm của footprint, nên via nằm dọc theo cạnh khe thẻ, giữa hai vùng cấm."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "J2.SH#2",
+    "e 1.2"
+   ],
+   "why": "Pad vỏ dài phía W: via ngay cạnh pad (khe 0.4 mm)."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "J2.SH#3",
+    "s 1.15"
+   ],
+   "why": "Pad vỏ ở đầu E của hàng pad: via ngay dưới pad (khe 0.25 mm), cùng vị trí với T44."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "J2.SH#4",
+    "n 1.5"
+   ],
+   "why": "Pad vỏ ở góc SE: via ngay phía trên pad (khe 0.25 mm). Phía W của pad là vùng cấm đồng của footprint."
   }
  ],
  "accepted": [
@@ -338,6 +366,6 @@
   "CLK 0.2 mm đi giữa pad 1 của tụ 10u và pad GND của tụ 100n với khe hở đúng bằng luật 0.2 mm ở mỗi bên, không còn dư: đổi lại đường VDD đi thẳng qua tâm pad của cả hai tụ."
  ],
  "unverified": [
-  "Đồng F.Cu dưới thân khe thẻ: chỉ tránh các vùng cấm có trong footprint KiCad, chưa đối chiếu bản vẽ Hirose DM3AT. Pad 10 và SH nối GND theo dataset (đã sửa ở nhánh này), chưa đối chiếu datasheet."
+  "Đồng F.Cu và năm via GND dưới thân khe thẻ (cạnh các pad vỏ và pad 10): chỉ tránh năm vùng cấm đồng có trong footprint KiCad, chưa đối chiếu bản vẽ của Hirose DM3AT. Pad 10 và SH nối GND theo dataset (đã sửa ở nhánh này), chưa đối chiếu datasheet."
  ]
 }

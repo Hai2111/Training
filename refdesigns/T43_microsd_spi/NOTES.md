@@ -13,12 +13,13 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 93.2 · bố trí 95.5 · đi dây 91.4 |
 | Board | 17.0 x 26.7 mm = 453.9 mm² (dataset gợi ý 400 mm²; tổng courtyard 368.0 mm²) |
-| Track / via | 58 đoạn, 101.2 mm / 1 via ({'gnd': 1}) |
+| Track / via | 51 đoạn, 95.7 mm / 7 via ({'gnd': 7}) |
 | Giao cắt ratsnest / HPWL | 6 / 102.4 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
-| Track vào pad | 31 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
+| Nối đất (`refkit/ground.py`) | 8 pad GND dán, 8 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 7 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.4 mm, xa nhất 0.4 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
+| Track vào pad | 26 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `67fedd7735f6d36c…`, chạy 2026-12-02T07:16:23Z) |
+| DRC thuộc đúng file này | có (SHA256 `1ca2bd7cec7d397c…`, chạy 2026-12-02T11:08:30Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -29,7 +30,7 @@ Board: 454 mm2 (gợi ý 400). Rộng bằng khe thẻ microSD; header ở cạn
 | J2 | MICROSD microSD | 8.9, 17.775 | 0° | Cạnh S: hàng pad quay về phía header, thẻ cắm vào từ mép board. |
 | J1 | HDR_6 SPI | 2.025, 2.5 | 90° | Cạnh N, chân 1 ở phía W. Dịch ngang để khe giữa chân 3 và 4 nằm đúng trên pad VDD của thẻ. |
 | C1 | C_0805 10u | 7.425, 6.275 | 180° | Tụ 10u trên đường +3V3 đi xuống VDD, trước tụ 100n; tâm pad 1 nằm đúng trên đường thẳng xuống pad VDD. |
-| C2 | C_0603 100n | 7.6, 8.025 | 180° | Tụ 100n ngay trên pad VDD (khe 0.95 mm, vừa đủ cho đoạn chéo của đường VSS); pad GND nằm chếch trên pad VSS. |
+| C2 | C_0603 100n | 7.6, 8.025 | 180° | Tụ 100n ngay trên pad VDD (khe 0.95 mm); pad GND nằm chếch trên pad VSS, hai pad nối nhau qua vùng đổ đồng, mỗi pad có via ngay cạnh. |
 | R3 | R_0603 10k | 3.35, 7.35 | -90° | Pull-up DAT1 đứng chếch trên pad DAT1 (lệch 0.63 mm); đường D0 chui giữa hai pad của nó. |
 | R2 | R_0603 10k | 4.825, 6.525 | -90° | Pull-up DAT0 đứng cao hơn pull-up DAT1 0.83 mm: tâm pad 2 nằm đúng trên đoạn ngang của D0, nên D0 vào pad từ phía W và rời pad xuống dưới, cả hai lần đúng trục pad. |
 | R1 | R_0603 10k | 10.3, 5.775 | -90° | Pull-up CMD đứng bên phải đường CMD, phía trên đoạn ngang của CS: pad 2 nối vào đường CMD bằng một nhánh ngang 0.35 mm. |
@@ -66,20 +67,24 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | SD_CMD | F.Cu | 0.25 | `[9.475, 6.6] → R1.2` | Nhánh ngang 0.35 mm từ đường CMD vào pad 2 của pull-up theo trục pad. |
 | SD_CS | F.Cu | 0.25 | `J1.6 → y=7.05 → sw 0.3 → R5.2 → x=10.875 → sw 0.3 → J2.2` | CS xuống dọc cạnh E, vát 45°, đi ngang xuyên qua pad 2 của pull-up CS rồi chui giữa hai pad của pull-up DAT2, vát 45° và thẳng xuống pad DAT3. |
 | SD_D2 | F.Cu | 0.2 | `R4.2 → z:J2.1` | Pull-up xuống pad DAT2: thẳng ra khỏi pad, một đoạn chéo 0.25 mm giữa khe, thẳng vào pad thẻ theo trục pad. |
-| GND | F.Cu | 0.3 | `J2.6 → z:C2.2` | Pad VSS lên pad GND của tụ 100n: vòng decoupling 2.2 mm; thẳng ra khỏi pad, một đoạn chéo 0.65 mm giữa khe 0.95 mm, thẳng vào pad tụ theo trục pad. |
-| GND | F.Cu | 0.2 | `C1.2 → z:C2.2` | Pad GND của hai tụ nối nhau: đoạn chéo 0.35 mm nằm giữa khe 0.55 mm; 0.2 mm là bề rộng còn đủ 0.1 mm thẳng ở mỗi đầu. |
-| GND | F.Cu | 0.4 | `C1.2 → n 1.25 → via` | Via hồi của hai tụ, ngay phía trên pad GND của tụ 10u. |
-| GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. |
+| GND | via, không track | — | `C1.2 → n 1.25` | Via hồi của tụ 10u, ngay phía trên pad GND. |
+| GND | via, không track | — | `C2.2 → [5.85, 8.75]` | Via hồi chung của tụ 100n và pad VSS của thẻ: nằm chếch giữa pad GND của tụ (khe 0.28 mm) và pad VSS (khe 0.40 mm), cách đường D0 0.38 mm. |
+| GND | via, không track | — | `J2.SH#1 → e 1.2` | Pad vỏ phía W của khe thẻ: via riêng ngay cạnh pad về phía trong khe thẻ (khe 0.4 mm), không track. |
+| GND | via, không track | — | `J2.10 → n 1.1` | Pad 10 (tiếp điểm công tắc phát hiện thẻ, nối GND): via ngay phía trên pad (khe 0.4 mm). Phía E của pad, cách mép pad 0.2 mm, là một dải cấm đồng rộng 0.7 mm của footprint, nên via nằm dọc theo cạnh khe thẻ, giữa hai vùng cấm. |
+| GND | via, không track | — | `J2.SH#2 → e 1.2` | Pad vỏ dài phía W: via ngay cạnh pad (khe 0.4 mm). |
+| GND | via, không track | — | `J2.SH#3 → s 1.15` | Pad vỏ ở đầu E của hàng pad: via ngay dưới pad (khe 0.25 mm), cùng vị trí với T44. |
+| GND | via, không track | — | `J2.SH#4 → n 1.5` | Pad vỏ ở góc SE: via ngay phía trên pad (khe 0.25 mm). Phía W của pad là vùng cấm đồng của footprint. |
+| GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó. |
 
 ## Kiểm tra vật lý
 
 Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), chỉ là ước lượng:
 
-| Bề rộng dùng cho nguồn/GND | Dòng ước lượng |
+| Bề rộng track của net nguồn | Dòng ước lượng |
 |---|---|
-| 0.2 mm | 0.74 A |
-| 0.3 mm | 1.00 A |
 | 0.4 mm | 1.23 A |
+
+GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo cùng công thức; net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất.
 
 Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.9, SD_CMD ×1.1, SD_D0 ×2.33, SD_D1 ×1.08, SD_D2 ×1.05, SD_CS ×1.27, SD_CLK ×1.04.
 
@@ -95,7 +100,7 @@ Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.9, SD_C
 
 ## Chưa kiểm chứng
 
-- Đồng F.Cu dưới thân khe thẻ: chỉ tránh các vùng cấm có trong footprint KiCad, chưa đối chiếu bản vẽ Hirose DM3AT. Pad 10 và SH nối GND theo dataset (đã sửa ở nhánh này), chưa đối chiếu datasheet.
+- Đồng F.Cu và năm via GND dưới thân khe thẻ (cạnh các pad vỏ và pad 10): chỉ tránh năm vùng cấm đồng có trong footprint KiCad, chưa đối chiếu bản vẽ của Hirose DM3AT. Pad 10 và SH nối GND theo dataset (đã sửa ở nhánh này), chưa đối chiếu datasheet.
 - Chưa có schematic `.kicad_sch`: netlist được đối chiếu với `dataset/topologies.json` bằng cổng `G_NET` của `refkit/score.py`, không phải bằng `--schematic-parity` của KiCad.
 - Pinout các linh kiện đánh `verify: true` trong `dataset/components.json` chưa được đối chiếu với datasheet đúng MPN.
 - Dòng tải thật không có trong topology; bảng IPC-2221 ở trên chỉ nói bề rộng đã dùng chịu được bao nhiêu.

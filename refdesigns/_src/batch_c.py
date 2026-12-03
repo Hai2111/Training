@@ -11,7 +11,7 @@ def T19():
     d.at("D1", ux - 8.75, uy - 3.5, 0, "LED thẳng hàng sau R, cathode quay ra phía header nguồn.")
     d.r("LED1", "U1.1", "z:R2.1", why="Chân 1 sang R: thẳng ra khỏi pad chân IC, một đoạn chéo 0.58 mm giữa khe, thẳng vào pad R theo trục pad.")
     d.r("LED1_A", "R2.2", "D1.2", why="Thẳng.")
-    d.r("GND", "D1.1", "z:J1.2", w=0.4, why="Cathode xuống chân GND của header nguồn: thẳng ra khỏi pad, một đoạn chéo 1.04 mm giữa khe, thẳng vào chân.")
+    d.gv("D1.1", "s 1.025", why="Cathode LED: via ngay dưới pad (khe 0.25 mm), về phía chân GND của header nguồn.")
     d.zone()
     d.accept("NRST dài (x1.3): chân NRST ở cột trái, header nạp ở cạnh phải; đi dưới thân chip là đường ngắn nhất không via.")
     return d
@@ -30,9 +30,9 @@ def T20():
     d.r("BTN", "SW1.1#1", "SW1.1#2", why="Hai pad 1 của nút nối nhau dưới thân nút.")
     d.r("BTN", "R2.2", f"y={uy + 7.7}", why="Pull-up xuống đường BTN.")
     d.r("BTN", "R3.1", "SW1.1#2", why="R nối tiếp thẳng xuống tâm pad 1 bên phải của nút, vào pad theo trục pad.")
-    d.r("GND", "SW1.2#1", "SW1.2#2", w=0.4, why="Hai pad GND của nút nối nhau.")
     d.gv("SW1.2#1", "n 1.1")
-    d.gv("C3.2", "e 1.05", w=0.3)
+    d.gv("SW1.2#2", "n 1.1", why="Pad GND thứ hai của nút cách pad kia 6.3 mm: via riêng, cùng vị trí dưới thân nút.")
+    d.gv("C3.2", "e 1.05")
     d.zone()
     d.accept("NRST dài (x1.3) như T18.")
     return d
@@ -41,7 +41,7 @@ def T20():
 def T35():
     ux, uy = 10.4, 6.1
     d = Design("T35", 27.3, 11.7, "319 mm2 (gợi ý 400). Bốn hàng R+LED nằm trong túi giữa SWIM (bắc), NRST (nam, đông) và chip (tây).")
-    stm8_west(d, ux, uy, under_via=False)
+    stm8_west(d, ux, uy)
     stm8_east_n(d, ux, uy, xj=ux + 15.0, loop_x=ux + 13.7)
     rows = [(17, "LED4", "R5", "D4", -0.7, 5.35, 7.025), (16, "LED3", "R4", "D3", 0.8, 4.8, 7.325),
             (15, "LED2", "R3", "D2", 2.3, 4.35, 7.725), (14, "LED1", "R2", "D1", 3.8, 3.8, 8.025)]
@@ -51,7 +51,7 @@ def T35():
         d.r(net, f"U1.{pin}", f"x={ux + turn}", f"d:{res}.1",
             why="Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó, 0.18 mm thẳng trước mép pad R; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt.")
         d.r(net + "_A", f"{res}.2", f"{led}.2", why="Thẳng.")
-        d.gv(f"{led}.1", "e 0.9", w=0.3, why="Via GND của cathode.")
+        d.gv(f"{led}.1", "e 0.9", why="Via GND của cathode.")
     d.zone()
     d.accept("R của LED cách chân MCU 2.2–4.0 mm: bốn chân cách nhau 0.65 mm phải tách ra bốn hàng cách nhau 1.5 mm.")
     return d
@@ -60,15 +60,15 @@ def T35():
 def T48():
     ux, uy = 10.4, 6.1
     d = Design("T48", 22.9, 11.7, "268 mm2 (gợi ý 400).")
-    stm8_west(d, ux, uy, under_via=False)
+    stm8_west(d, ux, uy)
     stm8_east_n(d, ux, uy, xj=ux + 10.6, top=-4.9, loop_x=ux + 9.0, drop=0.6, entry="n")
     d.at("C3", ux + 4.6, uy - 3.05, 90, "Tụ lọc ADC ngay tại chân PD2 (chân 19): pad 1 nằm trên đường ADC, khe 0.53 mm.")
     d.at("R2", ux + 6.2, uy - 3.1, -90, "R trên của cầu chia: pad 2 trên đường ADC, pad 1 lên trunk +5V.")
     d.at("TH1", ux + 7.8, uy - 3.1, 90, "NTC: pad 1 trên đường ADC, pad 2 lên via GND.")
     d.r("NTC_ADC", "U1.19", "C3.1", "R2.2", "TH1.1", why="Một đoạn thẳng 4.7 mm qua ba pad: tụ lọc gần chân nhất.")
     d.r("+5V", "R2.1", f"y={uy - 4.9}", w=0.4, why="R trên của cầu chia lên trunk +5V.")
-    d.gv("C3.2", "w 1.0", w=0.3)
-    d.gv("TH1.2", "e 1.0", w=0.3)
+    d.gv("C3.2", "w 1.0")
+    d.gv("TH1.2", "e 1.0")
     d.zone()
     return d
 
@@ -78,7 +78,7 @@ def T46():
     d = Design("T46", 38.5, 19.5, "751 mm2 (gợi ý 900). Chiều rộng do bốn nút 8.5 mm xếp một hàng ở cạnh S quyết định.")
     stm8_west(d, ux, uy)
     stm8_east_t18(d, ux, uy, xj=ux + 20.5, trunk=trunk)
-    d.routes = [route for route in d.routes if route["net"] != "SWIM"]
+    d.routes = [route for route in d.routes if route.get("net") != "SWIM"]
     d.r("SWIM", "U1.18", f"x={round(ux + 20.5 - 1.25 - (trunk - 0.915), 4)}", f"se {round(trunk - 0.915, 4)}", "J2.2",
         why="Thẳng ra E phía trên bốn cột RC, chéo xuống rồi 0.4 mm thẳng vào chân header.")
     buttons = [(13, "BTN1", "SW1", "R2", "R3", "C3"), (14, "BTN2", "SW2", "R4", "R5", "C4"),
@@ -106,10 +106,10 @@ def T46():
             d.r(net, f"{pull}.2", f"y={uy + 7.4}", "se 0.3", f"x={sx - 3.45}", "se 0.3", f"{switch}.1#1", why="Nút 4 nằm lệch về E: đối xứng với nút 1.")
         else:
             d.r(net, f"{pull}.2", f"{switch}.1#{2 if index == 1 else 1}", why="Thẳng xuống tâm pad 1 của nút, vào pad theo trục pad.")
-        d.gv(f"{cap}.2", "s 0.975", w=0.3)
-    d.r("GND", "SW1.2#1", "SW4.2#2", w=0.4, why="Một track GND chạy dọc cạnh S nối tám pad GND của bốn nút.")
+        d.gv(f"{cap}.2", "s 0.975")
     for switch in ("SW1", "SW2", "SW3", "SW4"):
         d.gv(f"{switch}.2#1", "n 1.1")
+        d.gv(f"{switch}.2#2", "n 1.1", why="Mỗi pad GND của nút một via ngay phía trên pad, dưới thân nút (hai pad cách nhau 6.3 mm).")
     d.zone()
     d.accept("Tụ và R nối tiếp của nút 2–4 cách chân MCU 3.6–9.7 mm: bốn chân PC3–PC6 cách nhau 0.65 mm, mỗi cột R+pull-up cần 3.0 mm; chỉ cột đầu tiên ở sát chân.")
     d.accept("NRST dài như T18.")

@@ -71,7 +71,7 @@
     "B.Cu"
    ],
    "solid": true,
-   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó."
   }
  ],
  "routes": [
@@ -128,6 +128,14 @@
    "why": "Nhánh 1.0 mm từ đường B lên pad 2 của 120R, vào pad từ phía dưới theo trục pad."
   },
   {
+   "net": "GND",
+   "via_at": [
+    "R3.2",
+    "s 0.95"
+   ],
+   "why": "Pad GND của R bias B: via ngay dưới pad (khe 0.25 mm)."
+  },
+  {
    "net": "+3V3",
    "layer": "F.Cu",
    "width": 0.4,
@@ -145,35 +153,19 @@
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
+   "via_at": [
     "C1.2",
-    "s 1.05",
-    "via"
+    "s 1.05"
    ],
-   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
+   "via_at": [
     "U1.5",
-    "x=9.85",
-    "via"
+    "x=9.85"
    ],
-   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
-  },
-  {
-   "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
-    "R3.2",
-    "z:J2.3"
-   ],
-   "why": "R bias về chân GND của connector bus: thẳng ra khỏi pad, một đoạn chéo 0.35 mm giữa khe, thẳng vào chân."
+   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
   },
   {
    "net": "+3V3",

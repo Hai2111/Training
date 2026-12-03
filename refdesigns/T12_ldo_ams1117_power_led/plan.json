@@ -36,7 +36,7 @@
     3.15
    ],
    "rot": 90,
-   "why": "Tụ ra: pad 1 cùng tung độ chân VOUT, pad GND cùng phía chân GND; khe 1.03 mm (tham chiếu 0.93): đủ chỗ để đoạn chéo 0.4 mm của đường GND rộng 0.6 mm nằm gọn giữa hai mép pad."
+   "why": "Tụ ra: pad 1 cùng tung độ chân VOUT, pad GND cùng phía chân GND; khe 1.03 mm (tham chiếu 0.93): vừa chỗ cho via GND chung của chân GND và tụ ra."
   },
   "R1": {
    "at": [
@@ -63,7 +63,7 @@
     "B.Cu"
    ],
    "solid": true,
-   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó."
   }
  ],
  "routes": [
@@ -80,24 +80,19 @@
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.6,
-   "path": [
-    "U1.1",
-    "z:C2.2"
+   "via_at": [
+    "C1.2",
+    "x=6.050000000000001"
    ],
-   "why": "Chân GND về pad GND của tụ ra: thẳng ra khỏi pad chân IC, một đoạn chéo 0.4 mm giữa khe (bước chân SOT-223 2.3 mm, bước pad 0805 1.9 mm), rồi thẳng vào pad tụ theo trục pad."
+   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.6,
-   "path": [
-    "C1.2",
-    "x=6.050000000000001",
-    "via"
+   "via_at": [
+    "U1.1",
+    "w 1.5"
    ],
-   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+   "why": "Chân GND của LDO: via nằm giữa đầu pad chân GND (khe 0.20 mm) và pad GND của tụ ra (khe 0.23 mm), một via cho cả hai."
   },
   {
    "net": "+5V",
@@ -109,16 +104,6 @@
     "U1.3"
    ],
    "why": "Đường vào thẳng."
-  },
-  {
-   "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.6,
-   "path": [
-    "C2.2",
-    "s:J1.2"
-   ],
-   "why": "Về chân GND của header."
   },
   {
    "net": "+3V3",
@@ -142,14 +127,11 @@
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
+   "via_at": [
     "D1.1",
-    "e 1.05",
-    "via"
+    "e 1.05"
    ],
-   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
   }
  ],
  "unverified": [

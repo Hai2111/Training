@@ -4,8 +4,8 @@
     python -m refkit.fetch_refs [--dir ext] [--check]
 
 Đọc evidence/external/sources.json. Với mỗi nguồn: lấy đúng commit, chỉ checkout file .kicad_pcb
-đã ghi, kiểm SHA256, chạy refkit/measure_ref.py, refkit/geometry.py và refkit/diffpair.py. --check so kết quả đo với các file
-*.measure.json, geometry.json và pairs.json đã commit. CAD của bên ngoài KHÔNG được chép vào repo này: chỉ lưu số đo,
+đã ghi, kiểm SHA256, chạy refkit/measure_ref.py, refkit/geometry.py, refkit/diffpair.py và refkit/ground.py. --check so kết quả đo với các file
+*.measure.json, geometry.json, pairs.json và ground.json đã commit. CAD của bên ngoài KHÔNG được chép vào repo này: chỉ lưu số đo,
 URL, commit và giấy phép.
 
     python -m refkit.fetch_refs --kicad-cli "C:\\Program Files\\KiCad\\10.0\\bin\\kicad-cli.exe"
@@ -22,7 +22,7 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from refkit import board as model
-from refkit import diffpair, geometry, measure_ref
+from refkit import diffpair, geometry, ground, measure_ref
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVIDENCE = os.path.join(ROOT, "evidence", "external")
@@ -72,6 +72,61 @@ def geometry_evidence(fetched):
                       "boards_with_any": {name: sum(1 for item in boards.values() if item["summary"][name]) for name in geometry.CHECKS},
                       "pad_entry": entries},
             "boards": boards}
+
+
+def _spread(values):
+    values = sorted(values)
+    within = lambda limit: round(100.0 * sum(1 for value in values if value <= limit + 1e-9) / len(values), 1) if values else None
+    return {"n": len(values), "p50": ground.quantile(values, 0.5), "p90": ground.quantile(values, 0.9), "max": values[-1] if values else None,
+            "within_1mm_pct": within(1.0), "within_2mm_pct": within(2.0), "within_4mm_pct": within(4.0)}
+
+
+def ground_evidence(fetched):
+    """fetched -> nội dung evidence/external/ground.json: pad GND dán của từng board ngoài nối đất bằng gì, và cách via/chân xuyên lỗ GND gần nhất bao xa."""
+    boards = {}
+    for source, pcb in fetched:
+        board = model.Board(pcb)
+        nets = ground.ground_nets(board)
+        found = ground.survey(board, nets)
+        pads = found["pads"]
+        on_pour = [pad for pad in pads if pad["zone"]]
+        pour_only = [pad for pad in on_pour if not pad["traced"]]
+        name = source["repo"].rsplit("github.com/", 1)[1].replace("/", "__")
+        zones = sorted({(tuple(sorted(zone["layers"])), zone["connect"], zone["clearance"]) for zone in board.zones if zone["net"] in nets and not zone["keepout"]},
+                       key=lambda item: (item[0], item[1], item[2] or 0.0))
+        boards[name] = {"repo": source["repo"], "commit": source["commit"], "pcb": source["pcb"], "pcb_sha256": source["pcb_sha256"], "nets": nets,
+                        "zones": [{"layers": list(layers), "pad_connection": mode, "clearance_mm": gap} for layers, mode, gap in zones],
+                        "track_segments": found["track_segments"], "track_mm": found["track_mm"], "vias": found["vias"],
+                        "smd_ground_pads": len(pads), "on_pour": len(on_pour), "on_pour_with_track": len(on_pour) - len(pour_only), "pour_only": len(pour_only),
+                        "off_pour": len(pads) - len(on_pour),
+                        "tie_mm_all": sorted(pad["tie_mm"] for pad in pads if pad["tie_mm"] is not None),
+                        "tie_mm_pour_only": sorted(pad["tie_mm"] for pad in pour_only if pad["tie_mm"] is not None),
+                        "pour_only_detour": sum(1 for pad in pour_only if pad["how"] == "zone, vòng"),
+                        "untied": sum(1 for pad in pads if pad["tie_mm"] is None)}
+    total = {key: sum(item[key] for item in boards.values()) for key in ("smd_ground_pads", "on_pour", "on_pour_with_track", "pour_only", "off_pour", "untied", "track_segments", "vias")}
+    total["boards"] = len(boards)
+    total["boards_with_ground_tracks"] = sum(1 for item in boards.values() if item["track_segments"])
+    total["on_pour_with_track_pct"] = round(100.0 * total["on_pour_with_track"] / total["on_pour"], 1) if total["on_pour"] else None
+    total["pour_only_pct_of_all"] = round(100.0 * total["pour_only"] / total["smd_ground_pads"], 1) if total["smd_ground_pads"] else None
+    total["tie_mm_all"] = _spread([value for item in boards.values() for value in item["tie_mm_all"]])
+    total["tie_mm_pour_only"] = _spread([value for item in boards.values() for value in item["tie_mm_pour_only"]])
+    clearances, modes = {}, {}
+    for item in boards.values():
+        for zone in item["zones"]:
+            key = "mặc định của board" if zone["clearance_mm"] is None else f"{zone['clearance_mm']:g}"
+            clearances[key] = clearances.get(key, 0) + 1
+            modes[zone["pad_connection"]] = modes.get(zone["pad_connection"], 0) + 1
+    total["zone_clearance_mm"] = dict(sorted(clearances.items()))
+    total["zone_pad_connection"] = dict(sorted(modes.items()))
+    note = ("Pad GND dán trên các board tham chiếu ngoài của sources.json nối đất thế nào (python -m refkit.ground <board.kicad_pcb> --pads). "
+            "'on_pour': pad nằm trên vùng đổ đồng GND đã fill của chính lớp đó; 'on_pour_with_track': trong số đó, pad còn có track GND chạm vào; "
+            "'pour_only': pad chỉ nối bằng vùng đổ đồng (kiểu 'via cạnh pad + zone'); 'off_pour': lớp của pad không có đồng đổ GND tại đó, pad buộc phải đi dây. "
+            "'tie_mm_*': khoảng cách đồng-đồng (mm) từ mép pad tới via GND hoặc chân xuyên lỗ GND gần nhất: trên cùng đảo đồng và nhìn thẳng tới được nếu có, "
+            "không thì via gần nhất trên cùng đảo ('pour_only_detour' đếm các pad như vậy), pad ngoài vùng đổ đồng thì đo dọc theo track. "
+            "'zones': mỗi kiểu zone GND của board (lớp, cách nối pad: yes = nối đặc, thermal = nan nhiệt, thru_hole_only..., khe hở zone). "
+            "Kết luận dùng trong repo: phần lớn pad GND của board thật vẫn có track, nên 'không track GND' là chuẩn riêng của refdesigns/ (refkit/limits.json: ground_house) "
+            "chứ không phải căn cứ trừ điểm; ngưỡng R_GND_TIE (ground_tie_mm) lấy từ phân bố tie_mm_all.")
+    return {"_note": note, "tool": "refkit/ground.py", "total": total, "boards": boards}
 
 
 PAIR_KEYS = ("nets", "kicad_recognises", "len_mm", "mismatch_mm", "total_mm", "tight_mm", "tight_pct", "gap_mm", "uncoupled_mm", "arcs")
@@ -174,6 +229,20 @@ def main():
         print("     " + text)
     if not same_pairs or wrong:
         failed.append("pairs.json")
+    tied = ground_evidence(fetched)
+    target = os.path.join(EVIDENCE, "ground.json")
+    if args.check:
+        with open(target, encoding="utf-8") as handle:
+            same_ground = json.load(handle) == json.loads(json.dumps(tied))
+    else:
+        same_ground = True
+        with open(target, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(json.dumps(tied, indent=1, ensure_ascii=False) + "\n")
+    total = tied["total"]
+    print(f"{'ok  ' if same_ground else 'KHÁC'} ground.json: {total['smd_ground_pads']} pad GND dán trên {total['boards']} board; {total['on_pour']} nằm trên vùng đổ đồng, "
+          f"{total['on_pour_with_track']} trong số đó vẫn có track; {total['pour_only']} pad chỉ nối bằng vùng đổ đồng")
+    if not same_ground:
+        failed.append("ground.json")
     sys.exit(1 if failed else 0)
 
 

@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.2",
+ "tool": "refkit.score 1.3",
  "topology": "T22",
  "name": "esp32s3_native_usb",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "7ce9c187e93a2f7ad9d97de7bdf331fdfdb1c1f615df035b6d1f7873f704c62e",
+ "pcb_sha256": "888e62d60ccf67a64cd47d15fbf28512bd468d4ccd8d9843dd6f9a9e43f61979",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -130,9 +130,9 @@
   "area_ratio": 0.56,
   "suggested_area_mm2": 900,
   "area_vs_suggested": 1.04,
-  "tracks": 80,
-  "vias": 12,
-  "track_len_mm": 114.3,
+  "tracks": 57,
+  "vias": 16,
+  "track_len_mm": 92.5,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -161,7 +161,7 @@
    "IO0": 1.0
   },
   "vias_by_class": {
-   "gnd": 10,
+   "gnd": 14,
    "power": 2
   },
   "sharp_corners": 0,
@@ -179,7 +179,7 @@
    "loop": 0
   },
   "pad_entry": {
-   "crossings": 74,
+   "crossings": 52,
    "diagonal": 0,
    "off_axis": 0,
    "grazes": 0,
@@ -202,6 +202,26 @@
     "kicad_pair": true
    }
   ],
+  "ground": {
+   "nets": [
+    "GND"
+   ],
+   "smd_pads": 20,
+   "on_zone": 20,
+   "traced_pads": 0,
+   "pour_only": 20,
+   "track_segments": 0,
+   "track_mm": 0,
+   "vias": 14,
+   "tie_mm": {
+    "p50": 0.25,
+    "p90": 0.275,
+    "max": 0.305
+   },
+   "detour": [],
+   "untied": [],
+   "unfilled": false
+  },
   "ground_zone_layers": [
    "B.Cu",
    "F.Cu"
@@ -222,7 +242,7 @@
    "area_mm2": 1.0,
    "hpwl_mm": 1.0,
    "track_len_mm": 1.0,
-   "vias": "12 / 12"
+   "vias": "16 / 16"
   }
  }
 }

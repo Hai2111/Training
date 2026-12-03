@@ -14,11 +14,14 @@ plan.json:
    "board": {"w": 14, "h": 12},
    "rules": {...}                                   tuỳ chọn, ghi đè DEFAULT_RULES
    "placement": {"J1": {"at": [7, 3.4], "rot": 0, "why": "..."}, ...},
-   "zones": [{"net": "GND", "layers": ["B.Cu"], "solid": false, "rect": [x1, y1, x2, y2], "why": "..."}],   "rect" tuỳ chọn
+   "zones": [{"net": "GND", "layers": ["B.Cu"], "solid": false, "rect": [x1, y1, x2, y2], "clearance": 0.25, "why": "..."}],
+                                                    "rect" tuỳ chọn; "clearance": khe giữa đồng của zone và đồng khác net, mặc định 0.25 mm
    "silk_refs": false                               tuỳ chọn: true để in refdes lên silkscreen
    "routes": [{"net": "CC1", "layer": "F.Cu", "width": 0.25, "path": ["J1.A5", "s 1.0", "d:R1.1"], "why": "..."},
               {"pair": ["USB_DP", "USB_DN"], "from": ["J1.B6", "J1.A7"], "path": ["y=18.0"], "tails": [["sw 0.3", "U1.5"], ["y=19.3", "sw 0.3", "U1.6"]],
-               "width": 0.25, "gap": 0.25, "why": "..."}]}                cặp vi sai: một đường tâm, hai track song song (route_lang.expand_pair)
+               "width": 0.25, "gap": 0.25, "why": "..."},               cặp vi sai: một đường tâm, hai track song song (route_lang.expand_pair)
+              {"net": "GND", "via_at": ["C1.2", "s 1.05"], "why": "..."}]}    via không track: chỉ đặt một via ở điểm cuối của lời chỉ chỗ.
+                                                                         Pad GND không đi dây: pad nối với via này qua zone (refkit/ground.py đo lại)
 """
 import argparse
 import json
@@ -38,6 +41,10 @@ DEFAULT_CLASSES = {
     "Default": {"clearance": 0.2, "track_width": 0.25, "via_diameter": 0.6, "via_drill": 0.3},
     "Power": {"clearance": 0.2, "track_width": 0.5, "via_diameter": 0.6, "via_drill": 0.3},
 }
+# Khe giữa vùng đổ đồng và đồng khác net. KiCad mặc định 0.5 mm cho zone mới: với khe đó vùng đổ không len được tới đầu một chân TSSOP bước 0.65 mm,
+# nên pad GND buộc phải có track. 0.25 mm là giá trị hay gặp nhất ở các board tham chiếu ngoài (0.2-0.508 mm; evidence/external/ground.json).
+# Phải bằng ground_house.zone_clearance_mm của refkit/limits.json (refkit/selftest.py kiểm).
+ZONE_CLEARANCE = 0.25
 # Net class của các cặp vi sai mà KiCad nhận ra theo tên net (…P/…N, …+/…-): "DP Width" / "DP Gap" là số mà công cụ Route Differential Pair
 # (menu Route, phím 6) của KiCad lấy khi vẽ cặp bằng tay trên board này. Cặp mang tên khác (RS485_A/RS485_B) thì công cụ đó không nhận, nên không gán.
 PAIR_CLASS = {"clearance": 0.2, "track_width": 0.25, "via_diameter": 0.6, "via_drill": 0.3,
@@ -159,12 +166,18 @@ def build(topology, components, plan, out_path, stage="route", fp_dir=None, show
         expanded = []                                        # [(route, net, tracks, vias)]; một route "pair" cho hai net
         for index, route in enumerate(plan.get("routes", [])):
             names = route["pair"] if "pair" in route else [route["net"]]
+            if "via_at" in route and ("path" in route or "pair" in route):
+                raise SystemExit(f"route #{index} ({' / '.join(names)}): via_at không đi cùng path hay pair")
+            if "via_at" not in route and "path" not in route:
+                raise SystemExit(f"route #{index} ({' / '.join(names)}): thiếu path (hoặc via_at)")
             for name in names:
                 if name not in nets:
                     raise SystemExit(f"route #{index}: net {name} không có trong topology")
             try:
                 if "pair" in route:
                     expanded += [(route, name, tracks, vias) for name, tracks, vias in route_lang.expand_pair(route, pads, boxes)]
+                elif "via_at" in route:                      # via không track: đường chỉ chỗ chỉ dùng để tính điểm đặt via
+                    expanded.append((route, route["net"], [], [route_lang.via_spot(route["via_at"], pads, boxes)]))
                 else:
                     tracks, vias = route_lang.expand(route["path"], pads, route.get("layer", "F.Cu"), route.get("width", 0.25), boxes)
                     expanded.append((route, route["net"], tracks, vias))
@@ -186,7 +199,7 @@ def build(topology, components, plan, out_path, stage="route", fp_dir=None, show
                 via.SetPosition(at(*point))
                 via.SetViaType(pcbnew.VIATYPE_THROUGH)
                 via.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
-                size, drill = route.get("via", [0.6, 0.3])
+                size, drill = route.get("via", [0.6, 0.3])           # "via": [đường kính, lỗ khoan] tuỳ chọn cho route này
                 try:
                     via.SetWidth(pcbnew.F_Cu, mm(size))        # KiCad 9+: via có padstack theo lớp
                 except TypeError:
@@ -207,6 +220,7 @@ def build(topology, components, plan, out_path, stage="route", fp_dir=None, show
                 for x, y in ((x1, y1), (x2, y1), (x2, y2), (x1, y2)):
                     outline.Append(mm(x), mm(y))
                 zone.SetMinThickness(mm(zone_plan.get("min_thickness", 0.2)))
+                zone.SetLocalClearance(mm(zone_plan.get("clearance", ZONE_CLEARANCE)))
                 if zone_plan.get("solid", False):
                     zone.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
                 board.Add(zone)

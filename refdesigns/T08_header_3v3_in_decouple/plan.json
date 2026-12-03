@@ -39,7 +39,7 @@
     "B.Cu"
    ],
    "solid": true,
-   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan."
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó."
   }
  ],
  "routes": [
@@ -56,34 +56,19 @@
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.5,
-   "path": [
+   "via_at": [
     "C1.2",
-    "z:J1.2"
+    "s 1.05"
    ],
-   "why": "Về chân GND của header: ra khỏi pad theo trục pad, một đoạn chéo 0.64 mm giữa khe, thẳng vào chân header."
+   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
   },
   {
    "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
+   "via_at": [
     "C2.2",
-    "z:C1.2"
+    "s 1.0"
    ],
-   "why": "Hai pad GND nối nhau; pad 0603 và 0805 lệch nhau 0.35 mm, đoạn chéo nằm giữa khe 1.3 mm giữa hai pad."
-  },
-  {
-   "net": "GND",
-   "layer": "F.Cu",
-   "width": 0.5,
-   "path": [
-    "C1.2",
-    "s 1.05",
-    "via"
-   ],
-   "why": "Via GND ngay cạnh pad, xuống mặt hồi B.Cu."
+   "why": "Via hồi riêng của tụ 100n ngay dưới pad GND (khe 0.25 mm): mỗi tụ một via, không dùng chung qua 1.9 mm đồng đổ."
   }
  ],
  "unverified": [

@@ -4,12 +4,17 @@
     python -m refkit.reference rebuild   chấm lại mọi thiết kế, ghi score.json, baselines.json, NOTES.md, README.md
     python -m refkit.reference check     chấm lại và so với file đã commit; khác là lỗi (dùng trong CI)
 
+`check` còn bắt buộc ba chuẩn riêng của bộ tham chiếu (không phải luật chấm điểm): 0 lỗi hình học chặn (refkit/geometry.py), cặp vi sai khớp
+con số DRC của KiCad (pairs.json), và quy ước nối đất "pad GND không đi dây: via cạnh pad + zone" (refkit/ground.py: house_problems;
+ngưỡng ở refkit/limits.json mục ground_house).
+
 Mỗi thư mục refdesigns/Txx_<tên>/ gồm:
   plan.json          bản layout viết tay: vị trí, tuyến, lý do (nguồn sự thật)
   board.kicad_pcb    do refkit/plan.py biên dịch từ plan.json bằng KiCad
   board.kicad_pro    luật thiết kế đã dùng
   drc.json           DRC native của KiCad;  drc.meta.json: SHA256 của board lúc chạy DRC
-  score.json         kết quả refkit/score.py (metrics.geometry: kiểm hình học từng net; metrics.pad_entry: cách track vào pad; đều từ refkit/geometry.py)
+  score.json         kết quả refkit/score.py (metrics.geometry: kiểm hình học từng net; metrics.pad_entry: cách track vào pad; đều từ refkit/geometry.py;
+                     metrics.ground: pad GND nối đất thế nào, từ refkit/ground.py)
   pairs.json         chỉ ở thiết kế có cặp vi sai KiCad nhận ra theo tên net: số đo cặp của refkit/diffpair.py kèm con số DRC của chính KiCad
                      (python -m refkit.diffpair board.kicad_pcb --kicad --json pairs.json); `check` kiểm rằng hai bên khớp nhau trên đúng file board này
   board.png          ảnh hai lớp đồng
@@ -23,7 +28,8 @@ import sys
 
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from refkit import diffpair, geometry
+from refkit import board as model
+from refkit import diffpair, geometry, ground
 from refkit import score as scoring
 
 ROOT = scoring.ROOT
@@ -33,6 +39,12 @@ BASELINE_KEYS = ("ratsnest_crossings", "area_mm2", "hpwl_mm", "track_len_mm", "v
 def carries(width_mm, rise=10.0, copper_um=35.0):
     """Dòng (A) theo công thức đồ thị IPC-2221 cho dây dẫn lớp ngoài. Ước lượng."""
     area_mil2 = (width_mm / 0.0254) * (copper_um / 25.4)
+    return 0.048 * rise ** 0.44 * area_mil2 ** 0.725
+
+
+def via_carries(drill_mm, plating_um=20.0, rise=10.0):
+    """Dòng (A) một via chịu được: cùng công thức IPC-2221, tiết diện là thành lỗ mạ (chu vi lỗ x bề dày mạ). Ước lượng."""
+    area_mil2 = math.pi * drill_mm * plating_um / 1000.0 / 0.0254 ** 2
     return 0.048 * rise ** 0.44 * area_mil2 ** 0.725
 
 
@@ -76,6 +88,13 @@ def notes(topology, folder, plan, report):
         review = ", ".join(f"{name} {shapes[name]}" for name in geometry.REVIEW if shapes[name]) or "không có"
         lines.append(f"| Hình học từng net (`refkit/geometry.py`) | {sum(shapes[name] for name in geometry.BLOCKING)} lỗi chặn "
                      f"({', '.join(f'{name} {shapes[name]}' for name in geometry.BLOCKING)}); mục chỉ để xem xét: {review} |")
+    tied = metrics.get("ground")
+    if tied and tied.get("smd_pads"):
+        house = scoring.load_limits()["ground_house"]
+        spread = tied["tie_mm"]
+        lines.append(f"| Nối đất (`refkit/ground.py`) | {tied['smd_pads']} pad GND dán, {tied['pour_only']} pad chỉ nối bằng vùng đổ đồng, {tied['track_segments']} đoạn track GND; "
+                     f"{tied['vias']} via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị {spread['p50']} mm, xa nhất {spread['max']} mm "
+                     f"(quy ước của bộ tham chiếu: ≤ {house['tie_max_mm']} mm, nhìn thẳng tới được trên đồng) |")
     entries = metrics.get("pad_entry")
     if entries and entries.get("crossings"):
         lines.append(f"| Track vào pad | {entries['crossings']} chỗ trục track cắt mép pad cùng net: {entries['clean_pct']} % vuông góc và đúng trục "
@@ -106,6 +125,10 @@ def notes(topology, folder, plan, report):
                     + "; rồi " + " | ".join(f"{name}: " + (" → ".join(str(token) for token in tail) or "hết") for name, tail in zip(route["pair"], route["tails"])))
             lines.append(f"| {' + '.join(route['pair'])} | {route.get('layer', 'F.Cu')} | {route.get('width', 0.25)}, khe {route.get('gap', 0.25)} | `{path}` | {route.get('why', '')} |")
             continue
+        if "via_at" in route:                           # via không track, pad nối với nó qua zone
+            spot = " → ".join(str(token) for token in route["via_at"])
+            lines.append(f"| {route['net']} | via, không track | — | `{spot}` | {route.get('why', '')} |")
+            continue
         if klass.get(route["net"]) in ("power", "gnd"):
             widths.add(route.get("width", 0.25))
         path = " → ".join(str(token) for token in route["path"])
@@ -114,8 +137,11 @@ def notes(topology, folder, plan, report):
         lines.append(f"| {zone['net']} | zone {', '.join(zone['layers'])} | — | toàn board | {zone.get('why', '')} |")
     lines += ["", "## Kiểm tra vật lý", "",
               "Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), chỉ là ước lượng:", "",
-              "| Bề rộng dùng cho nguồn/GND | Dòng ước lượng |", "|---|---|"]
+              "| Bề rộng track của net nguồn | Dòng ước lượng |", "|---|---|"]
     lines += [f"| {width} mm | {carries(width):.2f} A |" for width in sorted(widths)]
+    if tied and tied.get("vias"):
+        lines += ["", f"GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng {via_carries(0.3):.1f} A theo cùng công thức; "
+                      "net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất."]
     ratios = metrics.get("detour_ratio", {})
     if ratios:
         lines += ["", "Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: " + ", ".join(f"{net} ×{ratio}" for net, ratio in ratios.items()) + "."]
@@ -221,6 +247,24 @@ def pair_problems(reports):
     return out
 
 
+def ground_problems(reports):
+    """Quy ước của bộ tham chiếu: pad GND không đi dây, via cạnh pad + zone (ground.house_problems), zone GND đúng khe hở và nối đặc như ground_house ghi."""
+    out = []
+    house = scoring.load_limits()["ground_house"]
+    for topology_id, (folder, _) in reports.items():
+        board = model.Board(os.path.join(folder, "board.kicad_pcb"))
+        nets = ground.ground_nets(board)
+        out += [f"{topology_id}: {text}" for text in ground.house_problems(ground.survey(board, nets), house["tie_max_mm"])]
+        for zone in board.zones:
+            if zone["net"] not in nets or zone["keepout"]:
+                continue
+            if zone["clearance"] is None or abs(zone["clearance"] - house["zone_clearance_mm"]) > 1e-6:
+                out.append(f"{topology_id}: zone {zone['net']} trên {zone['layers']} có khe hở {zone['clearance']} mm, quy ước là {house['zone_clearance_mm']} mm")
+            if zone["connect"] != "yes":
+                out.append(f"{topology_id}: zone {zone['net']} trên {zone['layers']} nối pad kiểu '{zone['connect']}', quy ước là nối đặc")
+    return out
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "check"
     files, reports = build()
@@ -238,6 +282,7 @@ def main():
     rough = [topology_id for topology_id, (_, report) in reports.items()
              if sum(report["metrics"].get("geometry", {}).get(name, 0) for name in geometry.BLOCKING)]
     unpaired = pair_problems(reports)
+    ungrounded = ground_problems(reports)
     if stale:
         print("KHÔNG KHỚP với file đã commit:", stale)
     if bad:
@@ -246,7 +291,9 @@ def main():
         print("Thiết kế tham chiếu còn lỗi hình học chặn (python -m refkit.geometry <board>):", rough)
     for text in unpaired:
         print("Cặp vi sai:", text)
-    sys.exit(1 if stale or bad or rough or unpaired else 0)
+    for text in ungrounded:
+        print("Nối đất:", text)
+    sys.exit(1 if stale or bad or rough or unpaired or ungrounded else 0)
 
 
 if __name__ == "__main__":

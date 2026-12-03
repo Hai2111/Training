@@ -12,6 +12,8 @@ Ba tầng:
                       refdesigns/baselines.json), mật độ.
   3. ĐI DÂY (0–100)   bề rộng net nguồn, đường đồng tụ decoupling -> chân nguồn, đường vòng,
                       via, góc vuông, đoạn lệch khỏi bội số 45°, cặp vi sai, nối đất, đầu track hở.
+                      metrics["ground"] ghi cách từng pad GND dán nối đất (refkit/ground.py): có track không, và via hoặc
+                      chân xuyên lỗ GND gần nhất trên cùng vùng đổ đồng cách mép pad bao xa (R_GND_TIE trừ điểm theo số này).
                       metrics["diff_pairs"] ghi thêm phần chiều dài hai net thật sự đi cặp (phép đo của DRC KiCad,
                       refkit/diffpair.py): tight_mm, tight_pct, gap_mm. Chỉ để đọc, không trừ điểm.
                       metrics["geometry"] ghi đủ các phép kiểm hình học của refkit/geometry.py;
@@ -32,10 +34,10 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from refkit import board as model
-from refkit import diffpair, geometry
+from refkit import diffpair, geometry, ground
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "refkit.score 1.2"
+VERSION = "refkit.score 1.3"
 LDO_PARTS = ("AMS1117", "AP2112")
 
 
@@ -428,26 +430,30 @@ class Scorer:
                                  "đi hai net song song, cùng lớp, cùng số via, bù chiều dài ở đầu gần connector", net=a["name"], value=round(mismatch, 2))
 
         # --- nối đất
-        ground = [pcb_name[n["name"]] for n in self.topo["nets"] if n["class"] == "gnd" and n["name"] in pcb_name]
+        ground_nets = [pcb_name[n["name"]] for n in self.topo["nets"] if n["class"] == "gnd" and n["name"] in pcb_name]
         ground_lost = 0.0
-        for name in ground:
+        tied = ground.survey(board, ground_nets)                 # từng pad GND dán: có track không, via/chân xuyên lỗ gần nhất trên cùng đảo đồng
+        self.metrics["ground"] = ground.summary(tied)
+        for name in ground_nets:
             zone_layers = board.zone_layers(name)
             self.metrics["ground_zone_layers"] = sorted(zone_layers)
             if not zone_layers:
                 ground_lost += 5.0
                 self.finding("R_GND_ZONE", "routing", 5.0, f"net {name} không có zone", "đổ zone GND ít nhất một lớp (thường B.Cu) để có đường hồi liền", net=name)
-                continue
-            copper = model.Copper(board, name, zones_connect=False)
-            smd = [pad for pad in copper.pads if not pad.through and not any(pad.on_layer(layer) for layer in zone_layers)]
-            share = 5.0 / len(smd) if smd else 0.0
-            for pad in smd:
-                distance = self._to_plane(copper, pad)
-                severity = 1.0 if distance is None else ramp(distance, lim["ground_tie_mm"]["good"], lim["ground_tie_mm"]["max"])
-                if severity:
-                    ground_lost += share * severity
-                    where = "không có via/chân xuyên lỗ nào nối xuống zone" if distance is None else f"cách via GND gần nhất {distance:.2f} mm đồng"
-                    self.finding("R_GND_TIE", "routing", share * severity, f"pad GND {pad.name} {where}",
-                                 f"đặt via GND cách pad <= {lim['ground_tie_mm']['good']} mm", ref=pad.ref, xy=pad.at)
+        share = 5.0 / len(tied["pads"]) if tied["pads"] else 0.0
+        good, worst = lim["ground_tie_mm"]["good"], lim["ground_tie_mm"]["max"]
+        for pad in tied["pads"]:
+            distance = pad["tie_mm"]
+            severity = 1.0 if distance is None else ramp(distance, good, worst)
+            if severity:
+                ground_lost += share * severity
+                if distance is None:
+                    where = "không tới được via hay chân xuyên lỗ GND nào, cả qua vùng đổ đồng lẫn qua track"
+                else:
+                    where = (f"via hoặc chân xuyên lỗ GND gần nhất ({pad['tie']}) cách mép pad {distance:.2f} mm "
+                             + ("theo track" if pad["how"] == "track" else "trên cùng vùng đổ đồng"))
+                self.finding("R_GND_TIE", "routing", share * severity, f"pad GND {pad['pad']}: {where}",
+                             f"đặt một via GND cách mép pad <= {good} mm; pad nối với via qua zone, không cần track", ref=pad["pad"].split(".")[0], xy=tuple(pad["at"]))
 
         # --- đầu track hở
         dangling = [point for copper in coppers.values() for point in copper.dangling()]
@@ -481,29 +487,6 @@ class Scorer:
             if cosine > -0.05:           # góc giữa hai đoạn <= ~93°, tức gập >= ~87°
                 out.append((x, y))
         return out
-
-    @staticmethod
-    def _to_plane(copper, pad):
-        """Đường đồng ngắn nhất từ pad dán tới một via hoặc chân xuyên lỗ cùng net (đường xuống zone)."""
-        import heapq
-        start = ("p", copper.pads.index(pad))
-        best = {start: 0.0}
-        heap = [(0.0, 0, start)]
-        counter = 1
-        while heap:
-            cost, _, node = heapq.heappop(heap)
-            if node[0] == "v" or (node[0] == "p" and node != start and copper.pads[node[1]].through):
-                return cost
-            if cost > best.get(node, math.inf):
-                continue
-            for other, length in copper.edges.get(node, {}).items():
-                if other == ("z",):
-                    continue
-                if cost + length < best.get(other, math.inf):
-                    best[other] = cost + length
-                    heapq.heappush(heap, (cost + length, counter, other))
-                    counter += 1
-        return None
 
     # ------------------------------------------------------------------ cổng: DRC native
     def check_drc(self):

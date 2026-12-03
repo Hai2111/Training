@@ -4,7 +4,7 @@
     d = Design("T10", 12.5, 7.2, "vì sao chọn kích thước này")
     d.at("U1", 8.0, 3.5, 0, "vì sao đặt ở đây")
     d.r("+5V", "J1.1", "C1.1", "U1.1", w=0.5, why="vì sao đi như vậy")
-    d.gv("C1.2", "s 1.05")                      # track GND ngắn kết thúc bằng via
+    d.gv("C1.2", "s 1.05")                      # via GND cách tâm pad 1.05 mm về phía nam, KHÔNG có track: pad nối với via qua zone
     d.zone()                                    # GND hai lớp
     d.save()                                    # ghi refdesigns/T10_<tên>/plan.json
 
@@ -17,7 +17,8 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ZONE_WHY = ("GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. "
-            "Nối đặc để pad nhỏ không bị thermal thiếu nan.")
+            "Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó.")
+VIA_WHY = "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
 
 
 def r3(value):
@@ -49,8 +50,11 @@ class Design:
                             "tails": [clean(tail_p), clean(tail_n)], "why": why})
         return self
 
-    def gv(self, *path, w=0.4, why="Via GND ngay cạnh pad, xuống mặt hồi B.Cu."):
-        return self.r("GND", *path, "via", w=w, why=why)
+    def gv(self, *path, why=VIA_WHY, net="GND"):
+        """Via nối đất đặt cạnh pad, không có track. `path` chỉ là lời chỉ chỗ (pad, rồi các bước đi như một tuyến): via nằm ở điểm cuối."""
+        tokens = [[r3(token[0]), r3(token[1])] if isinstance(token, (list, tuple)) else token for token in path]
+        self.routes.append({"net": net, "via_at": tokens, "why": why})
+        return self
 
     def zone(self, layers=("F.Cu", "B.Cu"), solid=True, rect=None, why=ZONE_WHY, net="GND"):
         entry = {"net": net, "layers": list(layers), "solid": solid, "why": why}

@@ -13,12 +13,13 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
 | Board | 24.2 x 9.2 mm = 222.6 mm² (dataset gợi ý 225 mm²; tổng courtyard 133.7 mm²) |
-| Track / via | 11 đoạn, 24.3 mm / 0 via ({}) |
+| Track / via | 10 đoạn, 19.7 mm / 1 via ({'gnd': 1}) |
 | Giao cắt ratsnest / HPWL | 0 / 24.7 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
-| Track vào pad | 12 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
+| Nối đất (`refkit/ground.py`) | 1 pad GND dán, 1 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 1 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.25 mm, xa nhất 0.25 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
+| Track vào pad | 11 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `73a9a861ea1027fe…`, chạy 2026-12-02T06:27:19Z) |
+| DRC thuộc đúng file này | có (SHA256 `d5ae8e93bcff1c37…`, chạy 2026-12-02T11:05:40Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -50,16 +51,18 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | IN_N | F.Cu | 0.25 | `J1.2 → z:U1.2` | Thẳng, một đoạn chéo 0.54 mm giữa khe (bước 2.0 mm bên connector, 2.54 mm bên opto), thẳng vào pad cathode theo trục pad. |
 | OPTO_OUT | F.Cu | 0.25 | `U1.4 → R2.2 → J2.2` | Thẳng qua pad pull-up. |
 | +3V3 | F.Cu | 0.4 | `J2.1 → x=19.95 → sw 0.2 → R2.1` | Ra khỏi chân vuông +3V3 theo trục pad, vát 45° rồi xuống pad trên của pull-up theo trục pad (0.29 mm thẳng trước mép pad). |
-| GND | F.Cu | 0.4 | `U1.3 → J2.3` | Emitter thẳng về GND. |
+| GND | via, không track | — | `U1.3 → e 1.55` | Chân E của opto (GND phía MCU): via ngay đầu ngoài của pad (khe 0.25 mm), giữa opto và chân GND của header. |
 | GND | zone F.Cu, B.Cu | — | toàn board | Zone GND chỉ đổ ở phía MCU (x > 15.5 mm). Phía vào và vùng dưới thân opto không có đồng đổ để giữ khoảng cách cách ly. |
 
 ## Kiểm tra vật lý
 
 Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), chỉ là ước lượng:
 
-| Bề rộng dùng cho nguồn/GND | Dòng ước lượng |
+| Bề rộng track của net nguồn | Dòng ước lượng |
 |---|---|
 | 0.4 mm | 1.23 A |
+
+GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo cùng công thức; net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất.
 
 Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: IN_P ×1.0, OPTO_A ×1.0, IN_N ×1.03, +3V3 ×1.23, OPTO_OUT ×1.0.
 

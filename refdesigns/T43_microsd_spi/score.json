@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.2",
+ "tool": "refkit.score 1.3",
  "topology": "T43",
  "name": "microsd_spi",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "67fedd7735f6d36cb7429e75d1554ffa4cef0183d917d443079247c6fc52b8c9",
+ "pcb_sha256": "1ca2bd7cec7d397c83151cbed5bee11e79713551473d60262380a59fbb8f0d9d",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -111,9 +111,9 @@
   "area_ratio": 1.23,
   "suggested_area_mm2": 400,
   "area_vs_suggested": 1.13,
-  "tracks": 58,
-  "vias": 1,
-  "track_len_mm": 101.2,
+  "tracks": 51,
+  "vias": 7,
+  "track_len_mm": 95.7,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -135,7 +135,7 @@
    "SD_CLK": 1.04
   },
   "vias_by_class": {
-   "gnd": 1
+   "gnd": 7
   },
   "sharp_corners": 0,
   "geometry": {
@@ -152,11 +152,31 @@
    "loop": 0
   },
   "pad_entry": {
-   "crossings": 31,
+   "crossings": 26,
    "diagonal": 0,
    "off_axis": 0,
    "grazes": 0,
    "clean_pct": 100.0
+  },
+  "ground": {
+   "nets": [
+    "GND"
+   ],
+   "smd_pads": 8,
+   "on_zone": 8,
+   "traced_pads": 0,
+   "pour_only": 8,
+   "track_segments": 0,
+   "track_mm": 0,
+   "vias": 7,
+   "tie_mm": {
+    "p50": 0.4,
+    "p90": 0.4,
+    "max": 0.4
+   },
+   "detour": [],
+   "untied": [],
+   "unfilled": false
   },
   "ground_zone_layers": [
    "B.Cu",
@@ -176,7 +196,7 @@
    "area_mm2": 1.0,
    "hpwl_mm": 1.0,
    "track_len_mm": 1.0,
-   "vias": "1 / 1"
+   "vias": "7 / 7"
   }
  }
 }
