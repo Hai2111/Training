@@ -3,7 +3,7 @@
  "topology": "T06",
  "name": "usbc_jst_diode_oring",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "ff255032da9dc5e1df51cbc6215ef9e56768a5c77d7ceed2462240bc6c8ebb05",
+ "pcb_sha256": "efdf0859e34353b44efb1bc7382066f8105fcd40bc3fab5dfe3a467e60dc3f58",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 100.0,
+  "total": 99.7,
   "placement": 100.0,
-  "routing": 100.0,
-  "before_hard_cap": 100.0
+  "routing": 99.5,
+  "before_hard_cap": 99.7
  },
  "hard_count": 0,
  "gates": [],
@@ -23,11 +23,11 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.02,
-   "msg": "net VBUS: track 15.3 mm so với cây ngắn nhất 11.7 mm (x1.31)",
+   "lost": 0.46,
+   "msg": "net VBUS: track 17.6 mm so với cây ngắn nhất 12.3 mm (x1.44)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "VBUS",
-   "value": 1.31
+   "value": 1.44
   }
  ],
  "metrics": {
@@ -55,19 +55,19 @@
    }
   },
   "ratsnest_crossings": 0,
-  "hpwl_mm": 55.3,
+  "hpwl_mm": 56.5,
   "board_mm": [
    13.5,
-   23.5
+   24.1
   ],
-  "area_mm2": 317.2,
+  "area_mm2": 325.4,
   "courtyard_area_mm2": 209.1,
-  "area_ratio": 1.52,
+  "area_ratio": 1.56,
   "suggested_area_mm2": 225,
-  "area_vs_suggested": 1.41,
+  "area_vs_suggested": 1.45,
   "tracks": 18,
   "vias": 3,
-  "track_len_mm": 30.4,
+  "track_len_mm": 32.7,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -77,7 +77,7 @@
    "C2": 0.0
   },
   "detour_ratio": {
-   "VBUS": 1.31,
+   "VBUS": 1.44,
    "CC1": 1.05,
    "CC2": 1.05,
    "VEXT": 1.0,
@@ -96,12 +96,14 @@
    "loose_end": 0,
    "via_on_pad": 0,
    "pad_entry": 0,
+   "under_body": 0,
    "acute_branch": 0,
    "wider_than_pad": 0,
-   "loop": 0
+   "loop": 0,
+   "under_own": 0
   },
   "pad_entry": {
-   "crossings": 18,
+   "crossings": 17,
    "diagonal": 0,
    "off_axis": 0,
    "grazes": 0,

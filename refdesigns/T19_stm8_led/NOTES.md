@@ -15,11 +15,11 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Board | 20.5 x 11.6 mm = 237.8 mm² (dataset gợi ý 225 mm²; tổng courtyard 135.9 mm²) |
 | Track / via | 25 đoạn, 54.5 mm / 3 via ({'gnd': 3}) |
 | Giao cắt ratsnest / HPWL | 1 / 78.0 mm |
-| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: under_own 1 |
 | Nối đất (`refkit/ground.py`) | 4 pad GND dán, 4 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 3 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.325 mm, xa nhất 0.383 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
 | Track vào pad | 16 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `7c352ded1496d15c…`, chạy 2026-12-02T11:06:17Z) |
+| DRC thuộc đúng file này | có (SHA256 `d5c60be5f818d11c…`, chạy 2026-12-03T05:21:08Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -32,7 +32,7 @@ Board: 238 mm2 (gợi ý 225): nguyên board T18, LED nằm ở góc trên trái
 | C2 | C_0603 100n | 5.1, 9.55 | -90° | Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên, thấp hơn chân 9 0.8 mm (khe 1.23 mm; tham chiếu 1.34). |
 | R1 | R_0603 10k | 4.25, 3.7 | 0° | R kéo NRST nằm ngang phía trên cột tụ: pad 2 quay về chân 4 (khe 1.33 mm). |
 | J1 | HDR_2 5V | 1.9, 8.775 | 180° | Cạnh W, xoay 180°: nguồn (chân 1) ở dưới cùng tung độ pad 1 của tụ VDD, GND ở trên. |
-| J2 | HDR_4 SWIM | 18.6, 9.6 | 180° | Cạnh E, xoay 180°: NRST đến từ phía trên chip, nguồn đến từ phía dưới chip, không net nào bắt chéo. |
+| J2 | HDR_4 SWIM | 18.6, 9.6 | 180° | Cạnh E, xoay 180°: NRST đến từ phía trên chip, nguồn đến từ phía dưới, không net nào bắt chéo. |
 | R2 | R_0603 1k | 4.65, 2.2 | 180° | R của LED: pad 1 quay về chân 1 (PD4), ngay trên R kéo NRST; khe 0.93 mm. |
 | D1 | LED_0603 LED | 1.65, 2.2 | 0° | LED thẳng hàng sau R, cathode quay ra phía header nguồn. |
 

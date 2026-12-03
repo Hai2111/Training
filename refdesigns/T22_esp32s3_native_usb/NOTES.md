@@ -13,13 +13,13 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 94.8 · bố trí 98.0 · đi dây 92.2 |
 | Board | 22.93 x 40.9 mm = 937.8 mm² (dataset gợi ý 900 mm²; tổng courtyard 1679.6 mm²) |
-| Track / via | 57 đoạn, 92.5 mm / 16 via ({'gnd': 14, 'power': 2}) |
+| Track / via | 57 đoạn, 92.5 mm / 16 via ({'power': 2, 'gnd': 14}) |
 | Giao cắt ratsnest / HPWL | 4 / 137.5 mm |
-| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: under_own 9 |
 | Nối đất (`refkit/ground.py`) | 20 pad GND dán, 20 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 14 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.25 mm, xa nhất 0.305 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
 | Track vào pad | 52 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 4 cảnh báo {'warning:silk_edge_clearance': 4} |
-| DRC thuộc đúng file này | có (SHA256 `888e62d60ccf67a6…`, chạy 2026-12-02T11:15:35Z) |
+| DRC thuộc đúng file này | có (SHA256 `d57b1cc09e062799…`, chạy 2026-12-03T05:24:28Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 

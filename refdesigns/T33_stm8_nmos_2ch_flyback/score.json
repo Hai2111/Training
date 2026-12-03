@@ -3,7 +3,7 @@
  "topology": "T33",
  "name": "stm8_nmos_2ch_flyback",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "b4f0d372b004bebeb2211c3f3e52a09ff2d6b58aa4fe3423ecbbd78cea599ad3",
+ "pcb_sha256": "84b95279f1b571f6b5dbe76ae379b7ac573410f9a02c8fe9f853a3b1f383a21f",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,25 +11,14 @@
   "L2_routing": true
  },
  "score": {
-  "total": 96.7,
-  "placement": 96.8,
+  "total": 98.2,
+  "placement": 100.0,
   "routing": 96.6,
-  "before_hard_cap": 96.7
+  "before_hard_cap": 98.2
  },
  "hard_count": 0,
  "gates": [],
  "findings": [
-  {
-   "check": "P_SAT_GAP",
-   "severity": "SOFT",
-   "group": "placement",
-   "lost": 3.19,
-   "msg": "D2 (other) cách pad đích Q2.3 4.73 mm đồng–đồng (tốt <= 3.0, tối đa 6.0)",
-   "fix": "dời D2 về phía Q2.3 tại (12.45, 16.44)",
-   "ref": "D2",
-   "target": "Q2.3",
-   "value": 4.73
-  },
   {
    "check": "R_VIA",
    "severity": "SOFT",
@@ -95,11 +84,11 @@
    },
    "D2": {
     "kind": "other",
-    "gap_mm": 4.73,
+    "gap_mm": 0.62,
     "target": "Q2.3"
    }
   },
-  "ratsnest_crossings": 7,
+  "ratsnest_crossings": 9,
   "hpwl_mm": 139.2,
   "board_mm": [
    20.5,
@@ -110,9 +99,9 @@
   "area_ratio": 2.38,
   "suggested_area_mm2": 900,
   "area_vs_suggested": 0.69,
-  "tracks": 44,
+  "tracks": 48,
   "vias": 7,
-  "track_len_mm": 122.7,
+  "track_len_mm": 134.8,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -124,7 +113,7 @@
    "C2": 0.0
   },
   "detour_ratio": {
-   "+5V": 1.21,
+   "+5V": 1.28,
    "VCAP": 1.0,
    "NRST": 1.06,
    "SWIM": 1.0,
@@ -133,11 +122,11 @@
    "LOAD1": 1.0,
    "PWM2": 1.31,
    "GATE2": 1.0,
-   "LOAD2": 1.04
+   "LOAD2": 1.12
   },
   "vias_by_class": {
-   "sensitive": 1,
-   "gnd": 6
+   "gnd": 6,
+   "sensitive": 1
   },
   "sharp_corners": 0,
   "geometry": {
@@ -149,9 +138,11 @@
    "loose_end": 0,
    "via_on_pad": 0,
    "pad_entry": 0,
+   "under_body": 0,
    "acute_branch": 0,
    "wider_than_pad": 0,
-   "loop": 0
+   "loop": 0,
+   "under_own": 4
   },
   "pad_entry": {
    "crossings": 39,

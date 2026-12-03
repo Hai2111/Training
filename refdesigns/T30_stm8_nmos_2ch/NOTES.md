@@ -15,11 +15,11 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Board | 20.5 x 23.2 mm = 475.6 mm² (dataset gợi ý 400 mm²; tổng courtyard 212.6 mm²) |
 | Track / via | 39 đoạn, 99.7 mm / 7 via ({'gnd': 6, 'sensitive': 1}) |
 | Giao cắt ratsnest / HPWL | 7 / 117.9 mm |
-| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: under_own 4 |
 | Nối đất (`refkit/ground.py`) | 7 pad GND dán, 7 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 6 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.325 mm, xa nhất 0.5 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
 | Track vào pad | 31 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `e10eb3b5b646697f…`, chạy 2026-12-02T11:06:53Z) |
+| DRC thuộc đúng file này | có (SHA256 `0fb97a40f4e39ca3…`, chạy 2026-12-03T05:21:57Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -35,10 +35,10 @@ Board: 476 mm2 (gợi ý 400). Lõi STM8 ở trên, hai kênh MOSFET ngay dướ
 | J2 | HDR_4 SWIM | 18.6, 1.935 | 0° | Cạnh E: chân 2 (SWIM) ngang chân 18; nguồn ở trên cùng, NRST và GND ở dưới. |
 | Q1 | AO3400A AO3400A | 8.85, 15.5 | -90° | MOSFET xoay -90°: S và G ở hàng trên (phía điều khiển), D ở dưới quay về connector tải. |
 | R2 | R_0603 100 | 9.8, 12.0 | -90° | R nối tiếp gate đứng ngay trên chân G: pad 2 cách pad G 0.6 mm (tham chiếu 0.53–1.08). |
-| R3 | R_0603 10k | 7.75, 12.0 | 90° | R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên. Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad. |
+| R3 | R_0603 10k | 7.75, 12.0 | 90° | R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên, cách R nối tiếp 2.05 mm. |
 | Q2 | AO3400A AO3400A | 12.45, 15.5 | -90° | MOSFET xoay -90°: S và G ở hàng trên (phía điều khiển), D ở dưới quay về connector tải. |
 | R4 | R_0603 100 | 13.4, 12.0 | -90° | R nối tiếp gate đứng ngay trên chân G: pad 2 cách pad G 0.6 mm (tham chiếu 0.53–1.08). |
-| R5 | R_0603 10k | 11.35, 12.0 | 90° | R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên. Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad. |
+| R5 | R_0603 10k | 11.35, 12.0 | 90° | R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên, cách R nối tiếp 2.05 mm. |
 | J3 | JST_PH_3 LOAD | 7.65, 19.7 | 0° | Cạnh S; chân 1 (+5V) ở phía W, các chân tải theo đúng thứ tự kênh từ W sang E. Khoảng cách tới hàng MOSFET vừa đủ cho đoạn chéo dài nhất của các tuyến tải. |
 
 ## Vệ tinh so với ngưỡng có căn cứ ngoài

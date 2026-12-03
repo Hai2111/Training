@@ -3,7 +3,7 @@
  "topology": "T43",
  "name": "microsd_spi",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "1ca2bd7cec7d397c83151cbed5bee11e79713551473d60262380a59fbb8f0d9d",
+ "pcb_sha256": "68534654fbfb65c74ff9e1274e68538260abd5374b964c01d4c15bbcc41658d7",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,54 +11,75 @@
   "L2_routing": true
  },
  "score": {
-  "total": 93.2,
-  "placement": 95.5,
-  "routing": 91.4,
-  "before_hard_cap": 93.2
+  "total": 86.4,
+  "placement": 89.9,
+  "routing": 83.6,
+  "before_hard_cap": 86.4
  },
  "hard_count": 0,
  "gates": [],
  "findings": [
   {
-   "check": "P_SAT_GAP",
-   "severity": "SOFT",
-   "group": "placement",
-   "lost": 4.52,
-   "msg": "C1 (decoupling) cách pad đích J2.4 2.45 mm đồng–đồng (tốt <= 1.5, tối đa 3.0)",
-   "fix": "dời C1 về phía J2.4 tại (8.38, 10.05)",
-   "ref": "C1",
-   "target": "J2.4",
-   "value": 2.45
-  },
-  {
    "check": "R_DECOUPLE_PATH",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 3.87,
-   "msg": "C1 -> J2.VDD: đường đồng 3.77 mm (tốt <= 3.0, tối đa 5.0)",
+   "lost": 10.0,
+   "msg": "C1 -> J2.VDD: đường đồng 5.79 mm (tốt <= 3.0, tối đa 5.0)",
    "fix": "rút ngắn đường đồng từ tụ tới chân nguồn; nguồn nên đi qua pad tụ rồi mới vào chân IC",
    "ref": "C1",
-   "value": 3.77
+   "value": 5.79
+  },
+  {
+   "check": "P_SAT_GAP",
+   "severity": "SOFT",
+   "group": "placement",
+   "lost": 7.14,
+   "msg": "C1 (decoupling) cách pad đích J2.4 4.46 mm đồng–đồng (tốt <= 1.5, tối đa 3.0)",
+   "fix": "dời C1 về phía J2.4 tại (8.38, 11.95)",
+   "ref": "C1",
+   "target": "J2.4",
+   "value": 4.46
+  },
+  {
+   "check": "R_VIA",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 3,
+   "msg": "1 via trên net tín hiệu, 0 via trên net nguồn",
+   "fix": "ưu tiên đi cùng lớp; chỉ đổi lớp khi có lợi ích cụ thể về thoát pad hoặc đường hồi",
+   "value": 1
+  },
+  {
+   "check": "P_SAT_GAP",
+   "severity": "SOFT",
+   "group": "placement",
+   "lost": 2.92,
+   "msg": "R5 (other) cách pad đích J2.2 4.23 mm đồng–đồng (tốt <= 3.0, tối đa 6.0)",
+   "fix": "dời R5 về phía J2.2 tại (10.58, 11.95)",
+   "ref": "R5",
+   "target": "J2.2",
+   "value": 4.23
   },
   {
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 2.44,
-   "msg": "net SD_D0: track 26.8 mm so với cây ngắn nhất 11.5 mm (x2.33)",
-   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
-   "net": "SD_D0",
-   "value": 2.33
-  },
-  {
-   "check": "R_DETOUR",
-   "severity": "SOFT",
-   "group": "routing",
-   "lost": 1.42,
-   "msg": "net +3V3: track 37.2 mm so với cây ngắn nhất 19.6 mm (x1.90)",
+   "lost": 1.77,
+   "msg": "net +3V3: track 44.5 mm so với cây ngắn nhất 21.8 mm (x2.04)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "+3V3",
-   "value": 1.9
+   "value": 2.04
+  },
+  {
+   "check": "P_SAT_GAP",
+   "severity": "SOFT",
+   "group": "placement",
+   "lost": 0.0,
+   "msg": "C2 (decoupling) cách pad đích J2.4 1.50 mm đồng–đồng (tốt <= 1.5, tối đa 3.0)",
+   "fix": "dời C2 về phía J2.4 tại (8.38, 11.95)",
+   "ref": "C2",
+   "target": "J2.4",
+   "value": 1.5
   }
  ],
  "metrics": {
@@ -66,76 +87,77 @@
   "satellites": {
    "C1": {
     "kind": "decoupling",
-    "gap_mm": 2.45,
+    "gap_mm": 4.46,
     "target": "J2.4"
    },
    "C2": {
     "kind": "decoupling",
-    "gap_mm": 0.95,
+    "gap_mm": 1.5,
     "target": "J2.4"
    },
    "R1": {
     "kind": "other",
-    "gap_mm": 2.45,
+    "gap_mm": 2.98,
     "target": "J2.3"
    },
    "R2": {
     "kind": "other",
-    "gap_mm": 1.7,
+    "gap_mm": 1.85,
     "target": "J2.7"
    },
    "R3": {
     "kind": "other",
-    "gap_mm": 0.88,
+    "gap_mm": 1.85,
     "target": "J2.8"
    },
    "R4": {
     "kind": "other",
-    "gap_mm": 0.88,
+    "gap_mm": 1.23,
     "target": "J2.1"
    },
    "R5": {
     "kind": "other",
-    "gap_mm": 2.62,
+    "gap_mm": 4.23,
     "target": "J2.2"
    }
   },
   "ratsnest_crossings": 6,
-  "hpwl_mm": 102.4,
+  "hpwl_mm": 115.5,
   "board_mm": [
    17.0,
-   26.7
+   28.6
   ],
-  "area_mm2": 453.9,
+  "area_mm2": 486.2,
   "courtyard_area_mm2": 368.0,
-  "area_ratio": 1.23,
+  "area_ratio": 1.32,
   "suggested_area_mm2": 400,
-  "area_vs_suggested": 1.13,
-  "tracks": 51,
-  "vias": 7,
-  "track_len_mm": 95.7,
+  "area_vs_suggested": 1.22,
+  "tracks": 53,
+  "vias": 9,
+  "track_len_mm": 100.1,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
   "decoupling_path_mm": {
-   "C1": 3.77,
-   "C2": 2.02
+   "C1": 5.79,
+   "C2": 2.58
   },
   "cap_stub_mm": {
    "C1": 0.0,
    "C2": 0.0
   },
   "detour_ratio": {
-   "+3V3": 1.9,
-   "SD_CMD": 1.1,
-   "SD_D0": 2.33,
+   "+3V3": 2.04,
+   "SD_CMD": 1.04,
+   "SD_D0": 1.21,
    "SD_D1": 1.08,
-   "SD_D2": 1.05,
-   "SD_CS": 1.27,
-   "SD_CLK": 1.04
+   "SD_D2": 1.08,
+   "SD_CS": 1.2,
+   "SD_CLK": 1.22
   },
   "vias_by_class": {
-   "gnd": 7
+   "gnd": 8,
+   "signal": 1
   },
   "sharp_corners": 0,
   "geometry": {
@@ -147,12 +169,14 @@
    "loose_end": 0,
    "via_on_pad": 0,
    "pad_entry": 0,
+   "under_body": 0,
    "acute_branch": 0,
    "wider_than_pad": 0,
-   "loop": 0
+   "loop": 0,
+   "under_own": 5
   },
   "pad_entry": {
-   "crossings": 26,
+   "crossings": 27,
    "diagonal": 0,
    "off_axis": 0,
    "grazes": 0,
@@ -168,9 +192,9 @@
    "pour_only": 8,
    "track_segments": 0,
    "track_mm": 0,
-   "vias": 7,
+   "vias": 8,
    "tie_mm": {
-    "p50": 0.4,
+    "p50": 0.25,
     "p90": 0.4,
     "max": 0.4
    },
@@ -196,7 +220,7 @@
    "area_mm2": 1.0,
    "hpwl_mm": 1.0,
    "track_len_mm": 1.0,
-   "vias": "7 / 7"
+   "vias": "9 / 9"
   }
  }
 }

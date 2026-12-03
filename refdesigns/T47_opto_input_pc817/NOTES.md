@@ -15,11 +15,11 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Board | 24.2 x 9.2 mm = 222.6 mm² (dataset gợi ý 225 mm²; tổng courtyard 133.7 mm²) |
 | Track / via | 10 đoạn, 19.7 mm / 1 via ({'gnd': 1}) |
 | Giao cắt ratsnest / HPWL | 0 / 24.7 mm |
-| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: không có |
 | Nối đất (`refkit/ground.py`) | 1 pad GND dán, 1 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 1 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.25 mm, xa nhất 0.25 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
 | Track vào pad | 11 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `d5ae8e93bcff1c37…`, chạy 2026-12-02T11:05:40Z) |
+| DRC thuộc đúng file này | có (SHA256 `5d3593a368b5235b…`, chạy 2026-12-03T05:20:10Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 

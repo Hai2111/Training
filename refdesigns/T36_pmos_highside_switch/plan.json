@@ -1,58 +1,58 @@
 {
  "topology": "T36",
  "board": {
-  "w": 17.5,
+  "w": 21.9,
   "h": 9.6,
-  "why": "168 mm2 (gợi ý 225)."
+  "why": "210 mm2 (gợi ý 225). Dòng đi một chiều từ W sang E: header -> R base -> NPN -> R kéo gate -> P-MOS -> connector tải, mỗi linh kiện một ô riêng; chân D quay về connector tải nên không track nào phải đi dưới thân MOSFET hay giữa hai pad của một điện trở. Rộng hơn bản trước 4.4 mm."
  },
  "placement": {
   "J1": {
    "at": [
     1.9,
-    2.5
-   ],
-   "rot": 0,
-   "why": "Cạnh W: +5V trên, điều khiển giữa, GND dưới."
-  },
-  "Q1": {
-   "at": [
-    7.8,
-    3.45
+    7.6
    ],
    "rot": 180,
-   "why": "P-MOS xoay 180°: S ở góc trên phải nhận +5V thẳng từ header, G ngay dưới S, D quay về W."
-  },
-  "R1": {
-   "at": [
-    10.7,
-    3.45
-   ],
-   "rot": -90,
-   "why": "R kéo gate lên nguồn đứng ngay cạnh cột S/G: pad 1 ngang S, pad 2 ngang G; khe 0.75 mm. Bước pad 0603 (1.65 mm) hẹp hơn bước chân SOT-23 (1.9 mm) 0.25 mm, chia đều 0.125 mm cho hai phía để tuyến tải chui đúng giữa hai pad của R."
-  },
-  "Q2": {
-   "at": [
-    8.7375,
-    7.1
-   ],
-   "rot": 90,
-   "why": "NPN ngay dưới chân G: C quay lên G, B và E quay xuống."
+   "why": "Cạnh W, xoay 180°: +5V ở dưới cùng (cùng phía với chân S của P-MOS), điều khiển ở giữa, GND ở trên."
   },
   "R2": {
    "at": [
-    5.2,
-    8.0375
+    5.25,
+    4.5
    ],
    "rot": 0,
-   "why": "R base thẳng hàng với chân B; khe 1.06 mm."
+   "why": "R base nằm ngang, thẳng hàng với chân B của NPN; khe 0.6 mm tới pad B."
+  },
+  "Q2": {
+   "at": [
+    8.75,
+    5.45
+   ],
+   "rot": 0,
+   "why": "NPN không xoay: B và E quay về header điều khiển, C quay về phía gate; C cùng tung độ với pad 2 của R kéo gate."
+  },
+  "R1": {
+   "at": [
+    11.5,
+    6.275
+   ],
+   "rot": 90,
+   "why": "R kéo gate đứng giữa NPN và P-MOS: pad 1 nằm trên hàng +5V (cùng tung độ chân S), pad 2 nhận chân C của NPN từ phía W và đi tiếp sang chân G ở phía E."
+  },
+  "Q1": {
+   "at": [
+    14.3,
+    6.15
+   ],
+   "rot": 0,
+   "why": "P-MOS không xoay: G và S quay về phía điều khiển/nguồn (W), D quay về connector tải (E). S cùng tung độ với pad 1 của R kéo gate."
   },
   "J2": {
    "at": [
-    15.2,
-    3.45
+    18.5,
+    6.15
    ],
-   "rot": -90,
-   "why": "Cạnh E; chân 1 (tải) cùng tung độ chân D."
+   "rot": 90,
+   "why": "Cạnh E; chân 1 (tải) cùng tung độ chân D, chân GND ở trên."
   }
  },
  "zones": [
@@ -73,49 +73,42 @@
    "width": 0.6,
    "path": [
     "J1.1",
+    "x=9.2",
+    "ne 0.5",
+    "R1.1",
     "Q1.2"
    ],
-   "why": "Thẳng vào S, đi trên pad D 0.35 mm."
-  },
-  {
-   "net": "+5V",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
-    "Q1.2",
-    "z:R1.1"
-   ],
-   "why": "S sang R kéo gate: thẳng ra khỏi pad S, một đoạn chéo 0.125 mm nằm giữa khe 0.75 mm, thẳng vào pad R theo trục pad."
+   "why": "Nguồn chạy dọc cạnh S, phía dưới NPN (cách pad E 0.6 mm), vát 45° lên hàng +5V, đi XUYÊN QUA pad 1 của R kéo gate rồi thẳng vào chân S: mọi pad được cắt vuông góc, đúng trục."
   },
   {
    "net": "LOAD_HS",
    "layer": "F.Cu",
-   "width": 0.4,
+   "width": 0.6,
    "path": [
     "Q1.3",
     "J2.1"
    ],
-   "why": "D ở phía W nên tuyến tải chui giữa pad S và G rồi dưới thân R1 để ra connector; 0.4 mm là bề rộng lọt khe 0.85 mm của 0603."
+   "why": "Chân D thẳng ra connector tải, không đi qua linh kiện nào; rộng 0.6 mm (trước đây 0.4 mm vì phải lọt khe giữa hai pad 0603)."
   },
   {
    "net": "HS_G",
    "layer": "F.Cu",
    "width": 0.25,
    "path": [
-    "Q1.1",
-    "z:R1.2"
+    "Q2.3",
+    "R1.2"
    ],
-   "why": "G sang R kéo: thẳng ra khỏi pad G, một đoạn chéo 0.125 mm giữa khe, thẳng vào pad R theo trục pad."
+   "why": "Chân C của NPN thẳng sang pad 2 của R kéo gate, vào pad từ phía W theo trục pad."
   },
   {
    "net": "HS_G",
    "layer": "F.Cu",
    "width": 0.25,
    "path": [
-    "Q1.1",
-    "Q2.3"
+    "R1.2",
+    "z:Q1.1"
    ],
-   "why": "G xuống C của NPN, 1.8 mm."
+   "why": "Từ pad R sang chân G: thẳng ra khỏi pad, một đoạn chéo 0.25 mm giữa khe 0.65 mm (bước pad 0603 1.65 mm, bước chân SOT-23 1.9 mm), thẳng vào pad G theo trục pad."
   },
   {
    "net": "HS_CTRL",
@@ -123,11 +116,9 @@
    "width": 0.25,
    "path": [
     "J1.2",
-    "x=3.2",
-    "se 1.175",
-    "R2.1"
+    "z:R2.1"
    ],
-   "why": "Ra khỏi chân header theo phương ngang, chéo 45° rồi thẳng xuống pad R base theo trục pad."
+   "why": "Ra khỏi chân header theo phương ngang, một đoạn chéo 0.56 mm giữa khe, thẳng vào pad R base theo trục pad."
   },
   {
    "net": "HS_B",
@@ -143,12 +134,9 @@
    "net": "GND",
    "via_at": [
     "Q2.2",
-    "e 0.85"
+    "w 1.2875"
    ],
-   "why": "Chân E của NPN: via ngay cạnh pad (khe 0.25 mm), về phía connector tải."
+   "why": "Chân E của NPN: via ngay ngoài đầu pad (khe 0.25 mm), về phía chân GND của header."
   }
- ],
- "accepted": [
-  "Tuyến tải chỉ rộng 0.4 mm (IPC-2221: ~1.2 A): giới hạn bởi khe giữa hai pad 0603 và giữa pad S/G."
  ]
 }

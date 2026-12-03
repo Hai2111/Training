@@ -8,34 +8,44 @@ import math
 from refkit.author import Design  # noqa: F401  (các file batch dùng lại)
 
 
-def usb_power(d, cx, J="J1", RA="R1", RB="R2", C="C1", net="VBUS", c_via="east", tvs=None):
+def usb_power(d, cx, J="J1", RA="R1", RB="R2", C="C1", net="VBUS", c_via="east", tvs=None, trunk=False):
     """USB-C chỉ lấy nguồn, miệng ra cạnh N (từ T01). cx: hoành độ tâm connector.
 
-    Hai pad VBUS nối nhau bằng tuyến F.Cu chui dưới thân RB/RA (y=10.45, giữa hai pad của mỗi điện trở). Tụ bulk nằm ngang,
-    tâm pad 1 nằm đúng trên tuyến đó: VBUS vào pad tụ từ phía trên và rời pad sang phải, cả hai lần đều vuông góc mép pad và
-    đúng trục pad; dòng đi xuyên qua pad tụ, không rẽ nhánh. Mọi chỗ lệch ngang (0.3 mm ở hai điện trở CC, 0.5 mm ở tụ) được
-    nuốt bằng một đoạn chéo 45° nằm giữa khe hở giữa hai mép pad, không đoạn chéo nào chạm pad.
+    Hai pad VBUS nối nhau bằng một tuyến F.Cu vòng PHÍA NAM hai điện trở CC: pad VBUS trái -> pad tụ bulk -> xuống y=12.2
+    (cách mép dưới pad GND của hai điện trở 0.33 mm) -> sang E -> lên pad VBUS phải. Không track nào đi giữa hai pad của một linh kiện:
+    hai điện trở CC và via GND chung của chúng nằm trọn trong vòng. Tụ bulk nằm ngang, tâm pad 1 nằm trên nhánh xuống: VBUS vào pad tụ
+    từ phía trên và rời pad xuống dưới, cả hai lần đều vuông góc mép pad và đúng trục pad; dòng đi xuyên qua pad tụ. Chỗ lệch ngang
+    (0.3 mm ở hai điện trở CC, 0.5 mm ở tụ) nằm trong một đoạn chéo 45° giữa khe hở hai mép pad.
+    trunk=True: thiết kế có trunk nguồn đi tiếp xuống phía nam từ pad tụ bulk. Khi đó tuyến vòng tách khỏi trunk bằng chữ T vuông góc
+    tại (cx-2.95, 12.2); thiết kế phải vẽ trunk thẳng từ pad tụ xuống qua điểm đó.
     Hai pad GND của connector (A1/B12 và A12/B1) không đi dây và không cần via riêng: mỗi pad cách chân vỏ xuyên lỗ cùng net 0.27 mm trên vùng đổ đồng,
     chân vỏ là chỗ nối xuống mặt GND.
-    Trả về các điểm lấy nguồn: "left" là pad 1 của tụ bulk (x = cx-2.95), "right" là góc dưới của nhánh phải. (c_via giữ lại cho tương thích.)
+    Trả về các điểm lấy nguồn: "left" là pad 1 của tụ bulk (x = cx-2.95), "tee" là điểm chữ T trên trunk, "right" là một điểm trên nhánh lên pad VBUS phải.
+    (c_via giữ lại cho tương thích.)
     """
     d.at(J, cx, 3.65, 180, "Miệng USB-C ra cạnh N; mặt trước thân trùng mép board, hàng pad quay vào trong tại y=7.695.")
     d.at(RB, cx - 1.45, 10.45, -90, "CC2: pad 1 quay lên, khe 0.8 mm tới pad CC2 (tham chiếu ngoài 1.26–2.40 mm); lệch 0.3 mm về E so với pad B5 để pad 1 cách tuyến VBUS trái 0.33 mm.")
     d.at(RA, cx + 0.95, 10.45, -90, "CC1: lệch 0.3 mm về W so với pad A5, cùng tung độ với điện trở CC2.")
-    d.at(C, cx - 3.9, 10.45, 180, "Tụ bulk nằm ngang dưới pad VBUS trái: tâm pad 1 nằm trên tung độ y=10.45 của tuyến VBUS chui giữa các pad điện trở CC, lệch 0.5 mm về W so với pad VBUS để courtyard không chạm courtyard điện trở CC2; pad GND quay ra mép W.")
+    d.at(C, cx - 3.9, 10.45, 180, "Tụ bulk nằm ngang dưới pad VBUS trái, lệch 0.5 mm về W so với pad VBUS để courtyard không chạm courtyard điện trở CC2; pad GND quay ra mép W. Pad 1 nằm trên nhánh VBUS đi xuống.")
     d.r("CC2", f"{J}.B5", f"z:{RB}.1", why="Thẳng ra khỏi pad, một đoạn chéo 0.3 mm nằm giữa khe 0.8 mm, rồi thẳng vào pad theo trục pad.")
     d.r("CC1", f"{J}.A5", f"z:{RA}.1", why="Như CC2, đoạn chéo về phía W.")
-    d.r(net, f"{J}.A9", f"z:{C}.1", f"x={cx + 2.25}", "ne 0.2", f"{J}.A4", w=0.4,
-        why="Pad VBUS trái thẳng xuống, một đoạn chéo 0.5 mm giữa khe 1.3 mm, vào pad tụ bulk từ phía trên đúng trục; đi XUYÊN QUA pad tụ, rời pad sang phải đúng trục "
-            "rồi chui giữa hai pad của hai điện trở CC (khe 0.85 mm) sang pad VBUS phải: không via, không nhánh cụt vào tụ.")
-    d.gv(f"{RB}.2", f"x={cx - 0.25}", why="Hai pad GND của điện trở CC chung một via nằm chính giữa khe 1.45 mm giữa hai pad; hai pad nối với via qua vùng đổ đồng, không track.")
+    loop_why = ("Tuyến nối hai pad VBUS vòng phía nam hai điện trở CC: chạy ngang ở y=12.2, cách mép dưới pad GND của hai điện trở 0.33 mm, vát 45° rồi lên thẳng pad VBUS phải. "
+                "Hai điện trở được để nguyên trong vòng; không track nào đi giữa hai pad của chúng. Không via.")
+    if trunk:
+        d.r(net, f"{J}.A9", f"z:{C}.1", w=0.4,
+            why="Pad VBUS trái thẳng xuống, một đoạn chéo 0.5 mm giữa khe 1.3 mm, vào pad tụ bulk từ phía trên đúng trục; trunk của thiết kế rời pad này xuống dưới.")
+        d.r(net, [round(cx - 2.95, 4), 12.2], f"x={cx + 2.25}", "ne 0.2", f"{J}.A4", w=0.4, why="Tách khỏi trunk bằng chữ T vuông góc. " + loop_why)
+    else:
+        d.r(net, f"{J}.A9", f"z:{C}.1", "y=12.0", "se 0.2", f"x={cx + 2.25}", "ne 0.2", f"{J}.A4", w=0.4,
+            why="Pad VBUS trái thẳng xuống, một đoạn chéo 0.5 mm giữa khe 1.3 mm, vào pad tụ bulk từ phía trên đúng trục, đi XUYÊN QUA pad tụ và rời pad xuống dưới đúng trục. " + loop_why)
+    d.gv(f"{RB}.2", f"x={cx - 0.25}", why="Hai pad GND của điện trở CC chung một via nằm chính giữa khe 1.45 mm giữa hai pad; hai pad nối với via qua vùng đổ đồng, không track. "
+                                         "Via nằm trong vòng VBUS: đảo đồng GND trong vòng xuống mặt B.Cu qua chính via này.")
     d.gv(f"{C}.2", "n 1.25", why="Via hồi của tụ bulk ngay phía trên pad GND, về phía chân vỏ connector.")
     if tvs:
         d.at(tvs, cx + 3.835, 9.6, 0, "TVS ngay cạnh pad VBUS phải (khe 0.86 mm; tham chiếu IC ESD: 1.66–2.70 mm): anode nằm thẳng dưới trục chân vỏ connector.")
         d.r(net, [cx + 2.45, 9.6], f"{tvs}.1", w=0.3, why="Cathode vào tuyến VBUS, 0.9 mm, thẳng trục pad.")
         d.gv(f"{tvs}.2", "n 0.9", why="Anode TVS: via ngay phía trên pad (khe 0.28 mm), nằm giữa anode và chân vỏ của connector: dòng xung xuống mặt GND ngay tại TVS.")
-    d.unverify("Tuyến VBUS 0.4 mm chạy dưới thân hai điện trở CC (0603): qua DRC, chưa kiểm với quy định lắp ráp của nhà sản xuất.")
-    return {"left": f"{C}.1", "left_x": round(cx - 2.95, 4), "right": (cx + 2.45, 10.25)}
+    return {"left": f"{C}.1", "left_x": round(cx - 2.95, 4), "tee": [round(cx - 2.95, 4), 12.2], "right": (cx + 2.45, 10.25)}
 
 
 VBUS_LINK_WHY = ("Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị. Rộng 0.25 mm (IPC-2221: ~0.9 A cho 10 °C) để chỗ gập nằm cách mép pad "
@@ -119,8 +129,12 @@ def usb_esd(d, cx, J="J1", RA="R1", RB="R2", C="C1", D="D1", U="U1", net="VBUS")
     return {"dp": f"{U}.1", "dn": f"{U}.3", "x_dp": ux - 0.95, "x_dn": ux + 0.95, "vbus_east": f"{C}.1"}
 
 
-def stm8_west(d, ux, uy, U="U1", CV="C1", CD="C2", RN="R1", J="J1", vdd="+5V"):
-    """Nửa W của lõi STM8S003 (từ T18): header nguồn, tụ VCAP, tụ VDD, R kéo NRST. Chip không xoay, tâm (ux, uy)."""
+def stm8_west(d, ux, uy, U="U1", CV="C1", CD="C2", RN="R1", J="J1", vdd="+5V", nrst="z"):
+    """Nửa W của lõi STM8S003 (từ T18): header nguồn, tụ VCAP, tụ VDD, R kéo NRST. Chip không xoay, tâm (ux, uy).
+
+    nrst="z": chân 4 sang R kéo bằng một đoạn chéo qua khe giữa R kéo và cột chân.
+    nrst="south": NRST đi thẳng ra W ở hàng chân 4 rồi lên pad R kéo từ phía dưới, để khe giữa R kéo và cột chân trống cho hai track đi vào chân 2/3 từ phía W.
+    """
     d.at(U, ux, uy, 0, "Chân 1 ở góc trên trái. Cột trái (NRST, VSS, VCAP, VDD) quay về header nguồn.")
     d.at(CV, ux - 5.3, uy + 0.85, 90, "Tụ VCAP dọc trước chân 7-8: pad 1 ĐÚNG tung độ chân VCAP nên VCAP là một đoạn thẳng (khe 1.23 mm; tham chiếu TLDR STM8S003: 2.68 mm), pad GND ở phía trên. "
                                       "Khe 1.23 mm là chỗ cho đoạn chéo của VDD và cho via GND chung của chân VSS và tụ VCAP.")
@@ -141,30 +155,68 @@ def stm8_west(d, ux, uy, U="U1", CV="C1", CD="C2", RN="R1", J="J1", vdd="+5V"):
          why="Via GND chung của chân VSS và tụ VCAP, nằm trong khe 1.23 mm giữa cột tụ và cột chân IC: cách đầu pad VSS 0.30 mm, pad GND của tụ VCAP 0.38 mm, "
              "pad chân 6 0.35 mm và track VCAP 0.40 mm. Vòng VCAP -> tụ -> VSS khép kín trên vùng đổ đồng F.Cu ngay tại hai pad, via đưa cả hai xuống mặt B.Cu; gầm chip để trống cho tín hiệu.")
     d.gv(f"{CD}.2", f"x={ux - 6.4}", why="Via hồi của tụ 100n.")
-    d.r("NRST", f"{U}.4", f"z:{RN}.2", why="Chân 4 sang R kéo: thẳng ra khỏi pad chân IC, một đoạn chéo 1.03 mm giữa khe, thẳng vào pad R theo trục pad.")
+    if nrst == "south":
+        d.r("NRST", f"{U}.4", f"x={round(ux - 5.05, 4)}", "nw 0.275", f"{RN}.2",
+            why="Chân 4 thẳng ra W theo trục pad, vát 45° rồi lên pad R kéo từ phía dưới, vuông góc cạnh dài và đúng tâm pad. "
+                "Đi dưới hàng chân 3 nên không cắt hai đường UART vào chân 2/3 từ phía W.")
+    else:
+        d.r("NRST", f"{U}.4", f"z:{RN}.2", why="Chân 4 sang R kéo: thẳng ra khỏi pad chân IC, một đoạn chéo 1.03 mm giữa khe, thẳng vào pad R theo trục pad.")
 
 
-def stm8_east_t18(d, ux, uy, U="U1", CD="C2", J2="J2", xj=None, trunk=3.9, vdd="+5V"):
-    """Nửa E kiểu T18: header SWIM xoay 180° (GND, NRST, SWIM, nguồn từ trên xuống); NRST chui dưới thân chip ra phía bắc, nguồn vòng phía nam."""
+def stm8_north(d, ux, uy, U="U1", CV="C1", CD="C2", RN="R1", vdd="+5V"):
+    """Lõi STM8S003 xoay -90° (khối stm8_west quay theo chip): hàng chân 1-10 quay lên N, chân 10 ở góc NW và chân 1 ở góc NE;
+    hàng chân 11-20 quay xuống S, chân 11 ở góc SW và chân 20 ở góc SE.
+
+    Dùng khi hàng linh kiện phía S cần các chân theo thứ tự 10 - (11..20) - 1 từ W sang E: chân 10 và chân 1 ở hai góc trên rời pad sang ngang,
+    đi xuống dọc hai đầu chip, còn các chân hàng dưới đi thẳng xuống. Tụ VCAP, tụ VDD và R kéo NRST nằm phía N của chip như trong stm8_west.
+    Nguồn vào ở điểm (ux-3.075, uy-6.575), ngay trên pad 1 của tụ VDD; pad 1 của R kéo NRST là đầu E của đường nguồn.
+    """
+    d.at(U, ux, uy, -90, "Chip xoay -90°: chân 1 ở góc NE, chân 10 ở góc NW, chân 11-20 quay xuống hàng linh kiện phía S.")
+    d.at(CV, ux - 0.85, uy - 5.3, 0, "Tụ VCAP nằm ngang phía trên chân 7-8: pad 1 ĐÚNG hoành độ chân VCAP nên VCAP là một đoạn thẳng (khe 1.23 mm), pad GND về phía E. "
+                                     "Khe 1.23 mm là chỗ cho đoạn chéo của VDD và cho via GND chung của chân VSS và tụ VCAP.")
+    d.at(CD, ux - 3.85, uy - 5.3, 180, "Tụ 100n của VDD cạnh tụ VCAP, pad 1 quay về E, lệch 0.8 mm về W so với chân 9 (khe 1.23 mm).")
+    d.at(RN, ux + 2.0, uy - 6.15, -90, "R kéo NRST đứng phía trên hàng tụ: pad 2 quay xuống chân 4 (khe 1.33 mm), pad 1 nằm trên đường nguồn.")
+    d.r(vdd, f"{U}.9", f"z:{CD}.1", w=0.4,
+        why="Chân VDD ra tụ 100n: thẳng ra khỏi pad chân IC, một đoạn chéo 0.8 mm giữa khe, thẳng vào pad tụ theo trục pad. Rộng 0.4 mm, bằng bề ngang pad TSSOP.")
+    d.r(vdd, f"{RN}.1", f"x={round(ux - 2.675, 4)}", "sw 0.4", f"{CD}.1", w=0.4,
+        why="Đường nguồn chạy ngang phía trên hai tụ, nối pad 1 của R kéo NRST với pad tụ VDD: vát 45° rồi xuống pad tụ từ phía N theo trục pad.")
+    d.r("VCAP", f"{U}.8", f"{CV}.1", why="Một đoạn thẳng 2.4 mm, không nhánh, không via.")
+    d.gv(f"{U}.7", [round(ux - 0.8, 4), round(uy - 4.2, 4)],
+         why="Via GND chung của chân VSS và tụ VCAP, nằm trong khe 1.23 mm giữa hàng tụ và hàng chân IC: cách đầu pad VSS 0.30 mm, pad GND của tụ VCAP 0.38 mm, "
+             "pad chân 6 0.35 mm và track VCAP 0.40 mm.")
+    d.gv(f"{CD}.2", "w 1.1", why="Via hồi của tụ 100n, phía W của pad GND (phía N để trống cho đường nguồn vào).")
+    d.r("NRST", f"{U}.4", f"z:{RN}.2", why="Chân 4 lên R kéo: thẳng ra khỏi pad chân IC, một đoạn chéo 1.03 mm giữa khe, thẳng vào pad R theo trục pad.")
+
+
+def stm8_east_t18(d, ux, uy, U="U1", CD="C2", J2="J2", xj=None, trunk=3.9, vdd="+5V", feed=True):
+    """Nửa E kiểu T18: header SWIM xoay 180° (GND, NRST, SWIM, nguồn từ trên xuống); NRST chui dưới thân chip ra phía bắc, nguồn vòng phía nam.
+
+    feed=False: không vẽ tuyến nguồn chạy ngang phía nam chip tới chân 1 của header. Dùng khi phía nam chip có cột tín hiệu đi xuống cạnh S
+    (nút nhấn): tuyến nguồn ngang sẽ cắt các cột đó, nên thiết kế tự đưa nguồn vòng theo mép board.
+    """
     xj = ux + 8.2 if xj is None else xj
-    d.at(J2, xj, uy + trunk, 180, "Cạnh E, xoay 180°: NRST đến từ phía trên chip, nguồn đến từ phía dưới chip, không net nào bắt chéo.")
-    d.r(vdd, [ux - 4.6125, uy + 3.075], f"se {round(trunk - 3.075, 4)}", f"x={J2}.1", w=0.4,
-        why="Nguồn sang header SWIM vòng dưới chip: tách khỏi đoạn thẳng 0.21 mm ngay sau mép pad tụ 100n (lấy từ pad tụ chứ không từ chân IC), chéo xuống dưới hàng chân rồi thẳng tới chân vuông của header theo trục pad.")
+    d.at(J2, xj, uy + trunk, 180, "Cạnh E, xoay 180°: NRST đến từ phía trên chip, nguồn đến từ phía dưới, không net nào bắt chéo.")
+    if feed:
+        d.r(vdd, [ux - 4.6125, uy + 3.075], f"se {round(trunk - 3.075, 4)}", f"x={J2}.1", w=0.4,
+            why="Nguồn sang header SWIM vòng dưới chip: tách khỏi đoạn thẳng 0.21 mm ngay sau mép pad tụ 100n (lấy từ pad tụ chứ không từ chân IC), chéo xuống dưới hàng chân rồi thẳng tới chân vuông của header theo trục pad.")
     d.r("NRST", f"{U}.4", f"x={ux - 1.8}", "ne 0.3", f"y={uy - 3.6}", "ne 0.3", f"x={round(xj - 0.07 - trunk, 4)}", f"se {round(trunk - 1.18, 4)}", f"{J2}.3",
         why="NRST chui dưới thân TSSOP (khe 4.25 mm), ra ở đầu trên chip, chạy dọc cạnh N, chéo xuống rồi 0.4 mm thẳng vào chân header. Không via.")
     d.r("SWIM", f"{U}.18", f"x={ux + 3.9}", f"d:{J2}.2", why="Ra khỏi hàng pad 0.7 mm rồi gập 45° xuống header.")
 
 
-def stm8_east_n(d, ux, uy, U="U1", RN="R1", J2="J2", xj=None, top=-4.7, loop_x=None, vdd="+5V", drop=0.0, entry="w"):
+def stm8_east_n(d, ux, uy, U="U1", RN="R1", J2="J2", xj=None, top=-4.7, loop_x=None, vdd="+5V", drop=0.0, entry="w", feed=True):
     """Nửa E kiểu N: header SWIM không xoay (nguồn, SWIM, NRST, GND từ trên xuống); nguồn đi vòng phía bắc, SWIM thẳng.
 
     loop_x: hoành độ đoạn dọc của NRST khi nó đi vòng phía nam rồi lên header (None: không đi dây NRST ở đây).
     drop:   hạ header xuống bấy nhiêu mm so với chân 18 (SWIM gập 45° một lần) khi chân 19 có linh kiện ngay cạnh.
     entry:  "w" - nguồn chéo xuống hàng chân rồi vào chân vuông từ phía W; "n" - đi tiếp tới trên chân rồi xuống từ phía N
             (dùng khi có linh kiện nằm ngay trước chân 1 của header).
+    feed:   False - không vẽ tuyến nguồn vòng phía bắc chip (thiết kế cấp nguồn cho lõi STM8 và cho header từ hai phía khác nhau).
     """
     d.at(J2, xj, uy - 4.165 + drop, 0, "Cạnh E: chân 2 (SWIM) ngang chân 18; nguồn ở trên cùng, NRST và GND ở dưới.")
-    if entry == "n":
+    if not feed:
+        pass
+    elif entry == "n":
         d.r(vdd, f"{RN}.1", f"y={uy + top + 0.3}", "ne 0.3", f"x={round(xj - 0.25, 4)}", "se 0.25", f"{J2}.1", w=0.4,
             why="Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu. "
                 "Tuyến chạy phía trên các linh kiện nằm trước header, vát 45° rồi xuống chân vuông từ phía N theo trục pad.")
@@ -184,12 +236,12 @@ def stm8_east_n(d, ux, uy, U="U1", RN="R1", J2="J2", xj=None, top=-4.7, loop_x=N
 def nmos_channel(d, qx, qy, Q, RS, RP, pwm, gate):
     """Một kênh MOSFET low-side đi từ N xuống S (xoay từ T29). Tâm MOSFET (qx, qy); PWM vào ở pad 1 của RS tại (qx+0.95, qy-4.325).
 
-    Hai điện trở đứng song song phía trên MOSFET; một track có thể chạy ngang y = qy-3.5 chui dưới thân cả hai (khe 0.85 mm).
+    Hai điện trở đứng song song phía trên MOSFET, cách nhau 2.05 mm. Không track nào được đi giữa hai pad của chúng: tín hiệu của kênh khác phải đi vòng
+    ngoài cả kênh hoặc đổi lớp.
     """
     d.at(Q, qx, qy, -90, "MOSFET xoay -90°: S và G ở hàng trên (phía điều khiển), D ở dưới quay về connector tải.")
     d.at(RS, qx + 0.95, qy - 3.5, -90, "R nối tiếp gate đứng ngay trên chân G: pad 2 cách pad G 0.6 mm (tham chiếu 0.53–1.08).")
-    d.at(RP, qx - 1.1, qy - 3.5, 90, "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên. "
-                                     "Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad.")
+    d.at(RP, qx - 1.1, qy - 3.5, 90, "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên, cách R nối tiếp 2.05 mm.")
     d.r(gate, f"{RS}.2", f"{Q}.1", why="R nối tiếp thẳng xuống chân G, 1.6 mm.")
     d.r(gate, f"{RS}.2", f"{RP}.1", why="Sang R kéo xuống, 2.05 mm, thẳng trục hai pad.")
     d.gv(f"{RP}.2", "n 0.975", why="Via GND của R kéo xuống.")

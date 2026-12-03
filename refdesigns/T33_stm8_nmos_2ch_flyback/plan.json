@@ -3,7 +3,7 @@
  "board": {
   "w": 20.5,
   "h": 30.4,
-  "why": "623 mm2 (gợi ý 900). Như T30, thêm hai diode dập SMA xếp dọc giữa MOSFET và connector tải."
+  "why": "623 mm2 (gợi ý 900). Như T30, thêm hai diode dập SMA giữa MOSFET và connector tải: D1 nằm ngang giữa đường +5V và LOAD1, D2 đứng thẳng dưới chân D của Q2."
  },
  "placement": {
   "U1": {
@@ -76,7 +76,7 @@
     12.0
    ],
    "rot": 90,
-   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên. Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad."
+   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên, cách R nối tiếp 2.05 mm."
   },
   "Q2": {
    "at": [
@@ -100,7 +100,7 @@
     12.0
    ],
    "rot": 90,
-   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên. Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad."
+   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên, cách R nối tiếp 2.05 mm."
   },
   "D1": {
    "at": [
@@ -112,11 +112,11 @@
   },
   "D2": {
    "at": [
-    8.85,
-    22.8
+    12.45,
+    21.05
    ],
-   "rot": 0,
-   "why": "Diode dập kênh 2: lệch đúng 2.0 mm (bước JST) nên anode nằm trên LOAD2, cathode nằm trên đường +5V, và LOAD1 chui giữa hai pad của nó."
+   "rot": 90,
+   "why": "Diode dập kênh 2 đứng dọc, anode quay lên thẳng dưới chân D của Q2 (khe 0.63 mm), cathode quay xuống connector. Đứng hẳn về phía E của đường LOAD2 nên không track nào phải đi giữa hai pad của nó."
   },
   "J3": {
    "at": [
@@ -356,7 +356,7 @@
     "D1.2",
     "J3.2"
    ],
-   "why": "Một đường thẳng: D (cổ 0.6 mm bằng bề ngang pad, rồi 0.8 mm) -> pad anode D1 -> connector, chui giữa hai pad của D2."
+   "why": "Một đường thẳng: D (cổ 0.6 mm bằng bề ngang pad, rồi 0.8 mm) -> pad anode D1 -> connector. D2 đứng hẳn về phía E nên không linh kiện nào nằm vắt qua đường này."
   },
   {
    "net": "LOAD2",
@@ -364,13 +364,13 @@
    "width": 0.6,
    "path": [
     "Q2.3",
-    "y=17.6",
-    "w=0.8",
-    "sw 1.6",
     "D2.2",
+    "w=0.8",
+    "x=11.1",
+    "sw 0.25",
     "J3.3"
    ],
-   "why": "D -> một đoạn chéo 1.6 mm về hoành độ chân 3 của connector (đi ngoài pad anode D1, khe 0.35 mm) -> thẳng xuống pad anode D2 theo trục pad -> connector."
+   "why": "D thẳng xuống pad anode D2 (2.6 mm, cổ 0.6 mm bằng bề ngang pad D), rời pad sang W vuông góc cạnh dài và đúng tâm với bề rộng 0.8 mm, vát 45° khi đã cách mép pad 0.45 mm rồi thẳng xuống chân 3 của connector; cách pad anode D1 0.35 mm."
   },
   {
    "net": "+5V",
@@ -390,17 +390,30 @@
    "width": 0.8,
    "path": [
     "D1.1",
-    "x=6.5",
-    "se 0.35",
-    "D2.1",
+    "y=23.3",
+    "se 2.0",
     "J3.1"
    ],
-   "why": "Từ cathode D1 ra theo trục pad (0.4 mm thẳng), vát 45° rồi chui giữa hai pad của D1, qua cathode D2, xuống chân 1 connector: vòng dập của mỗi kênh nằm gọn giữa diode và connector."
+   "why": "Rời cathode D1 thẳng xuống qua cạnh dưới của pad (không đi vào khe giữa hai pad của D1), chéo 2.0 mm về cột chân 1 rồi 0.6 mm thẳng xuống chân."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.8,
+   "path": [
+    "D2.1",
+    "y=28.1",
+    "sw 0.4",
+    "x=7.25",
+    "nw 0.4",
+    "J3.1"
+   ],
+   "why": "Cathode D2 về +5V: LOAD1 và LOAD2 chắn giữa nó và chân 1 nên đường này đi vòng phía nam hàng chân connector (dưới thân nhựa JST, cách pad 0.43 mm) rồi lên chân 1 từ phía dưới. Vòng dập kênh 2 (chân 3 -> D2 -> chân 1) khép kín quanh connector, không via."
   }
  ],
  "accepted": [
   "Một via trên NRST: mọi hướng cùng lớp quanh chip đã dùng cho nguồn (bắc), SWIM (đông) và PWM (nam).",
-  "D2 cách chân D của Q2 4.7 mm: hai diode SMA không xếp được cạnh nhau trong bước 2.0 mm của connector nên phải xếp dọc."
+  "Đường +5V của D2 dài 12 mm và nằm dưới thân nhựa của connector JST (lớp F.Cu, có solder mask): đổi lại không track nào đi giữa hai pad của diode và không cần via."
  ],
  "unverified": [
   "Dòng tải cảm không có trong topology; track tải 0.8 mm chịu ~2.0 A theo IPC-2221."

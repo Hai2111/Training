@@ -2,8 +2,8 @@
  "topology": "T20",
  "board": {
   "w": 21.9,
-  "h": 18.5,
-  "why": "392 mm2 (gợi ý 400). Lõi T18 ở trên, nút nhấn ở cạnh S."
+  "h": 19.1,
+  "why": "418 mm2 (gợi ý 400). Lõi T18 ở trên, nút nhấn ở cạnh S. +5V của header SWIM đi vòng quanh nút theo mép S và E để không cắt cột tín hiệu của nút."
  },
  "placement": {
   "U1": {
@@ -52,7 +52,7 @@
     9.9
    ],
    "rot": 180,
-   "why": "Cạnh E, xoay 180°: NRST đến từ phía trên chip, nguồn đến từ phía dưới chip, không net nào bắt chéo."
+   "why": "Cạnh E, xoay 180°: NRST đến từ phía trên chip, nguồn đến từ phía dưới, không net nào bắt chéo."
   },
   "C3": {
    "at": [
@@ -68,7 +68,7 @@
     9.9
    ],
    "rot": 90,
-   "why": "R nối tiếp đặt VẮT NGANG trunk +5V: pad 2 (phía MCU) ở trên trunk, pad 1 (phía nút) ở dưới; trunk 0.4 mm chui giữa hai pad."
+   "why": "R nối tiếp đứng trên cột của nút: pad 2 (phía MCU) ở trên, pad 1 (phía nút) ở dưới, thẳng trên pad 1 bên phải của nút. Không track nào đi giữa hai pad của nó."
   },
   "R2": {
    "at": [
@@ -76,7 +76,7 @@
     10.725
    ],
    "rot": -90,
-   "why": "Pull-up của nút: pad 1 nằm ngay trên trunk +5V, pad 2 xuống đường BTN."
+   "why": "Pull-up của nút, phía W của cột tín hiệu: pad 1 là điểm cuối của nhánh +5V đi ra từ tụ VDD, pad 2 xuống đường BTN."
   },
   "SW1": {
    "at": [
@@ -84,7 +84,7 @@
     15.3
    ],
    "rot": 0,
-   "why": "Cạnh S; cặp pad 1 (BTN) quay lên phía MCU, cặp pad 2 (GND) sát mép. Pad 1 bên phải nằm thẳng dưới cột R nối tiếp để đường BTN xuống đúng tâm pad."
+   "why": "Cạnh S; cặp pad 1 (BTN) quay lên phía MCU, cặp pad 2 (GND) quay ra mép. Pad 1 bên phải nằm thẳng dưới cột R nối tiếp để đường BTN xuống đúng tâm pad."
   }
  },
  "zones": [
@@ -172,20 +172,6 @@
    "why": "Chân 4 sang R kéo: thẳng ra khỏi pad chân IC, một đoạn chéo 1.03 mm giữa khe, thẳng vào pad R theo trục pad."
   },
   {
-   "net": "+5V",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
-    [
-     5.7875,
-     8.775
-    ],
-    "se 1.125",
-    "x=J2.1"
-   ],
-   "why": "Nguồn sang header SWIM vòng dưới chip: tách khỏi đoạn thẳng 0.21 mm ngay sau mép pad tụ 100n (lấy từ pad tụ chứ không từ chân IC), chéo xuống dưới hàng chân rồi thẳng tới chân vuông của header theo trục pad."
-  },
-  {
    "net": "NRST",
    "layer": "F.Cu",
    "width": 0.25,
@@ -211,6 +197,37 @@
     "d:J2.2"
    ],
    "why": "Ra khỏi hàng pad 0.7 mm rồi gập 45° xuống header."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    [
+     5.7875,
+     8.775
+    ],
+    "se 1.125",
+    "R2.1"
+   ],
+   "why": "Nhánh +5V cho pull-up: tách khỏi đoạn thẳng 0.21 mm ngay sau mép pad tụ 100n, chéo xuống dưới hàng chân rồi thẳng tới pad 1 của pull-up và DỪNG ở đó. Trước đây nó đi tiếp tới header SWIM và chui giữa hai pad của R nối tiếp."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    [
+     9.5,
+     9.9
+    ],
+    "y=17.9",
+    "se 0.4",
+    "x=19.55",
+    "ne 0.4",
+    "J2.1"
+   ],
+   "why": "+5V sang header SWIM đi vòng ngoài nút: tách vuông góc khỏi nhánh pull-up ở phía W của nút (cách pad nút 0.55 mm), xuống cạnh S, chạy dưới hàng pad GND của nút (khe 0.4 mm), lên dọc cạnh E vào chân 1 của header từ phía dưới theo trục pad. Cột tín hiệu của nút không bị cắt, không via."
   },
   {
    "net": "BTN_IN",
@@ -281,6 +298,7 @@
   }
  ],
  "accepted": [
-  "NRST dài (x1.3) như T18."
+  "NRST dài (x1.3) như T18.",
+  "Đường +5V tới header SWIM dài 27 mm vì đi vòng quanh nút theo mép S và E: header nạp chỉ lấy vài chục mA; đổi lại R nối tiếp không phải vắt ngang đường nguồn và không cần via."
  ]
 }

@@ -11,15 +11,15 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Mục | Giá trị |
 |---|---|
 | Trạng thái | **PASS** |
-| Điểm | tổng 98.2 · bố trí 100.0 · đi dây 96.7 |
+| Điểm | tổng 94.5 · bố trí 100.0 · đi dây 90.0 |
 | Board | 25.1 x 24.8 mm = 622.5 mm² (dataset gợi ý 900 mm²; tổng courtyard 270.9 mm²) |
-| Track / via | 59 đoạn, 159.9 mm / 11 via ({'gnd': 10, 'sensitive': 1}) |
+| Track / via | 57 đoạn, 158.5 mm / 13 via ({'gnd': 10, 'signal': 2, 'sensitive': 1}) |
 | Giao cắt ratsnest / HPWL | 10 / 185.4 mm |
-| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: under_own 6 |
 | Nối đất (`refkit/ground.py`) | 11 pad GND dán, 11 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 10 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.325 mm, xa nhất 0.5 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
 | Track vào pad | 47 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `64551a6f441b6359…`, chạy 2026-12-02T11:07:09Z) |
+| DRC thuộc đúng file này | có (SHA256 `8902b0dcc3fc7df5…`, chạy 2026-12-03T05:22:18Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -35,16 +35,16 @@ Board: 622 mm2 (gợi ý 900).
 | J2 | HDR_4 SWIM | 23.15, 1.935 | 0° | Cạnh E: chân 2 (SWIM) ngang chân 18; nguồn ở trên cùng, NRST và GND ở dưới. |
 | Q1 | AO3400A AO3400A | 8.85, 15.5 | -90° | MOSFET xoay -90°: S và G ở hàng trên (phía điều khiển), D ở dưới quay về connector tải. |
 | R2 | R_0603 100 | 9.8, 12.0 | -90° | R nối tiếp gate đứng ngay trên chân G: pad 2 cách pad G 0.6 mm (tham chiếu 0.53–1.08). |
-| R3 | R_0603 10k | 7.75, 12.0 | 90° | R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên. Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad. |
+| R3 | R_0603 10k | 7.75, 12.0 | 90° | R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên, cách R nối tiếp 2.05 mm. |
 | Q2 | AO3400A AO3400A | 12.45, 15.5 | -90° | MOSFET xoay -90°: S và G ở hàng trên (phía điều khiển), D ở dưới quay về connector tải. |
 | R4 | R_0603 100 | 13.4, 12.0 | -90° | R nối tiếp gate đứng ngay trên chân G: pad 2 cách pad G 0.6 mm (tham chiếu 0.53–1.08). |
-| R5 | R_0603 10k | 11.35, 12.0 | 90° | R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên. Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad. |
+| R5 | R_0603 10k | 11.35, 12.0 | 90° | R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên, cách R nối tiếp 2.05 mm. |
 | Q3 | AO3400A AO3400A | 16.05, 15.5 | -90° | MOSFET xoay -90°: S và G ở hàng trên (phía điều khiển), D ở dưới quay về connector tải. |
 | R6 | R_0603 100 | 17.0, 12.0 | -90° | R nối tiếp gate đứng ngay trên chân G: pad 2 cách pad G 0.6 mm (tham chiếu 0.53–1.08). |
-| R7 | R_0603 10k | 14.95, 12.0 | 90° | R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên. Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad. |
+| R7 | R_0603 10k | 14.95, 12.0 | 90° | R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên, cách R nối tiếp 2.05 mm. |
 | Q4 | AO3400A AO3400A | 19.65, 15.5 | -90° | MOSFET xoay -90°: S và G ở hàng trên (phía điều khiển), D ở dưới quay về connector tải. |
 | R8 | R_0603 100 | 20.6, 12.0 | -90° | R nối tiếp gate đứng ngay trên chân G: pad 2 cách pad G 0.6 mm (tham chiếu 0.53–1.08). |
-| R9 | R_0603 10k | 18.55, 12.0 | 90° | R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên. Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad. |
+| R9 | R_0603 10k | 18.55, 12.0 | 90° | R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên, cách R nối tiếp 2.05 mm. |
 | J3 | JST_PH_5 LOAD | 9.25, 21.3 | 0° | Cạnh S; chân 1 (+5V) ở phía W, các chân tải theo đúng thứ tự kênh từ W sang E. Khoảng cách tới hàng MOSFET vừa đủ cho đoạn chéo dài nhất của các tuyến tải. |
 
 ## Vệ tinh so với ngưỡng có căn cứ ngoài
@@ -97,7 +97,7 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | GND | via, không track | — | `Q4.2 → s 1.5375` | Via GND ngay dưới chân S: dòng tải hồi về mặt B.Cu. |
 | PWM1 | F.Cu | 0.25 | `U1.1 → x=9.5 → se 0.3 → R2.1` | PD4 (chân 1) vào đầu trong của pad, chui dưới thân chip xuống thẳng R nối tiếp của kênh 1. |
 | PWM2 | F.Cu | 0.25 | `U1.20 → x=11.700000000000001 → sw 0.3 → y=8.6 → se 2.0 → R4.1` | PD3 (chân 20) cũng chui dưới thân chip, ra ở đầu dưới, chéo 2.0 mm sang cột R nối tiếp của kênh 2 (cách pad chân 11 0.23 mm) rồi 0.18 mm thẳng xuống pad theo trục pad. |
-| PWM3 | F.Cu | 0.25 | `U1.10 → x=8.5 → se 0.3 → y=11.7 → se 0.3 → x=15.5 → ne 0.825 → R6.1` | PA3 (chân 10) ra ở phía W của hai đường kia nhưng kênh của nó ở phía E: nó chạy ngang y=qy-3.5, CHUI DƯỚI THÂN các điện trở của kênh 1, 2 và R kéo xuống của kênh 3 (khe 0.85 mm giữa hai pad 0603) thay cho hai via, rồi chéo lên giữa hai điện trở của kênh 3 và 0.2 mm thẳng vào pad R nối tiếp theo trục pad. |
+| PWM3 | F.Cu | 0.25 | `U1.10 → x=8.75 → via → se 0.275 → x=16.2 → se 0.8 → via → R6.1` | PA3 (chân 10) nằm ở phía W của PWM1 và PWM2 nhưng kênh 3 ở phía E của hai kênh kia: với chip ở hướng này, thứ tự chân và thứ tự kênh không khớp, phải có một chỗ bắt chéo. PWM3 xuống B.Cu bằng một via ở đầu trong của pad (cách pad 0.18 mm), đi 8.5 mm dưới PWM1 và PWM2, lên lại ở via phía trên pad 1 của R nối tiếp kênh 3 rồi 1.08 mm thẳng vào pad theo trục linh kiện. Trước đây đường này chạy trên F.Cu, chui giữa hai pad của bốn điện trở. |
 | PWM4 | F.Cu | 0.25 | `U1.13 → x=18.1 → se 2.5 → R8.1` | PC3 (chân 13) ở cột phải: thẳng ra E, chéo 2.5 mm xuống cột R nối tiếp của kênh 4 rồi thẳng xuống pad theo trục pad. |
 | LOAD1 | F.Cu | 0.6 | `Q1.3 → y=17.6 → w=0.8 → se 2.4 → J3.2` | Rời chân D thẳng theo trục pad với bề rộng bằng pad (0.6 mm), mở ra 0.8 mm khi đã cách mép pad 0.43 mm; một đoạn chéo về hoành độ chân connector rồi thẳng xuống chân. |
 | LOAD2 | F.Cu | 0.6 | `Q2.3 → y=17.6 → w=0.8 → se 0.8 → J3.3` | Rời chân D thẳng theo trục pad với bề rộng bằng pad (0.6 mm), mở ra 0.8 mm khi đã cách mép pad 0.43 mm; một đoạn chéo về hoành độ chân connector rồi thẳng xuống chân. |
@@ -118,14 +118,15 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 
 GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo cùng công thức; net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất.
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.19, VCAP ×1.0, NRST ×1.05, SWIM ×1.0, PWM1 ×1.21, GATE1 ×1.0, LOAD1 ×1.08, PWM2 ×1.31, GATE2 ×1.0, LOAD2 ×1.05, PWM3 ×1.28, GATE3 ×1.0, LOAD3 ×1.05, PWM4 ×1.15, GATE4 ×1.0, LOAD4 ×1.08.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.19, VCAP ×1.0, NRST ×1.05, SWIM ×1.0, PWM1 ×1.21, GATE1 ×1.0, LOAD1 ×1.08, PWM2 ×1.31, GATE2 ×1.0, LOAD2 ×1.05, PWM3 ×1.13, GATE3 ×1.0, LOAD3 ×1.05, PWM4 ×1.15, GATE4 ×1.0, LOAD4 ×1.08.
 
 ## Điểm bị trừ và lý do chấp nhận
 
-- **R_VIA** (−3): 1 via trên net tín hiệu, 0 via trên net nguồn.
+- **R_VIA** (−9): 3 via trên net tín hiệu, 0 via trên net nguồn.
 - **R_DETOUR** (−0.01): net PWM2: track 10.5 mm so với cây ngắn nhất 8.0 mm (x1.31).
 
 - Một via trên NRST: mọi hướng cùng lớp quanh chip đã dùng cho nguồn (bắc), SWIM (đông) và PWM (nam).
+- Hai via tín hiệu trên PWM3: TIM2_CH3 (PA3) ở chân 10, bên trái của chân 1 và chân 20 khi nhìn từ hàng kênh, nên nó phải bắt chéo PWM1 và PWM2 để tới kênh 3.
 
 ## Chưa kiểm chứng
 

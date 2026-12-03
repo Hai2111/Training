@@ -3,10 +3,10 @@ from common import Design, usb_power, ldo_ap2112, ldo_ams1117
 
 
 def T02():
-    d = Design("T02", 13, 13, "Như T01 (13x13) cộng TVS ở góc phải dưới connector; gợi ý 15x15.")
+    d = Design("T02", 13, 13.6, "Như T01 (13x13.6) cộng TVS ở góc phải dưới connector; gợi ý 15x15.")
     usb_power(d, 6.5, tvs="D1")
     d.zone()
-    d.accept("R_DETOUR trên VBUS: tuyến nối hai pad VBUS vòng dưới điện trở CC, đổi lấy không via.")
+    d.accept("R_DETOUR trên VBUS: tuyến nối hai pad VBUS vòng phía nam hai điện trở CC, đổi lấy không via.")
     return d
 
 
@@ -153,24 +153,23 @@ def T34():
 
 
 def T36():
-    d = Design("T36", 17.5, 9.6, "168 mm2 (gợi ý 225).")
-    d.at("J1", 1.9, 2.5, 0, "Cạnh W: +5V trên, điều khiển giữa, GND dưới.")
-    d.at("Q1", 7.8, 3.45, 180, "P-MOS xoay 180°: S ở góc trên phải nhận +5V thẳng từ header, G ngay dưới S, D quay về W.")
-    d.at("R1", 10.7, 3.45, -90, "R kéo gate lên nguồn đứng ngay cạnh cột S/G: pad 1 ngang S, pad 2 ngang G; khe 0.75 mm. Bước pad 0603 (1.65 mm) hẹp hơn bước chân SOT-23 (1.9 mm) 0.25 mm, "
-                                "chia đều 0.125 mm cho hai phía để tuyến tải chui đúng giữa hai pad của R.")
-    d.at("Q2", 8.7375, 7.1, 90, "NPN ngay dưới chân G: C quay lên G, B và E quay xuống.")
-    d.at("R2", 5.2, 8.0375, 0, "R base thẳng hàng với chân B; khe 1.06 mm.")
-    d.at("J2", 15.2, 3.45, -90, "Cạnh E; chân 1 (tải) cùng tung độ chân D.")
-    d.r("+5V", "J1.1", "Q1.2", w=0.6, why="Thẳng vào S, đi trên pad D 0.35 mm.")
-    d.r("+5V", "Q1.2", "z:R1.1", w=0.4, why="S sang R kéo gate: thẳng ra khỏi pad S, một đoạn chéo 0.125 mm nằm giữa khe 0.75 mm, thẳng vào pad R theo trục pad.")
-    d.r("LOAD_HS", "Q1.3", "J2.1", w=0.4, why="D ở phía W nên tuyến tải chui giữa pad S và G rồi dưới thân R1 để ra connector; 0.4 mm là bề rộng lọt khe 0.85 mm của 0603.")
-    d.r("HS_G", "Q1.1", "z:R1.2", why="G sang R kéo: thẳng ra khỏi pad G, một đoạn chéo 0.125 mm giữa khe, thẳng vào pad R theo trục pad.")
-    d.r("HS_G", "Q1.1", "Q2.3", why="G xuống C của NPN, 1.8 mm.")
-    d.r("HS_CTRL", "J1.2", "x=3.2", "se 1.175", "R2.1", why="Ra khỏi chân header theo phương ngang, chéo 45° rồi thẳng xuống pad R base theo trục pad.")
+    d = Design("T36", 21.9, 9.6, "210 mm2 (gợi ý 225). Dòng đi một chiều từ W sang E: header -> R base -> NPN -> R kéo gate -> P-MOS -> connector tải, mỗi linh kiện một ô riêng; "
+                                 "chân D quay về connector tải nên không track nào phải đi dưới thân MOSFET hay giữa hai pad của một điện trở. Rộng hơn bản trước 4.4 mm.")
+    d.at("J1", 1.9, 7.6, 180, "Cạnh W, xoay 180°: +5V ở dưới cùng (cùng phía với chân S của P-MOS), điều khiển ở giữa, GND ở trên.")
+    d.at("R2", 5.25, 4.5, 0, "R base nằm ngang, thẳng hàng với chân B của NPN; khe 0.6 mm tới pad B.")
+    d.at("Q2", 8.75, 5.45, 0, "NPN không xoay: B và E quay về header điều khiển, C quay về phía gate; C cùng tung độ với pad 2 của R kéo gate.")
+    d.at("R1", 11.5, 6.275, 90, "R kéo gate đứng giữa NPN và P-MOS: pad 1 nằm trên hàng +5V (cùng tung độ chân S), pad 2 nhận chân C của NPN từ phía W và đi tiếp sang chân G ở phía E.")
+    d.at("Q1", 14.3, 6.15, 0, "P-MOS không xoay: G và S quay về phía điều khiển/nguồn (W), D quay về connector tải (E). S cùng tung độ với pad 1 của R kéo gate.")
+    d.at("J2", 18.5, 6.15, 90, "Cạnh E; chân 1 (tải) cùng tung độ chân D, chân GND ở trên.")
+    d.r("+5V", "J1.1", "x=9.2", "ne 0.5", "R1.1", "Q1.2", w=0.6,
+        why="Nguồn chạy dọc cạnh S, phía dưới NPN (cách pad E 0.6 mm), vát 45° lên hàng +5V, đi XUYÊN QUA pad 1 của R kéo gate rồi thẳng vào chân S: mọi pad được cắt vuông góc, đúng trục.")
+    d.r("LOAD_HS", "Q1.3", "J2.1", w=0.6, why="Chân D thẳng ra connector tải, không đi qua linh kiện nào; rộng 0.6 mm (trước đây 0.4 mm vì phải lọt khe giữa hai pad 0603).")
+    d.r("HS_G", "Q2.3", "R1.2", why="Chân C của NPN thẳng sang pad 2 của R kéo gate, vào pad từ phía W theo trục pad.")
+    d.r("HS_G", "R1.2", "z:Q1.1", why="Từ pad R sang chân G: thẳng ra khỏi pad, một đoạn chéo 0.25 mm giữa khe 0.65 mm (bước pad 0603 1.65 mm, bước chân SOT-23 1.9 mm), thẳng vào pad G theo trục pad.")
+    d.r("HS_CTRL", "J1.2", "z:R2.1", why="Ra khỏi chân header theo phương ngang, một đoạn chéo 0.56 mm giữa khe, thẳng vào pad R base theo trục pad.")
     d.r("HS_B", "R2.2", "Q2.1", why="Thẳng.")
-    d.gv("Q2.2", "e 0.85", why="Chân E của NPN: via ngay cạnh pad (khe 0.25 mm), về phía connector tải.")
+    d.gv("Q2.2", "w 1.2875", why="Chân E của NPN: via ngay ngoài đầu pad (khe 0.25 mm), về phía chân GND của header.")
     d.zone()
-    d.accept("Tuyến tải chỉ rộng 0.4 mm (IPC-2221: ~1.2 A): giới hạn bởi khe giữa hai pad 0603 và giữa pad S/G.")
     return d
 
 
@@ -178,18 +177,21 @@ def T41():
     d = Design("T41", 14.0, 11.9, "167 mm2 (gợi ý 225).")
     d.at("J1", 1.9, 2.2, 0, "Cạnh W: +3V3, GND, SDA, SCL từ trên xuống.")
     d.at("C1", 4.45, 2.975, -90, "Tụ 100n trên đường +3V3 ngay sau header.")
-    d.at("R1", 6.0, 6.455, -90, "Pull-up SDA: pad 2 nằm trên đường SDA.")
-    d.at("R2", 7.6, 7.28, -90, "Pull-up SCL đặt vắt ngang đường SDA: SDA chui giữa hai pad, pad 2 xuống SCL.")
+    d.at("R1", 5.4, 6.455, -90, "Pull-up SDA: pad 1 treo dưới trunk +3V3, pad 2 nằm trên đường SDA.")
+    d.at("R2", 6.95, 8.995, -90, "Pull-up SCL nằm trong hành lang giữa đường SDA và đường SCL: pad 2 nằm trên đường SCL, pad 1 cách đường SDA 0.37 mm. "
+                                "Không linh kiện nào vắt ngang một track.")
     d.at("J2", 11.7, 3.28, -90, "Cạnh E, cùng thứ tự chân; SDA thẳng hàng với chân 3 của J1.")
     d.r("+3V3", "J1.1", "C1.1", "x=8.9", "se 1.08", "J2.1", w=0.4,
-        why="Trunk +3V3 dọc cạnh N; sau hai nhánh pull-up mới chéo 1.08 mm xuống hàng chân của JST, rồi 0.85 mm thẳng vào chân vuông theo trục pad.")
-    d.r("+3V3", [6.0, 2.2], "R1.1", w=0.4, why="Nhánh xuống pull-up SDA.")
-    d.r("+3V3", [7.6, 2.2], "R2.1", w=0.4, why="Nhánh xuống pull-up SCL.")
-    d.r("I2C_SDA", "J1.3", "R1.2", "J2.3", why="Thẳng; chui dưới thân R2.")
-    d.r("I2C_SCL", "J1.4", "x=9.5", "ne 0.54", "J2.4", why="Thẳng, chéo 0.54 mm (bước 2.54 mm bên này, 2.0 mm bên kia), rồi 0.8 mm thẳng vào chân.")
-    d.r("I2C_SCL", "R2.2", "y=9.82", why="Pull-up SCL xuống đường SCL.")
+        why="Trunk +3V3 dọc cạnh N; sau nhánh pull-up SDA mới chéo 1.08 mm xuống hàng chân của JST, rồi 0.85 mm thẳng vào chân vuông theo trục pad.")
+    d.r("+3V3", [5.4, 2.2], "R1.1", w=0.4, why="Nhánh xuống pull-up SDA.")
+    d.r("+3V3", "R2.1", "x=7.975", "via", [7.975, 5.58], [10.275, 3.28], "J2.1", w=0.4,
+        why="Pull-up SCL nằm phía nam đường SDA còn +3V3 ở phía bắc: đường SDA nối hai chân số 3 chia board làm đôi, nên trên một lớp chỉ có cách cho track luồn giữa hai pad của một điện trở. "
+            "Thay vào đó +3V3 của pull-up này đi 7.3 mm trên B.Cu: một via cạnh pad 1 (khe 0.25 mm, ngoài courtyard của JST), lên phía bắc, vát 45° rồi vào chân xuyên lỗ +3V3 của JST (chân xuyên lỗ là chỗ đổi lớp, không cần via thứ hai).")
+    d.r("I2C_SDA", "J1.3", "R1.2", "J2.3", why="Thẳng, qua pad 2 của pull-up SDA.")
+    d.r("I2C_SCL", "J1.4", "R2.2", "x=9.5", "ne 0.54", "J2.4", why="Thẳng qua pad 2 của pull-up SCL, chéo 0.54 mm (bước 2.54 mm bên này, 2.0 mm bên kia), rồi 0.8 mm thẳng vào chân.")
     d.gv("C1.2", "s 1.05")
     d.zone()
+    d.accept("Một via trên +3V3 (R_VIA): nhánh cấp cho pull-up SCL phải vượt đường SDA; trước đây đường SDA luồn giữa hai pad của điện trở này.")
     return d
 
 

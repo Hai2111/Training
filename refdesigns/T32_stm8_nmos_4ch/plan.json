@@ -76,7 +76,7 @@
     12.0
    ],
    "rot": 90,
-   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên. Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad."
+   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên, cách R nối tiếp 2.05 mm."
   },
   "Q2": {
    "at": [
@@ -100,7 +100,7 @@
     12.0
    ],
    "rot": 90,
-   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên. Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad."
+   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên, cách R nối tiếp 2.05 mm."
   },
   "Q3": {
    "at": [
@@ -124,7 +124,7 @@
     12.0
    ],
    "rot": 90,
-   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên. Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad."
+   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên, cách R nối tiếp 2.05 mm."
   },
   "Q4": {
    "at": [
@@ -148,7 +148,7 @@
     12.0
    ],
    "rot": 90,
-   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên. Cách R nối tiếp 2.05 mm để một track 0.25 mm chui giữa hai điện trở còn đủ 0.2 mm thẳng trước mép pad."
+   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên, cách R nối tiếp 2.05 mm."
   },
   "J3": {
    "at": [
@@ -455,15 +455,15 @@
    "width": 0.25,
    "path": [
     "U1.10",
-    "x=8.5",
-    "se 0.3",
-    "y=11.7",
-    "se 0.3",
-    "x=15.5",
-    "ne 0.825",
+    "x=8.75",
+    "via",
+    "se 0.275",
+    "x=16.2",
+    "se 0.8",
+    "via",
     "R6.1"
    ],
-   "why": "PA3 (chân 10) ra ở phía W của hai đường kia nhưng kênh của nó ở phía E: nó chạy ngang y=qy-3.5, CHUI DƯỚI THÂN các điện trở của kênh 1, 2 và R kéo xuống của kênh 3 (khe 0.85 mm giữa hai pad 0603) thay cho hai via, rồi chéo lên giữa hai điện trở của kênh 3 và 0.2 mm thẳng vào pad R nối tiếp theo trục pad."
+   "why": "PA3 (chân 10) nằm ở phía W của PWM1 và PWM2 nhưng kênh 3 ở phía E của hai kênh kia: với chip ở hướng này, thứ tự chân và thứ tự kênh không khớp, phải có một chỗ bắt chéo. PWM3 xuống B.Cu bằng một via ở đầu trong của pad (cách pad 0.18 mm), đi 8.5 mm dưới PWM1 và PWM2, lên lại ở via phía trên pad 1 của R nối tiếp kênh 3 rồi 1.08 mm thẳng vào pad theo trục linh kiện. Trước đây đường này chạy trên F.Cu, chui giữa hai pad của bốn điện trở."
   },
   {
    "net": "PWM4",
@@ -543,7 +543,8 @@
   }
  ],
  "accepted": [
-  "Một via trên NRST: mọi hướng cùng lớp quanh chip đã dùng cho nguồn (bắc), SWIM (đông) và PWM (nam)."
+  "Một via trên NRST: mọi hướng cùng lớp quanh chip đã dùng cho nguồn (bắc), SWIM (đông) và PWM (nam).",
+  "Hai via tín hiệu trên PWM3: TIM2_CH3 (PA3) ở chân 10, bên trái của chân 1 và chân 20 khi nhìn từ hàng kênh, nên nó phải bắt chéo PWM1 và PWM2 để tới kênh 3."
  ],
  "unverified": [
   "Dòng tải không có trong topology: track tải 0.8 mm chịu ~2.0 A theo IPC-2221; mỗi chân S chỉ có một via 0.3 mm (~1.5 A) cộng zone F.Cu."

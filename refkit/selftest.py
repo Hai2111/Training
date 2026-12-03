@@ -184,6 +184,28 @@ def main():
         mutate.mutate(board, close, "via_at_pad", net="+5V")
         found = geometry.audit(board_model.Board(close))
         expect("via cách mép pad 0.04 mm -> via_on_pad", len(found["via_on_pad"]) == 1 and found["via_on_pad"][0]["gap_mm"] == 0.04, str(found["via_on_pad"]))
+        # --- bụng linh kiện: track không được đi giữa các pad của một linh kiện
+        loaded = board_model.Board(board)
+        shape = geometry.belly([pad for pad in loaded.footprints["C2"].pads if not pad.through])
+        spans = (round(max(x for x, _ in shape) - min(x for x, _ in shape), 3), round(max(y for _, y in shape) - min(y for _, y in shape), 3))
+        expect("bụng của tụ 0603 đứng dọc: hình chữ nhật trùm hai pad và khe giữa chúng", len(shape) == 4 and spans == (0.95, 2.45), str(spans))
+        expect("bụng của SOT-23-5: tứ giác có đỉnh ở tâm bốn pad góc", len(geometry.belly(loaded.footprints["U1"].pads)) == 4)
+        expect("T10: đường nối EN với VIN dưới thân LDO chỉ là mục để xem (cầu nối hai pad cùng net), không phải lỗi chặn",
+               not clean["under_body"] and [item["how"] for item in clean["under_own"]] == ["bridge"], str(clean["under_own"]))
+        under = os.path.join(work, "under.kicad_pcb")
+        mutate.mutate(board, under, "track_under_part", ref="C2", net="+5V")
+        found = geometry.audit(board_model.Board(under))
+        hit = [item for item in found["under_body"] if item["ref"] == "C2"]
+        expect("track +5V chui giữa hai pad của tụ ra -> under_body (khác net)", len(hit) == 1 and hit[0]["why"] == "foreign" and hit[0]["net"] == "+5V" and geometry.blocking(found) >= 1, str(found["under_body"]))
+        stats = geometry.belly_stats(board_model.Board(under), found)
+        expect("thống kê bụng: 1 trong 2 linh kiện hai pad bị track khác net đi qua", (stats["two_pad_parts"], stats["two_pad_crossed"], stats["foreign_tracks"]) == (2, 1, 1), str(stats))
+        mutate.mutate(board, under, "track_under_part", ref="C2", net="+5V", layer="B.Cu")
+        found = geometry.audit(board_model.Board(under))
+        expect("cùng track đó ở lớp B.Cu (linh kiện ở F.Cu) -> không tính", not found["under_body"], str(found["under_body"]))
+        mutate.mutate(board, under, "track_under_part", ref="C2", net="+3V3")
+        found = geometry.audit(board_model.Board(under))
+        hit = [item for item in found["under_body"] if item["ref"] == "C2"]
+        expect("track của chính net +3V3 chui giữa hai pad mà không nối hai pad -> under_body (cùng net, không phải cầu nối)", len(hit) == 1 and hit[0]["why"] == "own", str(found["under_body"]))
     finally:
         shutil.rmtree(work, ignore_errors=True)
     dirty = [os.path.basename(folder) for folder in sorted(glob.glob(os.path.join(ROOT, "refdesigns", "T[0-9][0-9]_*")))
@@ -240,7 +262,9 @@ def main():
     socket = board_model.Board(os.path.join(SOCKET, "board.kicad_pcb"))
     expect("đọc được vùng cấm đồng vẽ sẵn trong footprint khe thẻ microSD", len(socket.keepouts) == 5 and {area["owner"] for area in socket.keepouts} == {"J2"}
            and all("vias" in area["deny"] for area in socket.keepouts), str([(area["owner"], area["deny"]) for area in socket.keepouts][:1]))
-    strip = next(area["outline"] for area in socket.keepouts if any(abs(x - 3.475) < 1e-6 for x, _ in area["outline"]) and any(abs(y - 23.95) < 1e-6 for _, y in area["outline"]))
+    slot_x, slot_y = socket.footprints["J2"].at                                # mọi toạ độ dưới đây tính từ gốc footprint khe thẻ: thiết kế dời khe thẻ thì phép thử vẫn đúng
+    strip = next(area["outline"] for area in socket.keepouts
+                 if any(abs(x - (slot_x - 5.425)) < 1e-6 for x, _ in area["outline"]) and any(abs(y - (slot_y + 6.175)) < 1e-6 for _, y in area["outline"]))
     inside = (sum(x for x, _ in strip) / len(strip), sum(y for _, y in strip) / len(strip))
     margin, blocker = ground.via_room(socket, inside, "GND")
     expect("via đặt trong vùng cấm của footprint -> không được", margin < 0 and "vùng cấm via của J2" in blocker, f"dư {margin:.3f} mm so với {blocker}")
@@ -250,7 +274,7 @@ def main():
     except KeyError:
         expect("pad trùng số phải ghi #k", True)
     shell = ground.find_pad(socket, "J2.SH#3")
-    expect("J2.SH#3 là pad vỏ ở đầu E của hàng pad", (round(shell.at[0], 3), round(shell.at[1], 3)) == (13.225, 10.05), str(shell.at))
+    expect("J2.SH#3 là pad vỏ ở đầu E của hàng pad", (round(shell.at[0] - slot_x, 3), round(shell.at[1] - slot_y, 3)) == (4.325, -7.725), str(shell.at))
     east = [item for item in ground.spots(socket, "J2.10") if item["move"].startswith("e ")]
     expect("spots: phía đông pad 10 của khe thẻ bị vùng cấm của footprint chặn", east and all(item["blocked_by"] and "vùng cấm" in item["blocked_by"] for item in east),
            str([(item["move"], item["blocked_by"]) for item in east]))

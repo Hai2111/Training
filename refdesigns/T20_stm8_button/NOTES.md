@@ -11,19 +11,19 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Mục | Giá trị |
 |---|---|
 | Trạng thái | **PASS** |
-| Điểm | tổng 99.8 · bố trí 99.5 · đi dây 100.0 |
-| Board | 21.9 x 18.5 mm = 405.1 mm² (dataset gợi ý 400 mm²; tổng courtyard 191.2 mm²) |
-| Track / via | 28 đoạn, 71.6 mm / 5 via ({'gnd': 5}) |
+| Điểm | tổng 98.7 · bố trí 99.5 · đi dây 98.1 |
+| Board | 21.9 x 19.1 mm = 418.3 mm² (dataset gợi ý 400 mm²; tổng courtyard 191.2 mm²) |
+| Track / via | 33 đoạn, 91.8 mm / 5 via ({'gnd': 5}) |
 | Giao cắt ratsnest / HPWL | 1 / 100.5 mm |
-| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: under_own 4 |
 | Nối đất (`refkit/ground.py`) | 6 pad GND dán, 6 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 5 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.3 mm, xa nhất 0.383 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
-| Track vào pad | 23 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
+| Track vào pad | 22 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `49c4ec9fe5e3906d…`, chạy 2026-12-02T11:06:24Z) |
+| DRC thuộc đúng file này | có (SHA256 `d5c24e16fc0da284…`, chạy 2026-12-03T05:21:16Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
-Board: 392 mm2 (gợi ý 400). Lõi T18 ở trên, nút nhấn ở cạnh S.
+Board: 418 mm2 (gợi ý 400). Lõi T18 ở trên, nút nhấn ở cạnh S. +5V của header SWIM đi vòng quanh nút theo mép S và E để không cắt cột tín hiệu của nút.
 
 | Ref | Linh kiện | x, y (mm) | Góc | Vì sao |
 |---|---|---|---|---|
@@ -32,11 +32,11 @@ Board: 392 mm2 (gợi ý 400). Lõi T18 ở trên, nút nhấn ở cạnh S.
 | C2 | C_0603 100n | 5.1, 9.55 | -90° | Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên, thấp hơn chân 9 0.8 mm (khe 1.23 mm; tham chiếu 1.34). |
 | R1 | R_0603 10k | 4.25, 3.7 | 0° | R kéo NRST nằm ngang phía trên cột tụ: pad 2 quay về chân 4 (khe 1.33 mm). |
 | J1 | HDR_2 5V | 1.9, 8.775 | 180° | Cạnh W, xoay 180°: nguồn (chân 1) ở dưới cùng tung độ pad 1 của tụ VDD, GND ở trên. |
-| J2 | HDR_4 SWIM | 19.95, 9.9 | 180° | Cạnh E, xoay 180°: NRST đến từ phía trên chip, nguồn đến từ phía dưới chip, không net nào bắt chéo. |
+| J2 | HDR_4 SWIM | 19.95, 9.9 | 180° | Cạnh E, xoay 180°: NRST đến từ phía trên chip, nguồn đến từ phía dưới, không net nào bắt chéo. |
 | C3 | C_0603 100n | 15.0, 8.1 | -90° | Tụ chống dội ngay tại chân PC3 (chân 13): pad 1 thẳng hàng với chân, khe 0.53 mm. |
-| R3 | R_0603 1k | 17.4, 9.9 | 90° | R nối tiếp đặt VẮT NGANG trunk +5V: pad 2 (phía MCU) ở trên trunk, pad 1 (phía nút) ở dưới; trunk 0.4 mm chui giữa hai pad. |
-| R2 | R_0603 10k | 13.3, 10.725 | -90° | Pull-up của nút: pad 1 nằm ngay trên trunk +5V, pad 2 xuống đường BTN. |
-| SW1 | BTN_6x6 BTN | 14.25, 15.3 | 0° | Cạnh S; cặp pad 1 (BTN) quay lên phía MCU, cặp pad 2 (GND) sát mép. Pad 1 bên phải nằm thẳng dưới cột R nối tiếp để đường BTN xuống đúng tâm pad. |
+| R3 | R_0603 1k | 17.4, 9.9 | 90° | R nối tiếp đứng trên cột của nút: pad 2 (phía MCU) ở trên, pad 1 (phía nút) ở dưới, thẳng trên pad 1 bên phải của nút. Không track nào đi giữa hai pad của nó. |
+| R2 | R_0603 10k | 13.3, 10.725 | -90° | Pull-up của nút, phía W của cột tín hiệu: pad 1 là điểm cuối của nhánh +5V đi ra từ tụ VDD, pad 2 xuống đường BTN. |
+| SW1 | BTN_6x6 BTN | 14.25, 15.3 | 0° | Cạnh S; cặp pad 1 (BTN) quay lên phía MCU, cặp pad 2 (GND) quay ra mép. Pad 1 bên phải nằm thẳng dưới cột R nối tiếp để đường BTN xuống đúng tâm pad. |
 
 ## Vệ tinh so với ngưỡng có căn cứ ngoài
 
@@ -61,9 +61,10 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | GND | via, không track | — | `U1.7 → [6.2, 6.5]` | Via GND chung của chân VSS và tụ VCAP, nằm trong khe 1.23 mm giữa cột tụ và cột chân IC: cách đầu pad VSS 0.30 mm, pad GND của tụ VCAP 0.38 mm, pad chân 6 0.35 mm và track VCAP 0.40 mm. Vòng VCAP -> tụ -> VSS khép kín trên vùng đổ đồng F.Cu ngay tại hai pad, via đưa cả hai xuống mặt B.Cu; gầm chip để trống cho tín hiệu. |
 | GND | via, không track | — | `C2.2 → x=4.0` | Via hồi của tụ 100n. |
 | NRST | F.Cu | 0.25 | `U1.4 → z:R1.2` | Chân 4 sang R kéo: thẳng ra khỏi pad chân IC, một đoạn chéo 1.03 mm giữa khe, thẳng vào pad R theo trục pad. |
-| +5V | F.Cu | 0.4 | `[5.7875, 8.775] → se 1.125 → x=J2.1` | Nguồn sang header SWIM vòng dưới chip: tách khỏi đoạn thẳng 0.21 mm ngay sau mép pad tụ 100n (lấy từ pad tụ chứ không từ chân IC), chéo xuống dưới hàng chân rồi thẳng tới chân vuông của header theo trục pad. |
 | NRST | F.Cu | 0.25 | `U1.4 → x=8.6 → ne 0.3 → y=2.1 → ne 0.3 → x=15.68 → se 3.02 → J2.3` | NRST chui dưới thân TSSOP (khe 4.25 mm), ra ở đầu trên chip, chạy dọc cạnh N, chéo xuống rồi 0.4 mm thẳng vào chân header. Không via. |
 | SWIM | F.Cu | 0.25 | `U1.18 → x=14.3 → d:J2.2` | Ra khỏi hàng pad 0.7 mm rồi gập 45° xuống header. |
+| +5V | F.Cu | 0.4 | `[5.7875, 8.775] → se 1.125 → R2.1` | Nhánh +5V cho pull-up: tách khỏi đoạn thẳng 0.21 mm ngay sau mép pad tụ 100n, chéo xuống dưới hàng chân rồi thẳng tới pad 1 của pull-up và DỪNG ở đó. Trước đây nó đi tiếp tới header SWIM và chui giữa hai pad của R nối tiếp. |
+| +5V | F.Cu | 0.4 | `[9.5, 9.9] → y=17.9 → se 0.4 → x=19.55 → ne 0.4 → J2.1` | +5V sang header SWIM đi vòng ngoài nút: tách vuông góc khỏi nhánh pull-up ở phía W của nút (cách pad nút 0.55 mm), xuống cạnh S, chạy dưới hàng pad GND của nút (khe 0.4 mm), lên dọc cạnh E vào chân 1 của header từ phía dưới theo trục pad. Cột tín hiệu của nút không bị cắt, không via. |
 | BTN_IN | F.Cu | 0.25 | `U1.13 → C3.1 → x=16.8 → se 0.6 → R3.2` | Chân 13 -> pad tụ -> R nối tiếp, 4.4 mm: thẳng qua pad tụ, vát 45° rồi xuống pad R từ phía trên theo trục pad. |
 | BTN | F.Cu | 0.25 | `SW1.1#1 → SW1.1#2` | Hai pad 1 của nút nối nhau dưới thân nút. |
 | BTN | F.Cu | 0.25 | `R2.2 → y=13.4` | Pull-up xuống đường BTN. |
@@ -84,13 +85,15 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 
 GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo cùng công thức; net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất.
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.08, VCAP ×1.0, NRST ×1.27, SWIM ×1.08, BTN ×1.11, BTN_IN ×1.18.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.93, VCAP ×1.0, NRST ×1.27, SWIM ×1.08, BTN ×1.11, BTN_IN ×1.18.
 
 ## Điểm bị trừ và lý do chấp nhận
 
+- **R_DETOUR** (−1.74): net +5V: track 45.8 mm so với cây ngắn nhất 23.8 mm (x1.93).
 - **P_SAT_GAP** (−0.48): R3 (other) cách pad đích U1.13 3.14 mm đồng–đồng (tốt <= 3.0, tối đa 6.0).
 
 - NRST dài (x1.3) như T18.
+- Đường +5V tới header SWIM dài 27 mm vì đi vòng quanh nút theo mép S và E: header nạp chỉ lấy vài chục mA; đổi lại R nối tiếp không phải vắt ngang đường nguồn và không cần via.
 
 ## Chưa kiểm chứng
 

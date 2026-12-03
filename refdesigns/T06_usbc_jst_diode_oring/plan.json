@@ -2,8 +2,8 @@
  "topology": "T06",
  "board": {
   "w": 13.5,
-  "h": 23.5,
-  "why": "315 mm2; gợi ý 15x15 không khả thi (courtyard 216 mm2 = 96%)."
+  "h": 24.1,
+  "why": "325 mm2; gợi ý 15x15 không khả thi (courtyard 216 mm2 = 96%). Dài hơn 0.6 mm so với trước: D1 lùi xuống để trunk VBUS không phải đi giữa hai pad của điện trở CC."
  },
  "placement": {
   "J1": {
@@ -36,20 +36,20 @@
     10.45
    ],
    "rot": 180,
-   "why": "Tụ bulk nằm ngang dưới pad VBUS trái: tâm pad 1 nằm trên tung độ y=10.45 của tuyến VBUS chui giữa các pad điện trở CC, lệch 0.5 mm về W so với pad VBUS để courtyard không chạm courtyard điện trở CC2; pad GND quay ra mép W."
+   "why": "Tụ bulk nằm ngang dưới pad VBUS trái, lệch 0.5 mm về W so với pad VBUS để courtyard không chạm courtyard điện trở CC2; pad GND quay ra mép W. Pad 1 nằm trên nhánh VBUS đi xuống."
   },
   "D1": {
    "at": [
     6.6,
-    14.3
+    14.9
    ],
    "rot": 180,
-   "why": "Schottky của nhánh USB nằm ngay dưới khối USB: anode nhận VBUS đi xuống từ pad tụ bulk, cathode quay về E."
+   "why": "Schottky của nhánh USB nằm ngay dưới khối USB: anode nhận VBUS đi xuống từ pad tụ bulk, cathode quay về E. Thấp hơn tuyến vòng VBUS 1.6 mm để đoạn chéo của trunk nằm trọn giữa tuyến vòng và mép pad anode."
   },
   "C2": {
    "at": [
     11.3,
-    13.35
+    13.95
    ],
    "rot": 90,
    "why": "Tụ 22u tại nút OR, pad GND quay lên: pad 1 cùng tung độ cathode D1 (khe 0.73 mm) và cùng hoành độ cathode D2, nên cả hai cathode vào pad tụ bằng đoạn thẳng đúng trục."
@@ -57,7 +57,7 @@
   "J2": {
    "at": [
     3.5,
-    18.8
+    19.4
    ],
    "rot": -90,
    "why": "Cạnh W; chân 1 (VEXT) thẳng hàng với D2."
@@ -65,7 +65,7 @@
   "D2": {
    "at": [
     9.3,
-    18.8
+    19.4
    ],
    "rot": 180,
    "why": "Schottky của nhánh ngoài, song song dưới D1, cathode cùng phía và thẳng dưới pad 1 của tụ."
@@ -109,12 +109,24 @@
    "width": 0.4,
    "path": [
     "J1.A9",
-    "z:C1.1",
+    "z:C1.1"
+   ],
+   "why": "Pad VBUS trái thẳng xuống, một đoạn chéo 0.5 mm giữa khe 1.3 mm, vào pad tụ bulk từ phía trên đúng trục; trunk của thiết kế rời pad này xuống dưới."
+  },
+  {
+   "net": "VBUS",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    [
+     3.55,
+     12.2
+    ],
     "x=8.75",
     "ne 0.2",
     "J1.A4"
    ],
-   "why": "Pad VBUS trái thẳng xuống, một đoạn chéo 0.5 mm giữa khe 1.3 mm, vào pad tụ bulk từ phía trên đúng trục; đi XUYÊN QUA pad tụ, rời pad sang phải đúng trục rồi chui giữa hai pad của hai điện trở CC (khe 0.85 mm) sang pad VBUS phải: không via, không nhánh cụt vào tụ."
+   "why": "Tách khỏi trunk bằng chữ T vuông góc. Tuyến nối hai pad VBUS vòng phía nam hai điện trở CC: chạy ngang ở y=12.2, cách mép dưới pad GND của hai điện trở 0.33 mm, vát 45° rồi lên thẳng pad VBUS phải. Hai điện trở được để nguyên trong vòng; không track nào đi giữa hai pad của chúng. Không via."
   },
   {
    "net": "GND",
@@ -122,7 +134,7 @@
     "R2.2",
     "x=6.25"
    ],
-   "why": "Hai pad GND của điện trở CC chung một via nằm chính giữa khe 1.45 mm giữa hai pad; hai pad nối với via qua vùng đổ đồng, không track."
+   "why": "Hai pad GND của điện trở CC chung một via nằm chính giữa khe 1.45 mm giữa hai pad; hai pad nối với via qua vùng đổ đồng, không track. Via nằm trong vòng VBUS: đảo đồng GND trong vòng xuống mặt B.Cu qua chính via này."
   },
   {
    "net": "GND",
@@ -138,9 +150,11 @@
    "width": 0.5,
    "path": [
     "C1.1",
-    "z:D1.2"
+    "y=12.6",
+    "se 1.05",
+    "D1.2"
    ],
-   "why": "VBUS rời pad tụ bulk xuống dưới theo trục pad, một đoạn chéo 1.05 mm nằm giữa khe 2.2 mm (đi giữa tụ bulk và R2), rồi thẳng vào anode D1 theo trục pad."
+   "why": "VBUS rời pad tụ bulk xuống dưới theo trục pad, đi thẳng qua điểm chữ T của tuyến vòng (y=12.2), rồi một đoạn chéo 1.05 mm và 0.35 mm thẳng vào anode D1 theo trục pad."
   },
   {
    "net": "+5V",
@@ -182,10 +196,9 @@
   }
  ],
  "accepted": [
-  "R_DETOUR trên VBUS: tuyến nối hai pad VBUS vòng dưới điện trở CC."
+  "R_DETOUR trên VBUS: tuyến nối hai pad VBUS vòng phía nam hai điện trở CC."
  ],
  "unverified": [
-  "Tuyến VBUS 0.4 mm chạy dưới thân hai điện trở CC (0603): qua DRC, chưa kiểm với quy định lắp ráp của nhà sản xuất.",
   "Topology T06 không có connector ra cho +5V."
  ]
 }

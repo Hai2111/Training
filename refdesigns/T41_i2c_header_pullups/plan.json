@@ -24,19 +24,19 @@
   },
   "R1": {
    "at": [
-    6.0,
+    5.4,
     6.455
    ],
    "rot": -90,
-   "why": "Pull-up SDA: pad 2 nằm trên đường SDA."
+   "why": "Pull-up SDA: pad 1 treo dưới trunk +3V3, pad 2 nằm trên đường SDA."
   },
   "R2": {
    "at": [
-    7.6,
-    7.28
+    6.95,
+    8.995
    ],
    "rot": -90,
-   "why": "Pull-up SCL đặt vắt ngang đường SDA: SDA chui giữa hai pad, pad 2 xuống SCL."
+   "why": "Pull-up SCL nằm trong hành lang giữa đường SDA và đường SCL: pad 2 nằm trên đường SCL, pad 1 cách đường SDA 0.37 mm. Không linh kiện nào vắt ngang một track."
   },
   "J2": {
    "at": [
@@ -70,7 +70,7 @@
     "se 1.08",
     "J2.1"
    ],
-   "why": "Trunk +3V3 dọc cạnh N; sau hai nhánh pull-up mới chéo 1.08 mm xuống hàng chân của JST, rồi 0.85 mm thẳng vào chân vuông theo trục pad."
+   "why": "Trunk +3V3 dọc cạnh N; sau nhánh pull-up SDA mới chéo 1.08 mm xuống hàng chân của JST, rồi 0.85 mm thẳng vào chân vuông theo trục pad."
   },
   {
    "net": "+3V3",
@@ -78,7 +78,7 @@
    "width": 0.4,
    "path": [
     [
-     6.0,
+     5.4,
      2.2
     ],
     "R1.1"
@@ -90,13 +90,20 @@
    "layer": "F.Cu",
    "width": 0.4,
    "path": [
+    "R2.1",
+    "x=7.975",
+    "via",
     [
-     7.6,
-     2.2
+     7.975,
+     5.58
     ],
-    "R2.1"
+    [
+     10.275,
+     3.28
+    ],
+    "J2.1"
    ],
-   "why": "Nhánh xuống pull-up SCL."
+   "why": "Pull-up SCL nằm phía nam đường SDA còn +3V3 ở phía bắc: đường SDA nối hai chân số 3 chia board làm đôi, nên trên một lớp chỉ có cách cho track luồn giữa hai pad của một điện trở. Thay vào đó +3V3 của pull-up này đi 7.3 mm trên B.Cu: một via cạnh pad 1 (khe 0.25 mm, ngoài courtyard của JST), lên phía bắc, vát 45° rồi vào chân xuyên lỗ +3V3 của JST (chân xuyên lỗ là chỗ đổi lớp, không cần via thứ hai)."
   },
   {
    "net": "I2C_SDA",
@@ -107,7 +114,7 @@
     "R1.2",
     "J2.3"
    ],
-   "why": "Thẳng; chui dưới thân R2."
+   "why": "Thẳng, qua pad 2 của pull-up SDA."
   },
   {
    "net": "I2C_SCL",
@@ -115,21 +122,12 @@
    "width": 0.25,
    "path": [
     "J1.4",
+    "R2.2",
     "x=9.5",
     "ne 0.54",
     "J2.4"
    ],
-   "why": "Thẳng, chéo 0.54 mm (bước 2.54 mm bên này, 2.0 mm bên kia), rồi 0.8 mm thẳng vào chân."
-  },
-  {
-   "net": "I2C_SCL",
-   "layer": "F.Cu",
-   "width": 0.25,
-   "path": [
-    "R2.2",
-    "y=9.82"
-   ],
-   "why": "Pull-up SCL xuống đường SCL."
+   "why": "Thẳng qua pad 2 của pull-up SCL, chéo 0.54 mm (bước 2.54 mm bên này, 2.0 mm bên kia), rồi 0.8 mm thẳng vào chân."
   },
   {
    "net": "GND",
@@ -139,5 +137,8 @@
    ],
    "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
   }
+ ],
+ "accepted": [
+  "Một via trên +3V3 (R_VIA): nhánh cấp cho pull-up SCL phải vượt đường SDA; trước đây đường SDA luồn giữa hai pad của điện trở này."
  ]
 }

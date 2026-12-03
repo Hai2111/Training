@@ -53,16 +53,24 @@ def geometry_evidence(fetched):
         name = source["repo"].rsplit("github.com/", 1)[1].replace("/", "__")
         boards[name] = {"repo": source["repo"], "commit": source["commit"], "pcb": source["pcb"], "pcb_sha256": source["pcb_sha256"],
                         "segments": sum(1 for segment in board.segments if segment["kind"] == "segment"), "vias": len(board.vias), "pads": len(board.pads()),
-                        "summary": geometry.summary(found), "pad_entry": geometry.entry_stats(board, found), "off_angle": found["off_angle"]}
+                        "summary": geometry.summary(found), "pad_entry": geometry.entry_stats(board, found), "under_body": geometry.belly_stats(board, found),
+                        "off_angle": found["off_angle"]}
     segments = sum(item["segments"] for item in boards.values())
     entries = {name: sum(item["pad_entry"][name] for item in boards.values()) for name in ("crossings", "diagonal", "off_axis", "grazes")}
     entries["clean_pct"] = round(100.0 * (entries["crossings"] - entries["diagonal"] - entries["off_axis"]) / entries["crossings"], 1) if entries["crossings"] else None
+    bellies = {name: sum(item["under_body"][name] for item in boards.values())
+               for name in ("two_pad_parts", "two_pad_crossed", "parts_crossed", "foreign_tracks", "foreign_vias", "own_tracks", "bridge", "fanout", "via")}
+    bellies["two_pad_crossed_pct"] = round(100.0 * bellies["two_pad_crossed"] / bellies["two_pad_parts"], 1) if bellies["two_pad_parts"] else None
+    bellies["boards_with_two_pad_crossed"] = sum(1 for item in boards.values() if item["under_body"]["two_pad_crossed"])
     return {"_note": ("Kiểm hình học từng net (python -m refkit.geometry <board.kicad_pcb>) trên các board tham chiếu ngoài của sources.json, đúng commit và SHA256 ghi ở đó. "
                       "'segments' chỉ đếm đoạn thẳng (cung tròn không xét góc). Dùng để quyết định phép kiểm nào đủ căn cứ để trừ điểm: chỉ off_angle và acute_bend "
                       "(acute_bend đã nằm trong R_CORNER). Các mục còn lại có ở phần lớn board thật nên refkit/score.py chỉ ghi vào metrics.geometry. "
                       "'pad_entry' của mỗi board: 'crossings' là số chỗ trục track cắt mép pad chữ nhật cùng net, 'clean_pct' là phần trăm chỗ cắt vuông góc và đúng trục pad; "
                       "'grazes' đếm riêng (đồng của track lấn vào pad mà trục track không vào pad). Mọi board ngoài đều có lỗi này, nên pad_entry là chuẩn riêng của "
-                      "thiết kế tham chiếu trong repo (bắt buộc bằng 0), không phải căn cứ để trừ điểm board được chấm."),
+                      "thiết kế tham chiếu trong repo (bắt buộc bằng 0), không phải căn cứ để trừ điểm board được chấm. "
+                      "'under_body' của mỗi board: 'two_pad_parts' là số linh kiện có đúng hai pad dán, 'two_pad_crossed' là bao nhiêu trong số đó có track khác net "
+                      "đi giữa hai pad; 'bridge', 'fanout', 'via' là đồng của chính linh kiện nằm dưới thân nó (mục under_own). Một phần board thật có track đi giữa "
+                      "hai pad của điện trở, tụ; vì vậy under_body cũng là chuẩn riêng của thiết kế tham chiếu, không phải căn cứ để trừ điểm."),
             "tool": "refkit/geometry.py",
             "thresholds": {"off_angle_deg": geometry.ANGLE_TOLERANCE_DEG, "sliver_mm": geometry.SLIVER_MM, "centre_mm": geometry.CENTRE_MM,
                            "entry_skew_deg": geometry.ENTRY_SKEW_DEG, "long_edge_mm": geometry.LONG_EDGE_MM, "edge_margin_mm": geometry.EDGE_MARGIN_MM,
@@ -70,7 +78,7 @@ def geometry_evidence(fetched):
             "total": {"boards": len(boards), "segments": segments,
                       "findings": {name: sum(item["summary"][name] for item in boards.values()) for name in geometry.CHECKS},
                       "boards_with_any": {name: sum(1 for item in boards.values() if item["summary"][name]) for name in geometry.CHECKS},
-                      "pad_entry": entries},
+                      "pad_entry": entries, "under_body": bellies},
             "boards": boards}
 
 

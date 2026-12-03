@@ -1,9 +1,9 @@
 {
  "topology": "T46",
  "board": {
-  "w": 38.5,
-  "h": 19.5,
-  "why": "751 mm2 (gợi ý 900). Chiều rộng do bốn nút 8.5 mm xếp một hàng ở cạnh S quyết định."
+  "w": 39.8,
+  "h": 20.9,
+  "why": "832 mm2 (gợi ý 900). Chiều rộng do bốn nút xếp một hàng ở cạnh S quyết định; các nút cách nhau 9.3 mm để ngón +5V đi lên giữa chúng."
  },
  "placement": {
   "U1": {
@@ -48,11 +48,11 @@
   },
   "J2": {
    "at": [
-    30.9,
+    37.25,
     10.4
    ],
    "rot": 180,
-   "why": "Cạnh E, xoay 180°: NRST đến từ phía trên chip, nguồn đến từ phía dưới chip, không net nào bắt chéo."
+   "why": "Cạnh E, xoay 180°: NRST đến từ phía trên chip, nguồn đến từ phía dưới, không net nào bắt chéo."
   },
   "C3": {
    "at": [
@@ -68,23 +68,23 @@
     10.4
    ],
    "rot": 90,
-   "why": "R nối tiếp đặt vắt ngang trunk +5V (như T20): pad 2 phía MCU ở trên, pad 1 phía nút ở dưới."
+   "why": "R nối tiếp đứng trên cột tín hiệu của nó: pad 2 phía MCU ở trên, pad 1 phía nút ở dưới. Không track nào đi giữa hai pad."
   },
   "R2": {
    "at": [
-    16.5,
-    11.225
+    2.725,
+    13.55
    ],
-   "rot": -90,
-   "why": "Pull-up: pad 1 nằm ngay trên trunk +5V, pad 2 xuống đường nút."
+   "rot": 0,
+   "why": "Pull-up nằm ngang ngay trên pad 1 bên trái của nút: pad 2 thẳng trên pad nút, pad 1 nằm trên ngón +5V đi lên từ thanh cái cạnh S."
   },
   "SW1": {
    "at": [
-    7.85,
-    16.3
+    6.7,
+    17.3
    ],
    "rot": 0,
-   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) sát mép. Nút 2 và 3 đặt sao cho một pad 1 nằm thẳng dưới pull-up của nó."
+   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) quay ra mép. Khe 1.3 mm tới pad của nút bên cạnh là làn của ngón +5V."
   },
   "C4": {
    "at": [
@@ -100,23 +100,23 @@
     10.4
    ],
    "rot": 90,
-   "why": "R nối tiếp đặt vắt ngang trunk +5V (như T20): pad 2 phía MCU ở trên, pad 1 phía nút ở dưới."
+   "why": "R nối tiếp đứng trên cột tín hiệu của nó: pad 2 phía MCU ở trên, pad 1 phía nút ở dưới. Không track nào đi giữa hai pad."
   },
   "R4": {
    "at": [
-    19.5,
-    11.225
+    12.025,
+    13.55
    ],
-   "rot": -90,
-   "why": "Pull-up: pad 1 nằm ngay trên trunk +5V, pad 2 xuống đường nút."
+   "rot": 0,
+   "why": "Pull-up nằm ngang ngay trên pad 1 bên trái của nút: pad 2 thẳng trên pad nút, pad 1 nằm trên ngón +5V đi lên từ thanh cái cạnh S."
   },
   "SW2": {
    "at": [
-    16.35,
-    16.3
+    16.0,
+    17.3
    ],
    "rot": 0,
-   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) sát mép. Nút 2 và 3 đặt sao cho một pad 1 nằm thẳng dưới pull-up của nó."
+   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) quay ra mép. Khe 1.3 mm tới pad của nút bên cạnh là làn của ngón +5V."
   },
   "C5": {
    "at": [
@@ -132,23 +132,23 @@
     10.4
    ],
    "rot": 90,
-   "why": "R nối tiếp đặt vắt ngang trunk +5V (như T20): pad 2 phía MCU ở trên, pad 1 phía nút ở dưới."
+   "why": "R nối tiếp đứng trên cột tín hiệu của nó: pad 2 phía MCU ở trên, pad 1 phía nút ở dưới. Không track nào đi giữa hai pad."
   },
   "R6": {
    "at": [
-    22.5,
-    11.225
+    21.325,
+    13.55
    ],
-   "rot": -90,
-   "why": "Pull-up: pad 1 nằm ngay trên trunk +5V, pad 2 xuống đường nút."
+   "rot": 0,
+   "why": "Pull-up nằm ngang ngay trên pad 1 bên trái của nút: pad 2 thẳng trên pad nút, pad 1 nằm trên ngón +5V đi lên từ thanh cái cạnh S."
   },
   "SW3": {
    "at": [
-    25.65,
-    16.3
+    25.3,
+    17.3
    ],
    "rot": 0,
-   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) sát mép. Nút 2 và 3 đặt sao cho một pad 1 nằm thẳng dưới pull-up của nó."
+   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) quay ra mép. Khe 1.3 mm tới pad của nút bên cạnh là làn của ngón +5V."
   },
   "C6": {
    "at": [
@@ -164,23 +164,23 @@
     10.4
    ],
    "rot": 90,
-   "why": "R nối tiếp đặt vắt ngang trunk +5V (như T20): pad 2 phía MCU ở trên, pad 1 phía nút ở dưới."
+   "why": "R nối tiếp đứng trên cột tín hiệu của nó: pad 2 phía MCU ở trên, pad 1 phía nút ở dưới. Không track nào đi giữa hai pad."
   },
   "R8": {
    "at": [
-    25.5,
-    11.225
+    30.625,
+    13.55
    ],
-   "rot": -90,
-   "why": "Pull-up: pad 1 nằm ngay trên trunk +5V, pad 2 xuống đường nút."
+   "rot": 0,
+   "why": "Pull-up nằm ngang ngay trên pad 1 bên trái của nút: pad 2 thẳng trên pad nút, pad 1 nằm trên ngón +5V đi lên từ thanh cái cạnh S."
   },
   "SW4": {
    "at": [
-    34.15,
-    16.3
+    34.6,
+    17.3
    ],
    "rot": 0,
-   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) sát mép. Nút 2 và 3 đặt sao cho một pad 1 nằm thẳng dưới pull-up của nó."
+   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) quay ra mép. Khe 1.3 mm tới pad của nút bên cạnh là làn của ngón +5V."
   }
  },
  "zones": [
@@ -268,20 +268,6 @@
    "why": "Chân 4 sang R kéo: thẳng ra khỏi pad chân IC, một đoạn chéo 1.03 mm giữa khe, thẳng vào pad R theo trục pad."
   },
   {
-   "net": "+5V",
-   "layer": "F.Cu",
-   "width": 0.4,
-   "path": [
-    [
-     5.7875,
-     8.775
-    ],
-    "se 1.625",
-    "x=J2.1"
-   ],
-   "why": "Nguồn sang header SWIM vòng dưới chip: tách khỏi đoạn thẳng 0.21 mm ngay sau mép pad tụ 100n (lấy từ pad tụ chứ không từ chân IC), chéo xuống dưới hàng chân rồi thẳng tới chân vuông của header theo trục pad."
-  },
-  {
    "net": "NRST",
    "layer": "F.Cu",
    "width": 0.25,
@@ -291,7 +277,7 @@
     "ne 0.3",
     "y=2.1",
     "ne 0.3",
-    "x=26.13",
+    "x=32.48",
     "se 3.52",
     "J2.3"
    ],
@@ -303,7 +289,7 @@
    "width": 0.25,
    "path": [
     "U1.18",
-    "x=25.865",
+    "x=32.215",
     "se 3.785",
     "J2.2"
    ],
@@ -328,11 +314,14 @@
    "width": 0.25,
    "path": [
     "R3.1",
-    "y=11.75",
-    "se 0.3",
-    "R2.2"
+    "y=12.05",
+    "sw 0.4",
+    "x=3.95",
+    "sw 0.4",
+    "R2.2",
+    "SW1.1#1"
    ],
-   "why": "Nối R nối tiếp với pull-up phía dưới trunk: thẳng xuống khỏi pad R nối tiếp, vát 45° rồi vào pad pull-up từ phía W theo trục pad."
+   "why": "Nút 1 ở xa nhất về W: rời R nối tiếp thẳng xuống, chạy ngang ở làn trên (phía trên pull-up của nút 2, khe 0.5 mm), vát 45° rồi thẳng xuống qua pad 2 của pull-up tới pad nút."
   },
   {
    "net": "BTN1",
@@ -343,20 +332,6 @@
     "SW1.1#2"
    ],
    "why": "Hai pad 1 của nút nối nhau dưới thân nút."
-  },
-  {
-   "net": "BTN1",
-   "layer": "F.Cu",
-   "width": 0.25,
-   "path": [
-    "R2.2",
-    "y=13.100000000000001",
-    "sw 0.3",
-    "x=11.3",
-    "sw 0.3",
-    "SW1.1#2"
-   ],
-   "why": "Nút 1 nằm lệch về W: đường nút đi ngang phía trên nút 2 rồi xuống pad theo trục pad."
   },
   {
    "net": "GND",
@@ -385,11 +360,12 @@
    "width": 0.25,
    "path": [
     "R5.1",
-    "y=11.75",
-    "se 0.3",
-    "R4.2"
+    "y=13.15",
+    "sw 0.4",
+    "R4.2",
+    "SW2.1#1"
    ],
-   "why": "Nối R nối tiếp với pull-up phía dưới trunk: thẳng xuống khỏi pad R nối tiếp, vát 45° rồi vào pad pull-up từ phía W theo trục pad."
+   "why": "Nút 2: xuống tới hàng pull-up, vát 45° rồi chạy ngang vào pad 2 của pull-up theo trục linh kiện; từ pad đó thẳng xuống pad nút."
   },
   {
    "net": "BTN2",
@@ -402,14 +378,17 @@
    "why": "Hai pad 1 của nút nối nhau dưới thân nút."
   },
   {
-   "net": "BTN2",
+   "net": "+5V",
    "layer": "F.Cu",
-   "width": 0.25,
+   "width": 0.4,
    "path": [
-    "R4.2",
-    "SW2.1#2"
+    [
+     11.2,
+     20.2
+    ],
+    "R4.1"
    ],
-   "why": "Thẳng xuống tâm pad 1 của nút, vào pad theo trục pad."
+   "why": "Ngón +5V: tách khỏi thanh cái cạnh S, đi lên trong khe 1.3 mm giữa pad của hai nút kề nhau (cách mỗi bên 0.3 mm trở lên) tới pad 1 của pull-up."
   },
   {
    "net": "GND",
@@ -438,11 +417,12 @@
    "width": 0.25,
    "path": [
     "R7.1",
-    "y=11.75",
-    "se 0.3",
-    "R6.2"
+    "y=11.775",
+    "se 1.15",
+    "R6.2",
+    "SW3.1#1"
    ],
-   "why": "Nối R nối tiếp với pull-up phía dưới trunk: thẳng xuống khỏi pad R nối tiếp, vát 45° rồi vào pad pull-up từ phía W theo trục pad."
+   "why": "Nút 3 gần như ngay dưới cột của nó: một đoạn chéo 1.15 mm rồi thẳng xuống qua pad 2 của pull-up tới pad nút."
   },
   {
    "net": "BTN3",
@@ -455,14 +435,17 @@
    "why": "Hai pad 1 của nút nối nhau dưới thân nút."
   },
   {
-   "net": "BTN3",
+   "net": "+5V",
    "layer": "F.Cu",
-   "width": 0.25,
+   "width": 0.4,
    "path": [
-    "R6.2",
-    "SW3.1#1"
+    [
+     20.5,
+     20.2
+    ],
+    "R6.1"
    ],
-   "why": "Thẳng xuống tâm pad 1 của nút, vào pad theo trục pad."
+   "why": "Ngón +5V: tách khỏi thanh cái cạnh S, đi lên trong khe 1.3 mm giữa pad của hai nút kề nhau (cách mỗi bên 0.3 mm trở lên) tới pad 1 của pull-up."
   },
   {
    "net": "GND",
@@ -491,11 +474,14 @@
    "width": 0.25,
    "path": [
     "R9.1",
-    "y=11.75",
-    "se 0.3",
-    "R8.2"
+    "y=12.05",
+    "se 0.4",
+    "x=31.05",
+    "se 0.4",
+    "R8.2",
+    "SW4.1#1"
    ],
-   "why": "Nối R nối tiếp với pull-up phía dưới trunk: thẳng xuống khỏi pad R nối tiếp, vát 45° rồi vào pad pull-up từ phía W theo trục pad."
+   "why": "Nút 4 ở xa nhất về E: đối xứng với nút 1, chạy ngang ở làn trên rồi xuống qua pad 2 của pull-up tới pad nút."
   },
   {
    "net": "BTN4",
@@ -508,18 +494,17 @@
    "why": "Hai pad 1 của nút nối nhau dưới thân nút."
   },
   {
-   "net": "BTN4",
+   "net": "+5V",
    "layer": "F.Cu",
-   "width": 0.25,
+   "width": 0.4,
    "path": [
-    "R8.2",
-    "y=13.100000000000001",
-    "se 0.3",
-    "x=30.7",
-    "se 0.3",
-    "SW4.1#1"
+    [
+     29.8,
+     20.2
+    ],
+    "R8.1"
    ],
-   "why": "Nút 4 nằm lệch về E: đối xứng với nút 1."
+   "why": "Ngón +5V: tách khỏi thanh cái cạnh S, đi lên trong khe 1.3 mm giữa pad của hai nút kề nhau (cách mỗi bên 0.3 mm trở lên) tới pad 1 của pull-up."
   },
   {
    "net": "GND",
@@ -528,6 +513,23 @@
     "s 0.975"
    ],
    "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.1",
+    "R2.1",
+    "y=19.8",
+    "se 0.4",
+    "x=38.7",
+    "ne 0.4",
+    "y=10.8",
+    "nw 0.4",
+    "J2.1"
+   ],
+   "why": "+5V đi vòng ngoài thay cho đường ngang giữa chip và nút: từ chân vuông của header nguồn thẳng xuống dọc cạnh W qua pad 1 của pull-up nút 1, chạy dọc cạnh S dưới hàng pad GND của nút (thanh cái cho ba ngón), lên dọc cạnh E rồi vào chân 1 của header SWIM theo trục pad. Không cắt cột tín hiệu nào, không via."
   },
   {
    "net": "GND",
@@ -595,7 +597,8 @@
   }
  ],
  "accepted": [
-  "Tụ và R nối tiếp của nút 2–4 cách chân MCU 3.6–9.7 mm: bốn chân PC3–PC6 cách nhau 0.65 mm, mỗi cột R+pull-up cần 3.0 mm; chỉ cột đầu tiên ở sát chân.",
-  "NRST dài như T18."
+  "Tụ và R nối tiếp của nút 2–4 cách chân MCU 3.6–9.7 mm: bốn chân PC3–PC6 cách nhau 0.65 mm, mỗi cột R cần 3.0 mm; chỉ cột đầu tiên ở sát chân.",
+  "NRST và SWIM dài 30 mm: header SWIM nằm sát cạnh E của board rộng 39.8 mm.",
+  "Board rộng hơn 1.3 mm và cao hơn 1.4 mm so với bản có R nối tiếp vắt ngang đường +5V: ba khe giữa các nút mở từ 0.5 lên 1.3 mm cho ngón +5V, và hàng pull-up cùng thanh cái cạnh S cần thêm chiều cao. Đổi lại không track nào đi giữa hai pad của một linh kiện và không cần via."
  ]
 }

@@ -3,7 +3,7 @@
  "topology": "T41",
  "name": "i2c_header_pullups",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "7161319dab706c16cf95c9c0a1bba035f0bc27b4033e385f9d5193f572f87937",
+ "pcb_sha256": "d31d0ba25d546a1c416629f6b3c81285b4cb00de63227f39de639840b48e0320",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,30 +11,39 @@
   "L2_routing": true
  },
  "score": {
-  "total": 99.8,
+  "total": 98.5,
   "placement": 100.0,
-  "routing": 99.7,
-  "before_hard_cap": 99.8
+  "routing": 97.2,
+  "before_hard_cap": 98.5
  },
  "hard_count": 0,
  "gates": [],
  "findings": [
   {
+   "check": "R_VIA",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 2,
+   "msg": "0 via trên net tín hiệu, 1 via trên net nguồn",
+   "fix": "ưu tiên đi cùng lớp; chỉ đổi lớp khi có lợi ích cụ thể về thoát pad hoặc đường hồi",
+   "value": 1
+  },
+  {
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.27,
-   "msg": "net +3V3: track 17.9 mm so với cây ngắn nhất 13.3 mm (x1.35)",
+   "lost": 0.5,
+   "msg": "net +3V3: track 22.0 mm so với cây ngắn nhất 15.8 mm (x1.39)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "+3V3",
-   "value": 1.35
+   "value": 1.39
   }
  ],
  "metrics": {
   "overlaps": 0,
   "satellites": {},
-  "ratsnest_crossings": 0,
-  "hpwl_mm": 46.7,
+  "ratsnest_crossings": 1,
+  "hpwl_mm": 47.2,
   "board_mm": [
    14.0,
    11.9
@@ -44,9 +53,9 @@
   "area_ratio": 1.48,
   "suggested_area_mm2": 225,
   "area_vs_suggested": 0.74,
-  "tracks": 12,
-  "vias": 1,
-  "track_len_mm": 39.5,
+  "tracks": 15,
+  "vias": 2,
+  "track_len_mm": 41.8,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -55,11 +64,12 @@
    "C1": 0.0
   },
   "detour_ratio": {
-   "+3V3": 1.35,
+   "+3V3": 1.39,
    "I2C_SDA": 1.0,
-   "I2C_SCL": 1.15
+   "I2C_SCL": 1.02
   },
   "vias_by_class": {
+   "power": 1,
    "gnd": 1
   },
   "sharp_corners": 0,
@@ -72,12 +82,14 @@
    "loose_end": 0,
    "via_on_pad": 0,
    "pad_entry": 0,
+   "under_body": 0,
    "acute_branch": 0,
    "wider_than_pad": 0,
-   "loop": 0
+   "loop": 0,
+   "under_own": 0
   },
   "pad_entry": {
-   "crossings": 11,
+   "crossings": 12,
    "diagonal": 0,
    "off_axis": 0,
    "grazes": 0,
@@ -121,7 +133,7 @@
    "area_mm2": 1.0,
    "hpwl_mm": 1.0,
    "track_len_mm": 1.0,
-   "vias": "1 / 1"
+   "vias": "2 / 2"
   }
  }
 }

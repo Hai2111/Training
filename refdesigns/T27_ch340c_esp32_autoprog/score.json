@@ -3,7 +3,7 @@
  "topology": "T27",
  "name": "ch340c_esp32_autoprog",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "602f5adf972676b8828669a1d94f37cbbe973b84fdfebe1b58c58e3335023eaa",
+ "pcb_sha256": "abd0e3bb0f8301e5f052c7773da75cb4a1009d50fa76bbee77d9708675c596a9",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 89.8,
+  "total": 87.0,
   "placement": 98.4,
-  "routing": 82.7,
-  "before_hard_cap": 89.8
+  "routing": 77.7,
+  "before_hard_cap": 87.0
  },
  "hard_count": 0,
  "gates": [],
@@ -23,10 +23,10 @@
    "check": "R_VIA",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 10,
-   "msg": "2 via trên net tín hiệu, 2 via trên net nguồn",
+   "lost": 15.0,
+   "msg": "4 via trên net tín hiệu, 2 via trên net nguồn",
    "fix": "ưu tiên đi cùng lớp; chỉ đổi lớp khi có lợi ích cụ thể về thoát pad hoặc đường hồi",
-   "value": 4
+   "value": 6
   },
   {
    "check": "R_DECOUPLE_PATH",
@@ -93,11 +93,11 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.46,
-   "msg": "net IO0: track 36.9 mm so với cây ngắn nhất 21.9 mm (x1.68)",
+   "lost": 0.49,
+   "msg": "net IO0: track 38.3 mm so với cây ngắn nhất 22.4 mm (x1.71)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "IO0",
-   "value": 1.68
+   "value": 1.71
   },
   {
    "check": "R_DETOUR",
@@ -119,16 +119,6 @@
    "ref": "C5",
    "target": "U2.2",
    "value": 2.01
-  },
-  {
-   "check": "R_DETOUR",
-   "severity": "SOFT",
-   "group": "routing",
-   "lost": 0.02,
-   "msg": "net EN: track 18.7 mm so với cây ngắn nhất 14.2 mm (x1.32)",
-   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
-   "net": "EN",
-   "value": 1.32
   }
  ],
  "metrics": {
@@ -196,17 +186,17 @@
    },
    "R4": {
     "kind": "gate",
-    "gap_mm": 0.54,
+    "gap_mm": 0.53,
     "target": "Q1.1"
    },
    "R5": {
     "kind": "gate",
-    "gap_mm": 0.54,
+    "gap_mm": 0.58,
     "target": "Q2.1"
    }
   },
-  "ratsnest_crossings": 12,
-  "hpwl_mm": 285.1,
+  "ratsnest_crossings": 15,
+  "hpwl_mm": 289.3,
   "board_mm": [
    23.65,
    45.0
@@ -216,9 +206,9 @@
   "area_ratio": 0.62,
   "suggested_area_mm2": 900,
   "area_vs_suggested": 1.18,
-  "tracks": 98,
-  "vias": 17,
-  "track_len_mm": 278.4,
+  "tracks": 97,
+  "vias": 19,
+  "track_len_mm": 283.9,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -247,19 +237,19 @@
    "USB_DP": 1.29,
    "USB_DN": 1.2,
    "+3V3": 1.21,
-   "EN": 1.32,
+   "EN": 1.29,
    "UART0_RX": 1.63,
    "UART0_TX": 1.77,
-   "DTR": 1.03,
-   "RTS": 1.04,
+   "DTR": 1.27,
+   "RTS": 1.02,
    "Q1_B": 1.0,
    "Q2_B": 1.0,
-   "IO0": 1.68
+   "IO0": 1.71
   },
   "vias_by_class": {
-   "power": 2,
    "gnd": 13,
-   "signal": 2
+   "power": 2,
+   "signal": 4
   },
   "sharp_corners": 0,
   "geometry": {
@@ -271,12 +261,14 @@
    "loose_end": 0,
    "via_on_pad": 0,
    "pad_entry": 0,
+   "under_body": 0,
    "acute_branch": 1,
    "wider_than_pad": 0,
-   "loop": 0
+   "loop": 0,
+   "under_own": 7
   },
   "pad_entry": {
-   "crossings": 65,
+   "crossings": 64,
    "diagonal": 0,
    "off_axis": 0,
    "grazes": 0,
@@ -339,7 +331,7 @@
    "area_mm2": 1.0,
    "hpwl_mm": 1.0,
    "track_len_mm": 1.0,
-   "vias": "17 / 17"
+   "vias": "19 / 19"
   }
  }
 }

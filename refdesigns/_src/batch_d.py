@@ -1,5 +1,5 @@
 """Đợt D: STM8 + kênh MOSFET, và RS-485 có TVS."""
-from common import Design, stm8_west, stm8_east_n, stm8_nrst_bcu, nmos_channel, rs485_block
+from common import Design, stm8_west, stm8_north, stm8_east_n, stm8_nrst_bcu, nmos_channel, rs485_block
 
 CHANNELS = [("Q1", "R2", "R3", "PWM1", "GATE1", "LOAD1"), ("Q2", "R4", "R5", "PWM2", "GATE2", "LOAD2"),
             ("Q3", "R6", "R7", "PWM3", "GATE3", "LOAD3"), ("Q4", "R8", "R9", "PWM4", "GATE4", "LOAD4")]
@@ -21,10 +21,13 @@ def _stm8_mosfets(tid, count, width, height, why):
     d.r("PWM2", "U1.20", f"x={ux + 1.3}", "sw 0.3", f"y={uy + 2.5}", "se 2.0", "R4.1",
         why="PD3 (chân 20) cũng chui dưới thân chip, ra ở đầu dưới, chéo 2.0 mm sang cột R nối tiếp của kênh 2 (cách pad chân 11 0.23 mm) rồi 0.18 mm thẳng xuống pad theo trục pad.")
     if count >= 3:
-        qx3 = centres[2]
-        d.r("PWM3", "U1.10", f"x={ux - 1.9}", "se 0.3", f"y={qy - 3.8}", "se 0.3", f"x={round(qx3 - 0.55, 4)}", "ne 0.825", "R6.1",
-            why="PA3 (chân 10) ra ở phía W của hai đường kia nhưng kênh của nó ở phía E: nó chạy ngang y=qy-3.5, CHUI DƯỚI THÂN các điện trở của kênh 1, 2 và R kéo xuống của kênh 3 "
-                "(khe 0.85 mm giữa hai pad 0603) thay cho hai via, rồi chéo lên giữa hai điện trở của kênh 3 và 0.2 mm thẳng vào pad R nối tiếp theo trục pad.")
+        x6 = round(centres[2] + 0.95, 4)                     # cột R nối tiếp của kênh 3
+        d.r("PWM3", "U1.10", f"x={round(ux - 1.65, 4)}", "via", "se 0.275", f"x={round(x6 - 0.8, 4)}", "se 0.8", "via", "R6.1",
+            why="PA3 (chân 10) nằm ở phía W của PWM1 và PWM2 nhưng kênh 3 ở phía E của hai kênh kia: với chip ở hướng này, thứ tự chân và thứ tự kênh không khớp, "
+                "phải có một chỗ bắt chéo. PWM3 xuống B.Cu bằng một via ở đầu trong của pad (cách pad 0.18 mm), đi 8.5 mm dưới PWM1 và PWM2, "
+                "lên lại ở via phía trên pad 1 của R nối tiếp kênh 3 rồi 1.08 mm thẳng vào pad theo trục linh kiện. "
+                "Trước đây đường này chạy trên F.Cu, chui giữa hai pad của bốn điện trở.")
+        d.accept("Hai via tín hiệu trên PWM3: TIM2_CH3 (PA3) ở chân 10, bên trái của chân 1 và chân 20 khi nhìn từ hàng kênh, nên nó phải bắt chéo PWM1 và PWM2 để tới kênh 3.")
     if count == 4:
         d.r("PWM4", "U1.13", f"x={round(centres[3] + 0.95 - 2.5, 4)}", "se 2.5", "R8.1",
             why="PC3 (chân 13) ở cột phải: thẳng ra E, chéo 2.5 mm xuống cột R nối tiếp của kênh 4 rồi thẳng xuống pad theo trục pad.")
@@ -55,8 +58,51 @@ def T30():
 
 
 def T31():
-    d, ux, uy, qy, centres = _stm8_mosfets("T31", 3, 21.5, 24.0, "516 mm2 (gợi ý 900). Ba kênh cách nhau 3.6 mm; thứ tự kênh W->E trùng thứ tự chân connector tải.")
-    _loads(d, ux, uy, qy, centres, ux - 1.95, 3)
+    ux, uy = 10.5, 9.0
+    qy = uy + 10.2
+    pitch = 3.825                            # bước kênh: R nối tiếp của kênh 3 và kênh 1 nằm thẳng dưới hai làn dọc hai đầu chip
+    centres = {3: round(ux - 0.95 - pitch, 4), 2: ux - 0.95, 1: round(ux - 0.95 + pitch, 4)}
+    xj, xj3, yj3 = ux + 6.5, ux + 3.05, qy + 5.3
+    xt = 3.5                                 # trunk +5V của tải dọc cạnh W
+    d = Design("T31", 19.0, 27.0, "513 mm2 (gợi ý 900). Chip xoay -90°: nhìn từ hàng kênh, ba chân PWM nằm theo thứ tự PA3 - PD3 - PD4, "
+                                  "nên ba kênh xếp 3-2-1 từ W sang E và connector tải xoay 180°. Không đường PWM nào phải bắt chéo.")
+    stm8_north(d, ux, uy)
+    d.at("J1", 1.9, uy - 6.575, 0, "Cạnh W; chân 1 (+5V) ở trên, ngang đường nguồn vào tụ VDD, GND ở dưới.")
+    d.at("J2", xj, uy - 6.975, 0, "Cạnh E: chân 1 (+5V) ngang đường nguồn chạy phía N chip; SWIM, NRST, GND ở dưới.")
+    d.at("J3", xj3, yj3, 180, "Cạnh S, xoay 180°: chân 4-3-2 (LOAD3, LOAD2, LOAD1) từ W sang E trùng thứ tự ba kênh, chân 1 (+5V) ở đầu E.")
+    for number, (q, rs, rp, pwm, gate, load) in zip((1, 2, 3), CHANNELS):
+        nmos_channel(d, centres[number], qy, q, rs, rp, pwm, gate)
+    # --- PWM: ba chân ở ba góc chip, mỗi đường đi thẳng xuống kênh của nó
+    d.r("PWM3", "U1.10", f"x={round(ux - 3.425, 4)}", "sw 0.4", "R6.1",
+        why="PA3 (chân 10, góc NW): rời pad sang W vuông góc cạnh dài và đúng tâm, vát 45° rồi thẳng xuống dọc đầu W của chip tới pad 1 của R nối tiếp kênh 3. "
+            "Không đi dưới thân chip, không đi giữa hai pad của linh kiện nào, không via.")
+    d.r("PWM1", "U1.1", f"x={round(ux + 3.425, 4)}", "se 0.4", "R2.1",
+        why="PD4 (chân 1, góc NE): đối xứng với PWM3, thẳng xuống dọc đầu E của chip tới R nối tiếp kênh 1.")
+    d.r("PWM2", "U1.20", f"y={round(uy + 3.8, 4)}", "sw 0.4", f"x={round(centres[2] + 0.95 + 0.4, 4)}", "sw 0.4", "R4.1",
+        why="PD3 (chân 20, góc SE) rời pad thẳng xuống, chạy ngang 2.1 mm ngay dưới hàng chân (khe 0.48 mm) về cột R nối tiếp của kênh 2 ở giữa, rồi thẳng xuống pad theo trục linh kiện.")
+    # --- tải
+    for number, (q, rs, rp, pwm, gate, load) in zip((1, 2, 3), CHANNELS):
+        offset = round((xj3 - 2.0 * number) - centres[number], 4)
+        turn = [] if abs(offset) < 1e-6 else [f"{'se' if offset > 0 else 'sw'} {abs(offset)}"]
+        d.r(load, f"{q}.3", f"y={qy + 2.1}", "w=0.8", *turn, f"J3.{number + 1}", w=0.6,
+            why="Rời chân D thẳng theo trục pad với bề rộng bằng pad (0.6 mm), mở ra 0.8 mm khi đã cách mép pad 0.43 mm; một đoạn chéo về hoành độ chân connector rồi thẳng xuống chân.")
+    # --- nguồn
+    d.r("+5V", "J1.1", [ux - 3.075, uy - 6.575], w=0.5,
+        why="Nguồn vào thẳng từ chân vuông của header tới điểm ngay trên pad tụ 100n, gặp đường nguồn của khối chip tại chỗ nó gập xuống pad tụ.")
+    d.r("+5V", "R1.1", "J2.1", w=0.4, why="Đường nguồn phía N chip đi tiếp thẳng tới chân 1 của header SWIM, qua tâm pad 1 của R kéo NRST.")
+    d.r("+5V", [xt, uy - 6.575], f"y={round(yj3 + 1.3, 4)}", "se 0.4", f"x={round(xj3 - 0.4, 4)}", "ne 0.4", "J3.1", w=0.8,
+        why="Nguồn tải tách vuông góc khỏi đường nguồn vào ngay sau header, xuống dọc cạnh W (ngoài kênh 3), chạy dưới hàng chân của connector tải (dưới thân nhựa JST, cách pad 0.43 mm) "
+            "rồi lên chân 1 ở đầu E từ phía dưới. 0.8 mm, tách khỏi phần điều khiển; không cắt đường tải hay đường PWM nào.")
+    # --- NRST trên F.Cu, SWIM một via
+    d.r("NRST", "R1.2", f"x={round(ux + 4.0, 4)}", "se 0.4", f"y={round(uy - 2.295, 4)}", "se 0.4", "J2.3",
+        why="Từ pad 2 của R kéo sang E (vuông góc cạnh dài, đúng tâm), xuống giữa chip và header (cách làn PWM1 0.32 mm) rồi vào chân 3 của header từ phía W. Không via.")
+    d.r("SWIM", "U1.18", f"y={round(uy + 1.55, 4)}", "via", f"y={round(uy - 2.0, 4)}", "ne 2.435", "J2.2",
+        why="PD1 (chân 18) nằm ở hàng dưới, giữa PWM2 và các kênh: muốn tới header SWIM ở cạnh E trên F.Cu phải cắt PWM2 và PWM1. "
+            "SWIM vào đầu trong của pad, xuống B.Cu bằng một via dưới thân chip (cách đầu pad 0.28 mm) và đi tới chân xuyên lỗ của header: một via.")
+    d.zone()
+    d.accept("Một via tín hiệu trên SWIM: chân 18 nằm giữa hai đường PWM, header nạp ở cạnh E; đầu kia của đoạn B.Cu là chân xuyên lỗ nên không cần via thứ hai.")
+    d.accept("Đường +5V của tải dài 34 mm và nằm dưới thân nhựa của connector JST (lớp F.Cu, có solder mask): chân 1 của connector ở đầu E khi connector xoay 180° cho khớp thứ tự kênh.")
+    d.unverify("Dòng tải không có trong topology: track tải 0.8 mm chịu ~2.0 A theo IPC-2221; mỗi chân S chỉ có một via 0.3 mm (~1.5 A) cộng zone F.Cu.")
     return d
 
 
@@ -67,20 +113,27 @@ def T32():
 
 
 def T33():
-    d, ux, uy, qy, centres = _stm8_mosfets("T33", 2, 20.5, 30.4, "623 mm2 (gợi ý 900). Như T30, thêm hai diode dập SMA xếp dọc giữa MOSFET và connector tải.")
-    xj3, y1, y2, yj3 = ux - 3.55, qy + 3.75, qy + 7.3, qy + 11.3
+    d, ux, uy, qy, centres = _stm8_mosfets("T33", 2, 20.5, 30.4, "623 mm2 (gợi ý 900). Như T30, thêm hai diode dập SMA giữa MOSFET và connector tải: D1 nằm ngang giữa đường +5V và LOAD1, D2 đứng thẳng dưới chân D của Q2.")
+    xj3, y1, yj3 = ux - 3.55, qy + 3.75, qy + 11.3
+    x2, y2 = centres[1], qy + 5.55           # D2: cùng cột với chân D của Q2
+    ys = yj3 + 1.7                           # đường +5V vòng phía nam hàng chân connector
     d.at("D1", xj3, y1, 0, "Diode dập kênh 1: anode nằm thẳng dưới chân D của Q1 và thẳng trên chân 2 của connector (LOAD1 là một đường thẳng), cathode quay về trunk +5V phía W; khe 1.18 mm tới chân D.")
-    d.at("D2", xj3 + 2.0, y2, 0, "Diode dập kênh 2: lệch đúng 2.0 mm (bước JST) nên anode nằm trên LOAD2, cathode nằm trên đường +5V, và LOAD1 chui giữa hai pad của nó.")
+    d.at("D2", x2, y2, 90, "Diode dập kênh 2 đứng dọc, anode quay lên thẳng dưới chân D của Q2 (khe 0.63 mm), cathode quay xuống connector. "
+                           "Đứng hẳn về phía E của đường LOAD2 nên không track nào phải đi giữa hai pad của nó.")
     d.at("J3", xj3, yj3, 0, "Cạnh S; +5V, LOAD1, LOAD2 từ W sang E.")
     d.r("LOAD1", "Q1.3", f"y={qy + 2.1}", "w=0.8", "D1.2", "J3.2", w=0.6,
-        why="Một đường thẳng: D (cổ 0.6 mm bằng bề ngang pad, rồi 0.8 mm) -> pad anode D1 -> connector, chui giữa hai pad của D2.")
-    d.r("LOAD2", "Q2.3", f"y={qy + 2.1}", "w=0.8", "sw 1.6", "D2.2", "J3.3", w=0.6,
-        why="D -> một đoạn chéo 1.6 mm về hoành độ chân 3 của connector (đi ngoài pad anode D1, khe 0.35 mm) -> thẳng xuống pad anode D2 theo trục pad -> connector.")
+        why="Một đường thẳng: D (cổ 0.6 mm bằng bề ngang pad, rồi 0.8 mm) -> pad anode D1 -> connector. D2 đứng hẳn về phía E nên không linh kiện nào nằm vắt qua đường này.")
+    d.r("LOAD2", "Q2.3", "D2.2", "w=0.8", f"x={round(x2 - 1.35, 4)}", "sw 0.25", "J3.3", w=0.6,
+        why="D thẳng xuống pad anode D2 (2.6 mm, cổ 0.6 mm bằng bề ngang pad D), rời pad sang W vuông góc cạnh dài và đúng tâm với bề rộng 0.8 mm, "
+            "vát 45° khi đã cách mép pad 0.45 mm rồi thẳng xuống chân 3 của connector; cách pad anode D1 0.35 mm.")
     d.r("+5V", "J1.1", f"y={y1 - 1.2}", "se 1.2", "D1.1", w=0.8, why="Nguồn tải dọc cạnh W, chéo 1.2 mm rồi 0.5 mm thẳng vào cathode D1 từ phía W theo trục pad.")
-    d.r("+5V", "D1.1", f"x={round(xj3 - 0.35, 4)}", "se 0.35", "D2.1", "J3.1", w=0.8,
-        why="Từ cathode D1 ra theo trục pad (0.4 mm thẳng), vát 45° rồi chui giữa hai pad của D1, qua cathode D2, xuống chân 1 connector: vòng dập của mỗi kênh nằm gọn giữa diode và connector.")
+    d.r("+5V", "D1.1", f"y={yj3 - 3.5}", "se 2.0", "J3.1", w=0.8,
+        why="Rời cathode D1 thẳng xuống qua cạnh dưới của pad (không đi vào khe giữa hai pad của D1), chéo 2.0 mm về cột chân 1 rồi 0.6 mm thẳng xuống chân.")
+    d.r("+5V", "D2.1", f"y={round(ys - 0.4, 4)}", "sw 0.4", f"x={round(xj3 + 0.4, 4)}", "nw 0.4", "J3.1", w=0.8,
+        why="Cathode D2 về +5V: LOAD1 và LOAD2 chắn giữa nó và chân 1 nên đường này đi vòng phía nam hàng chân connector (dưới thân nhựa JST, cách pad 0.43 mm) "
+            "rồi lên chân 1 từ phía dưới. Vòng dập kênh 2 (chân 3 -> D2 -> chân 1) khép kín quanh connector, không via.")
     d.zone()
-    d.accept("D2 cách chân D của Q2 4.7 mm: hai diode SMA không xếp được cạnh nhau trong bước 2.0 mm của connector nên phải xếp dọc.")
+    d.accept("Đường +5V của D2 dài 12 mm và nằm dưới thân nhựa của connector JST (lớp F.Cu, có solder mask): đổi lại không track nào đi giữa hai pad của diode và không cần via.")
     d.unverify("Dòng tải cảm không có trong topology; track tải 0.8 mm chịu ~2.0 A theo IPC-2221.")
     return d
 

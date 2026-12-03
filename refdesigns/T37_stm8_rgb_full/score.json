@@ -3,7 +3,7 @@
  "topology": "T37",
  "name": "stm8_rgb_full",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "3afc925a08c2c2b11ce871afb84b0e7645835fcc9c18723228a92fc4b55933e0",
+ "pcb_sha256": "3d8148be8c3666327303ce3dea2d8c901dbb23b3c4b198574fe4476daa6c249e",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 94.1,
+  "total": 94.3,
   "placement": 100.0,
-  "routing": 89.3,
-  "before_hard_cap": 94.1
+  "routing": 89.7,
+  "before_hard_cap": 94.3
  },
  "hard_count": 0,
  "gates": [],
@@ -32,7 +32,7 @@
    "check": "R_POWER_WIDTH",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 1.2,
+   "lost": 1.08,
    "msg": "net nguồn +5V: 7.4 mm track hẹp hơn 0.4 mm",
    "fix": "đi net +5V rộng >= 0.4 mm; chỉ thắt cổ <= 2.0 mm khi vào pad nhỏ",
    "net": "+5V",
@@ -42,31 +42,21 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.18,
-   "msg": "net UART_RX: track 28.8 mm so với cây ngắn nhất 19.0 mm (x1.52)",
-   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
-   "net": "UART_RX",
-   "value": 1.52
-  },
-  {
-   "check": "R_DETOUR",
-   "severity": "SOFT",
-   "group": "routing",
-   "lost": 0.15,
-   "msg": "net UART_TX: track 24.8 mm so với cây ngắn nhất 16.8 mm (x1.48)",
-   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
-   "net": "UART_TX",
-   "value": 1.48
-  },
-  {
-   "check": "R_DETOUR",
-   "severity": "SOFT",
-   "group": "routing",
-   "lost": 0.11,
-   "msg": "net +5V: track 92.7 mm so với cây ngắn nhất 64.7 mm (x1.43)",
+   "lost": 0.2,
+   "msg": "net +5V: track 102.8 mm so với cây ngắn nhất 67.0 mm (x1.54)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "+5V",
-   "value": 1.43
+   "value": 1.54
+  },
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 0.02,
+   "msg": "net UART_TX: track 22.2 mm so với cây ngắn nhất 16.8 mm (x1.32)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "UART_TX",
+   "value": 1.32
   },
   {
    "check": "R_DETOUR",
@@ -104,7 +94,7 @@
    },
    "C2": {
     "kind": "decoupling",
-    "gap_mm": 0.67,
+    "gap_mm": 0.68,
     "target": "U1.4"
    },
    "C3": {
@@ -114,7 +104,7 @@
    },
    "C4": {
     "kind": "decoupling",
-    "gap_mm": 1.23,
+    "gap_mm": 1.22,
     "target": "U2.8"
    },
    "C5": {
@@ -158,47 +148,47 @@
     "target": "Q3.1"
    }
   },
-  "ratsnest_crossings": 19,
-  "hpwl_mm": 258.8,
+  "ratsnest_crossings": 17,
+  "hpwl_mm": 266.8,
   "board_mm": [
-   22.6,
-   44.8
+   23.25,
+   47.3
   ],
-  "area_mm2": 1012.5,
+  "area_mm2": 1099.7,
   "courtyard_area_mm2": 452.4,
-  "area_ratio": 2.24,
+  "area_ratio": 2.43,
   "suggested_area_mm2": 900,
-  "area_vs_suggested": 1.12,
-  "tracks": 105,
+  "area_vs_suggested": 1.22,
+  "tracks": 109,
   "vias": 18,
-  "track_len_mm": 267.0,
+  "track_len_mm": 269.7,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
   "decoupling_path_mm": {
-   "C2": 2.12,
+   "C2": 2.13,
    "C3": 1.65,
    "C4": 2.44,
    "C5": 2.77
   },
   "cap_stub_mm": {
-   "C1": 3.04,
+   "C1": 0.0,
    "C3": 0.0,
    "C5": 0.0
   },
   "detour_ratio": {
-   "+5V": 1.43,
+   "+5V": 1.54,
    "CC1": 1.05,
    "CC2": 1.0,
    "USB_DP": 1.29,
    "USB_DN": 1.2,
    "V3": 1.0,
    "VCAP": 1.0,
-   "NRST": 1.06,
+   "NRST": 1.09,
    "SWIM": 1.0,
-   "UART_TX": 1.48,
-   "UART_RX": 1.52,
-   "PWMR": 1.29,
+   "UART_TX": 1.32,
+   "UART_RX": 1.25,
+   "PWMR": 1.13,
    "GATER": 1.0,
    "LED_R": 1.08,
    "PWMG": 1.32,
@@ -210,8 +200,8 @@
   },
   "vias_by_class": {
    "gnd": 15,
-   "signal": 2,
-   "sensitive": 1
+   "sensitive": 1,
+   "signal": 2
   },
   "sharp_corners": 0,
   "geometry": {
@@ -223,12 +213,14 @@
    "loose_end": 0,
    "via_on_pad": 0,
    "pad_entry": 0,
+   "under_body": 0,
    "acute_branch": 1,
    "wider_than_pad": 0,
-   "loop": 0
+   "loop": 0,
+   "under_own": 8
   },
   "pad_entry": {
-   "crossings": 69,
+   "crossings": 68,
    "diagonal": 0,
    "off_axis": 0,
    "grazes": 0,

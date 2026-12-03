@@ -7,11 +7,11 @@ from common import Design, usb_power, ldo_ap2112, ldo_ams1117, stm8_west, stm8_e
 
 
 def T01():
-    d = Design("T01", 13, 13, "Kích thước gợi ý 10x10 của dataset không khả thi: riêng courtyard của J1 đã rộng 10.73 mm. "
-                              "13x13 là nhỏ nhất còn giữ được 0.3 mm đồng–mép và hàng vệ tinh phía sau connector.")
+    d = Design("T01", 13, 13.6, "Kích thước gợi ý 10x10 của dataset không khả thi: riêng courtyard của J1 đã rộng 10.73 mm. "
+                                "13 mm ngang là nhỏ nhất còn giữ được 0.3 mm đồng–mép; 13.6 mm dọc để tuyến VBUS vòng phía nam hai điện trở CC còn cách mép S 1.0 mm.")
     usb_power(d, 6.5)
     d.zone()
-    d.accept("R_DETOUR trên VBUS: hai pad VBUS nằm hai bên hàng CC; tuyến nối vòng dưới thân R2/R1 đổi lấy không via và mặt GND B.Cu nguyên vẹn dưới connector.")
+    d.accept("R_DETOUR trên VBUS: hai pad VBUS nằm hai bên hàng CC; tuyến nối vòng phía nam R2/R1 (13.5 mm) đổi lấy không via và mặt GND B.Cu nguyên vẹn dưới connector.")
     return d
 
 
@@ -37,12 +37,12 @@ def T10():
 
 def T14():
     d = Design("T14", 13.0, 17.0, "221 mm2 (gợi ý 225). Khối USB-C của T01 ở trên, khối LDO của T10 xếp ngang ngay dưới: hai khối giữ nguyên hình học đã kiểm chứng.")
-    taps = usb_power(d, 6.5, net="+5V")
+    taps = usb_power(d, 6.5, net="+5V", trunk=True)
     ldo_ap2112(d, 8.7, 14.55, U="U1", CI="C2", CO="C3")
     d.r("+5V", taps["left"], "y=13.1", "se 0.5", "C2.1", "U1.1", w=0.5,
         why="+5V rời pad tụ bulk xuống dưới theo trục pad, đi giữa tụ bulk và R2, vát 45° rồi vào pad tụ vào của LDO từ phía W theo trục pad, tiếp tới chân VIN.")
     d.zone()
-    d.accept("R_DETOUR trên +5V: như T01, tuyến nối hai pad VBUS vòng dưới R2/R1.")
+    d.accept("R_DETOUR trên +5V: như T01, tuyến nối hai pad VBUS vòng phía nam R2/R1.")
     d.unverify("Topology T14 không có connector cho +3V3.")
     return d
 

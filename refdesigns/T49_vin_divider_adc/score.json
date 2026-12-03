@@ -3,7 +3,7 @@
  "topology": "T49",
  "name": "vin_divider_adc",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "5ad695b1329035604dd90075cb7a94d0103c8c72bebd79e00b467e91e620d7d8",
+ "pcb_sha256": "b616208e96f015d8e82af5baf346c72dc06a8c81d5fd37449409becdc90c9054",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 92.7,
-  "placement": 91.4,
-  "routing": 93.8,
-  "before_hard_cap": 92.7
+  "total": 93.4,
+  "placement": 91.0,
+  "routing": 95.4,
+  "before_hard_cap": 93.4
  },
  "hard_count": 0,
  "gates": [],
@@ -34,22 +34,12 @@
    "check": "P_SAT_GAP",
    "severity": "SOFT",
    "group": "placement",
-   "lost": 4.08,
-   "msg": "R1 (other) cách pad đích U1.3 4.23 mm đồng–đồng (tốt <= 3.0, tối đa 6.0)",
+   "lost": 4.5,
+   "msg": "R1 (other) cách pad đích U1.3 4.35 mm đồng–đồng (tốt <= 3.0, tối đa 6.0)",
    "fix": "dời R1 về phía U1.3 tại (16.32, 14.80)",
    "ref": "R1",
    "target": "U1.3",
-   "value": 4.23
-  },
-  {
-   "check": "R_POWER_WIDTH",
-   "severity": "SOFT",
-   "group": "routing",
-   "lost": 2.41,
-   "msg": "net nguồn VIN_ADC: 5.5 mm track hẹp hơn 0.4 mm",
-   "fix": "đi net VIN_ADC rộng >= 0.4 mm; chỉ thắt cổ <= 2.0 mm khi vào pad nhỏ",
-   "net": "VIN_ADC",
-   "value": 5.5
+   "value": 4.35
   },
   {
    "check": "R_DECOUPLE_PATH",
@@ -62,14 +52,13 @@
    "value": 3.65
   },
   {
-   "check": "R_POWER_WIDTH",
+   "check": "R_VIA",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 1.01,
-   "msg": "net nguồn +3V3: 2.3 mm track hẹp hơn 0.4 mm",
-   "fix": "đi net +3V3 rộng >= 0.4 mm; chỉ thắt cổ <= 2.0 mm khi vào pad nhỏ",
-   "net": "+3V3",
-   "value": 2.3
+   "lost": 2,
+   "msg": "0 via trên net tín hiệu, 1 via trên net nguồn",
+   "fix": "ưu tiên đi cùng lớp; chỉ đổi lớp khi có lợi ích cụ thể về thoát pad hoặc đường hồi",
+   "value": 1
   }
  ],
  "metrics": {
@@ -87,12 +76,12 @@
    },
    "R1": {
     "kind": "other",
-    "gap_mm": 4.23,
+    "gap_mm": 4.35,
     "target": "U1.3"
    },
    "C3": {
     "kind": "cap_signal",
-    "gap_mm": 2.43,
+    "gap_mm": 2.68,
     "target": "U1.3"
    },
    "C4": {
@@ -102,7 +91,7 @@
    }
   },
   "ratsnest_crossings": 1,
-  "hpwl_mm": 88.6,
+  "hpwl_mm": 91.1,
   "board_mm": [
    20.4,
    33.65
@@ -112,9 +101,9 @@
   "area_ratio": 0.46,
   "suggested_area_mm2": 400,
   "area_vs_suggested": 1.72,
-  "tracks": 22,
-  "vias": 6,
-  "track_len_mm": 40.2,
+  "tracks": 17,
+  "vias": 7,
+  "track_len_mm": 42.9,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -130,13 +119,14 @@
    "C4": 0.0
   },
   "detour_ratio": {
-   "+3V3": 1.09,
-   "EN": 1.06,
-   "VIN": 1.0,
-   "VIN_ADC": 1.02
+   "+3V3": 1.04,
+   "EN": 1.01,
+   "VIN": 1.15,
+   "VIN_ADC": 1.11
   },
   "vias_by_class": {
-   "gnd": 6
+   "gnd": 6,
+   "power": 1
   },
   "sharp_corners": 0,
   "geometry": {
@@ -148,9 +138,11 @@
    "loose_end": 0,
    "via_on_pad": 0,
    "pad_entry": 0,
+   "under_body": 0,
    "acute_branch": 0,
    "wider_than_pad": 0,
-   "loop": 0
+   "loop": 0,
+   "under_own": 2
   },
   "pad_entry": {
    "crossings": 20,
@@ -199,7 +191,7 @@
    "area_mm2": 1.0,
    "hpwl_mm": 1.0,
    "track_len_mm": 1.0,
-   "vias": "6 / 6"
+   "vias": "7 / 7"
   }
  }
 }

@@ -235,9 +235,31 @@ def ground_track(tree, ref, width=0.25, _source=None, **_):
                  ["width", _number(width)], ["layer", sexpr.Str(layer)], net, ["uuid", sexpr.Str(str(uuid.uuid4()))]])
 
 
+def track_under_part(tree, ref, net, width=0.2, overhang=0.6, layer=None, _source=None, **_):
+    """Vẽ một track của `net` chui giữa hai pad dán đầu tiên của linh kiện `ref`, vuông góc với trục linh kiện và nhô ra mỗi bên `overhang` mm."""
+    from refkit import board as model
+    board = model.Board(_source)
+    pads = [pad for pad in board.footprints[ref].pads if not pad.through][:2]
+    if len(pads) < 2:
+        raise SystemExit(f"{ref} không đủ hai pad dán")
+    first, second = pads
+    length = math.dist(first.at, second.at)
+    axis = ((second.at[0] - first.at[0]) / length, (second.at[1] - first.at[1]) / length)
+    normal = (-axis[1], axis[0])
+    middle = ((first.at[0] + second.at[0]) / 2, (first.at[1] + second.at[1]) / 2)
+    reach = max(abs((corner[0] - middle[0]) * normal[0] + (corner[1] - middle[1]) * normal[1]) for pad in pads for corner in pad.corners()) + overhang
+    source = next((node for node in tree if isinstance(node, list) and node and node[0] in ("segment", "via") and _net_name(node) == net), None)
+    if source is None:
+        raise SystemExit(f"net {net} không có track hay via nào để lấy mã net")
+    layer = layer or next(name for name in first.layers if name.endswith(".Cu"))
+    start, end = _step(middle, (normal, -reach)), _step(middle, (normal, reach))
+    tree.append(["segment", ["start", _number(start[0]), _number(start[1])], ["end", _number(end[0]), _number(end[1])], ["width", _number(width)],
+                 ["layer", sexpr.Str(layer)], copy.deepcopy(sexpr.child(source, "net")), ["uuid", sexpr.Str(str(uuid.uuid4()))]])
+
+
 KINDS = {function.__name__: function for function in
          (far_satellite, flipped_satellite, overlap, drop_net_tracks, thin_track, swap_pad_nets, remove_part, remove_zones, skew_vertex,
-          diagonal_entry, off_axis_entry, bend_at_pad, via_at_pad, drop_ground_via, ground_track)}
+          diagonal_entry, off_axis_entry, bend_at_pad, via_at_pad, drop_ground_via, ground_track, track_under_part)}
 
 
 def mutate(source, destination, kind, **arguments):

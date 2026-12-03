@@ -9,6 +9,7 @@ vẽ ảnh cần Pillow):
     python -m refkit.geometry board.kicad_pcb --sheet nets.png   # mỗi net một ô, net đó tô sáng, lỗi khoanh đỏ
     python -m refkit.geometry board.kicad_pcb --net EN --png en.png
     python -m refkit.geometry board.kicad_pcb --overview all.png  # cả board, mỗi net một màu
+    python -m refkit.geometry board.kicad_pcb --bellies under.png # cả board, vẽ bụng từng linh kiện; đỏ là chỗ track luồn giữa các pad
     python -m refkit.geometry "refdesigns/*/board.kicad_pcb"      # nhiều board: mỗi board một dòng (cổng kiểm của CI)
 
 Các phép kiểm (mỗi mục là danh sách vị trí, rỗng là sạch).
@@ -26,11 +27,17 @@ Lỗi chặn (BLOCKING) - thiết kế tham chiếu phải bằng 0:
                   Pad tròn được vào theo hướng bất kỳ, miễn là qua tâm. Pad ô-van (hai cạnh khác nhau) phải được cắt bằng đoạn song song với một
                   trục của pad (không cắt chéo), vị trí tuỳ ý. Mép pad chữ nhật dài từ 1.4 mm (và từ 3 lần bề rộng track) được vào vuông góc
                   lệch trục nếu cả bề rộng track nằm trong mép, cách hai đầu mép 0.1 mm.
+  under_body      track (hoặc via) đi qua BỤNG một linh kiện trên chính lớp của nó: vùng giữa các pad dán của linh kiện đó, dưới thân nó.
+                  Chặn khi (a) track hoặc via KHÁC NET đi qua bụng của bất kỳ linh kiện nào (điển hình: một track luồn giữa hai pad của một điện trở
+                  thay vì linh kiện được xếp cách nhau cho track đi giữa chúng), hoặc (b) track thuộc net của chính linh kiện đi qua bụng một linh kiện
+                  có không quá 6 pad dán mà không phải cầu nối hai pad cùng net của nó. Bụng = bao lồi của tâm các pad dán (hai pad: cả hai pad và khe giữa).
 
 Chỉ để xem xét (không chặn):
   acute_branch    nhánh tách khỏi một đường đi tiếp với góc trong nhỏ hơn 90° (điểm có từ ba đoạn trở lên, hoặc chữ T)
   wider_than_pad  track đi dọc trục pad dán nhưng rộng hơn bề ngang của pad
   loop            net có vòng kín bằng track (hai đường đồng song song giữa cùng hai điểm)
+  under_own       đồng của chính linh kiện nằm trong bụng nó: cầu nối hai pad cùng net của một linh kiện (bridge: chân 2 và tab của SOT-223, EN nối VIN,
+                  đường dữ liệu đi xuyên IC ESD), track của một IC đi giữa các hàng chân của nó (fanout), via cùng net dưới thân linh kiện (via)
 """
 import argparse
 import collections
@@ -44,8 +51,8 @@ if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from refkit import board as model
 
-BLOCKING = ("off_angle", "sliver", "retrace", "acute_bend", "off_centre", "loose_end", "via_on_pad", "pad_entry")
-REVIEW = ("acute_branch", "wider_than_pad", "loop")
+BLOCKING = ("off_angle", "sliver", "retrace", "acute_bend", "off_centre", "loose_end", "via_on_pad", "pad_entry", "under_body")
+REVIEW = ("acute_branch", "wider_than_pad", "loop", "under_own")
 CHECKS = BLOCKING + REVIEW
 ANGLE_TOLERANCE_DEG = 0.5
 SLIVER_MM = 0.12
@@ -55,6 +62,8 @@ LONG_EDGE_MM = 1.4        # mép pad dài từ đây trở lên (và ít nhất 
 EDGE_MARGIN_MM = 0.1      # khi vào lệch trục trên mép dài: mép track phải cách hai đầu mép pad ít nhất chừng này
 GRAZE_MM = 0.005          # đồng của track lấn vào pad nhiều hơn chừng này mà trục track không đi vào pad: sượt pad (0.005 là sai số làm tròn)
 VIA_PAD_GAP_MM = 0.1      # đồng của via phải cách pad dán cùng net ít nhất chừng này: chỗ cho dải solder mask giữa pad và via
+SMALL_PART_PADS = 6       # linh kiện có không quá chừng này pad dán (R, C, diode, SOT-23...): không track nào được đi qua bụng nó, kể cả net của chính nó
+BELLY_MM = 0.05           # trục track nằm trong bụng linh kiện dài hơn chừng này mới tính là đi qua bụng
 
 
 def _key(point, layer):
@@ -265,6 +274,155 @@ def _loops(segments, pads, vias):
     return len(edges) - len(vertices) + components
 
 
+def _hull(points):
+    """Bao lồi của một tập điểm (Andrew), ngược chiều kim đồng hồ trong hệ toán học."""
+    points = sorted({(round(x, 6), round(y, 6)) for x, y in points})
+    if len(points) <= 2:
+        return points
+    turn = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    halves = []
+    for ordered in (points, points[::-1]):
+        half = []
+        for point in ordered:
+            while len(half) >= 2 and turn(half[-2], half[-1], point) <= 1e-12:
+                half.pop()
+            half.append(point)
+        halves.append(half[:-1])
+    return halves[0] + halves[1]
+
+
+def _clip_convex(start, end, polygon):
+    """Phần của đoạn start-end nằm trong đa giác lồi `polygon` (Cyrus-Beck); None nếu không có."""
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    enter, leave = 0.0, 1.0
+    for a, b in zip(polygon, polygon[1:] + polygon[:1]):
+        normal = (a[1] - b[1], b[0] - a[0])                # pháp tuyến hướng vào trong (đa giác ngược chiều kim đồng hồ)
+        offset = normal[0] * (start[0] - a[0]) + normal[1] * (start[1] - a[1])
+        along = normal[0] * dx + normal[1] * dy
+        if abs(along) < 1e-12:
+            if offset < 0:
+                return None
+            continue
+        t = -offset / along
+        if along > 0:
+            enter = max(enter, t)
+        else:
+            leave = min(leave, t)
+    if enter >= leave:
+        return None
+    return (start[0] + enter * dx, start[1] + enter * dy), (start[0] + leave * dx, start[1] + leave * dy)
+
+
+def belly(pads):
+    """Vùng bụng của một linh kiện trên một lớp: bao lồi của TÂM các pad dán. Hai pad (hoặc các tâm thẳng hàng): bao lồi của các góc pad.
+
+    Với điện trở, tụ, diode đó là hình chữ nhật trùm hai pad và khe giữa chúng; với SOT-23 là tam giác dưới thân; với IC là vùng giữa các hàng chân.
+    Trả về đa giác lồi (ít nhất ba đỉnh) hoặc [] khi linh kiện có ít hơn hai pad dán.
+    """
+    if len(pads) < 2:
+        return []
+    polygon = _hull([pad.at for pad in pads])
+    area = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(polygon, polygon[1:] + polygon[:1]))) / 2 if len(polygon) >= 3 else 0.0
+    if area < 0.05:
+        polygon = _hull([corner for pad in pads for corner in pad.corners()])
+    return polygon if len(polygon) >= 3 else []
+
+
+def _under(board):
+    """Track và via nằm trong bụng linh kiện, trên chính lớp có pad dán của linh kiện đó: (lỗi chặn under_body, mục để xem under_own).
+
+    Lỗi chặn: track hoặc via KHÁC NET đi qua bụng của bất kỳ linh kiện nào; và track thuộc net của chính linh kiện đi qua bụng một linh kiện
+    có không quá SMALL_PART_PADS pad dán mà không phải cầu nối hai pad cùng net của nó. Còn lại (cầu nối hai pad cùng net của một linh kiện,
+    track và via của chính IC nằm giữa các hàng chân của nó) chỉ ghi nhận.
+    """
+    faults, notes = [], []
+    for footprint in getattr(board, "footprints", {}).values():
+        for layer in ("F.Cu", "B.Cu"):
+            pads = [pad for pad in footprint.pads if not pad.through and pad.on_layer(layer)]
+            polygon = belly(pads)
+            if not polygon:
+                continue
+            xs, ys = zip(*polygon)
+            nets = {pad.net for pad in pads if pad.net}
+            small = len(pads) <= SMALL_PART_PADS
+            groups = collections.defaultdict(list)             # net -> [(đoạn, phần nằm trong bụng ngoài pad cùng net, các điểm mẫu)]
+            for segment in board.segments:
+                if segment["layer"] != layer or math.dist(segment["a"], segment["b"]) <= 1e-6:
+                    continue
+                if max(segment["a"][0], segment["b"][0]) < min(xs) or min(segment["a"][0], segment["b"][0]) > max(xs):
+                    continue
+                if max(segment["a"][1], segment["b"][1]) < min(ys) or min(segment["a"][1], segment["b"][1]) > max(ys):
+                    continue
+                inside = _clip_convex(segment["a"], segment["b"], polygon)
+                if inside is None:
+                    continue
+                length = math.dist(inside[0], inside[1])
+                steps = max(2, int(length / 0.03) + 1)
+                points = [(inside[0][0] + (inside[1][0] - inside[0][0]) * step / steps, inside[0][1] + (inside[1][1] - inside[0][1]) * step / steps) for step in range(steps + 1)]
+                same = [pad for pad in pads if pad.net == segment["net"]]
+                free = [point for point in points if not any(pad.contains(point, 0.02) for pad in same)]
+                if len(free) / len(points) * length >= BELLY_MM:
+                    groups[segment["net"]].append((segment, len(free) / len(points) * length, free))
+            for net, members in sorted(groups.items()):
+                spots = [point for _, _, free in members for point in free]
+                item = {"net": net, "ref": footprint.ref, "what": "track", "at": _rounded((sum(p[0] for p in spots) / len(spots), sum(p[1] for p in spots) / len(spots))),
+                        "inside_mm": round(sum(length for _, length, _ in members), 2)}
+                if net not in nets:
+                    faults.append({**item, "why": "foreign"})
+                    continue
+                same = [pad for pad in pads if pad.net == net]
+                ends = collections.Counter(_key(segment[name], layer) for segment, _, _ in members for name in ("a", "b"))
+                loose = [point for point, count in ends.items() if count == 1 and not any(pad.contains(point[:2], 0.02) for pad in same)]
+                touched = {id(pad) for pad in same for point in ends if pad.contains(point[:2], 0.02)}
+                if not loose and len(touched) >= 2:
+                    notes.append({**item, "how": "bridge"})
+                elif small:
+                    faults.append({**item, "why": "own"})
+                else:
+                    notes.append({**item, "how": "fanout"})
+            for via in board.vias:
+                if not (min(xs) <= via["at"][0] <= max(xs) and min(ys) <= via["at"][1] <= max(ys)):
+                    continue
+                if _clip_convex((via["at"][0] - 1e-4, via["at"][1]), (via["at"][0] + 1e-4, via["at"][1]), polygon) is None:
+                    continue
+                if any(pad.net == via["net"] and pad.contains(via["at"]) for pad in pads):
+                    continue
+                item = {"net": via["net"], "ref": footprint.ref, "what": "via", "at": _rounded(via["at"]), "inside_mm": 0.0}
+                if via["net"] not in nets:
+                    faults.append({**item, "why": "foreign"})
+                else:
+                    notes.append({**item, "how": "via"})
+    return faults, notes
+
+
+def belly_stats(board, found=None):
+    """Số liệu về bụng linh kiện của một board, để so board này với board khác.
+
+    two_pad_parts     số linh kiện có đúng hai pad dán trên một lớp (điện trở, tụ, diode, cuộn cảm...)
+    two_pad_crossed   bao nhiêu trong số đó có track KHÁC NET đi giữa hai pad
+    parts_crossed     số linh kiện (mọi loại) có lỗi chặn under_body
+    foreign_tracks / foreign_vias / own_tracks   số lỗi chặn theo loại
+    bridge / fanout / via                        số mục under_own theo loại
+    """
+    found = found if found is not None else audit(board)
+    two_pad = set()
+    for footprint in getattr(board, "footprints", {}).values():
+        for layer in ("F.Cu", "B.Cu"):
+            if len([pad for pad in footprint.pads if not pad.through and pad.on_layer(layer)]) == 2:
+                two_pad.add(footprint.ref)
+    faults, notes = found["under_body"], found["under_own"]
+    crossed = {item["ref"] for item in faults if item["why"] == "foreign" and item["what"] == "track"}
+    return {"two_pad_parts": len(two_pad), "two_pad_crossed": len(crossed & two_pad),
+            "two_pad_crossed_pct": round(100.0 * len(crossed & two_pad) / len(two_pad), 1) if two_pad else None,
+            "parts_crossed": len({item["ref"] for item in faults}),
+            "foreign_tracks": sum(1 for item in faults if item["why"] == "foreign" and item["what"] == "track"),
+            "foreign_vias": sum(1 for item in faults if item["why"] == "foreign" and item["what"] == "via"),
+            "own_tracks": sum(1 for item in faults if item["why"] == "own"),
+            "bridge": sum(1 for item in notes if item["how"] == "bridge"),
+            "fanout": sum(1 for item in notes if item["how"] == "fanout"),
+            "via": sum(1 for item in notes if item["how"] == "via")}
+
+
 def audit(board):
     """board: refkit.board.Board. Trả về {tên phép kiểm: [mục, ...]}."""
     found = {name: [] for name in CHECKS}
@@ -406,6 +564,8 @@ def audit(board):
         cycles = _loops(segments, pads, vias)
         if cycles > 0:
             found["loop"].append({"net": net, "cycles": cycles, "at": _rounded(segments[0]["a"])})
+
+    found["under_body"], found["under_own"] = _under(board)
 
     unique = {}
     for name, items in found.items():
@@ -588,6 +748,49 @@ def overview(board, scale=40, margin=1.0, skip=("GND",), marks=None):
     return picture
 
 
+def bellies(board, scale=40, margin=1.0, marks=None):
+    """Ảnh cả board (như overview) có vẽ BỤNG của từng linh kiện dán, để soát bằng mắt chỗ track luồn giữa các pad. Cần Pillow.
+
+    Viền xám mảnh: bụng không có đồng nào đi qua. Tô đỏ và khoanh đỏ: bụng có track hay via khác net, hoặc track cùng net không phải cầu nối (lỗi chặn under_body).
+    Viền vàng: bụng chỉ có đồng của chính linh kiện (under_own: cầu nối hai pad cùng net, track của IC giữa các hàng chân của nó, via cùng net).
+    """
+    from PIL import Image, ImageDraw
+    marks = marks if marks is not None else audit(board)
+    picture = overview(board, scale=scale, margin=margin).convert("RGBA")
+    xs = [point[0] for segment in board.segments for point in (segment["a"], segment["b"])] + [pad.at[0] for pad in board.pads()]
+    ys = [point[1] for segment in board.segments for point in (segment["a"], segment["b"])] + [pad.at[1] for pad in board.pads()]
+    outline = getattr(board, "outline", None)
+    if outline and len(outline) == 4:
+        xs += [outline[0], outline[2]]
+        ys += [outline[1], outline[3]]
+    left, top = min(xs) - margin, min(ys) - margin
+
+    def px(point):
+        return ((point[0] - left) * scale, (point[1] - top) * scale)
+
+    layer = Image.new("RGBA", picture.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    crossed = {item["ref"] for item in marks["under_body"]}
+    own = {item["ref"] for item in marks["under_own"]}
+    for footprint in board.footprints.values():
+        for side in ("F.Cu", "B.Cu"):
+            polygon = belly([pad for pad in footprint.pads if not pad.through and pad.on_layer(side)])
+            if not polygon:
+                continue
+            points = [px(point) for point in polygon]
+            if footprint.ref in crossed:
+                draw.polygon(points, fill=(255, 64, 64, 96))
+                draw.line(points + points[:1], fill=(255, 64, 64, 255), width=max(2, int(scale / 12)))
+            elif footprint.ref in own:
+                draw.line(points + points[:1], fill=(255, 196, 64, 255), width=max(1, int(scale / 20)))
+            else:
+                draw.line(points + points[:1], fill=(150, 160, 172, 210), width=1)
+    for item in marks["under_body"]:
+        centre, radius = px(item["at"]), max(8.0, 0.45 * scale)
+        draw.ellipse([centre[0] - radius, centre[1] - radius, centre[0] + radius, centre[1] + radius], outline=(255, 64, 64, 255), width=max(2, int(scale / 14)))
+    return Image.alpha_composite(picture, layer).convert("RGB")
+
+
 def sheet(board, scale=22, columns=4, skip=("GND",), marks=None):
     """Một ảnh ghép: mỗi net (trừ GND) một ô, net đó tô sáng; ô nào có lỗi chặn thì tên net màu đỏ kèm số lỗi."""
     from PIL import Image, ImageDraw
@@ -616,12 +819,13 @@ def main():
     parser.add_argument("--png", help="ghi ảnh board với net --net tô sáng")
     parser.add_argument("--sheet", help="ghi ảnh ghép: mỗi net một ô")
     parser.add_argument("--overview", help="ghi ảnh cả board, mỗi net một màu")
+    parser.add_argument("--bellies", help="ghi ảnh cả board có vẽ bụng từng linh kiện: đỏ là bụng có track hay via khác net đi qua")
     parser.add_argument("--scale", type=float, default=40, help="điểm ảnh trên mỗi mm của ảnh --png và --overview")
     args = parser.parse_args()
     paths = [path for pattern in args.pcb for path in (sorted(glob.glob(pattern)) or [pattern])]
     if len(paths) > 1:                                    # nhiều board: mỗi board một dòng, dùng làm cổng kiểm
-        if args.png or args.sheet or args.overview:
-            parser.error("--png, --sheet và --overview chỉ dùng với một board")
+        if args.png or args.sheet or args.overview or args.bellies:
+            parser.error("--png, --sheet, --overview và --bellies chỉ dùng với một board")
         total = {name: 0 for name in CHECKS}
         dirty = 0
         for path in paths:
@@ -643,6 +847,8 @@ def main():
         sheet(board, marks=found).save(args.sheet)
     if args.overview:
         overview(board, scale=args.scale, marks=found).save(args.overview)
+    if args.bellies:
+        bellies(board, scale=args.scale, marks=found).save(args.bellies)
     print(json.dumps({"summary": summary(found), "blocking": blocking(found), "pad_entry_stats": entry_stats(board, found), "findings": found}, ensure_ascii=False, indent=1))
     return 1 if blocking(found) else 0
 

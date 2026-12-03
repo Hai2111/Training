@@ -1,5 +1,5 @@
 {
- "_note": "Kiểm hình học từng net (python -m refkit.geometry <board.kicad_pcb>) trên các board tham chiếu ngoài của sources.json, đúng commit và SHA256 ghi ở đó. 'segments' chỉ đếm đoạn thẳng (cung tròn không xét góc). Dùng để quyết định phép kiểm nào đủ căn cứ để trừ điểm: chỉ off_angle và acute_bend (acute_bend đã nằm trong R_CORNER). Các mục còn lại có ở phần lớn board thật nên refkit/score.py chỉ ghi vào metrics.geometry. 'pad_entry' của mỗi board: 'crossings' là số chỗ trục track cắt mép pad chữ nhật cùng net, 'clean_pct' là phần trăm chỗ cắt vuông góc và đúng trục pad; 'grazes' đếm riêng (đồng của track lấn vào pad mà trục track không vào pad). Mọi board ngoài đều có lỗi này, nên pad_entry là chuẩn riêng của thiết kế tham chiếu trong repo (bắt buộc bằng 0), không phải căn cứ để trừ điểm board được chấm.",
+ "_note": "Kiểm hình học từng net (python -m refkit.geometry <board.kicad_pcb>) trên các board tham chiếu ngoài của sources.json, đúng commit và SHA256 ghi ở đó. 'segments' chỉ đếm đoạn thẳng (cung tròn không xét góc). Dùng để quyết định phép kiểm nào đủ căn cứ để trừ điểm: chỉ off_angle và acute_bend (acute_bend đã nằm trong R_CORNER). Các mục còn lại có ở phần lớn board thật nên refkit/score.py chỉ ghi vào metrics.geometry. 'pad_entry' của mỗi board: 'crossings' là số chỗ trục track cắt mép pad chữ nhật cùng net, 'clean_pct' là phần trăm chỗ cắt vuông góc và đúng trục pad; 'grazes' đếm riêng (đồng của track lấn vào pad mà trục track không vào pad). Mọi board ngoài đều có lỗi này, nên pad_entry là chuẩn riêng của thiết kế tham chiếu trong repo (bắt buộc bằng 0), không phải căn cứ để trừ điểm board được chấm. 'under_body' của mỗi board: 'two_pad_parts' là số linh kiện có đúng hai pad dán, 'two_pad_crossed' là bao nhiêu trong số đó có track khác net đi giữa hai pad; 'bridge', 'fanout', 'via' là đồng của chính linh kiện nằm dưới thân nó (mục under_own). Một phần board thật có track đi giữa hai pad của điện trở, tụ; vì vậy under_body cũng là chuẩn riêng của thiết kế tham chiếu, không phải căn cứ để trừ điểm.",
  "tool": "refkit/geometry.py",
  "thresholds": {
   "off_angle_deg": 0.5,
@@ -23,9 +23,11 @@
    "loose_end": 98,
    "via_on_pad": 159,
    "pad_entry": 1088,
+   "under_body": 182,
    "acute_branch": 121,
    "wider_than_pad": 61,
-   "loop": 53
+   "loop": 53,
+   "under_own": 394
   },
   "boards_with_any": {
    "off_angle": 1,
@@ -36,9 +38,11 @@
    "loose_end": 6,
    "via_on_pad": 7,
    "pad_entry": 12,
+   "under_body": 11,
    "acute_branch": 10,
    "wider_than_pad": 5,
-   "loop": 9
+   "loop": 9,
+   "under_own": 11
   },
   "pad_entry": {
    "crossings": 2072,
@@ -46,6 +50,19 @@
    "off_axis": 235,
    "grazes": 360,
    "clean_pct": 64.9
+  },
+  "under_body": {
+   "two_pad_parts": 324,
+   "two_pad_crossed": 32,
+   "parts_crossed": 111,
+   "foreign_tracks": 70,
+   "foreign_vias": 22,
+   "own_tracks": 90,
+   "bridge": 26,
+   "fanout": 142,
+   "via": 226,
+   "two_pad_crossed_pct": 9.9,
+   "boards_with_two_pad_crossed": 6
   }
  },
  "boards": {
@@ -66,9 +83,11 @@
     "loose_end": 7,
     "via_on_pad": 6,
     "pad_entry": 19,
+    "under_body": 2,
     "acute_branch": 2,
     "wider_than_pad": 1,
-    "loop": 2
+    "loop": 2,
+    "under_own": 7
    },
    "pad_entry": {
     "crossings": 79,
@@ -76,6 +95,18 @@
     "off_axis": 6,
     "grazes": 3,
     "clean_pct": 79.7
+   },
+   "under_body": {
+    "two_pad_parts": 14,
+    "two_pad_crossed": 0,
+    "two_pad_crossed_pct": 0.0,
+    "parts_crossed": 2,
+    "foreign_tracks": 0,
+    "foreign_vias": 0,
+    "own_tracks": 2,
+    "bridge": 0,
+    "fanout": 5,
+    "via": 2
    },
    "off_angle": []
   },
@@ -96,9 +127,11 @@
     "loose_end": 0,
     "via_on_pad": 0,
     "pad_entry": 69,
+    "under_body": 28,
     "acute_branch": 0,
     "wider_than_pad": 0,
-    "loop": 1
+    "loop": 1,
+    "under_own": 26
    },
    "pad_entry": {
     "crossings": 166,
@@ -106,6 +139,18 @@
     "off_axis": 8,
     "grazes": 4,
     "clean_pct": 60.8
+   },
+   "under_body": {
+    "two_pad_parts": 19,
+    "two_pad_crossed": 0,
+    "two_pad_crossed_pct": 0.0,
+    "parts_crossed": 17,
+    "foreign_tracks": 3,
+    "foreign_vias": 0,
+    "own_tracks": 25,
+    "bridge": 7,
+    "fanout": 2,
+    "via": 17
    },
    "off_angle": []
   },
@@ -126,9 +171,11 @@
     "loose_end": 16,
     "via_on_pad": 0,
     "pad_entry": 46,
+    "under_body": 2,
     "acute_branch": 1,
     "wider_than_pad": 4,
-    "loop": 1
+    "loop": 1,
+    "under_own": 9
    },
    "pad_entry": {
     "crossings": 165,
@@ -136,6 +183,18 @@
     "off_axis": 5,
     "grazes": 22,
     "clean_pct": 85.5
+   },
+   "under_body": {
+    "two_pad_parts": 25,
+    "two_pad_crossed": 0,
+    "two_pad_crossed_pct": 0.0,
+    "parts_crossed": 1,
+    "foreign_tracks": 0,
+    "foreign_vias": 0,
+    "own_tracks": 2,
+    "bridge": 1,
+    "fanout": 4,
+    "via": 4
    },
    "off_angle": []
   },
@@ -156,9 +215,11 @@
     "loose_end": 11,
     "via_on_pad": 24,
     "pad_entry": 260,
+    "under_body": 18,
     "acute_branch": 51,
     "wider_than_pad": 3,
-    "loop": 13
+    "loop": 13,
+    "under_own": 107
    },
    "pad_entry": {
     "crossings": 368,
@@ -166,6 +227,18 @@
     "off_axis": 39,
     "grazes": 122,
     "clean_pct": 62.5
+   },
+   "under_body": {
+    "two_pad_parts": 39,
+    "two_pad_crossed": 3,
+    "two_pad_crossed_pct": 7.7,
+    "parts_crossed": 9,
+    "foreign_tracks": 9,
+    "foreign_vias": 3,
+    "own_tracks": 6,
+    "bridge": 6,
+    "fanout": 37,
+    "via": 64
    },
    "off_angle": []
   },
@@ -186,9 +259,11 @@
     "loose_end": 9,
     "via_on_pad": 21,
     "pad_entry": 82,
+    "under_body": 5,
     "acute_branch": 7,
     "wider_than_pad": 36,
-    "loop": 5
+    "loop": 5,
+    "under_own": 44
    },
    "pad_entry": {
     "crossings": 295,
@@ -196,6 +271,18 @@
     "off_axis": 21,
     "grazes": 28,
     "clean_pct": 81.7
+   },
+   "under_body": {
+    "two_pad_parts": 68,
+    "two_pad_crossed": 0,
+    "two_pad_crossed_pct": 0.0,
+    "parts_crossed": 5,
+    "foreign_tracks": 0,
+    "foreign_vias": 0,
+    "own_tracks": 5,
+    "bridge": 3,
+    "fanout": 13,
+    "via": 28
    },
    "off_angle": []
   },
@@ -216,9 +303,11 @@
     "loose_end": 0,
     "via_on_pad": 0,
     "pad_entry": 8,
+    "under_body": 3,
     "acute_branch": 1,
     "wider_than_pad": 0,
-    "loop": 1
+    "loop": 1,
+    "under_own": 12
    },
    "pad_entry": {
     "crossings": 56,
@@ -226,6 +315,18 @@
     "off_axis": 4,
     "grazes": 3,
     "clean_pct": 91.1
+   },
+   "under_body": {
+    "two_pad_parts": 11,
+    "two_pad_crossed": 1,
+    "two_pad_crossed_pct": 9.1,
+    "parts_crossed": 2,
+    "foreign_tracks": 1,
+    "foreign_vias": 0,
+    "own_tracks": 2,
+    "bridge": 0,
+    "fanout": 7,
+    "via": 5
    },
    "off_angle": []
   },
@@ -246,9 +347,11 @@
     "loose_end": 0,
     "via_on_pad": 12,
     "pad_entry": 67,
+    "under_body": 6,
     "acute_branch": 1,
     "wider_than_pad": 0,
-    "loop": 1
+    "loop": 1,
+    "under_own": 23
    },
    "pad_entry": {
     "crossings": 91,
@@ -256,6 +359,18 @@
     "off_axis": 11,
     "grazes": 19,
     "clean_pct": 47.3
+   },
+   "under_body": {
+    "two_pad_parts": 15,
+    "two_pad_crossed": 3,
+    "two_pad_crossed_pct": 20.0,
+    "parts_crossed": 6,
+    "foreign_tracks": 3,
+    "foreign_vias": 0,
+    "own_tracks": 3,
+    "bridge": 1,
+    "fanout": 11,
+    "via": 11
    },
    "off_angle": []
   },
@@ -276,9 +391,11 @@
     "loose_end": 0,
     "via_on_pad": 0,
     "pad_entry": 22,
+    "under_body": 4,
     "acute_branch": 1,
     "wider_than_pad": 0,
-    "loop": 0
+    "loop": 0,
+    "under_own": 3
    },
    "pad_entry": {
     "crossings": 57,
@@ -286,6 +403,18 @@
     "off_axis": 6,
     "grazes": 1,
     "clean_pct": 63.2
+   },
+   "under_body": {
+    "two_pad_parts": 8,
+    "two_pad_crossed": 1,
+    "two_pad_crossed_pct": 12.5,
+    "parts_crossed": 4,
+    "foreign_tracks": 1,
+    "foreign_vias": 0,
+    "own_tracks": 3,
+    "bridge": 0,
+    "fanout": 3,
+    "via": 0
    },
    "off_angle": []
   },
@@ -306,9 +435,11 @@
     "loose_end": 0,
     "via_on_pad": 0,
     "pad_entry": 8,
+    "under_body": 0,
     "acute_branch": 1,
     "wider_than_pad": 0,
-    "loop": 0
+    "loop": 0,
+    "under_own": 3
    },
    "pad_entry": {
     "crossings": 27,
@@ -316,6 +447,18 @@
     "off_axis": 1,
     "grazes": 3,
     "clean_pct": 81.5
+   },
+   "under_body": {
+    "two_pad_parts": 9,
+    "two_pad_crossed": 0,
+    "two_pad_crossed_pct": 0.0,
+    "parts_crossed": 0,
+    "foreign_tracks": 0,
+    "foreign_vias": 0,
+    "own_tracks": 0,
+    "bridge": 0,
+    "fanout": 3,
+    "via": 0
    },
    "off_angle": []
   },
@@ -336,9 +479,11 @@
     "loose_end": 0,
     "via_on_pad": 24,
     "pad_entry": 8,
+    "under_body": 2,
     "acute_branch": 0,
     "wider_than_pad": 0,
-    "loop": 0
+    "loop": 0,
+    "under_own": 0
    },
    "pad_entry": {
     "crossings": 20,
@@ -346,6 +491,18 @@
     "off_axis": 3,
     "grazes": 2,
     "clean_pct": 70.0
+   },
+   "under_body": {
+    "two_pad_parts": 6,
+    "two_pad_crossed": 0,
+    "two_pad_crossed_pct": 0.0,
+    "parts_crossed": 2,
+    "foreign_tracks": 1,
+    "foreign_vias": 0,
+    "own_tracks": 1,
+    "bridge": 0,
+    "fanout": 0,
+    "via": 0
    },
    "off_angle": []
   },
@@ -366,9 +523,11 @@
     "loose_end": 3,
     "via_on_pad": 5,
     "pad_entry": 53,
+    "under_body": 18,
     "acute_branch": 2,
     "wider_than_pad": 0,
-    "loop": 2
+    "loop": 2,
+    "under_own": 21
    },
    "pad_entry": {
     "crossings": 123,
@@ -376,6 +535,18 @@
     "off_axis": 13,
     "grazes": 9,
     "clean_pct": 64.2
+   },
+   "under_body": {
+    "two_pad_parts": 14,
+    "two_pad_crossed": 1,
+    "two_pad_crossed_pct": 7.1,
+    "parts_crossed": 13,
+    "foreign_tracks": 5,
+    "foreign_vias": 0,
+    "own_tracks": 13,
+    "bridge": 0,
+    "fanout": 12,
+    "via": 9
    },
    "off_angle": []
   },
@@ -396,9 +567,11 @@
     "loose_end": 52,
     "via_on_pad": 67,
     "pad_entry": 446,
+    "under_body": 94,
     "acute_branch": 54,
     "wider_than_pad": 17,
-    "loop": 27
+    "loop": 27,
+    "under_own": 139
    },
    "pad_entry": {
     "crossings": 625,
@@ -406,6 +579,18 @@
     "off_axis": 118,
     "grazes": 144,
     "clean_pct": 51.7
+   },
+   "under_body": {
+    "two_pad_parts": 96,
+    "two_pad_crossed": 23,
+    "two_pad_crossed_pct": 24.0,
+    "parts_crossed": 50,
+    "foreign_tracks": 47,
+    "foreign_vias": 19,
+    "own_tracks": 28,
+    "bridge": 8,
+    "fanout": 45,
+    "via": 86
    },
    "off_angle": [
     {

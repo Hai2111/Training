@@ -84,7 +84,7 @@
     22.825
    ],
    "rot": 90,
-   "why": "R 1k của PD5_TX nằm ở chỗ hai đường UART rẽ sang STM8: pad 2 là điểm cuối của CH_RX, pad 1 đi tiếp tới chân 2; đường UART_RX chui giữa hai pad của nó."
+   "why": "R 1k của PD5_TX đứng nối tiếp trên làn trong, giữa hai chip: CH_RX vào pad 2 từ phía trên, UART_TX rời pad 1 xuống chân 2. UART_RX đi vòng phía W của nó; không track nào đi giữa hai pad."
   },
   "U2": {
    "at": [
@@ -389,9 +389,11 @@
    "width": 0.25,
    "path": [
     "U2.4",
-    "z:R3.2"
+    "x=2.75",
+    "nw 0.275",
+    "R3.2"
    ],
-   "why": "Chân 4 sang R kéo: thẳng ra khỏi pad chân IC, một đoạn chéo 1.03 mm giữa khe, thẳng vào pad R theo trục pad."
+   "why": "Chân 4 thẳng ra W theo trục pad, vát 45° rồi lên pad R kéo từ phía dưới, vuông góc cạnh dài và đúng tâm pad. Đi dưới hàng chân 3 nên không cắt hai đường UART vào chân 2/3 từ phía W."
   },
   {
    "net": "+5V",
@@ -423,33 +425,13 @@
    "width": 0.25,
    "path": [
     "R4.2",
-    [
-     1.7,
-     22.425
-    ],
-    [
-     2.1,
-     22.825
-    ],
-    [
-     6.4,
-     22.825
-    ],
-    [
-     6.8,
-     23.225
-    ],
-    [
-     6.8,
-     25.825
-    ],
-    [
-     6.4,
-     26.225
-    ],
+    "y=23.45",
+    "se 1.55",
+    "y=25.950000000000003",
+    "se 0.275",
     "U2.3"
    ],
-   "why": "Sau R4 đi xuống làn giữa, rẽ sang E chui giữa hai pad của R5, vào dưới thân TSSOP từ đầu trên rồi rẽ vào đầu trong của chân 3 (PD6_RX)."
+   "why": "Sau R4 đi xuống làn ngoài, vòng phía W rồi phía S của R5 (cách pad 0.27 mm), xuống khe giữa R kéo NRST và cột chân, vát 45° rồi vào chân 3 (PD6_RX) từ đầu ngoài của pad theo trục pad. Làn ngoài ở CH340C (chân 2, phía trên) tới chân thấp hơn ở STM8 (chân 3): hai đường UART lồng nhau, không cần bắt chéo."
   },
   {
    "net": "CH_RX",
@@ -459,11 +441,11 @@
     "U1.3",
     "x=2.6499999999999995",
     "sw 0.4",
-    "y=21.6",
-    "se 0.4",
+    "y=20.3",
+    "se 1.05",
     "R5.2"
    ],
-   "why": "RXD xuống làn trong, kết thúc ở pad 2 của R5."
+   "why": "RXD xuống làn trong, chéo 1.05 mm về cột của R5 rồi 0.25 mm thẳng vào pad 2 từ phía trên theo trục linh kiện."
   },
   {
    "net": "UART_TX",
@@ -471,25 +453,13 @@
    "width": 0.25,
    "path": [
     "R5.1",
-    [
-     5.9,
-     23.65
-    ],
-    [
-     6.3,
-     24.05
-    ],
-    [
-     6.3,
-     25.175
-    ],
-    [
-     5.9,
-     25.575
-    ],
+    "y=24.2",
+    "se 0.4",
+    "y=25.3",
+    "se 0.275",
     "U2.2"
    ],
-   "why": "Từ pad 1 của R5 vào dưới thân TSSOP, rẽ vào đầu trong của chân 2 (PD5_TX). Nhờ R5 vắt ngang, hai net UART đổi chỗ mà không cần via."
+   "why": "Rời pad 1 của R5 thẳng xuống theo trục linh kiện, lệch 0.4 mm sang E để nhường làn cho UART_RX, vát 45° rồi vào chân 2 (PD5_TX) từ đầu ngoài của pad theo trục pad: 2.6 mm."
   },
   {
    "net": "+5V",
@@ -530,8 +500,7 @@
   }
  ],
  "accepted": [
-  "Một via tín hiệu trên NRST.",
-  "R5 cách chân PD5_TX khoảng 1.2 mm theo khe hở nhưng đường đồng dài 5 mm vì đi qua làn dưới thân chip."
+  "Một via tín hiệu trên NRST."
  ],
  "unverified": [
   "Đồng F.Cu dưới thân connector USB-C (chữ U của D+ và tuyến VBUS 0.25 mm): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12."

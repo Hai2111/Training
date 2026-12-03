@@ -11,15 +11,15 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Mục | Giá trị |
 |---|---|
 | Trạng thái | **PASS** |
-| Điểm | tổng 96.1 · bố trí 100.0 · đi dây 92.9 |
+| Điểm | tổng 97.0 · bố trí 100.0 · đi dây 94.5 |
 | Board | 17.9 x 33.7 mm = 603.2 mm² (dataset gợi ý 900 mm²; tổng courtyard 316.0 mm²) |
-| Track / via | 74 đoạn, 154.2 mm / 10 via ({'gnd': 9, 'sensitive': 1}) |
+| Track / via | 72 đoạn, 147.6 mm / 10 via ({'gnd': 9, 'sensitive': 1}) |
 | Giao cắt ratsnest / HPWL | 5 / 171.1 mm |
-| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: acute_branch 1 |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: acute_branch 1, under_own 4 |
 | Nối đất (`refkit/ground.py`) | 14 pad GND dán, 14 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 9 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.275 mm, xa nhất 0.383 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
 | Track vào pad | 47 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 2 cảnh báo {'warning:silk_edge_clearance': 2} |
-| DRC thuộc đúng file này | có (SHA256 `cb964dbbaad58e97…`, chạy 2026-12-02T11:09:14Z) |
+| DRC thuộc đúng file này | có (SHA256 `5f3e854cccd46574…`, chạy 2026-12-03T05:25:02Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -36,7 +36,7 @@ Board: 603 mm2 (gợi ý 900). Xếp dọc: USB-C, CH340C, STM8; UART và +5V đ
 | C3 | C_0603 100n | 11.1, 11.6 | 0° | Tụ 100n của VCC: tâm pad 1 nằm thẳng trên tâm pad chân 16, +5V đi xuyên qua pad tụ rồi thẳng xuống chân. |
 | D1 | TVS_0402 TVS 5V | 11.4, 9.9 | -90° | TVS: cathode cách pad VBUS phải 1.0 mm, anode quay xuống. |
 | R4 | R_0603 1k | 2.525, 14.525 | 180° | R 1k của TXD ngay trước chân 2, thẳng hàng, khe 0.65 mm. |
-| R5 | R_0603 1k | 3.3, 22.825 | 90° | R 1k của PD5_TX nằm ở chỗ hai đường UART rẽ sang STM8: pad 2 là điểm cuối của CH_RX, pad 1 đi tiếp tới chân 2; đường UART_RX chui giữa hai pad của nó. |
+| R5 | R_0603 1k | 3.3, 22.825 | 90° | R 1k của PD5_TX đứng nối tiếp trên làn trong, giữa hai chip: CH_RX vào pad 2 từ phía trên, UART_TX rời pad 1 xuống chân 2. UART_RX đi vòng phía W của nó; không track nào đi giữa hai pad. |
 | U2 | STM8S003F3 STM8S003F3P6 | 7.8, 27.85 | 0° | Chân 1 ở góc trên trái. Cột trái (NRST, VSS, VCAP, VDD) quay về header nguồn. |
 | C4 | C_0603 1u | 2.5, 28.7 | 90° | Tụ VCAP dọc trước chân 7-8: pad 1 ĐÚNG tung độ chân VCAP nên VCAP là một đoạn thẳng (khe 1.23 mm; tham chiếu TLDR STM8S003: 2.68 mm), pad GND ở phía trên. Khe 1.23 mm là chỗ cho đoạn chéo của VDD và cho via GND chung của chân VSS và tụ VCAP. |
 | C5 | C_0603 100n | 2.5, 31.7 | -90° | Tụ 100n của VDD ngay dưới tụ VCAP, pad 1 quay lên, thấp hơn chân 9 0.8 mm (khe 1.23 mm; tham chiếu 1.34). |
@@ -87,12 +87,12 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | VCAP | F.Cu | 0.25 | `U2.8 → C4.1` | Một đoạn thẳng 2.4 mm, không nhánh, không via. |
 | GND | via, không track | — | `U2.7 → [3.6, 28.65]` | Via GND chung của chân VSS và tụ VCAP, nằm trong khe 1.23 mm giữa cột tụ và cột chân IC: cách đầu pad VSS 0.30 mm, pad GND của tụ VCAP 0.38 mm, pad chân 6 0.35 mm và track VCAP 0.40 mm. Vòng VCAP -> tụ -> VSS khép kín trên vùng đổ đồng F.Cu ngay tại hai pad, via đưa cả hai xuống mặt B.Cu; gầm chip để trống cho tín hiệu. |
 | GND | via, không track | — | `C5.2 → x=1.3999999999999995` | Via hồi của tụ 100n. |
-| NRST | F.Cu | 0.25 | `U2.4 → z:R3.2` | Chân 4 sang R kéo: thẳng ra khỏi pad chân IC, một đoạn chéo 1.03 mm giữa khe, thẳng vào pad R theo trục pad. |
+| NRST | F.Cu | 0.25 | `U2.4 → x=2.75 → nw 0.275 → R3.2` | Chân 4 thẳng ra W theo trục pad, vát 45° rồi lên pad R kéo từ phía dưới, vuông góc cạnh dài và đúng tâm pad. Đi dưới hàng chân 3 nên không cắt hai đường UART vào chân 2/3 từ phía W. |
 | +5V | F.Cu | 0.4 | `C1.1 → y=11.6 → sw 0.4 → x=1.225 → sw 0.4 → R3.1` | +5V cho STM8 rời pad 1 của tụ bulk xuống dưới theo trục pad, vát 45°, chạy ngang dưới pad GND của tụ ra làn ngoài cùng dọc cạnh W, rồi thẳng xuống pad 1 của R kéo NRST theo trục pad; từ đó theo nhánh của khối STM8 xuống tụ VDD. |
 | CH_TX | F.Cu | 0.25 | `U1.2 → R4.1` | Thẳng, 0.65 mm. |
-| UART_RX | F.Cu | 0.25 | `R4.2 → [1.7, 22.425] → [2.1, 22.825] → [6.4, 22.825] → [6.8, 23.225] → [6.8, 25.825] → [6.4, 26.225] → U2.3` | Sau R4 đi xuống làn giữa, rẽ sang E chui giữa hai pad của R5, vào dưới thân TSSOP từ đầu trên rồi rẽ vào đầu trong của chân 3 (PD6_RX). |
-| CH_RX | F.Cu | 0.25 | `U1.3 → x=2.6499999999999995 → sw 0.4 → y=21.6 → se 0.4 → R5.2` | RXD xuống làn trong, kết thúc ở pad 2 của R5. |
-| UART_TX | F.Cu | 0.25 | `R5.1 → [5.9, 23.65] → [6.3, 24.05] → [6.3, 25.175] → [5.9, 25.575] → U2.2` | Từ pad 1 của R5 vào dưới thân TSSOP, rẽ vào đầu trong của chân 2 (PD5_TX). Nhờ R5 vắt ngang, hai net UART đổi chỗ mà không cần via. |
+| UART_RX | F.Cu | 0.25 | `R4.2 → y=23.45 → se 1.55 → y=25.950000000000003 → se 0.275 → U2.3` | Sau R4 đi xuống làn ngoài, vòng phía W rồi phía S của R5 (cách pad 0.27 mm), xuống khe giữa R kéo NRST và cột chân, vát 45° rồi vào chân 3 (PD6_RX) từ đầu ngoài của pad theo trục pad. Làn ngoài ở CH340C (chân 2, phía trên) tới chân thấp hơn ở STM8 (chân 3): hai đường UART lồng nhau, không cần bắt chéo. |
+| CH_RX | F.Cu | 0.25 | `U1.3 → x=2.6499999999999995 → sw 0.4 → y=20.3 → se 1.05 → R5.2` | RXD xuống làn trong, chéo 1.05 mm về cột của R5 rồi 0.25 mm thẳng vào pad 2 từ phía trên theo trục linh kiện. |
+| UART_TX | F.Cu | 0.25 | `R5.1 → y=24.2 → se 0.4 → y=25.3 → se 0.275 → U2.2` | Rời pad 1 của R5 thẳng xuống theo trục linh kiện, lệch 0.4 mm sang E để nhường làn cho UART_RX, vát 45° rồi vào chân 2 (PD5_TX) từ đầu ngoài của pad theo trục pad: 2.6 mm. |
 | +5V | F.Cu | 0.4 | `[3.1875, 30.925] → se 0.825 → x=J2.1` | +5V sang header SWIM vòng dưới chip: tách khỏi đoạn thẳng 0.21 mm ngay sau mép pad tụ VDD, chéo xuống dưới hàng chân rồi thẳng tới chân vuông của header theo trục pad. |
 | SWIM | F.Cu | 0.25 | `U2.18 → x=11.7 → d:J2.2` | Ra khỏi hàng pad rồi gập 45° xuống header. |
 | NRST | F.Cu | 0.25 | `U2.4 → x=6.3 → via → s:J2.3` | Hai làn dưới thân chip đã dùng cho UART và phía nam dùng cho +5V: NRST xuống B.Cu bằng một via dưới thân chip và đi thẳng tới chân xuyên lỗ của header (không cần via thứ hai). |
@@ -111,7 +111,7 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 
 GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo cùng công thức; net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất.
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.2, CC1 ×1.05, CC2 ×1.0, USB_DP ×1.29, USB_DN ×1.2, V3 ×1.0, VCAP ×1.0, NRST ×1.02, SWIM ×1.07, CH_TX ×1.0, UART_RX ×1.48, UART_TX ×2.3, CH_RX ×1.51.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.2, CC1 ×1.05, CC2 ×1.0, USB_DP ×1.29, USB_DN ×1.2, V3 ×1.0, VCAP ×1.0, NRST ×1.05, SWIM ×1.07, CH_TX ×1.0, UART_RX ×1.14, UART_TX ×1.25, CH_RX ×1.46.
 
 Cặp vi sai USB_DP/USB_DN: 15.09 mm / 15.7 mm, lệch 0.6 mm (1 mm ≈ 6 ps trên FR-4; USB full-speed 12 Mbit/s có bit 83 ns). Trở kháng không kiểm soát được trên board 2 lớp 1.6 mm. Hai net đi cặp 10.34 mm = 65.9 % chiều dài, khe 0.25 mm (đoạn song song có khe ≤ 0.3 mm theo phép đo cặp vi sai của DRC KiCad, `refkit/diffpair.py`). DRC của KiCad 10.0.4 trên chính file này, luật dò khe 0–0.3 mm: không ghép cặp 5.3571 mm trên 15.6971 mm, skew -0.6022 mm (`pairs.json`). Ước lượng IPC-2141 cho hai track 0.25 mm, khe 0.25 mm trên lõi 1.5 mm (εr 4.5): mỗi track 130 Ω, vi sai 154 Ω; chuẩn USB là 90 Ω. Đây là ước lượng ngoài vùng chính xác của công thức, chồng lớp thật chưa biết.
 
@@ -119,12 +119,9 @@ Cặp vi sai USB_DP/USB_DN: 15.09 mm / 15.7 mm, lệch 0.6 mm (1 mm ≈ 6 ps tr�
 
 - **R_VIA** (−3): 1 via trên net tín hiệu, 0 via trên net nguồn.
 - **R_POWER_WIDTH** (−2.28): net nguồn +5V: 8.9 mm track hẹp hơn 0.4 mm.
-- **R_DETOUR** (−1.28): net UART_TX: track 5.8 mm so với cây ngắn nhất 2.5 mm (x2.30).
-- **R_DETOUR** (−0.28): net CH_RX: track 9.9 mm so với cây ngắn nhất 6.5 mm (x1.51).
-- **R_DETOUR** (−0.23): net UART_RX: track 18.0 mm so với cây ngắn nhất 12.1 mm (x1.48).
+- **R_DETOUR** (−0.2): net CH_RX: track 9.5 mm so với cây ngắn nhất 6.5 mm (x1.46).
 
 - Một via tín hiệu trên NRST.
-- R5 cách chân PD5_TX khoảng 1.2 mm theo khe hở nhưng đường đồng dài 5 mm vì đi qua làn dưới thân chip.
 
 ## Chưa kiểm chứng
 

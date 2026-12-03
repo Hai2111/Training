@@ -6,15 +6,17 @@ mã nguồn viết tay ở [`_src/`](_src); mỗi thiết kế có `NOTES.md` gh
 Số liệu tổng (đọc từ `score.json` của 50 thiết kế):
 
 - 50/50 qua DRC native của KiCad 10.0.4: 0 lỗi, 0 chưa nối.
-- 37/50 không có via nào trên net tín hiệu hay nguồn. 13 thiết kế còn lại dùng tổng cộng 23 via, mỗi via có lý do ghi ở mục `accepted`.
-- 27/50 có giao cắt ratsnest trong bố trí (nhiều nhất 19 ở T37). Tất cả được giải bằng các kỹ thuật ở mục B, không phải bằng cách thả lỏng luật.
+- 34/50 không có via nào trên net tín hiệu hay nguồn. 16 thiết kế còn lại dùng tổng cộng 30 via, mỗi via có lý do ghi ở mục `accepted`.
+- 28/50 có giao cắt ratsnest trong bố trí (nhiều nhất 18 ở T50). Tất cả được giải bằng các kỹ thuật ở mục B, không phải bằng cách thả lỏng luật.
 - 28/50 board lớn hơn diện tích gợi ý của dataset (xem A2).
+- **Không track nào đi qua bụng linh kiện** (mục H): 0 chỗ ở cả 50 thiết kế. Trước lần soát thứ năm: 45 chỗ ở 19 thiết kế, và 42 trong 309 linh kiện hai pad (13.6 %) có track khác net
+  đi giữa hai pad, nhiều hơn tỉ lệ ở 12 board tham chiếu ngoài (32 trong 324, 9.9 %). Cái giá: 7 via thêm, 8 board to ra, điểm trung bình của 50 thiết kế từ 97.67 xuống 97.37.
 - 50/50 không còn lỗi hình học chặn khi tô sáng và kiểm từng net (`python -m refkit.geometry`, xem A11, A12 và mục D, E). Trước lần soát đầu: 131 lỗi ở 37/50 board, dù cả 50 đều PASS.
   Trước lần soát thứ hai (cách track vào pad): 356 chỗ ở 49/50 board, dù cả 50 đã qua lần soát đầu.
-- 1259 chỗ trục track cắt mép một pad chữ nhật hoặc ô-van cùng net: cả 1259 vuông góc với mép và đúng trục pad (12 board tham chiếu ngoài: 64.9 % của 2072 chỗ).
+- 1251 chỗ trục track cắt mép một pad chữ nhật hoặc ô-van cùng net: cả 1251 vuông góc với mép và đúng trục pad (12 board tham chiếu ngoài: 64.9 % của 2072 chỗ).
   Trước khi bỏ track GND là 1717 chỗ, cũng đạt cả.
 - **Pad GND không đi dây** (mục G): 0 đoạn track GND ở cả 50 thiết kế (trước: 486 đoạn, 577.7 mm). 388 pad GND dán đều nằm trên vùng đổ đồng và có một via hoặc chân xuyên lỗ GND
-  nhìn thẳng tới được, cách mép pad trung vị 0.27 mm, xa nhất 0.93 mm; 281 via GND (trước: 210). Điểm của cả 50 thiết kế không đổi.
+  nhìn thẳng tới được, cách mép pad trung vị 0.27 mm, xa nhất 0.93 mm; 282 via GND (trước: 210). Lần soát đó không làm đổi điểm của thiết kế nào.
 - Cặp USB ở 6 thiết kế nối tới CH340C đi cặp 28.8–65.9 % chiều dài với khe 0.25 mm, đo bằng phép kiểm cặp vi sai của DRC KiCad (9 cặp USB ở board ngoài: 7.2–86.8 %, trung vị 56.2 %).
   Trước lần soát thứ ba: 5.7–8.9 %, dù cả 50 đã qua hai lần soát trước (mục F).
 
@@ -33,40 +35,46 @@ Số liệu tổng (đọc từ `score.json` của 50 thiết kế):
 | A10 | Tụ treo trên nhánh cụt: đường nguồn đi thẳng rồi rẽ một nhánh vào tụ, hoặc vào chân IC trước rồi mới ra tụ. Bộ chấm chỉ đo chiều dài tụ–chân nên không thấy (chủ repo phát hiện ở T06) | Sửa khối USB (tụ bulk nằm ngay trên đường VBUS đi xuống), khối RS-485 và T28 (nguồn ra khỏi gầm chip, gặp pad tụ rồi mới vào chân VCC). Bộ chấm ghi thêm `cap_stub_mm` cho từng tụ: 0 nghĩa là dòng đi xuyên qua pad tụ. Chưa trừ điểm vì chưa có ngưỡng đo từ tham chiếu ngoài | T01, T02, T06, T13–T15, T28, T38–T40, T50; `refkit/score.py` |
 | A9 | Báo cáo DRC cũ bị dùng cho board mới | `drc.meta.json` lưu SHA256 của board; lệch thì cổng `G_DRC_STALE` | `refkit/drc.py` |
 | A13 | Hai net của cặp vi sai được vẽ như hai track rời; công cụ Route Differential Pair của KiCad chỉ chạy tương tác nên `plan.json` không gọi được; bộ chấm chỉ đo lệch chiều dài nên không thấy (chủ repo chỉ ra ở T25) | Route `"pair"` viết cặp bằng một đường tâm; net class `DiffPair` trong `.kicad_pro`; `refkit/diffpair.py` chép lại phép đo cặp vi sai của DRC KiCad và so với chính `kicad-cli` (`pairs.json`); `metrics.diff_pairs` ghi phần chiều dài đi cặp. Vẽ lại 6 thiết kế, đi cặp 5.7–8.9 % → 28.8–65.9 % (mục F) | T24–T28, T37; `refkit/route_lang.py`, `refkit/diffpair.py`, `refkit/score.py` |
+| A15 | Track **luồn giữa hai pad** của một điện trở, tụ, diode để khỏi phải dời linh kiện hay đặt via (chủ repo chỉ ra ở T27: "không biết phân tách các linh kiện ra mà đi vào giữa bụng"). DRC, điểm số và bốn lần soát trước đều không thấy: khe 0.85 mm giữa hai pad 0603 đủ luật cho một track, và mục B của chính tài liệu này từng coi đó là một kỹ thuật. 45 chỗ ở 19/50 board | Phép kiểm chặn `under_body` trong `refkit/geometry.py`: bụng của một linh kiện là bao lồi của tâm các pad dán (hai pad: cả hai pad và khe giữa chúng); track hay via khác net đi qua bụng là lỗi, track cùng net cũng là lỗi nếu linh kiện có không quá 6 pad và track không phải cầu nối hai pad cùng net của nó. Đồng của chính linh kiện dưới thân nó (`under_own`) chỉ ghi nhận. `--bellies` vẽ bụng từng linh kiện lên ảnh board. Sửa hết 45 chỗ (mục H). `refkit.reference check`, `refkit.selftest` và CI từ chối thiết kế tham chiếu còn lỗi này; bộ chấm chỉ ghi vào `metrics.geometry` vì 6/12 board ngoài cũng có | `refkit/geometry.py`, `refkit/mutate.py` (`track_under_part`), `evidence/external/geometry.json` |
 | A14 | Pad GND nào cũng được **đi dây**: một nhánh cụt tới via, hoặc một track tới chân GND của connector. Chủ repo yêu cầu bỏ: pad GND không cần track, đặt via gần và đổ zone. Không công cụ nào đo được "via gần": bộ chấm chỉ đo đường track tới via | `via_at` trong `plan.json` đặt via không track; khe hở zone 0.5 → 0.25 mm để đồng đổ vào tới đầu pad bước 0.65 mm; `refkit/ground.py` đọc đa giác fill thật của zone, đo mép pad → via gần nhất **nhìn thẳng tới được trên đồng**, tính khe hở cho một via định đặt (`--spots`, `--via`), và kiểm quy ước (`--house`). `refkit.reference check` bắt buộc 0 track GND và via trong 1.0 mm; bộ chấm ghi `metrics.ground`, `R_GND_TIE` dùng cùng phép đo. 316 route GND viết lại thành 281 via (mục G) | cả 50 thiết kế; `refkit/ground.py`, `refkit/plan.py`, `refkit/reference.py`, `refkit/score.py`, `evidence/external/ground.json` |
 | A12 | Track tới đúng tâm pad nhưng **vào pad sai cách**: đâm chéo qua góc pad, đi thẳng vào pad lệch khỏi trục, chỗ gập nằm sát mép pad nên đồng của đoạn chéo lấn vào pad, via nằm sát cạnh pad (chủ repo chỉ ra ở T22). Lần soát A11 chỉ hỏi track có tới tâm pad không nên đã chấp nhận hết: 356 chỗ ở 49/50 board | Phép kiểm chặn `pad_entry` (đo ở mọi chỗ trục track cắt mép pad) và `via_on_pad` tính cả via cách pad dưới 0.1 mm. Token `z:` của `plan.json` đặt đoạn chéo vào giữa khe hai mép pad và báo lỗi khi khe không đủ. Xếp lại 14 khối dùng chung cho tâm pad thẳng hàng; 14 board to ra 0.1–2.0 mm (mục E). Bộ chấm ghi `metrics.pad_entry` nhưng không trừ điểm: cả 12 board ngoài đều có lỗi này | cả 50 thiết kế; `refkit/geometry.py`, `refkit/route_lang.py`, `refdesigns/_src/` |
 | A11 | DRC sạch và điểm cao không thấy đi dây vụng: đoạn xiên 0.6–7.6°, mẩu track 0.03–0.08 mm, track vẽ đè lên chính nó, đầu track dừng lệch tâm pad, via đè lên pad. Trước đó chỉ kiểm bằng DRC, điểm số và ảnh cả board; chưa lần nào tô sáng từng net (chủ repo chỉ ra ở T21) | `refkit/geometry.py`: bảy phép kiểm chặn (nay là tám, xem A12) và ba phép chỉ để xem xét cho từng net, kèm ảnh tô sáng từng net. Sửa hết 131 lỗi chặn ở 37 board (mục D). `refkit.reference check`, `refkit.selftest` và CI từ chối thiết kế tham chiếu còn lỗi chặn. Bộ chấm ghi mọi số vào `metrics.geometry` và trừ điểm riêng đoạn lệch góc (`R_OFF_ANGLE`), vì chỉ mục đó hiếm ở board thật: 1 đoạn trên 6750 ở 12 board ngoài | cả 50 thiết kế; `refkit/geometry.py`, `refkit/score.py`, `evidence/external/geometry.json` |
 
 ## B. Bài toán đi dây
 
-Nguyên tắc chung: trước khi đặt via, tìm một đường cùng lớp đi **dưới thân linh kiện**. Khe giữa hai pad của 0603 rộng 0.65–0.85 mm, dưới thân
-SOIC rộng 3 mm, dưới thân TSSOP-20 rộng 4.2 mm: đều đủ cho một hoặc vài track.
+Nguyên tắc chung, theo thứ tự: (1) **xếp lại linh kiện** để mỗi đường có làn riêng giữa các linh kiện: xoay chip cho thứ tự chân khớp thứ tự nơi nhận, dời linh kiện sang phía bên kia đường,
+nới khe giữa hai linh kiện; (2) đi vòng theo mép board; (3) chỉ khi chứng minh được mạch không vẽ phẳng được thì đổi lớp, ưu tiên chỗ có sẵn chân xuyên lỗ.
+Không track nào đi giữa các pad của một linh kiện khác net (mục H). Đồng của chính một IC đi giữa hai hàng chân của nó (SOIC rộng 3 mm, TSSOP-20 rộng 4.2 mm) vẫn được dùng và được ghi nhận ở mục `under_own`.
 
 | # | Bài toán | Cách giải | Ở đâu |
 |---|---|---|---|
 | B1 | USB-C 16 chân có hai pad D+ và hai pad D- xen kẽ nhau | Hai chữ U lồng nhau: một net nối phía bắc hàng pad (dưới thân connector), net kia nối phía nam. Không via. Net đi tiếp tách khỏi chữ U tại một điểm gập; không bắt đầu lại từ pad rồi vẽ đè lên nhánh của chữ U | T03, T22, T24–T28, T37 |
-| B2 | Hai pad VBUS nằm hai đầu hàng pad | Track 0.4 mm chui giữa hai pad của hai điện trở CC, hoặc track 0.25 mm dưới thân connector giữa hai chốt định vị | T01, T02, T06, T13, T15, T50 / T24–T28 |
+| B2 | Hai pad VBUS nằm hai đầu hàng pad | Tuyến 0.4 mm vòng phía nam hai điện trở CC, ngoài cả hai linh kiện (trước lần soát thứ năm nó chui giữa hai pad của chúng); hoặc track 0.25 mm dưới thân connector giữa hai chốt định vị | T01, T02, T06, T13–T15, T50 / T24–T28 |
 | B3 | Chân VBUS của USBLC6 kẹt giữa D+ và D- | Không có đường cùng lớp: hai via, đoạn B.Cu 3.0 mm. Chấp nhận | T03, T22, T25 |
 | B4 | Cặp USB phải vào hai chân giữa hàng của CH340C | Cặp đi như một cặp (hai track 0.25 mm, khe 0.25 mm, viết bằng một đường tâm) xuống dưới thân SOIC-16 và vào đầu trong của pad. Chip không xoay: hàng chân nằm dọc cạnh cặp, D+ rẽ vào chân 5 trước, D- đi tiếp 1.27 mm rồi rẽ vào chân 6. Chip xoay 180°: cặp gập 45° rồi toả đối xứng vào hai chân (mục F) | T24–T28, T37 |
 | B5 | CH340C chạy 3.3 V: V3 và VCC ở hai cột chân đối diện | Chip xoay 180°: nối dưới thân SOIC (T28). Chip không xoay: cặp USB chắn đường, phải nhảy 6.4 mm qua B.Cu (T27) | T28, T27 |
-| B6 | STM8: chân PWM hay UART nằm ở cột chân quay lưng lại nơi cần đến | Vào đầu trong của pad, chạy theo làn dưới thân TSSOP rồi ra ở đầu chip | T26, T30–T33, T37 |
-| B7 | NRST phải sang header SWIM ở phía bên kia chip | Chui dưới thân chip (T18). Khi các hướng đã kín: một via dưới thân chip, đoạn B.Cu kết thúc ngay ở chân xuyên lỗ của header | T18 / T26, T30–T33, T37 |
-| B8 | Một tín hiệu phải băng ngang cả hàng kênh MOSFET | Chạy ngang dưới thân bốn điện trở 0603 xếp thẳng hàng | T31, T32, T37 |
-| B9 | Hai net phải đổi chỗ cho nhau, hoặc một net phải cắt qua net khác | Cho một net chui giữa hai pad của linh kiện thuộc net kia: R 1k của UART (T26), R base (T27), R cầu chia với trunk +3V3 (T49), tụ decoupling với CLK và pull-up với D0/CS (T43), diode SMA (T33) | T26, T27, T33, T43, T49 |
+| B6 | STM8: chân PWM nằm ở cột chân quay lưng lại nơi cần đến | Vào đầu trong của pad, chạy theo làn giữa hai hàng chân của chính TSSOP rồi ra ở đầu chip. Hoặc xoay chip -90° để chân đó nằm ở góc chip và rời pad sang ngang (T31, B20) | T30, T32, T33, T37 / T31 |
+| B7 | NRST phải sang header SWIM ở phía bên kia chip | Đi giữa hai hàng chân của chính chip (T18). Khi các hướng đã kín: một via dưới thân chip, đoạn B.Cu kết thúc ngay ở chân xuyên lỗ của header | T18–T20, T35, T46, T48 / T26, T30, T32, T33, T37 |
+| B8 | Một tín hiệu phải băng ngang cả hàng kênh MOSFET: chân PWM thứ ba (PA3) nằm sai phía so với kênh của nó | Ba kênh: xoay chip -90° thì thứ tự chân khớp thứ tự kênh, không còn gì phải băng ngang (T31, B20). Bốn kênh: không hướng xoay nào khớp, PWM3 nhảy 8.5 mm qua B.Cu bằng hai via (T32, T37). Trước lần soát thứ năm đường này chạy trên F.Cu giữa hai pad của bốn điện trở | T31 / T32, T37 |
+| B9 | Hai net phải đổi chỗ cho nhau, hoặc một net phải cắt qua net khác | Trước hết hỏi chỗ bắt chéo đó có thật không. T26: hai đường UART vào chân STM8 từ phía ngoài thì lồng nhau, không cần đổi chỗ. T33, T36, T41, T49: xếp lại linh kiện về một phía của đường kia. T43: mỗi đường một làn riêng, D0 đi B.Cu từ chân xuyên lỗ. T27: mạch tự nạp không vẽ phẳng được, hai via trên DTR. Không dùng thân một điện trở, tụ hay diode làm cầu cho track khác net đi qua | T26, T27, T33, T36, T41, T43, T49 |
 | B10 | Bus SPI của ESP32 ngược thứ tự so với pad của khe thẻ microSD | Cả bó đi vòng qua đầu hàng pad rồi vào pad từ phía bên kia, dưới thân khe thẻ. Track ngoài cùng của bó tới pad xa nhất nên không cặp nào bắt chéo | T44, T50 |
 | B11 | Thứ tự chân header không khớp thứ tự pad của linh kiện | Hai làn chạy phía ngoài hàng chân header, chui xuống giữa hai chân (khe 0.84 mm) đúng chỗ cần | T43 |
-| B12 | Bắt chéo không tránh được: TXD/RXD của CH340C và RXD0/TXD0 của ESP32 ngược chiều nhau ở mọi cách xoay phẳng | Chứng minh trước là bắt buộc (xoay không đổi chiều quay), rồi chọn chỗ bắt chéo rẻ nhất theo thứ tự: linh kiện vắt ngang (B9), chân xuyên lỗ làm chỗ đổi lớp, cuối cùng mới là cặp via | T26 (0 via), T37 (1 via mỗi net), T27 (2 via) |
-| B13 | Chân xuyên lỗ là chỗ đổi lớp miễn phí | Đoạn B.Cu bắt đầu hoặc kết thúc ở chân header/JST thì không cần via ở đầu đó | T23, T26, T37, T42, T44 |
+| B12 | Bắt chéo không tránh được: TXD/RXD của CH340C và RXD0/TXD0 của ESP32 ngược chiều nhau ở mọi cách xoay phẳng; mạch tự nạp DTR/RTS bắt chéo | Chứng minh trước là bắt buộc (xoay không đổi chiều quay; ba linh kiện quanh hai net không quay được về cùng một phía), rồi chọn chỗ bắt chéo rẻ nhất: chân xuyên lỗ làm chỗ đổi lớp, không có thì một cặp via trên net có trở kháng thấp, đoạn B.Cu ngắn nhất | T27 (hai chỗ, 2 via mỗi chỗ) |
+| B13 | Chân xuyên lỗ là chỗ đổi lớp miễn phí | Đoạn B.Cu bắt đầu hoặc kết thúc ở chân header/JST thì không cần via ở đầu đó | T23, T26, T30–T33, T37, T41–T44, T49 |
 | B14 | Vùng F.Cu bị track vây kín: pad GND trong đó không nối được với zone, nguồn không vào được | Via GND riêng trong vùng kín; nguồn chui dưới track vây bằng vài mm B.Cu | T43, T44, T50 |
 | B15 | Module ESP32: vùng cấm đồng quanh anten, connector phải ở cạnh cho trước | Anten nhô khỏi mép board. Chọn góc xoay theo cạnh của connector: 0° khi cạnh N trống, -90° khi cạnh N có USB | 0°: T21, T23, T40, T42, T44. -90°: T22, T27, T49, T50 |
 | B16 | Chân 3V3, EN, IO4 của ESP32 nằm sát nhau, ba linh kiện cùng muốn đứng cạnh | Hai cột: tụ 100n và tụ EN sát chân, tụ 10u và R kéo ở cột ngoài. Net EN đi vào giữa hai cột | T21–T23, T27, T40, T42, T44, T49, T50 |
-| B17 | RS-485: thứ tự DI/DE/RE/RO trên chip không khớp thứ tự chân MCU | DE đi dưới chân RO rồi chui dưới thân SOIC-8 vào đầu trong của pad. A/B đi đối xứng, TVS đứng trước mọi linh kiện khác | T38–T40, T50 |
+| B17 | RS-485: thứ tự DI/DE/RE/RO trên chip không khớp thứ tự chân MCU | DE đi vòng qua đầu pad RO rồi vào giữa hai hàng chân của chính SOIC-8, tới đầu trong của pad. A/B đi đối xứng, TVS đứng trước mọi linh kiện khác | T38–T40, T50 |
 | B18 | Dòng tải không nên đi qua vùng MCU | Trunk nguồn tải riêng dọc mép board, 0.5–0.8 mm, tới thẳng connector tải | T30–T33, T37 |
-| B19 | Khối lặp lại nhiều lần | Viết tay một lần thành hàm (`_src/common.py`), kiểm DRC ở một thiết kế, rồi tịnh tiến hoặc xoay bằng `frame()` | 17 khối trong `common.py` |
+| B19 | Khối lặp lại nhiều lần | Viết tay một lần thành hàm (`_src/common.py`), kiểm DRC ở một thiết kế, rồi tịnh tiến hoặc xoay bằng `frame()` | 17 hàm trong `common.py` |
+| B20 | Thứ tự chân của IC không khớp thứ tự các nơi nhận xếp thành hàng | Liệt kê thứ tự chân nhìn từ hàng đó ở cả bốn hướng xoay rồi mới đặt chip. STM8S003 với PD4, PD3, PA3 (chân 1, 20, 10): 0° cho thứ tự 3-1-2, 180° cho 2-1-3 hoặc 2-3-1, +90° cho 2-1-3, **-90° cho 3-2-1**. Ba kênh xếp 3-2-1 và connector tải xoay 180°: ba đường PWM đi thẳng, không via. Với bốn kênh (thêm PC3, chân 13) hướng tốt nhất vẫn sai một cặp: bắt buộc một chỗ đổi lớp | T31 / T32 |
+| B21 | Một đường nguồn chạy ngang cắt các cột tín hiệu đi dọc (nút nhấn ở cạnh S, MCU ở giữa, header nạp ở cạnh E) | Nguồn đi vòng theo mép board: xuống cạnh W hoặc quanh nút, chạy dọc cạnh S dưới hàng pad GND của nút, lên cạnh E. Bốn nút: thanh cái đó có ba ngón đi lên giữa các nút (khe giữa pad của hai nút nới từ 0.5 lên 1.3 mm) tới pull-up nằm ngay trên pad nút. Điện trở nối tiếp đứng thẳng trên cột của nó | T20, T46 |
+| B22 | Diode dập thứ hai phải nối chân tải thứ hai với +5V, mà chân tải thứ nhất nằm giữa hai chân đó trên connector | Diode đứng hẳn về một phía của đường tải thứ hai; +5V của nó vòng phía nam hàng chân connector, dưới thân nhựa JST. Vòng dập khép kín quanh connector, không via | T33 |
 
 ## C. Chưa giải được hoặc phải chấp nhận
 
-- **Via còn lại.** 23 via trên net tín hiệu và nguồn ở 13 thiết kế (T03, T22, T23, T25, T26, T27, T30–T33, T37, T44, T50). T27 nhiều nhất (4).
+- **Via còn lại.** 30 via trên net tín hiệu và nguồn ở 16 thiết kế (T03, T22, T23, T25, T26, T27, T30–T33, T37, T41, T43, T44, T49, T50). T27 nhiều nhất (6: hai chỗ bắt chéo bắt buộc và đường nối V3–VCC).
+  7 trong số đó là cái giá của lần soát thứ năm (mục H).
 - **Tụ còn treo trên nhánh cụt** (`cap_stub_mm` > 0.3 mm), chưa sửa:
   tụ ra của AMS1117 đứng trước chân VOUT 2.75 mm còn tải lấy từ tab (T09, T12, T13, T15, T22, T50);
   tụ bulk ở pad VBUS trái trong khi tải lấy từ pad VBUS phải, 3.04 mm (T24, T27, T28, T37);
@@ -77,13 +85,13 @@ SOIC rộng 3 mm, dưới thân TSSOP-20 rộng 4.2 mm: đều đủ cho một h
   Bộ chấm ghi phần đi cặp vào `metrics.diff_pairs` nhưng chưa trừ điểm.
 - **Tụ 10u xa chân nguồn.** Ở các bài ESP32 và microSD, tụ 10u cách chân 2.2–2.65 mm (ngưỡng 1.5): chỗ sát chân dành cho tụ 100n. Bị trừ điểm, đã khai ở `accepted`.
 - **Đường dài.** T27: UART0 và IO0 dài 35–50 mm vì vòng quanh module tới hàng chân phía nam.
-- **Đi đúng bằng luật khe hở.** T43 (CLK giữa pad của tụ 10u và tụ 100n) và T49 (VIN_ADC giữa hai pad của tụ EN) có khe hở đúng 0.2 mm ở mỗi bên, không còn dư. DRC native chấp nhận; đã khai ở `accepted`.
-- **Via GND sát pad và dưới thân linh kiện.** 12 trong 304 via cách pad dán cùng net 0.125–0.127 mm (ngưỡng `via_on_pad`: 0.1 mm): via GND dưới thân IC ESD (T03, T22, T25) và via trong hốc giữa hai tụ của module ESP32 (9 thiết kế).
-  76 trong 281 via GND nằm dưới thân hoặc giữa các hàng pad của một linh kiện: 24 dưới nút nhấn, 18 dưới module ESP32, 15 trong khe thẻ microSD, 14 dưới MOSFET SOT-23, 5 dưới IC (USBLC6, CH340C);
+- **Đồng của chính linh kiện dưới thân nó** (`under_own`, không chặn): 29 cầu nối hai pad cùng net (chân 2 và tab của AMS1117, EN–VIN của AP2112K, hai pad cùng số của nút nhấn, đường dữ liệu xuyên IC ESD), 52 track của một linh kiện nhiều chân đi giữa các hàng chân của chính nó (cặp USB dưới CH340C ở 6 thiết kế; PWM dưới STM8 ở T30, T32, T33, T37; NRST dưới STM8 ở 11 thiết kế, 5 trong đó chỉ là mẩu 0.6–0.9 mm tới via; DE và +3V3 dưới SP3485 ở 4 thiết kế; bó SPI dưới khe thẻ microSD ở T44, T50), và 69 via cùng net dưới thân linh kiện (60 via GND, 9 via tín hiệu hoặc nguồn dưới STM8 và CH340C). Muốn bỏ cả loại thứ hai thì cặp USB phải vào CH340C từ phía ngoài hàng chân và chip STM8 phải xoay như ở T31; chưa làm.
+- **Via GND sát pad và dưới thân linh kiện.** 12 trong 312 via cách pad dán cùng net 0.125–0.127 mm (ngưỡng `via_on_pad`: 0.1 mm): via GND dưới thân IC ESD (T03, T22, T25) và via trong hốc giữa hai tụ của module ESP32 (9 thiết kế).
+  60 trong 282 via GND nằm trong bụng của chính linh kiện mà nó phục vụ (giữa các pad dán của linh kiện đó): 24 dưới nút nhấn, 18 dưới module ESP32, 13 trong khe thẻ microSD, 5 dưới IC (USBLC6, CH340C);
   chỗ nào chưa đối chiếu bản vẽ của linh kiện thì đã khai ở `unverified`. Tụ 10u của khe thẻ ở T44, T50 cách via 0.93 mm, sát ngưỡng 1.0 mm.
 - **Chưa kiểm** (khai ở `unverified` của từng thiết kế): đồng dưới thân connector USB-C và khe thẻ microSD so với bản vẽ nhà sản xuất; hiệu suất anten;
   nhiệt của AMS1117; dòng tải thực; khoảng cách cách ly ở T47. Không có schematic nên chưa chạy ERC; không datasheet nào được đọc trong quá trình làm.
-- **Điểm số.** Điểm 89.4–100 chỉ nói thiết kế qua mọi phép kiểm hiện có, không nói nó tối ưu.
+- **Điểm số.** Điểm 86.4–100 chỉ nói thiết kế qua mọi phép kiểm hiện có, không nói nó tối ưu. T43 thấp nhất: sau khi bỏ các đường luồn giữa pad, tụ 10u của khe thẻ cách pad VDD 4.5 mm.
 
 ## D. Sửa sau khi tô sáng từng net (lần soát đầu)
 
@@ -298,3 +306,87 @@ trong tầm nhìn trên vùng đổ đồng trong 1.0 mm: lúc đó nó nối b�
 ![T39 trước và sau](../refkit/img/pad-gnd-truoc-sau-T39.png)
 
 ![T21 trước và sau](../refkit/img/pad-gnd-truoc-sau-T21.png)
+
+## H. Không track nào đi qua bụng linh kiện (lần soát thứ năm)
+
+Chủ repo chỉ ra ở T27: đường RTS chui giữa hai pad của điện trở base R4 thay vì các linh kiện được xếp cách nhau cho track đi giữa chúng.
+Đây không phải sơ suất ở một board: mục B của tài liệu này từng ghi "trước khi đặt via, tìm một đường cùng lớp đi dưới thân linh kiện" và coi điện trở vắt ngang một track là kỹ thuật.
+DRC không báo vì khe 0.85 mm giữa hai pad 0603 đủ luật cho một track 0.2–0.4 mm; bốn lần soát trước không hỏi câu này.
+
+**Bụng** của một linh kiện là vùng giữa các pad dán của nó, trên chính lớp có pad: bao lồi của tâm các pad (linh kiện hai pad: cả hai pad và khe giữa chúng).
+`python -m refkit.geometry board.kicad_pcb` nay báo:
+
+- `under_body` (lỗi chặn): track hoặc via **khác net** đi qua bụng của bất kỳ linh kiện nào; và track **cùng net** đi qua bụng một linh kiện có không quá 6 pad dán mà không phải cầu nối hai pad cùng net của nó.
+- `under_own` (chỉ ghi nhận): cầu nối hai pad cùng net của một linh kiện, track của một IC đi giữa các hàng chân của chính nó, via cùng net dưới thân linh kiện.
+- `--bellies anh.png` vẽ bụng từng linh kiện lên ảnh board: tô đỏ là bụng có lỗi chặn, viền vàng là bụng chỉ có đồng của chính linh kiện.
+
+Track ở lớp B.Cu đi dưới một linh kiện nằm ở F.Cu không tính: nó không nằm giữa các pad.
+
+| | Trước (commit `2a7c687`) | Sau |
+|---|---|---|
+| Lỗi chặn `under_body` | 45 chỗ ở 19 thiết kế (42 track khác net, 3 track cùng net không phải cầu nối) | **0** |
+| Linh kiện hai pad có track khác net đi giữa hai pad | 42 / 309 (13.6 %) | **0 / 309** |
+| Cùng tỉ lệ ở 12 board tham chiếu ngoài | | 32 / 324 (9.9 %), ở 6/12 board |
+| Mục chỉ ghi nhận `under_own`: cầu nối / track của IC / via | 29 / 59 / 68 | 29 / 52 / 69 |
+| Via trên net tín hiệu và nguồn | 23 ở 13 thiết kế | 30 ở 16 thiết kế |
+| Board | | 8 to ra 0.6–4.4 mm một chiều (T37 và T46 cả hai chiều); T31 đổi từ 21.5 × 24.0 sang 19.0 × 27.0 mm |
+| Tổng track của 50 thiết kế | 1620 đoạn, 3697.6 mm | 1639 đoạn, 3832.7 mm |
+| DRC native | 0 lỗi, 0 chưa nối | 0 lỗi, 0 chưa nối |
+| Điểm của 19 thiết kế được sửa | trung bình 96.92 | trung bình 96.12 (5 tăng, 2 giữ nguyên, 12 giảm) |
+| Điểm của cả 50 thiết kế | trung bình 97.67, thấp nhất 89.4 | trung bình 97.37, thấp nhất 86.4 |
+
+Từng thiết kế:
+
+| Thiết kế | Track nào đi qua bụng nào | Sửa thế nào | Board (mm) | Via tín hiệu + nguồn | Điểm |
+|---|---|---|---|---|---|
+| T01, T02, T06, T13, T14, T15, T50 | Tuyến nối hai pad VBUS chui giữa hai pad của cả hai điện trở CC | Tuyến đó vòng phía nam hai điện trở, ngoài cả hai linh kiện; nhánh đi tiếp tách ra bằng chữ T | T01, T02, T06: dài thêm 0.6; còn lại không đổi | không đổi | T01 99.6 → 98.1, T02 100 → 99.1, T06 100 → 99.7, T13 100 → 100, T14 99.7 → 99.4, T15 100 → 99.9, T50 94.1 → 94.0 |
+| T20 | +5V sang header SWIM chui giữa hai pad của R nối tiếp | +5V đi vòng quanh nút theo mép S và E; nhánh cũ dừng ở pull-up | 21.9 × 18.5 → 21.9 × 19.1 | 0 → 0 | 99.8 → 98.7 |
+| T46 | +5V chui giữa hai pad của bốn R nối tiếp | +5V là thanh cái dọc mép W-S-E, ba ngón đi lên giữa các nút; pull-up nằm ngay trên pad nút | 38.5 × 19.5 → 39.8 × 20.9 | 0 → 0 | 89.4 → 90.0 |
+| T26 | UART_RX chui giữa hai pad của R 1k trên đường UART kia | Hai đường UART vào chân 2/3 của STM8 từ phía ngoài: chúng lồng nhau, không cần đổi chỗ. R 1k đứng nối tiếp trên làn của nó | không đổi | 1 → 1 | 96.1 → 97.0 |
+| T27 | RTS chui giữa hai pad của R base | R base nằm hẳn một phía của đường RTS; nhánh DTR tới nó nhảy 2.6 mm qua B.Cu | không đổi | 4 → 6 | 89.8 → 87.0 |
+| T31 | PWM3 chui giữa hai pad của bốn điện trở kênh | Chip xoay -90°, ba kênh xếp 3-2-1, connector tải xoay 180°: ba đường PWM đi thẳng. NRST lên F.Cu, SWIM nhận via thay cho NRST | 21.5 × 24.0 → 19.0 × 27.0 | 1 → 1 | 98.2 → 98.0 |
+| T32 | như T31 | Không hướng xoay nào khớp bốn kênh: PWM3 nhảy 8.5 mm qua B.Cu | không đổi | 1 → 3 | 98.2 → 94.5 |
+| T37 | PWMR chui giữa hai pad của bốn điện trở kênh | PWMR nhảy 8.6 mm qua B.Cu. Cùng lúc hai đường UART lên F.Cu (qua header UART, vào chân 2/3 từ phía ngoài) và +5V của MCU đi làn ngoài cùng dọc cạnh W, bỏ được hai via UART | 22.6 × 44.8 → 23.25 × 47.3 | 3 → 3 | 94.1 → 94.3 |
+| T33 | LOAD1 chui giữa hai pad của diode D2; +5V đi trong khe giữa hai pad của D1 | D2 đứng thẳng dưới chân D của Q2, hẳn về phía E của đường tải; +5V của nó vòng phía nam hàng chân connector | không đổi | 1 → 1 | 96.7 → 98.2 |
+| T36 | LOAD_HS đi dưới thân P-MOS và giữa hai pad của R kéo gate | Xếp lại thành một chuỗi thẳng theo chiều dòng, chân D quay về connector tải | 17.5 × 9.6 → 21.9 × 9.6 | 0 → 0 | 100 → 100 |
+| T41 | SDA chui giữa hai pad của pull-up SCL | Hai pull-up nằm trong hành lang giữa SDA và SCL; +3V3 của pull-up thứ hai lấy từ chân xuyên lỗ của header qua một via | không đổi | 0 → 1 | 99.8 → 98.5 |
+| T43 | D0 và CS chui giữa hai pad của hai pull-up; CLK chui giữa hai pad của tụ 10u và tụ 100n; +3V3 đi trong khe của một pull-up | Hàng pad của thẻ lùi 1.9 mm, mỗi đường một làn riêng; D0 đi 12 mm trên B.Cu từ chân xuyên lỗ của header; CLK vòng ngoài pad GND của hai tụ | 17.0 × 26.7 → 17.0 × 28.6 | 0 → 1 | 93.2 → 86.4 |
+| T49 | VIN_ADC chui giữa hai pad của tụ EN; +3V3 chui giữa hai pad của R cầu chia | Phía bắc hàng chân chia ba cột (3V3, EN, cầu chia); VIN lấy từ chân xuyên lỗ của connector qua một via | không đổi | 0 → 1 | 92.7 → 93.4 |
+
+Bài toán gặp khi sửa:
+
+| # | Bài toán | Cách giải | Ở đâu |
+|---|---|---|---|
+| H1 | "Bụng" là gì để máy kiểm được, và cái gì dưới thân linh kiện là bình thường | Bao lồi của tâm các pad dán, từng lớp một. Chân 2 nối tab của SOT-223, EN nối VIN dưới SOT-23-5, đường dữ liệu xuyên IC ESD, hai pad cùng số của nút nhấn là **cầu nối** của chính linh kiện: ghi nhận, không chặn. Track của một IC giữa hai hàng chân của nó và via cùng net cũng chỉ ghi nhận. Phép thử: `track_under_part` của `refkit/mutate.py` vẽ một track qua bụng một tụ, `refkit/selftest.py` kiểm rằng nó bị bắt, rằng cùng track đó ở B.Cu không bị tính, và rằng cầu EN–VIN của T10 không bị coi là lỗi | `refkit/geometry.py` (`belly`, `_under`, `belly_stats`, `bellies`) |
+| H2 | Chỗ bắt chéo tưởng là bắt buộc hoá ra do một lựa chọn trước đó tạo ra | T26: hai đường UART từng vào chân 2/3 của STM8 từ đầu trong của pad, dưới thân chip; đi lối đó thứ tự bị đảo nên phải có R vắt ngang để đổi chỗ. Vào từ phía ngoài thì làn ngoài ở CH340C (chân 2, phía trên) tới đúng chân thấp hơn ở STM8 (chân 3): không còn gì để đổi. Đường UART_TX từ R tới chân ngắn từ 5 mm xuống 2.6 mm, điểm tăng 0.9 | T26; cùng cách vào chân ở T37 |
+| H3 | Chỗ bắt chéo có thật: mạch tự nạp DTR/RTS của T27 | Chứng minh trước khi đặt via: quanh hai net DTR và RTS có ba linh kiện (CH340C, Q1, Q2) cùng phải nối ra module; thứ tự chân B-C-E của SOT-23 và chân 13/14 của CH340C cho hai linh kiện "quay về W", một "quay về E", mà mỗi mặt của sơ đồ phẳng chỉ chứa được hai. Một chỗ đổi lớp là bắt buộc. Đặt nó trên DTR (net được chip kéo), không trên EN hay nút base: hai via, 2.6 mm B.Cu | T27 |
+| H4 | Thứ tự chân IC không khớp thứ tự hàng kênh | Liệt kê thứ tự ở bốn hướng xoay (B20). T31: -90° khớp, viết khối `stm8_north` (khối `stm8_west` quay theo chip); chân PA3 và PD4 ở hai góc chip rời pad sang ngang rồi đi xuống dọc hai đầu chip. T32: không hướng nào khớp, giữ chip và cho PWM3 đổi lớp. T37: xoay chip thì UART, NRST, SWIM và nguồn MCU cùng phải đổi lớp (ước tính 2 via tín hiệu + 1 via nguồn và 20 mm B.Cu); giữ chip, PWMR đổi lớp | T31, T32, T37; `_src/common.py` |
+| H5 | Nguồn chạy ngang cắt các cột tín hiệu chạy dọc | Nguồn đi theo mép board và đi lên giữa các nút (B21). T46: bước nút từ 8.5 lên 9.3 mm để khe giữa pad hai nút đủ cho ngón 0.4 mm với 0.3 mm mỗi bên; board rộng thêm 1.3 mm, cao thêm 1.4 mm. Đường +5V dài hơn: T20 mất 1.7 điểm đi dây, T46 mất 0.75 điểm đi dây ở `R_DETOUR` | T20, T46 |
+| H6 | T37: bỏ PWMR khỏi bụng điện trở tốn hai via, tổng thành năm via tín hiệu | Tìm via khác bỏ được: hai via UART tồn tại vì +5V của MCU vòng phía bắc chip chắn đường từ header UART. Cho +5V của MCU đi làn ngoài cùng dọc cạnh W (từ tụ bulk, phía ngoài header UART), UART đi qua chân xuyên lỗ của header rồi vào chân STM8 từ phía ngoài. Header UART phải nằm hẳn trên R kéo NRST và cách courtyard của CH340C: board cao thêm 2.5 mm, rộng thêm 0.65 mm; tổng via giữ ở 3 | T37 |
+| H7 | Tuyến nối hai pad VBUS: đi vòng thì dài hơn và sát mép S | Vòng phía nam hai điện trở CC ở y = 12.2; T01, T02, T06 dài thêm 0.6 mm để tuyến còn cách mép 1.0 mm. Trừ 0.1–3.2 điểm đi dây ở `R_DETOUR` ở sáu trong bảy thiết kế | T01, T02, T06, T13, T14, T15, T50 |
+| H8 | Sửa xong có thiết kế mất nhiều điểm | T43 mất 6.8 điểm: lùi hàng pad thẻ cho mỗi đường một làn riêng thì tụ 10u cách pad VDD 4.5 mm (`P_SAT_GAP` -7.1, `R_DECOUPLE_PATH` -10), cộng một via trên D0. Chấp nhận và ghi ở `accepted`; chưa tìm được cách xếp nào giữ tụ 10u trong 3 mm mà không đường nào đi giữa pad | T43 |
+| H9 | Có nên trừ điểm board được chấm khi có track đi qua bụng linh kiện không | Chưa. 6/12 board ngoài có, kể cả linh kiện 0402 và 0603 (OLIMEX ESP32-POE: 23/96 linh kiện hai pad); 6 board còn lại không có chỗ nào (bitaxe: 0/68, RP2040 design guide: 0/25). Đủ để nói người làm cẩn thận tránh nó, chưa đủ để gọi là lỗi. `under_body` là chuẩn riêng của `refdesigns/` (`refkit.reference check`), bộ chấm chỉ ghi `metrics.geometry` | `evidence/external/geometry.json` (mục `under_body`) |
+
+Còn lại, cần biết:
+
+- `under_own` không chặn và vẫn còn 150 mục: 29 cầu nối, 52 track của một linh kiện nhiều chân giữa các hàng chân của nó, 69 via cùng net (chi tiết ở mục C). Cặp USB vẫn đi dưới thân CH340C ở 6 thiết kế, PWM vẫn đi dưới thân STM8 ở T30, T32, T33, T37.
+- Phép kiểm chỉ xét pad dán. Track đi giữa hai chân xuyên lỗ của một header (T43: +3V3 giữa chân 3 và 4) và track dưới thân nhựa của connector JST (T31, T33) không bị tính.
+- Bụng tính theo tâm pad, không theo thân linh kiện: track đi sát cạnh ngoài của một pad, dưới mép thân, vẫn đạt. Ở các làn mới xếp, khe giữa track và pad khác net nhỏ nhất là 0.22 mm (luật 0.2 mm): đường RTS dưới R base của T27 và ngón +5V cạnh pad nút của T46.
+- Bảy via thêm chưa được kiểm về dòng: via nguồn ở T41, T49 và via trên DTR, PWM, D0 đều là via 0.6/0.3 mm.
+- Đồng đổ F.Cu bị chia thêm: 19 thiết kế có 2–6 đảo (trước: 14 thiết kế), vì các tuyến đi vòng khép kín thêm vùng (vòng VBUS quanh hai điện trở CC ở sáu thiết kế USB-C, thanh cái +5V của T46). Đảo nào có pad cũng có via; mặt GND B.Cu vẫn liền một khối ở cả 50 thiết kế; 20 đảo có pad chỉ treo trên một via (trước: 18).
+- T31 có đường +5V của tải dài 34 mm; T20 và T46 có đường +5V dài 46 và 91 mm đi quanh mép board. Sụt áp và nhiễu trên các đường đó chưa tính.
+
+Sáu ảnh dưới do `python -m refkit.geometry board --bellies` vẽ từ file board trước (commit `2a7c687`) và sau; đó không phải ảnh chụp màn hình KiCad. Mỗi net một màu, track B.Cu sẫm hơn, via trắng.
+Hình viền xám mảnh là bụng từng linh kiện; tô đỏ và khoanh đỏ là bụng có track khác net đi qua; viền vàng là bụng chỉ có đồng của chính linh kiện.
+
+![T27 trước và sau](../refkit/img/bung-linh-kien-truoc-sau-T27.png)
+
+![T26 trước và sau](../refkit/img/bung-linh-kien-truoc-sau-T26.png)
+
+![T31 trước và sau](../refkit/img/bung-linh-kien-truoc-sau-T31.png)
+
+![T33 trước và sau](../refkit/img/bung-linh-kien-truoc-sau-T33.png)
+
+![T46 trước và sau](../refkit/img/bung-linh-kien-truoc-sau-T46.png)
+
+![T36 trước và sau](../refkit/img/bung-linh-kien-truoc-sau-T36.png)

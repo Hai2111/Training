@@ -3,7 +3,7 @@
  "topology": "T15",
  "name": "dual_ldo_rails",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "198b087bd2572f4d6881aa4dc20f37d459d97c86bc4922802fe98dcead2a8920",
+ "pcb_sha256": "b4fe5161b9772797504fdf925e18caa6a4f873bd37e15c3a7b6e5b30cdf95b64",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,14 +11,25 @@
   "L2_routing": true
  },
  "score": {
-  "total": 100.0,
+  "total": 99.9,
   "placement": 100.0,
-  "routing": 100.0,
-  "before_hard_cap": 100.0
+  "routing": 99.9,
+  "before_hard_cap": 99.9
  },
  "hard_count": 0,
  "gates": [],
- "findings": [],
+ "findings": [
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 0.09,
+   "msg": "net +5V: track 37.6 mm so với cây ngắn nhất 28.4 mm (x1.33)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "+5V",
+   "value": 1.33
+  }
+ ],
  "metrics": {
   "overlaps": 0,
   "satellites": {
@@ -76,7 +87,7 @@
   "area_vs_suggested": 0.99,
   "tracks": 29,
   "vias": 9,
-  "track_len_mm": 51.0,
+  "track_len_mm": 52.8,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -93,7 +104,7 @@
    "C3": 2.75
   },
   "detour_ratio": {
-   "+5V": 1.26,
+   "+5V": 1.33,
    "CC1": 1.05,
    "CC2": 1.05,
    "+3V3": 1.0,
@@ -112,12 +123,14 @@
    "loose_end": 0,
    "via_on_pad": 0,
    "pad_entry": 0,
+   "under_body": 0,
    "acute_branch": 1,
    "wider_than_pad": 0,
-   "loop": 0
+   "loop": 0,
+   "under_own": 2
   },
   "pad_entry": {
-   "crossings": 26,
+   "crossings": 25,
    "diagonal": 0,
    "off_axis": 0,
    "grazes": 0,

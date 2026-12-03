@@ -12,34 +12,34 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 |---|---|
 | Trạng thái | **PASS** |
 | Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
-| Board | 17.5 x 9.6 mm = 168.0 mm² (dataset gợi ý 225 mm²; tổng courtyard 96.2 mm²) |
-| Track / via | 13 đoạn, 27.5 mm / 1 via ({'gnd': 1}) |
-| Giao cắt ratsnest / HPWL | 0 / 44.2 mm |
-| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0); mục chỉ để xem xét: không có |
+| Board | 21.9 x 9.6 mm = 210.2 mm² (dataset gợi ý 225 mm²; tổng courtyard 96.2 mm²) |
+| Track / via | 13 đoạn, 23.2 mm / 1 via ({'gnd': 1}) |
+| Giao cắt ratsnest / HPWL | 0 / 44.5 mm |
+| Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: không có |
 | Nối đất (`refkit/ground.py`) | 1 pad GND dán, 1 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 1 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.25 mm, xa nhất 0.25 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
 | Track vào pad | 13 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `c1ce331f8234bcf6…`, chạy 2026-12-02T11:05:20Z) |
+| DRC thuộc đúng file này | có (SHA256 `42b57863ca2a7e17…`, chạy 2026-12-03T05:19:41Z) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
-Board: 168 mm2 (gợi ý 225).
+Board: 210 mm2 (gợi ý 225). Dòng đi một chiều từ W sang E: header -> R base -> NPN -> R kéo gate -> P-MOS -> connector tải, mỗi linh kiện một ô riêng; chân D quay về connector tải nên không track nào phải đi dưới thân MOSFET hay giữa hai pad của một điện trở. Rộng hơn bản trước 4.4 mm.
 
 | Ref | Linh kiện | x, y (mm) | Góc | Vì sao |
 |---|---|---|---|---|
-| J1 | HDR_3 IN | 1.9, 2.5 | 0° | Cạnh W: +5V trên, điều khiển giữa, GND dưới. |
-| Q1 | AO3401A AO3401A | 7.8, 3.45 | 180° | P-MOS xoay 180°: S ở góc trên phải nhận +5V thẳng từ header, G ngay dưới S, D quay về W. |
-| R1 | R_0603 10k | 10.7, 3.45 | -90° | R kéo gate lên nguồn đứng ngay cạnh cột S/G: pad 1 ngang S, pad 2 ngang G; khe 0.75 mm. Bước pad 0603 (1.65 mm) hẹp hơn bước chân SOT-23 (1.9 mm) 0.25 mm, chia đều 0.125 mm cho hai phía để tuyến tải chui đúng giữa hai pad của R. |
-| Q2 | MMBT3904 MMBT3904 | 8.7375, 7.1 | 90° | NPN ngay dưới chân G: C quay lên G, B và E quay xuống. |
-| R2 | R_0603 1k | 5.2, 8.0375 | 0° | R base thẳng hàng với chân B; khe 1.06 mm. |
-| J2 | JST_PH_2 LOAD | 15.2, 3.45 | -90° | Cạnh E; chân 1 (tải) cùng tung độ chân D. |
+| J1 | HDR_3 IN | 1.9, 7.6 | 180° | Cạnh W, xoay 180°: +5V ở dưới cùng (cùng phía với chân S của P-MOS), điều khiển ở giữa, GND ở trên. |
+| R2 | R_0603 1k | 5.25, 4.5 | 0° | R base nằm ngang, thẳng hàng với chân B của NPN; khe 0.6 mm tới pad B. |
+| Q2 | MMBT3904 MMBT3904 | 8.75, 5.45 | 0° | NPN không xoay: B và E quay về header điều khiển, C quay về phía gate; C cùng tung độ với pad 2 của R kéo gate. |
+| R1 | R_0603 10k | 11.5, 6.275 | 90° | R kéo gate đứng giữa NPN và P-MOS: pad 1 nằm trên hàng +5V (cùng tung độ chân S), pad 2 nhận chân C của NPN từ phía W và đi tiếp sang chân G ở phía E. |
+| Q1 | AO3401A AO3401A | 14.3, 6.15 | 0° | P-MOS không xoay: G và S quay về phía điều khiển/nguồn (W), D quay về connector tải (E). S cùng tung độ với pad 1 của R kéo gate. |
+| J2 | JST_PH_2 LOAD | 18.5, 6.15 | 90° | Cạnh E; chân 1 (tải) cùng tung độ chân D, chân GND ở trên. |
 
 ## Vệ tinh so với ngưỡng có căn cứ ngoài
 
 | Ref | Loại | Pad đích | Khe đồng–đồng | Ngưỡng tốt / tối đa | Đường đồng tới chân |
 |---|---|---|---|---|---|
-| R1 | gate | Q1.1 | 0.75 mm | 1.5 / 3.0 mm |  |
-| R2 | gate | Q2.1 | 1.06 mm | 1.5 / 3.0 mm |  |
+| R1 | gate | Q1.1 | 0.65 mm | 1.5 / 3.0 mm |  |
+| R2 | gate | Q2.1 | 0.6 mm | 1.5 / 3.0 mm |  |
 
 Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/README.md`.
 
@@ -47,14 +47,13 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 
 | Net | Lớp | Rộng | Tuyến | Vì sao |
 |---|---|---|---|---|
-| +5V | F.Cu | 0.6 | `J1.1 → Q1.2` | Thẳng vào S, đi trên pad D 0.35 mm. |
-| +5V | F.Cu | 0.4 | `Q1.2 → z:R1.1` | S sang R kéo gate: thẳng ra khỏi pad S, một đoạn chéo 0.125 mm nằm giữa khe 0.75 mm, thẳng vào pad R theo trục pad. |
-| LOAD_HS | F.Cu | 0.4 | `Q1.3 → J2.1` | D ở phía W nên tuyến tải chui giữa pad S và G rồi dưới thân R1 để ra connector; 0.4 mm là bề rộng lọt khe 0.85 mm của 0603. |
-| HS_G | F.Cu | 0.25 | `Q1.1 → z:R1.2` | G sang R kéo: thẳng ra khỏi pad G, một đoạn chéo 0.125 mm giữa khe, thẳng vào pad R theo trục pad. |
-| HS_G | F.Cu | 0.25 | `Q1.1 → Q2.3` | G xuống C của NPN, 1.8 mm. |
-| HS_CTRL | F.Cu | 0.25 | `J1.2 → x=3.2 → se 1.175 → R2.1` | Ra khỏi chân header theo phương ngang, chéo 45° rồi thẳng xuống pad R base theo trục pad. |
+| +5V | F.Cu | 0.6 | `J1.1 → x=9.2 → ne 0.5 → R1.1 → Q1.2` | Nguồn chạy dọc cạnh S, phía dưới NPN (cách pad E 0.6 mm), vát 45° lên hàng +5V, đi XUYÊN QUA pad 1 của R kéo gate rồi thẳng vào chân S: mọi pad được cắt vuông góc, đúng trục. |
+| LOAD_HS | F.Cu | 0.6 | `Q1.3 → J2.1` | Chân D thẳng ra connector tải, không đi qua linh kiện nào; rộng 0.6 mm (trước đây 0.4 mm vì phải lọt khe giữa hai pad 0603). |
+| HS_G | F.Cu | 0.25 | `Q2.3 → R1.2` | Chân C của NPN thẳng sang pad 2 của R kéo gate, vào pad từ phía W theo trục pad. |
+| HS_G | F.Cu | 0.25 | `R1.2 → z:Q1.1` | Từ pad R sang chân G: thẳng ra khỏi pad, một đoạn chéo 0.25 mm giữa khe 0.65 mm (bước pad 0603 1.65 mm, bước chân SOT-23 1.9 mm), thẳng vào pad G theo trục pad. |
+| HS_CTRL | F.Cu | 0.25 | `J1.2 → z:R2.1` | Ra khỏi chân header theo phương ngang, một đoạn chéo 0.56 mm giữa khe, thẳng vào pad R base theo trục pad. |
 | HS_B | F.Cu | 0.25 | `R2.2 → Q2.1` | Thẳng. |
-| GND | via, không track | — | `Q2.2 → e 0.85` | Chân E của NPN: via ngay cạnh pad (khe 0.25 mm), về phía connector tải. |
+| GND | via, không track | — | `Q2.2 → w 1.2875` | Chân E của NPN: via ngay ngoài đầu pad (khe 0.25 mm), về phía chân GND của header. |
 | GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó. |
 
 ## Kiểm tra vật lý
@@ -63,14 +62,11 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 
 | Bề rộng track của net nguồn | Dòng ước lượng |
 |---|---|
-| 0.4 mm | 1.23 A |
 | 0.6 mm | 1.65 A |
 
 GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo cùng công thức; net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất.
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.01, HS_CTRL ×1.23, HS_B ×1.0, HS_G ×1.01, LOAD_HS ×1.0.
-
-- Tuyến tải chỉ rộng 0.4 mm (IPC-2221: ~1.2 A): giới hạn bởi khe giữa hai pad 0603 và giữa pad S/G.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.02, HS_CTRL ×1.07, HS_B ×1.0, HS_G ×1.02, LOAD_HS ×1.0.
 
 ## Chưa kiểm chứng
 

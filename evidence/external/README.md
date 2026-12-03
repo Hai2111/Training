@@ -222,13 +222,13 @@ Số liệu gốc ở `ground.json`; đo lại bằng `python -m refkit.fetch_re
 | Topology | Khe tụ nguồn (min–max) | Đường đồng tụ (max) | Khe điện trở (min–max) | Bề rộng nguồn trung vị | Via GND / tổng | Lệch cặp vi sai |
 |---|---|---|---|---|---|---|
 | T01 | 1.3–1.3 mm | 2.96 mm | 0.8–0.8 mm | 0.4 mm | 2 / 2 | — |
-| T09 | 1.03–1.03 mm | 2.75 mm | — | 0.8 mm | 1 / 1 | — |
-| T10 | 0.83–1.03 mm | 2.16 mm | — | 0.5 mm | 2 / 2 | — |
-| T14 | 0.83–1.3 mm | 2.96 mm | 0.8–0.8 mm | 0.4 mm | 4 / 4 | — |
+| T09 | 1.03–1.03 mm | 2.75 mm | — | 0.8 mm | 2 / 2 | — |
+| T10 | 0.83–1.03 mm | 2.16 mm | — | 0.5 mm | 3 / 3 | — |
+| T14 | 0.83–1.3 mm | 2.96 mm | 0.8–0.8 mm | 0.4 mm | 5 / 5 | — |
 | T18 | 1.23–1.23 mm | 2.77 mm | 1.37–3.76 mm | 0.4 mm | 2 / 2 | — |
 | T24 | 0.88–1.26 mm | 3.04 mm | 0.8–0.8 mm | 0.4 mm | 6 / 6 | 0.61 mm; đi cặp 10.34 / 15.70 mm = 65.9 %, khe 0.25 mm |
 | T29 | — | — | 0.6–1.23 mm | 0.8 mm | 1 / 1 | — |
-| T38 | 0.82–0.82 mm | 1.6 mm | 0.58–5.26 mm | 0.5 mm | 2 / 2 | 0.0 mm; đi cặp 0 %, song song 6.43 mm ở khe 1.7 mm |
+| T38 | 0.82–0.82 mm | 1.6 mm | 0.58–5.26 mm | 0.5 mm | 3 / 3 | 0.0 mm; đi cặp 0 %, song song 6.43 mm ở khe 1.7 mm |
 
 Ghi chú: phép đo chung này xếp tụ bulk 10u ở VBUS của USB-C vào cột tụ nguồn (đường đồng 2.96 mm ở T01/T14); điện trở xa nhất ở T18 (3.76 mm) và T38 (5.26 mm) là R kéo NRST nhìn từ header nạp và R bias nhìn từ header MCU, không phải vệ tinh có pad đích. Bảng đo lại sau lần soát cách track vào pad: tụ của T01, T09, T14, T18 xa chân hơn trước 0.35–0.55 mm vì khe giữa hai mép pad phải đủ chỗ cho một đoạn chéo nằm ngoài pad.
 
@@ -285,10 +285,40 @@ Cung tròn không tính vào `off_angle` và `sliver`.
 | sau lần soát đầu | 1737 | 84.6 % | 160 | 108 | 88 |
 | sau lần soát cách track vào pad | 1717 | 100.0 % | 0 | 0 | 0 |
 | sau khi bỏ hết track GND | 1259 | 100.0 % | 0 | 0 | 0 |
+| sau lần soát bụng linh kiện | 1251 | 100.0 % | 0 | 0 | 0 |
 
 Không board ngoài nào đạt 100 %: tốt nhất 91.1 % (breakout STM8S003F3), kém nhất 47.3 % (stm8s001rs485); hai board sản xuất của OLIMEX đạt 62.5 % và 51.7 %.
 Vì vậy vào pad vuông góc, đúng trục là **chuẩn riêng của bộ thiết kế tham chiếu** trong repo này, theo yêu cầu của chủ repo, chứ không phải điều board thật nào cũng làm;
 `refkit/score.py` ghi tỉ lệ đó của board được chấm vào `metrics.pad_entry` và không trừ điểm.
+
+### Track qua bụng linh kiện
+
+Bụng của một linh kiện là vùng giữa các pad dán của nó trên lớp có pad: bao lồi của tâm các pad (linh kiện hai pad: cả hai pad và khe giữa chúng).
+`under_body` đếm track hoặc via **khác net** đi qua bụng của bất kỳ linh kiện nào, và track **cùng net** đi qua bụng một linh kiện có không quá 6 pad dán mà không nối hai pad cùng net của nó.
+`under_own` đếm đồng của chính linh kiện dưới thân nó: cầu nối hai pad cùng net, track của một IC giữa các hàng chân của nó, via cùng net.
+
+| Board | Linh kiện hai pad | Có track khác net đi giữa hai pad | Tỉ lệ | `under_body`: track khác net | via khác net | track cùng net | `under_own`: cầu nối / track của IC / via |
+|---|---|---|---|---|---|---|---|
+| ez-uart-adapter | 14 | 0 | 0.0 % | 0 | 0 | 2 | 0 / 5 / 2 |
+| esp32-s3-devkit | 19 | 0 | 0.0 % | 3 | 0 | 25 | 7 / 2 / 17 |
+| RP2040-designguide | 25 | 0 | 0.0 % | 0 | 0 | 2 | 1 / 4 / 4 |
+| ESP32-S3-DevKit-LiPo | 39 | 3 | 7.7 % | 9 | 3 | 6 | 6 / 37 / 64 |
+| bitaxe | 68 | 0 | 0.0 % | 0 | 0 | 5 | 3 / 13 / 28 |
+| STM8S003F3_PCB_Breakou | 11 | 1 | 9.1 % | 1 | 0 | 2 | 0 / 7 / 5 |
+| stm8s001rs485 | 15 | 3 | 20.0 % | 3 | 0 | 3 | 1 / 11 / 11 |
+| RS-485-FW | 8 | 1 | 12.5 % | 1 | 0 | 3 | 0 / 3 / 0 |
+| RS-485-Transceiver-bre | 9 | 0 | 0.0 % | 0 | 0 | 0 | 0 / 3 / 0 |
+| hardware | 6 | 0 | 0.0 % | 1 | 0 | 1 | 0 / 0 / 0 |
+| nrfmicro | 14 | 1 | 7.1 % | 5 | 0 | 13 | 0 / 12 / 9 |
+| ESP32-POE | 96 | 23 | 24.0 % | 47 | 19 | 28 | 8 / 45 / 86 |
+| **Tổng 12 board** | **324** | **32** | **9.9 %** | **70** | **22** | **90** | **26 / 142 / 226** |
+| 50 thiết kế của nhánh này, trước lần soát thứ năm (commit `2a7c687`) | 309 | 42 | 13.6 % | 42 | 0 | 3 | 29 / 59 / 68 |
+| sau lần soát thứ năm | 309 | 0 | 0.0 % | 0 | 0 | 0 | 29 / 52 / 69 |
+
+6/12 board có ít nhất một điện trở, tụ hay diode bị track khác net đi giữa hai pad; 23 trong 32 chỗ nằm ở một board (ESP32-POE). Sáu board còn lại không có chỗ nào, trong đó có bitaxe (68 linh kiện hai pad, nhiều thứ hai trong 12 board) và RP2040-designguide (25). Trước lần soát thứ năm, bộ thiết kế tham chiếu của nhánh này có tỉ lệ cao hơn cả 12 board ngoài (13.6 % so với 9.9 %).
+Kết luận dùng được: người làm cẩn thận tránh việc này, nhưng nó có ở một nửa số board thật. Vì vậy `under_body` là **chuẩn riêng của bộ thiết kế tham chiếu** (bắt buộc bằng 0), và `refkit/score.py` chỉ ghi nó vào `metrics.geometry`, không trừ điểm.
+
+Giới hạn: bụng tính theo tâm pad dán, không theo thân linh kiện; pad xuyên lỗ không xét. `under_body` cùng net tính cả track vào một pad từ phía khe giữa hai pad (90 chỗ ở 11/12 board), là thói quen vẽ chứ chưa chắc là sơ suất. Via khác net trong bụng: 22, trong đó 19 ở ESP32-POE và 3 ở ESP32-S3-DevKit-LiPo; phép đo không phân biệt via đặt có chủ ý dưới một IC lớn với via đặt nhầm.
 
 Giới hạn của phép đo này: trừ `pad_entry`, các phép kiểm coi pad là hình chữ nhật bao (pad tròn, pad tự vẽ bị tính rộng hơn thật); pad hình thang và pad tự vẽ được `pad_entry` xét như hình chữ nhật bao;
 `loose_end` tính cả đầu track cố ý dừng trong zone;
@@ -302,8 +332,9 @@ Giới hạn của phép đo này: trừ `pad_entry`, các phép kiểm coi pad 
 4. **Net nguồn rộng hơn net tín hiệu ở 7/11 board**, trung vị 0.38–1.02 mm. `refkit` coi dưới 0.4 mm quá 2 mm chiều dài là điểm trừ, không phải lỗi HARD.
 5. **Cặp USB** (9 cặp ở 6 board): rộng 0.2–0.3 mm, lệch chiều dài dưới 1 mm ở 7/9 cặp, và 6/9 cặp không có via nào. Khe của đoạn đi cặp 0.20–0.30 mm; phần chiều dài đi cặp 7.2–86.8 %, trung vị 56.2 %.
    `refkit` viết cặp bằng một đường tâm với khe 0.25 mm và đo lại bằng phép kiểm của DRC KiCad; 6 thiết kế USB + CH340C của nhánh này đi cặp 28.8–65.9 %. Phần trăm đi cặp không bị trừ điểm.
-6. **GND**: 10/12 board có zone GND. Trong 9 board 2 lớp: 5 đổ cả hai mặt, 2 chỉ đổ B.Cu, 2 không có zone gán net GND. Mọi thiết kế trong `refdesigns/` đổ GND hai mặt; 37/50 không có via nào trên net tín hiệu hay nguồn, 13 thiết kế còn lại đặt tổng cộng 23 via ngoài GND.
+6. **GND**: 10/12 board có zone GND. Trong 9 board 2 lớp: 5 đổ cả hai mặt, 2 chỉ đổ B.Cu, 2 không có zone gán net GND. Mọi thiết kế trong `refdesigns/` đổ GND hai mặt; 34/50 không có via nào trên net tín hiệu hay nguồn, 16 thiết kế còn lại đặt tổng cộng 30 via ngoài GND.
    Pad GND: 77.9 % pad GND nằm trên vùng đổ đồng ở board ngoài vẫn có track GND, nên `refkit` không trừ điểm track GND; nó đo khoảng cách mép pad → via gần nhất (`R_GND_TIE`, 2.0–4.0 mm).
    Riêng 50 thiết kế tham chiếu theo quy ước của chủ repo: 0 track GND, via trong 1.0 mm (thực tế trung vị 0.27 mm).
 7. **Hình học track.** Đoạn lệch khỏi bội số 45° gần như không tồn tại ở board thật (1 trên 6750 đoạn, 11/12 board không có), nên `refkit` trừ điểm nó (`R_OFF_ANGLE`). Mẩu track ngắn, track đè, đầu track lệch tâm pad, via trên pad thì có ở 6–12 trên 12 board: `refkit` chỉ ghi các số đó vào `metrics.geometry`, và chỉ bộ thiết kế tham chiếu của nhánh này tự buộc mình phải bằng 0.
 8. **Track vào pad.** Ở 12 board ngoài chỉ 64.9 % chỗ track cắt mép pad là vuông góc và đúng trục (47.3–91.1 % tuỳ board), và 7/12 board có via nằm trên hoặc sát pad dưới 0.1 mm. `refkit` không trừ điểm việc này; nó ghi `metrics.pad_entry` và buộc riêng 50 thiết kế tham chiếu phải đạt 100 %.
+9. **Track qua bụng linh kiện.** 32 trong 324 linh kiện hai pad (9.9 %) ở 12 board ngoài có track khác net đi giữa hai pad, ở 6/12 board; 6 board còn lại không có chỗ nào. `refkit` không trừ điểm việc này; nó ghi `under_body` vào `metrics.geometry` và buộc riêng 50 thiết kế tham chiếu phải bằng 0 (trước lần soát thứ năm: 42 trong 309, 13.6 %).
