@@ -18,7 +18,7 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: không có |
 | Track vào pad | 6 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `7e6a31b403b1ab56…`, chạy 2026-12-03T05:20:01Z) |
+| DRC thuộc đúng file này | có (SHA256 `a2f569e8fa87f3da…`, chạy 2026-12-03T08:04:26Z; kèm luật riêng `board.kicad_dru` SHA256 `560780e3fc70776a…`) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 

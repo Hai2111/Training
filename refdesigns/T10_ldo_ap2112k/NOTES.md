@@ -16,10 +16,11 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Track / via | 8 đoạn, 10.8 mm / 3 via ({'gnd': 3}) |
 | Giao cắt ratsnest / HPWL | 0 / 19.6 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: under_own 1 |
-| Nối đất (`refkit/ground.py`) | 3 pad GND dán, 3 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 3 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.238 mm, xa nhất 0.3 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
+| Nối đất (`refkit/ground.py`) | 3 pad GND dán, 3 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 3 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.217 mm, xa nhất 0.3 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
+| Khe đồng đổ quanh track (`board.kicad_dru`) | track 0.4 mm: khe nhỏ nhất 0.4 mm; track 0.5 mm: khe nhỏ nhất 0.5 mm (quy ước: khe = 1 × bề rộng track, tối thiểu 0.25 mm); 0 via GND bị hở khỏi đồng đổ |
 | Track vào pad | 8 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `363af0f9b91de795…`, chạy 2026-12-03T05:26:19Z) |
+| DRC thuộc đúng file này | có (SHA256 `b5933623e522bc4b…`, chạy 2026-12-03T08:10:39Z; kèm luật riêng `board.kicad_dru` SHA256 `59f94116bc82336e…`) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -47,7 +48,7 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 |---|---|---|---|---|
 | +5V | F.Cu | 0.4 | `U1.1 → x=7.725 → se 0.275 → y=4.175 → sw 0.275 → U1.3` | EN nối VIN dưới thân SOT-23-5 (khe 0.95 mm) để không chắn chân GND khỏi tụ vào; mỗi đầu ra khỏi pad 0.2 mm thẳng (nửa bề rộng track) rồi mới vát. |
 | GND | via, không track | — | `C1.2 → s 1.05` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
-| GND | via, không track | — | `U1.2 → w 1.2` | Chân GND của LDO: via ngay ngoài đầu pad (khe 0.24 mm), giữa chân GND và pad GND của tụ vào (khe 0.21 mm): hai pad chung một đường xuống mặt GND. |
+| GND | via, không track | — | `U1.2 → w 1.18 → s 0.2` | Chân GND của LDO: via ngay ngoài đầu pad (khe 0.22 mm), giữa chân GND và pad GND của tụ vào (khe 0.21 mm): hai pad chung một đường xuống mặt GND. Via lệch 0.2 mm về S so với trục pad: đồng đổ lùi khỏi track VIN rộng 0.5 mm đúng 0.5 mm, via đứng đúng trục pad sẽ hở 0.1 mm vành ra ngoài đồng đổ. |
 | +3V3 | F.Cu | 0.5 | `U1.5 → C2.1` | VOUT thẳng vào tụ ra. |
 | GND | via, không track | — | `C2.2 → s 1.05` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
 | +5V | F.Cu | 0.5 | `J1.1 → C1.1 → U1.1` | Một đoạn thẳng 0.5 mm: header -> pad tụ -> VIN. |

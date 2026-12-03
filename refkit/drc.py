@@ -5,7 +5,8 @@
 
 Sinh hai file:
   drc.json        nguyên văn kết quả `kicad-cli pcb drc --format json --severity-all --all-track-errors`
-  drc.meta.json   SHA256 của board lúc chạy, phiên bản kicad-cli, dòng lệnh, thời điểm (UTC)
+  drc.meta.json   SHA256 của board lúc chạy, phiên bản kicad-cli, dòng lệnh, thời điểm (UTC), và SHA256 của file luật riêng
+                  <board>.kicad_dru nằm cạnh board (KiCad tự nạp file đó khi chạy DRC; None nếu không có)
 
 refkit/score.py chỉ cho PASS khi drc.meta.json khớp SHA256 của file board đang chấm:
 sửa board sau khi chạy DRC thì kết quả cũ không còn giá trị.
@@ -35,6 +36,11 @@ def run(pcb, out=None, cli=None, parity=False):
     out = os.path.abspath(out or os.path.join(os.path.dirname(pcb), "drc.json"))
     with open(pcb, "rb") as handle:
         digest = hashlib.sha256(handle.read().replace(b"\r\n", b"\n")).hexdigest()      # cùng cách băm với refkit/board.py
+    rules = os.path.splitext(pcb)[0] + ".kicad_dru"         # luật riêng của board (refkit/plan.py: khe đồng đổ = bề rộng track); kicad-cli tự nạp
+    rules_digest = None
+    if os.path.exists(rules):
+        with open(rules, "rb") as handle:
+            rules_digest = hashlib.sha256(handle.read().replace(b"\r\n", b"\n")).hexdigest()
     command = [cli, "pcb", "drc", "--format", "json", "--severity-all", "--all-track-errors", "--output", out]
     if parity:
         command.append("--schematic-parity")
@@ -51,7 +57,8 @@ def run(pcb, out=None, cli=None, parity=False):
                "unconnected": len(report.get("unconnected_items", [])), "parity": len(report.get("schematic_parity", []))}
     meta = {"pcb": os.path.basename(pcb), "pcb_sha256": digest, "kicad_cli_version": version,
             "arguments": [os.path.basename(item) if os.path.sep in item else item for item in command[1:]],
-            "utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "summary": summary}
+            "utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "summary": summary,
+            "rules": os.path.basename(rules) if rules_digest else None, "rules_sha256": rules_digest}
     with open(os.path.splitext(out)[0] + ".meta.json", "w", encoding="utf-8") as handle:
         json.dump(meta, handle, indent=1)
     return report, meta

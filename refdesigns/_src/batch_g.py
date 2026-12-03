@@ -99,7 +99,7 @@ def _usb_ch340_5v(d, cx, cy):
     d.r("+5V", "J1.A4", "z:C3.1", "U1.16", w=0.5,
         why="Pad VBUS phải xuống pad tụ 100n: thẳng ra khỏi pad, một đoạn chéo 0.275 mm giữa khe 2.7 mm, thẳng vào pad tụ theo trục pad; rồi thẳng xuống tâm pad chân VCC (vào cạnh dài của pad, đúng trục).")
     d.gv("C3.2", f"x={cx + 5.275}")
-    d.gv("D1.2", "e 0.9", why="Anode TVS xuống mặt GND.")
+    d.gv("D1.2", "e 0.9", "s 0.2", why="Anode TVS xuống mặt GND. Via lệch 0.2 mm về S: ở thiết kế có trunk +5V rộng 0.5 mm rời cathode sang E, đồng đổ lùi khỏi trunk 0.5 mm.")
 
 
 def T26():
@@ -192,7 +192,7 @@ def T37():
     d.zone()
     d.accept("Ba via tín hiệu: một trên NRST (đầu kia của đoạn B.Cu là chân xuyên lỗ của header SWIM) và hai trên PWMR (bắt chéo PWMB và PWMG).")
     d.accept("Board cao hơn 2.5 mm so với bản trước: header UART phải nằm hẳn phía trên R kéo NRST để hai đường UART đi trên F.Cu vào chân 2/3 từ phía ngoài; đổi lại bỏ được hai via UART.")
-    d.unverify("Dòng LED RGB không có trong topology: trunk +5V 0.5 mm (~1.4 A theo IPC-2221) và track tải 0.8 mm; mỗi chân S một via 0.3 mm.")
+    d.unverify("Dòng LED RGB không có trong topology: trunk +5V 0.5 mm (~1.4 A theo IPC-2221) và track tải 0.8 mm; mỗi chân S hai via 0.3 mm (~3.0 A).")
     return d
 
 

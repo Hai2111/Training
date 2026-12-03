@@ -132,6 +132,18 @@ def main():
     ground_tracks = sum(item["track_segments"] for item in tied)
     ground_vias = sum(item["vias"] for item in tied)
     ground_far = max(item["tie_mm"]["max"] for item in tied)
+    poured = [row["ground"]["pour_gap"] for row in rows.values() if row["ground"].get("pour_gap")]
+    with open(os.path.join(ROOT, "refkit", "limits.json"), encoding="utf-8") as handle:
+        base = json.load(handle)["ground_house"]["zone_clearance_mm"]
+    wide = {}                                                # bề rộng track (> khe hở gốc của zone) -> (số đoạn có đồng đổ bên cạnh, khe nhỏ nhất)
+    for item in poured:
+        for width, (beside, gap, needed) in item["by_width"].items():
+            if float(width) <= base + 1e-9 or gap is None:   # track không rộng hơn khe hở gốc, hoặc không có đồng đổ bên cạnh
+                continue
+            count, least = wide.get(width, (0, gap))
+            wide[width] = (count + beside, min(least, gap))
+    pour_short = sum(item["short"] for item in poured)
+    bare_vias = sum(row["ground"].get("uncovered_vias", 0) for row in rows.values())
     lines = ["# Danh sách thiết kế tham chiếu", "",
              "Sinh bởi `python refdesigns/_src/catalog.py` từ `score.json` và `plan.json` của từng thiết kế.", "",
              f"**{passed} / {len(rows)} thiết kế PASS** (DRC native KiCad: 0 lỗi, 0 chưa nối). Điểm thấp nhất {min(scores)}, cao nhất {max(scores)}, "
@@ -140,7 +152,9 @@ def main():
              f"via trên hoặc sát pad, track vào pad chéo hay lệch trục). Trên cả {len(rows)} board có {crossings} chỗ trục track cắt mép pad chữ nhật hoặc ô-van: "
              f"{crossings - faulty} chỗ vuông góc và đúng trục, {faulty} chỗ chéo hoặc lệch trục, {grazes} chỗ đồng của đoạn gập lấn vào pad. "
              f"**Pad GND không đi dây**: {ground_tracks} đoạn track GND trên {ground_pads} pad GND dán của {len(tied)} thiết kế có pad GND dán; mỗi pad nối qua vùng đổ đồng tới một via hoặc chân xuyên lỗ GND "
-             f"nhìn thẳng tới được, xa nhất {ground_far} mm tính từ mép pad ({ground_vias} via GND; `python -m refkit.ground`, quy ước ≤ 1.0 mm).", "",
+             f"nhìn thẳng tới được, xa nhất {ground_far} mm tính từ mép pad ({ground_vias} via GND; `python -m refkit.ground`, quy ước ≤ 1.0 mm). "
+             f"**Khe đồng đổ bằng bề rộng track**: vùng đổ đồng cách " + ", ".join(f"track {width} mm ít nhất {gap} mm ({count} đoạn)" for width, (count, gap) in sorted(wide.items(), key=lambda pair: float(pair[0])))
+             + f"; {pour_short} đoạn có đồng đổ đứng gần hơn bề rộng của nó, {bare_vias} via GND bị hở khỏi đồng đổ (`python -m refkit.ground <board> --pour`; luật ở `board.kicad_dru` của từng thiết kế).", "",
              "- *Điểm* chấm bằng `refkit/score.py` với chính thiết kế này làm mốc giao cắt ratsnest (`baselines.json`), nên `P_CROSS` không bị trừ. "
              "Điểm cao chỉ nói thiết kế qua mọi phép kiểm hiện có, không nói nó tối ưu.",
              "- *Via*: số via trên net tín hiệu và nguồn / số via GND. Via GND không phải via đổi lớp của một track: mỗi cái đứng cạnh một pad GND (hoặc giữa hai pad GND kề nhau) và không có track nào nối vào.",

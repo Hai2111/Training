@@ -13,13 +13,14 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 94.5 · bố trí 100.0 · đi dây 90.0 |
 | Board | 25.1 x 24.8 mm = 622.5 mm² (dataset gợi ý 900 mm²; tổng courtyard 270.9 mm²) |
-| Track / via | 57 đoạn, 158.5 mm / 13 via ({'gnd': 10, 'signal': 2, 'sensitive': 1}) |
+| Track / via | 57 đoạn, 158.5 mm / 17 via ({'gnd': 14, 'signal': 2, 'sensitive': 1}) |
 | Giao cắt ratsnest / HPWL | 10 / 185.4 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: under_own 6 |
-| Nối đất (`refkit/ground.py`) | 11 pad GND dán, 11 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 10 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.325 mm, xa nhất 0.5 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
+| Nối đất (`refkit/ground.py`) | 11 pad GND dán, 11 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 14 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.275 mm, xa nhất 0.383 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
+| Khe đồng đổ quanh track (`board.kicad_dru`) | track 0.25 mm: khe nhỏ nhất 0.25 mm; track 0.4 mm: khe nhỏ nhất 0.4 mm; track 0.5 mm: khe nhỏ nhất 0.5 mm; track 0.6 mm: khe nhỏ nhất 0.6 mm; track 0.8 mm: khe nhỏ nhất 0.8 mm (quy ước: khe = 1 × bề rộng track, tối thiểu 0.25 mm); 0 via GND bị hở khỏi đồng đổ |
 | Track vào pad | 47 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `8902b0dcc3fc7df5…`, chạy 2026-12-03T05:22:18Z) |
+| DRC thuộc đúng file này | có (SHA256 `78edfe21e7175567…`, chạy 2026-12-03T08:06:48Z; kèm luật riêng `board.kicad_dru` SHA256 `d4fc2686bc6f4ab9…`) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -82,19 +83,23 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | GATE1 | F.Cu | 0.25 | `R2.2 → Q1.1` | R nối tiếp thẳng xuống chân G, 1.6 mm. |
 | GATE1 | F.Cu | 0.25 | `R2.2 → R3.1` | Sang R kéo xuống, 2.05 mm, thẳng trục hai pad. |
 | GND | via, không track | — | `R3.2 → n 0.975` | Via GND của R kéo xuống. |
-| GND | via, không track | — | `Q1.2 → s 1.5375` | Via GND ngay dưới chân S: dòng tải hồi về mặt B.Cu. |
+| GND | via, không track | — | `Q1.2 → w 0.82 → n 0.45` | Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này. |
+| GND | via, không track | — | `Q1.2 → w 0.82 → s 0.45` | Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này. |
 | GATE2 | F.Cu | 0.25 | `R4.2 → Q2.1` | R nối tiếp thẳng xuống chân G, 1.6 mm. |
 | GATE2 | F.Cu | 0.25 | `R4.2 → R5.1` | Sang R kéo xuống, 2.05 mm, thẳng trục hai pad. |
 | GND | via, không track | — | `R5.2 → n 0.975` | Via GND của R kéo xuống. |
-| GND | via, không track | — | `Q2.2 → s 1.5375` | Via GND ngay dưới chân S: dòng tải hồi về mặt B.Cu. |
+| GND | via, không track | — | `Q2.2 → w 0.82 → n 0.45` | Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này. |
+| GND | via, không track | — | `Q2.2 → w 0.82 → s 0.45` | Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này. |
 | GATE3 | F.Cu | 0.25 | `R6.2 → Q3.1` | R nối tiếp thẳng xuống chân G, 1.6 mm. |
 | GATE3 | F.Cu | 0.25 | `R6.2 → R7.1` | Sang R kéo xuống, 2.05 mm, thẳng trục hai pad. |
 | GND | via, không track | — | `R7.2 → n 0.975` | Via GND của R kéo xuống. |
-| GND | via, không track | — | `Q3.2 → s 1.5375` | Via GND ngay dưới chân S: dòng tải hồi về mặt B.Cu. |
+| GND | via, không track | — | `Q3.2 → w 0.82 → n 0.45` | Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này. |
+| GND | via, không track | — | `Q3.2 → w 0.82 → s 0.45` | Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này. |
 | GATE4 | F.Cu | 0.25 | `R8.2 → Q4.1` | R nối tiếp thẳng xuống chân G, 1.6 mm. |
 | GATE4 | F.Cu | 0.25 | `R8.2 → R9.1` | Sang R kéo xuống, 2.05 mm, thẳng trục hai pad. |
 | GND | via, không track | — | `R9.2 → n 0.975` | Via GND của R kéo xuống. |
-| GND | via, không track | — | `Q4.2 → s 1.5375` | Via GND ngay dưới chân S: dòng tải hồi về mặt B.Cu. |
+| GND | via, không track | — | `Q4.2 → w 0.82 → n 0.45` | Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này. |
+| GND | via, không track | — | `Q4.2 → w 0.82 → s 0.45` | Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này. |
 | PWM1 | F.Cu | 0.25 | `U1.1 → x=9.5 → se 0.3 → R2.1` | PD4 (chân 1) vào đầu trong của pad, chui dưới thân chip xuống thẳng R nối tiếp của kênh 1. |
 | PWM2 | F.Cu | 0.25 | `U1.20 → x=11.700000000000001 → sw 0.3 → y=8.6 → se 2.0 → R4.1` | PD3 (chân 20) cũng chui dưới thân chip, ra ở đầu dưới, chéo 2.0 mm sang cột R nối tiếp của kênh 2 (cách pad chân 11 0.23 mm) rồi 0.18 mm thẳng xuống pad theo trục pad. |
 | PWM3 | F.Cu | 0.25 | `U1.10 → x=8.75 → via → se 0.275 → x=16.2 → se 0.8 → via → R6.1` | PA3 (chân 10) nằm ở phía W của PWM1 và PWM2 nhưng kênh 3 ở phía E của hai kênh kia: với chip ở hướng này, thứ tự chân và thứ tự kênh không khớp, phải có một chỗ bắt chéo. PWM3 xuống B.Cu bằng một via ở đầu trong của pad (cách pad 0.18 mm), đi 8.5 mm dưới PWM1 và PWM2, lên lại ở via phía trên pad 1 của R nối tiếp kênh 3 rồi 1.08 mm thẳng vào pad theo trục linh kiện. Trước đây đường này chạy trên F.Cu, chui giữa hai pad của bốn điện trở. |
@@ -130,7 +135,7 @@ Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.19, VCAP
 
 ## Chưa kiểm chứng
 
-- Dòng tải không có trong topology: track tải 0.8 mm chịu ~2.0 A theo IPC-2221; mỗi chân S chỉ có một via 0.3 mm (~1.5 A) cộng zone F.Cu.
+- Dòng tải không có trong topology: track tải 0.8 mm chịu ~2.0 A theo IPC-2221; mỗi chân S có hai via 0.3 mm (~3.0 A).
 - Chưa có schematic `.kicad_sch`: netlist được đối chiếu với `dataset/topologies.json` bằng cổng `G_NET` của `refkit/score.py`, không phải bằng `--schematic-parity` của KiCad.
 - Pinout các linh kiện đánh `verify: true` trong `dataset/components.json` chưa được đối chiếu với datasheet đúng MPN.
 - Dòng tải thật không có trong topology; bảng IPC-2221 ở trên chỉ nói bề rộng đã dùng chịu được bao nhiêu.

@@ -9,6 +9,9 @@ Số liệu tổng (đọc từ `score.json` của 50 thiết kế):
 - 34/50 không có via nào trên net tín hiệu hay nguồn. 16 thiết kế còn lại dùng tổng cộng 30 via, mỗi via có lý do ghi ở mục `accepted`.
 - 28/50 có giao cắt ratsnest trong bố trí (nhiều nhất 18 ở T50). Tất cả được giải bằng các kỹ thuật ở mục B, không phải bằng cách thả lỏng luật.
 - 28/50 board lớn hơn diện tích gợi ý của dataset (xem A2).
+- **Vùng đổ đồng cách mỗi track đúng bằng bề rộng của track đó** (mục I): quanh track rộng 0.3 / 0.4 / 0.5 / 0.6 / 0.8 mm khe hở là 0.3 / 0.4 / 0.5 / 0.6 / 0.8 mm, đo trên vùng đổ thật ở cả 672 đoạn
+  track rộng hơn 0.25 mm của 48 thiết kế (670 đoạn có đồng đổ bên cạnh). Trước lần soát thứ sáu vùng đổ đứng cách mọi track 0.25 mm (634 đoạn có đồng đổ gần hơn bề rộng của chúng). Cái giá: vùng đổ F.Cu nhỏ đi 3.7 %,
+  14 via GND thêm, 11 thiết kế phải dời via hoặc dời một trunk; không thiết kế nào đổi kích thước hay đổi điểm tổng.
 - **Không track nào đi qua bụng linh kiện** (mục H): 0 chỗ ở cả 50 thiết kế. Trước lần soát thứ năm: 45 chỗ ở 19 thiết kế, và 42 trong 309 linh kiện hai pad (13.6 %) có track khác net
   đi giữa hai pad, nhiều hơn tỉ lệ ở 12 board tham chiếu ngoài (32 trong 324, 9.9 %). Cái giá: 7 via thêm, 8 board to ra, điểm trung bình của 50 thiết kế từ 97.67 xuống 97.37.
 - 50/50 không còn lỗi hình học chặn khi tô sáng và kiểm từng net (`python -m refkit.geometry`, xem A11, A12 và mục D, E). Trước lần soát đầu: 131 lỗi ở 37/50 board, dù cả 50 đều PASS.
@@ -16,7 +19,7 @@ Số liệu tổng (đọc từ `score.json` của 50 thiết kế):
 - 1251 chỗ trục track cắt mép một pad chữ nhật hoặc ô-van cùng net: cả 1251 vuông góc với mép và đúng trục pad (12 board tham chiếu ngoài: 64.9 % của 2072 chỗ).
   Trước khi bỏ track GND là 1717 chỗ, cũng đạt cả.
 - **Pad GND không đi dây** (mục G): 0 đoạn track GND ở cả 50 thiết kế (trước: 486 đoạn, 577.7 mm). 388 pad GND dán đều nằm trên vùng đổ đồng và có một via hoặc chân xuyên lỗ GND
-  nhìn thẳng tới được, cách mép pad trung vị 0.27 mm, xa nhất 0.93 mm; 282 via GND (trước: 210). Lần soát đó không làm đổi điểm của thiết kế nào.
+  nhìn thẳng tới được, cách mép pad trung vị 0.27 mm, xa nhất 0.93 mm; 296 via GND (trước khi bỏ track: 210), cả 296 được đồng đổ phủ kín vành. Lần soát đó không làm đổi điểm của thiết kế nào.
 - Cặp USB ở 6 thiết kế nối tới CH340C đi cặp 28.8–65.9 % chiều dài với khe 0.25 mm, đo bằng phép kiểm cặp vi sai của DRC KiCad (9 cặp USB ở board ngoài: 7.2–86.8 %, trung vị 56.2 %).
   Trước lần soát thứ ba: 5.7–8.9 %, dù cả 50 đã qua hai lần soát trước (mục F).
 
@@ -35,6 +38,7 @@ Số liệu tổng (đọc từ `score.json` của 50 thiết kế):
 | A10 | Tụ treo trên nhánh cụt: đường nguồn đi thẳng rồi rẽ một nhánh vào tụ, hoặc vào chân IC trước rồi mới ra tụ. Bộ chấm chỉ đo chiều dài tụ–chân nên không thấy (chủ repo phát hiện ở T06) | Sửa khối USB (tụ bulk nằm ngay trên đường VBUS đi xuống), khối RS-485 và T28 (nguồn ra khỏi gầm chip, gặp pad tụ rồi mới vào chân VCC). Bộ chấm ghi thêm `cap_stub_mm` cho từng tụ: 0 nghĩa là dòng đi xuyên qua pad tụ. Chưa trừ điểm vì chưa có ngưỡng đo từ tham chiếu ngoài | T01, T02, T06, T13–T15, T28, T38–T40, T50; `refkit/score.py` |
 | A9 | Báo cáo DRC cũ bị dùng cho board mới | `drc.meta.json` lưu SHA256 của board; lệch thì cổng `G_DRC_STALE` | `refkit/drc.py` |
 | A13 | Hai net của cặp vi sai được vẽ như hai track rời; công cụ Route Differential Pair của KiCad chỉ chạy tương tác nên `plan.json` không gọi được; bộ chấm chỉ đo lệch chiều dài nên không thấy (chủ repo chỉ ra ở T25) | Route `"pair"` viết cặp bằng một đường tâm; net class `DiffPair` trong `.kicad_pro`; `refkit/diffpair.py` chép lại phép đo cặp vi sai của DRC KiCad và so với chính `kicad-cli` (`pairs.json`); `metrics.diff_pairs` ghi phần chiều dài đi cặp. Vẽ lại 6 thiết kế, đi cặp 5.7–8.9 % → 28.8–65.9 % (mục F) | T24–T28, T37; `refkit/route_lang.py`, `refkit/diffpair.py`, `refkit/score.py` |
+| A16 | Vùng đổ đồng đứng cách **mọi** track 0.25 mm, kể cả track nguồn và track tải rộng 0.5–0.8 mm (chủ repo: "nếu pour zone cho trace nguồn với độ rộng w thì clearance phải bằng với w"). KiCad không có ô nào ghi "khe hở = bề rộng track", và ngôn ngữ luật riêng của nó không tính được biểu thức trong ràng buộc | `refkit/plan.py` viết mỗi bề rộng track có trên board thành một luật riêng trong `board.kicad_dru`; zone filler và DRC của KiCad cùng đọc file đó. `refkit/ground.py` đo lại khe trên đa giác fill thật (`--pour`) và kiểm thêm đồng đổ có phủ kín từng via GND không; hai điều đó vào quy ước của bộ tham chiếu (`refkit.reference check`). Hai kiểu đột biến mới cho phép thử | `refkit/plan.py` (`pour_rules`), `refkit/ground.py` (`pour_gaps`, `via_cover`), mục I |
 | A15 | Track **luồn giữa hai pad** của một điện trở, tụ, diode để khỏi phải dời linh kiện hay đặt via (chủ repo chỉ ra ở T27: "không biết phân tách các linh kiện ra mà đi vào giữa bụng"). DRC, điểm số và bốn lần soát trước đều không thấy: khe 0.85 mm giữa hai pad 0603 đủ luật cho một track, và mục B của chính tài liệu này từng coi đó là một kỹ thuật. 45 chỗ ở 19/50 board | Phép kiểm chặn `under_body` trong `refkit/geometry.py`: bụng của một linh kiện là bao lồi của tâm các pad dán (hai pad: cả hai pad và khe giữa chúng); track hay via khác net đi qua bụng là lỗi, track cùng net cũng là lỗi nếu linh kiện có không quá 6 pad và track không phải cầu nối hai pad cùng net của nó. Đồng của chính linh kiện dưới thân nó (`under_own`) chỉ ghi nhận. `--bellies` vẽ bụng từng linh kiện lên ảnh board. Sửa hết 45 chỗ (mục H). `refkit.reference check`, `refkit.selftest` và CI từ chối thiết kế tham chiếu còn lỗi này; bộ chấm chỉ ghi vào `metrics.geometry` vì 6/12 board ngoài cũng có | `refkit/geometry.py`, `refkit/mutate.py` (`track_under_part`), `evidence/external/geometry.json` |
 | A14 | Pad GND nào cũng được **đi dây**: một nhánh cụt tới via, hoặc một track tới chân GND của connector. Chủ repo yêu cầu bỏ: pad GND không cần track, đặt via gần và đổ zone. Không công cụ nào đo được "via gần": bộ chấm chỉ đo đường track tới via | `via_at` trong `plan.json` đặt via không track; khe hở zone 0.5 → 0.25 mm để đồng đổ vào tới đầu pad bước 0.65 mm; `refkit/ground.py` đọc đa giác fill thật của zone, đo mép pad → via gần nhất **nhìn thẳng tới được trên đồng**, tính khe hở cho một via định đặt (`--spots`, `--via`), và kiểm quy ước (`--house`). `refkit.reference check` bắt buộc 0 track GND và via trong 1.0 mm; bộ chấm ghi `metrics.ground`, `R_GND_TIE` dùng cùng phép đo. 316 route GND viết lại thành 281 via (mục G) | cả 50 thiết kế; `refkit/ground.py`, `refkit/plan.py`, `refkit/reference.py`, `refkit/score.py`, `evidence/external/ground.json` |
 | A12 | Track tới đúng tâm pad nhưng **vào pad sai cách**: đâm chéo qua góc pad, đi thẳng vào pad lệch khỏi trục, chỗ gập nằm sát mép pad nên đồng của đoạn chéo lấn vào pad, via nằm sát cạnh pad (chủ repo chỉ ra ở T22). Lần soát A11 chỉ hỏi track có tới tâm pad không nên đã chấp nhận hết: 356 chỗ ở 49/50 board | Phép kiểm chặn `pad_entry` (đo ở mọi chỗ trục track cắt mép pad) và `via_on_pad` tính cả via cách pad dưới 0.1 mm. Token `z:` của `plan.json` đặt đoạn chéo vào giữa khe hai mép pad và báo lỗi khi khe không đủ. Xếp lại 14 khối dùng chung cho tâm pad thẳng hàng; 14 board to ra 0.1–2.0 mm (mục E). Bộ chấm ghi `metrics.pad_entry` nhưng không trừ điểm: cả 12 board ngoài đều có lỗi này | cả 50 thiết kế; `refkit/geometry.py`, `refkit/route_lang.py`, `refdesigns/_src/` |
@@ -71,6 +75,8 @@ Không track nào đi giữa các pad của một linh kiện khác net (mục H
 | B21 | Một đường nguồn chạy ngang cắt các cột tín hiệu đi dọc (nút nhấn ở cạnh S, MCU ở giữa, header nạp ở cạnh E) | Nguồn đi vòng theo mép board: xuống cạnh W hoặc quanh nút, chạy dọc cạnh S dưới hàng pad GND của nút, lên cạnh E. Bốn nút: thanh cái đó có ba ngón đi lên giữa các nút (khe giữa pad của hai nút nới từ 0.5 lên 1.3 mm) tới pull-up nằm ngay trên pad nút. Điện trở nối tiếp đứng thẳng trên cột của nó | T20, T46 |
 | B22 | Diode dập thứ hai phải nối chân tải thứ hai với +5V, mà chân tải thứ nhất nằm giữa hai chân đó trên connector | Diode đứng hẳn về một phía của đường tải thứ hai; +5V của nó vòng phía nam hàng chân connector, dưới thân nhựa JST. Vòng dập khép kín quanh connector, không via | T33 |
 
+| B23 | Track rộng đẩy vùng đổ đồng ra xa đúng bằng bề rộng của nó: via GND và pad GND đứng sát track đó mất đồng đổ, và dải đồng giữa hai track rộng chạy gần nhau biến mất | Đặt via **ngoài dải lùi**: tâm via cách mép track rộng w ít nhất w + bán kính via, thường là phía bên kia của pad. Pad GND mang dòng tải nằm trên đảo riêng thì hai via. Trunk rộng đi làn sát mép board, nơi dải lùi của nó không chạm linh kiện nào | T10, T11, T14, T15, T28 (via của LDO); T30–T33, T37 (chân S của MOSFET); T31 (trunk +5V) |
+
 ## C. Chưa giải được hoặc phải chấp nhận
 
 - **Via còn lại.** 30 via trên net tín hiệu và nguồn ở 16 thiết kế (T03, T22, T23, T25, T26, T27, T30–T33, T37, T41, T43, T44, T49, T50). T27 nhiều nhất (6: hai chỗ bắt chéo bắt buộc và đường nối V3–VCC).
@@ -86,8 +92,8 @@ Không track nào đi giữa các pad của một linh kiện khác net (mục H
 - **Tụ 10u xa chân nguồn.** Ở các bài ESP32 và microSD, tụ 10u cách chân 2.2–2.65 mm (ngưỡng 1.5): chỗ sát chân dành cho tụ 100n. Bị trừ điểm, đã khai ở `accepted`.
 - **Đường dài.** T27: UART0 và IO0 dài 35–50 mm vì vòng quanh module tới hàng chân phía nam.
 - **Đồng của chính linh kiện dưới thân nó** (`under_own`, không chặn): 29 cầu nối hai pad cùng net (chân 2 và tab của AMS1117, EN–VIN của AP2112K, hai pad cùng số của nút nhấn, đường dữ liệu xuyên IC ESD), 52 track của một linh kiện nhiều chân đi giữa các hàng chân của chính nó (cặp USB dưới CH340C ở 6 thiết kế; PWM dưới STM8 ở T30, T32, T33, T37; NRST dưới STM8 ở 11 thiết kế, 5 trong đó chỉ là mẩu 0.6–0.9 mm tới via; DE và +3V3 dưới SP3485 ở 4 thiết kế; bó SPI dưới khe thẻ microSD ở T44, T50), và 69 via cùng net dưới thân linh kiện (60 via GND, 9 via tín hiệu hoặc nguồn dưới STM8 và CH340C). Muốn bỏ cả loại thứ hai thì cặp USB phải vào CH340C từ phía ngoài hàng chân và chip STM8 phải xoay như ở T31; chưa làm.
-- **Via GND sát pad và dưới thân linh kiện.** 12 trong 312 via cách pad dán cùng net 0.125–0.127 mm (ngưỡng `via_on_pad`: 0.1 mm): via GND dưới thân IC ESD (T03, T22, T25) và via trong hốc giữa hai tụ của module ESP32 (9 thiết kế).
-  60 trong 282 via GND nằm trong bụng của chính linh kiện mà nó phục vụ (giữa các pad dán của linh kiện đó): 24 dưới nút nhấn, 18 dưới module ESP32, 13 trong khe thẻ microSD, 5 dưới IC (USBLC6, CH340C);
+- **Via GND sát pad và dưới thân linh kiện.** 12 trong 326 via cách pad dán cùng net 0.125–0.127 mm (ngưỡng `via_on_pad`: 0.1 mm): via GND dưới thân IC ESD (T03, T22, T25) và via trong hốc giữa hai tụ của module ESP32 (9 thiết kế).
+  60 trong 296 via GND nằm trong bụng của chính linh kiện mà nó phục vụ (giữa các pad dán của linh kiện đó): 24 dưới nút nhấn, 18 dưới module ESP32, 13 trong khe thẻ microSD, 5 dưới IC (USBLC6, CH340C);
   chỗ nào chưa đối chiếu bản vẽ của linh kiện thì đã khai ở `unverified`. Tụ 10u của khe thẻ ở T44, T50 cách via 0.93 mm, sát ngưỡng 1.0 mm.
 - **Chưa kiểm** (khai ở `unverified` của từng thiết kế): đồng dưới thân connector USB-C và khe thẻ microSD so với bản vẽ nhà sản xuất; hiệu suất anten;
   nhiệt của AMS1117; dòng tải thực; khoảng cách cách ly ở T47. Không có schematic nên chưa chạy ERC; không datasheet nào được đọc trong quá trình làm.
@@ -273,7 +279,7 @@ Bài toán gặp khi bỏ track:
 | G5 | Pad GND **bị vây kín**: tụ 100n của module ESP32. Bắc là mép board, đông là chân 1 của module (khe 0.63 mm), tây là pad GND của tụ 10u (khe 0.60 mm); một via cần khe 0.9 mm | Via chung của hai tụ đặt trong hốc giữa bốn pad của chúng: 0.13 mm tới hai pad GND, 0.24 mm tới pad +3V3, tính bằng `python -m refkit.ground board --via x,y`. Cách kia là dời tụ 10u ra 0.3 mm cho via nằm giữa hai pad GND: đã dựng thử, 9 thiết kế mất 0.4–2.1 điểm (`P_SAT_GAP`, `R_DECOUPLE_PATH` của tụ 10u) và T40, T49 phải dời thêm linh kiện; không dùng | 9 thiết kế ESP32 |
 | G6 | Via đặt cạnh pad vỏ khe thẻ microSD bị DRC báo `items_not_allowed`: footprint DM3AT vẽ sẵn **năm vùng cấm đồng**, công cụ của nhánh này không đọc chúng | `refkit/board.py` đọc vùng cấm của board lẫn của từng footprint (`Board.keepouts`); `--spots` và `--via` loại các vị trí đó. Via của pad 10 và pad vỏ góc SE đặt dọc cạnh khe thẻ, giữa các vùng cấm | T43, T44, T50 |
 | G7 | Hai pad GND cùng số của một nút nhấn cách nhau 4.9–6.3 mm; pad GND của tụ 10u và pad VSS của khe thẻ cách nhau 2.65 mm | Không via nào gần được cả hai (2.65 − 0.6 = 2.05 mm, chia đôi còn 1.03 mm mỗi bên): mỗi pad một via | 12 nút nhấn; T44, T50 |
-| G8 | Dòng tải hồi về GND không còn track rộng | Chân S của mỗi MOSFET có một via ngay cạnh cộng đồng đổ F.Cu. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo IPC-2221; topology không cho dòng tải nên đã khai ở `unverified` | T29–T33, T37 |
+| G8 | Dòng tải hồi về GND không còn track rộng | Chân S của mỗi MOSFET có một via ngay cạnh cộng đồng đổ F.Cu. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo IPC-2221; topology không cho dòng tải nên đã khai ở `unverified`. Từ lần soát thứ sáu (mục I) chân S ở T30–T33, T37 có hai via, vì đồng đổ F.Cu không còn nối các chân S với nhau | T29–T33, T37 |
 | G9 | Có nên trừ điểm board còn track GND không | Không. Trên 12 board ngoài, 155/199 pad GND nằm trên vùng đổ đồng (77.9 %) vẫn có track GND, 11/12 board có track GND, và chỉ 44/338 pad nối thuần bằng đồng đổ. "Không track GND" là chuẩn riêng của `refdesigns/` (`refkit.reference check`), không phải luật chấm. `R_GND_TIE` chỉ trừ khi pad cách mọi via hơn 2 mm, ngưỡng lấy từ chính 12 board đó (61.3 % trong 2 mm, 81.3 % trong 4 mm) | `refkit/limits.json`, `evidence/external/ground.json` |
 | G10 | Đồng đổ F.Cu **không phải một khối**: track tín hiệu cắt nó thành đảo, và con số "via gần" không cho thấy điều đó. 14/50 thiết kế có 2–7 đảo F.Cu | `python -m refkit.ground board --islands` in từng đảo (diện tích, số via, số chân xuyên lỗ, pad nằm trên nó); `--png` vẽ vùng đổ đồng thật. Quy ước buộc mỗi pad có via **trên chính đảo của nó**, nên đảo nào có pad cũng có đường xuống B.Cu. Mặt GND B.Cu liền một khối trên cả 50 thiết kế (đồng phủ 28.6–96.4 % diện tích board, trung vị 88.6 %). 18 đảo có pad chỉ treo trên **một** via: 11 pad tụ, 2 điện trở, 2 chân GND của USBLC6, 2 pad vỏ khe thẻ, 1 chân S của MOSFET (Q2 của T33) | `refkit/ground.py` (`islands_report`), phép thử trong `refkit/selftest.py`; T20, T22, T24–T28, T31–T33, T37, T44, T46, T50 |
 
@@ -291,13 +297,14 @@ Còn lại, cần biết:
 - Phép đo "nhìn thẳng" dùng đa giác fill lưu trong file board; nó không tính trở kháng hay điện cảm của đường hồi. Pad có nối thật hay không vẫn do DRC của KiCad phán.
 - Zone nối đặc: tốt về điện, khó hàn tay hơn nan nhiệt. Chưa có số đo nào về tombstone ở linh kiện 0603 có một pad nằm trên đồng đổ.
 - Via dưới thân module ESP32, nút nhấn và khe thẻ: footprint KiCad cho phép; bản vẽ của nhà sản xuất chưa được đối chiếu (`unverified`).
-- Chân S của MOSFET ở T33 (Q2) nằm trên một đảo F.Cu 11.8 mm² chỉ có một via: toàn bộ dòng tải của kênh đó về B.Cu qua một lỗ 0.3 mm (khoảng 1.5 A ở mức tăng 10 °C theo IPC-2221).
-  Trước khi bỏ track nó cũng chỉ có một via. Dòng tải lớn hơn thì thêm via thứ hai ở chân S.
+- Chân S của MOSFET ở T33 (Q2) khi đó nằm trên một đảo F.Cu 11.8 mm² chỉ có một via: toàn bộ dòng tải của kênh đó về B.Cu qua một lỗ 0.3 mm (khoảng 1.5 A ở mức tăng 10 °C theo IPC-2221).
+  Trước khi bỏ track nó cũng chỉ có một via. Lần soát thứ sáu (mục I) đã đặt via thứ hai ở mọi chân S của T30–T33 và T37.
 
 Bốn ảnh dưới do `python -m refkit.ground board --png` vẽ từ file board trước (commit `34ef3c4`) và sau. Nền lục sẫm là vùng đổ đồng GND **thật** của F.Cu
 (đa giác fill KiCad lưu trong file), không phải đường bao zone; pad GND lục sáng, via GND trắng, track GND cam, đồng net khác đỏ sẫm, track B.Cu xanh lam.
 Vạch vàng nối mỗi pad GND với via được tính là chỗ nối đất của nó. Ở ảnh "trước", khoanh đỏ và vạch đỏ đánh dấu pad không có via hay chân xuyên lỗ GND nào
 trong tầm nhìn trên vùng đổ đồng trong 1.0 mm: lúc đó nó nối bằng track. Khe hở quanh đồng khác net hẹp lại từ 0.5 xuống 0.25 mm; mép vùng đổ đồng vẫn cách mép board 0.3 mm ở cả hai ảnh.
+Bốn ảnh này là board của lần soát đó: từ lần soát thứ sáu vùng đổ lùi khỏi mỗi track rộng đúng bằng bề rộng của track (ảnh ở mục I).
 
 ![T10 trước và sau](../refkit/img/pad-gnd-truoc-sau-T10.png)
 
@@ -373,7 +380,7 @@ Còn lại, cần biết:
 - Phép kiểm chỉ xét pad dán. Track đi giữa hai chân xuyên lỗ của một header (T43: +3V3 giữa chân 3 và 4) và track dưới thân nhựa của connector JST (T31, T33) không bị tính.
 - Bụng tính theo tâm pad, không theo thân linh kiện: track đi sát cạnh ngoài của một pad, dưới mép thân, vẫn đạt. Ở các làn mới xếp, khe giữa track và pad khác net nhỏ nhất là 0.22 mm (luật 0.2 mm): đường RTS dưới R base của T27 và ngón +5V cạnh pad nút của T46.
 - Bảy via thêm chưa được kiểm về dòng: via nguồn ở T41, T49 và via trên DTR, PWM, D0 đều là via 0.6/0.3 mm.
-- Đồng đổ F.Cu bị chia thêm: 19 thiết kế có 2–6 đảo (trước: 14 thiết kế), vì các tuyến đi vòng khép kín thêm vùng (vòng VBUS quanh hai điện trở CC ở sáu thiết kế USB-C, thanh cái +5V của T46). Đảo nào có pad cũng có via; mặt GND B.Cu vẫn liền một khối ở cả 50 thiết kế; 20 đảo có pad chỉ treo trên một via (trước: 18).
+- Đồng đổ F.Cu bị chia thêm: 19 thiết kế có 2–6 đảo (trước: 14 thiết kế), vì các tuyến đi vòng khép kín thêm vùng (vòng VBUS quanh hai điện trở CC ở sáu thiết kế USB-C, thanh cái +5V của T46). Đảo nào có pad cũng có via; mặt GND B.Cu vẫn liền một khối ở cả 50 thiết kế; 20 đảo có pad chỉ treo trên một via (trước: 18). Sau lần soát thứ sáu: 20 thiết kế có 2–6 đảo, 19 đảo một via (mục I).
 - T31 có đường +5V của tải dài 34 mm; T20 và T46 có đường +5V dài 46 và 91 mm đi quanh mép board. Sụt áp và nhiễu trên các đường đó chưa tính.
 
 Sáu ảnh dưới do `python -m refkit.geometry board --bellies` vẽ từ file board trước (commit `2a7c687`) và sau; đó không phải ảnh chụp màn hình KiCad. Mỗi net một màu, track B.Cu sẫm hơn, via trắng.
@@ -390,3 +397,78 @@ Hình viền xám mảnh là bụng từng linh kiện; tô đỏ và khoanh đ�
 ![T46 trước và sau](../refkit/img/bung-linh-kien-truoc-sau-T46.png)
 
 ![T36 trước và sau](../refkit/img/bung-linh-kien-truoc-sau-T36.png)
+
+## I. Vùng đổ đồng cách track nguồn đúng bằng bề rộng track (lần soát thứ sáu)
+
+Chủ repo: *"nếu pour zone cho trace nguồn với độ rộng w thì clearance phải bằng với w."* Trước đó zone GND có một khe hở 0.25 mm cho mọi thứ (mục G1): track tải 0.8 mm của một MOSFET
+và track tín hiệu 0.2 mm đều có đồng đổ đứng cách 0.25 mm. DRC không báo vì 0.25 mm lớn hơn luật 0.2 mm; năm lần soát trước không hỏi câu này.
+
+Cách nhánh này đọc yêu cầu, và chỗ chủ repo cần xác nhận (mục 6 của `refkit/EVALUATION.md`):
+
+- Áp cho **mọi track rộng hơn 0.25 mm**, không lọc theo lớp net của dataset. Lý do: các net tải (LOADn, LED_x, VEXT, LOAD_HS, BUZ_N) và net V3 mang lớp `signal` trong dataset nhưng chính là đường dòng lớn;
+  lọc theo lớp `power` sẽ bỏ sót đúng những track rộng nhất. Hệ quả: cặp RS-485 rộng 0.3 mm ở T38, T39, T40, T50 cũng có khe 0.3 mm. Track 0.2 và 0.25 mm không đổi gì.
+- Áp trên **cả hai lớp**, cho mọi zone.
+- Chỉ nói về **track**: pad và via của net nguồn giữ khe hở gốc 0.25 mm của zone.
+
+| | Trước (commit `24a48e3`) | Sau |
+|---|---|---|
+| Khe nhỏ nhất giữa đồng đổ và track rộng 0.3 / 0.4 / 0.5 / 0.6 / 0.8 mm | 0.25 mm ở cả năm bề rộng | **0.3 / 0.4 / 0.5 / 0.6 / 0.8 mm** |
+| Đoạn track rộng hơn 0.25 mm có đồng đổ đứng gần hơn bề rộng của nó | 634 trong 670 đoạn (1709.6 trong 1745.7 mm), ở 48 thiết kế | **0** trong 672 đoạn |
+| Luật khe hở trong thư mục thiết kế | khe hở zone 0.25 mm trong `board.kicad_pcb` | thêm `board.kicad_dru`: mỗi bề rộng track một luật riêng của KiCad (1–5 luật ở 48 thiết kế; T16, T17 không có track nào rộng hơn 0.25 mm) |
+| DRC của KiCad trên board cũ kèm file luật mới | | T10: 8 lỗi `clearance`, T32: 24 lỗi ("rule 'pour_gap_track_0.5mm' clearance 0.5000 mm; actual 0.2505 mm"): DRC đọc luật và từ chối vùng đổ cũ |
+| Via GND bị hở khỏi đồng đổ quá 0.06 mm | 0 trong 282 | 0 trong 296 (nếu chỉ đổi luật mà giữ layout: 22 via ở 10 thiết kế) |
+| Chân S của MOSFET nằm trên đảo đồng chỉ có một via | 2 (Q3 của T31, Q2 của T33) | 0 (nếu chỉ đổi luật: 8) |
+| Via GND | 282 | 296 |
+| Thiết kế có `plan.json` thay đổi | | 11: sáu thiết kế dời một via 0.2 mm, bốn thiết kế đổi via ở chân S, T31 dời cả trunk |
+| Đảo đồng GND trên F.Cu | 85 đảo; 19 thiết kế có 2–6 đảo | 92 đảo; 20 thiết kế có 2–6 đảo |
+| Đảo có pad chỉ treo trên một via | 20, ở 15 thiết kế | 19, ở 13 thiết kế (8 đảo điện trở, 7 đảo tụ, 2 chân GND của USBLC6, 2 pad vỏ khe thẻ) |
+| Vùng đổ F.Cu của 50 thiết kế | 14 708 mm² (trung vị 67.1 % diện tích board) | 14 159 mm², −3.7 % (trung vị 64.7 %) |
+| Vùng đổ B.Cu | 19 823 mm², liền một khối ở 50/50 | 19 792 mm², −0.2 %, liền một khối ở 50/50 |
+| Mép pad GND → via gần nhất nhìn thẳng tới được | trung vị 0.27 mm, xa nhất 0.93 mm | không đổi |
+| Tổng track | 1639 đoạn, 3832.7 mm | 1641 đoạn, 3836.3 mm |
+| Via trên net tín hiệu và nguồn | 30 ở 16 thiết kế | không đổi |
+| Kích thước board | | không board nào đổi |
+| DRC native | 0 lỗi, 0 chưa nối | 0 lỗi, 0 chưa nối |
+| Điểm | trung bình 97.37, thấp nhất 86.4 | không đổi (T31: điểm đi dây 96.4 → 96.3 vì trunk dài thêm 3.6 mm; tổng vẫn 98.0) |
+
+Từng thiết kế phải sửa layout:
+
+| Thiết kế | Chỉ đổi luật thì hỏng gì | Sửa thế nào | Via GND |
+|---|---|---|---|
+| T10, T11, T14, T15, T28 | Via chung của chân GND AP2112K và tụ vào hở 0.10 mm vành: track VIN 0.5 mm chạy ngay trên nó, đồng đổ lùi tới cách tâm via 0.2 mm | Via lệch 0.2 mm về S so với trục pad chân GND; khe tới pad chân GND 0.22 mm, tới pad tụ 0.21 mm | không đổi |
+| T37 (và T26, dùng chung khối) | Via của anode TVS hở 0.08 mm: trunk +5V 0.5 mm rời cathode ngay phía trên | Via lệch 0.2 mm về S | không đổi |
+| T30, T32, T33, T37 | Via dưới chân S của mỗi MOSFET hở 0.19 mm (cổ track tải 0.6 mm ngay bên cạnh); các track tải 0.8 mm cách nhau 3.6 mm nên vùng đổ giữa chúng biến mất, chân S của kênh giữa thành đảo đồng riêng chỉ có một via | Hai via ở phía W của chân S, giữa chân S và chân G của kênh bên cạnh, nơi đồng đổ còn nguyên (khe tới pad 0.22 mm) | T30 6 → 8, T32 10 → 14, T33 6 → 8, T37 15 → 18 |
+| T31 | Như trên; thêm nữa trunk +5V 0.8 mm chạy cạnh kênh 3: tâm via của R kéo R7 nằm ngoài đồng đổ (pad R7.2 mất chỗ nối đất: via gần nhất còn lại cách 10.5 mm, `R_GND_TIE` −0.56 điểm), via của tụ VDD hở 0.23 mm | Trunk dạt ra làn sát cạnh W (tâm cách mép board 1.0 mm) ngay sau chân GND của header; via của tụ VDD xuống dưới pad; hai via phía W của mỗi chân S | 8 → 11 |
+
+Bài toán gặp khi làm:
+
+| # | Bài toán | Cách giải | Ở đâu |
+|---|---|---|---|
+| I1 | KiCad không có chỗ nào ghi "khe hở zone = bề rộng track". Khe hở của zone là một số; khe hở của net class áp cho cả pad và track khác, không riêng vùng đổ; luật riêng (`.kicad_dru`) lọc được theo `B.Width` nhưng ràng buộc phải là hằng số | Mỗi bề rộng track có trên board một luật `(condition "A.Type == 'Zone' && B.Type == 'Track' && B.Width >= w && B.Width < w kế tiếp") (constraint clearance (min w))`. Các khoảng bề rộng không chồng nhau nên thứ tự luật không quan trọng. Một luật riêng **thay** khe hở gốc của zone chứ không cộng thêm, nên không viết luật cho track hẹp hơn 0.25 mm | `refkit/plan.py` (`pour_rules`), `board.kicad_dru` của từng thiết kế |
+| I2 | Viết luật xong làm sao biết KiCad có theo: script `pcbnew` fill zone ngoài giao diện, và luật riêng chỉ có hiệu lực khi DRC engine đã nạp file `.kicad_dru` | Bốn phép kiểm độc lập. (1) Đo trên đa giác fill: khe nhỏ nhất quanh track 0.4 mm là 0.400 mm, quanh track 0.25 mm là 0.251 mm trên cùng board. (2) Chạy `kicad-cli pcb drc` trên board cũ kèm file luật mới: 8 lỗi ở T10, 24 ở T32, tên luật nằm trong thông báo. (3) `refkit.reference check` so `board.kicad_dru` với các bề rộng track của chính board, và `drc.meta.json` ghi SHA256 của file luật mà DRC đã chạy cùng: đổi file luật mà không chạy lại DRC thì bị từ chối. (4) `kicad-cli pcb drc --refill-zones --save-board` trên bản sao của T10, T32, T37, T50: KiCad tự fill lại cho đúng bảng khe đã lưu, 0 lỗi, 0 chưa nối | `refkit/ground.py` (`pour_gaps`), `refkit/reference.py`, `refkit/selftest.py` |
+| I3 | "Trace nguồn" là net nào. Lớp `power` của dataset không có LOAD1–4, LED_R/G/B, VEXT, LOAD_HS: đúng những track rộng nhất | Lọc theo bề rộng, không theo tên hay lớp net. Trong 50 thiết kế mọi track rộng hơn 0.25 mm là đường nguồn hoặc đường tải, trừ cặp RS-485 0.3 mm. Khai rõ ở đầu mục này để chủ repo quyết | `refkit/plan.py`; `refkit/limits.json` (`ground_house.pour_gap_over_track_width`) |
+| I4 | Đổi luật xong DRC vẫn sạch, điểm vẫn nguyên ở 49/50 thiết kế, quy ước "via trong 1.0 mm" vẫn đạt ở 49/50, mà 22 via GND đã nằm một phần ngoài đồng đổ: luật đồng–đồng chỉ đòi via cách track 0.2 mm, còn đồng đổ nay đứng cách track 0.4–0.8 mm. "Pad nối với via qua vùng đổ" chỉ còn là một dải đồng hẹp | Phép kiểm mới `via_cover`: với từng via GND, trên từng lớp có vùng đổ GND, đo mép đồng đổ gần tâm via nhất. Hở quá 0.06 mm là vi phạm quy ước (0.06 = khe hở gốc 0.25 trừ luật 0.2, cộng làm tròn). Dời via ra ngoài dải lùi: tâm cách mép track rộng w ít nhất w + 0.3 mm | `refkit/ground.py` (`via_cover`, `via_cover_problems`); đột biến `ground_via_beside_track` |
+| I5 | Dòng tải hồi về GND: trước đây mỗi chân S có một via "cộng đồng đổ F.Cu". Khi hai track tải 0.8 mm cách nhau 3.6 mm đều đòi 0.8 mm mỗi bên, dải đồng giữa chúng còn 1.2 mm và mất hẳn ở chỗ chúng chụm về connector: vùng đổ quanh chân S của kênh giữa không còn lối ra, thành một đảo 9 mm² | Không trông vào đồng đổ F.Cu để chia dòng nữa: hai via ở mỗi chân S (khoảng 3.0 A theo IPC-2221, nhiều hơn track tải 0.8 mm khoảng 2.0 A). Hai đảo một via có từ trước lần soát này (Q3 của T31, Q2 của T33) cũng hết | khối `nmos_channel` trong `_src/common.py`; T30–T33, T37 |
+| I6 | T31: trunk +5V của tải chạy dọc cạnh kênh 3, dải lùi 0.8 mm của nó phủ lên pad GND của R kéo, chân S và via của tụ VDD | Dời trunk, không dời ba kênh: sau chân GND của header nó chéo ra làn sát mép W (tâm x = 1.0 mm), dải lùi dừng ở x = 2.2 mm. Board giữ 19.0 × 27.0 mm; trunk dài thêm 3.6 mm (`R_DETOUR` của +5V 0.21 → 0.33) | T31 |
+| I7 | Vùng đổ nhỏ đi là cái giá không tránh được | Đo và khai: F.Cu −3.7 % cả bộ; nhiều nhất ở board nhỏ có track 0.8 mm (T29 −17.9 %, T31 −14.9 %, T09 −13.1 %, T32 −10.8 %, T33 −10.3 %). B.Cu chỉ −0.2 % vì gần như không có track nguồn ở đó: 81 mm track 0.4–0.5 mm ở 9 thiết kế (T42: 45 mm), khe trong mặt GND dưới chúng rộng ra từ 0.9–1.0 lên 1.2–1.5 mm | `python -m refkit.ground board --islands --pour` |
+| I8 | Có nên trừ điểm board được chấm khi đồng đổ đứng gần track hơn bề rộng của nó không | Không. Ở 12 board ngoài vùng đổ dùng một khe hở cho mọi bề rộng: chỉ 24.4 % của 1832 mm track rộng từ 0.4 mm (5 board) có khe không nhỏ hơn bề rộng track, không board nào giữ được ở mọi đoạn (bitaxe: track 1.5 mm cách đồng đổ 0.254 mm); net nguồn theo tên: 33.8 % của 965 mm. Đây là chuẩn riêng của `refdesigns/`; bộ chấm chỉ ghi `metrics.ground.pour_gap` | `evidence/external/ground.json` (mục `pour_gap`), `evidence/external/README.md` |
+
+Còn lại, cần biết:
+
+- Luật chỉ nói về track. Ở đầu một track rộng, vùng đổ quay lại cách **pad** 0.25 mm; pad nguồn lớn (chân header 1.7 mm, tab của AMS1117) vẫn có đồng đổ GND cách 0.25 mm. Muốn pad và via cũng theo bề rộng thì phải thêm luật cho `B.Type == 'Pad'`, và nhiều pad GND cạnh pad nguồn sẽ mất đồng đổ.
+- `board.kicad_dru` có một luật cho mỗi bề rộng **đang có** trên board. Vẽ thêm trong KiCad một track rộng 0.7 mm thì nó rơi vào luật của 0.6 mm cho tới khi thêm luật; `refkit.ground --house` bắt được vì nó đo trên vùng đổ thật.
+- Khe hở này không phải phép tính cách điện hay creepage: mọi net ở đây không quá 5 V. Nó cũng làm tăng trở kháng của track so với khi có đồng GND sát bên; chưa tính và chưa đo.
+- Đồng đổ F.Cu chia thành nhiều đảo hơn (92 so với 85). Đảo nào có pad cũng có via; 19 đảo chỉ có một via, không đảo nào trong đó mang dòng tải.
+- Dòng tải không có trong topology: "hai via ≈ 3.0 A" và "track 0.8 mm ≈ 2.0 A" là ước lượng IPC-2221 cho mức tăng 10 °C, khai ở `unverified`.
+- Via ở phía W của chân S nằm giữa hai chân của hai SOT-23 kề nhau (khe tới chân G của kênh bên cạnh 0.28 mm, tới chân S 0.22 mm); chưa đối chiếu với yêu cầu solder mask của nhà sản xuất nào.
+
+Bốn ảnh dưới do `python -m refkit.ground board --png` vẽ từ file board: nền lục sẫm là vùng đổ đồng GND **thật** của F.Cu. Vạch đỏ dọc tâm một track nghĩa là đồng đổ đứng gần hơn bề rộng của chính track đó;
+khoanh đỏ là via GND bị hở khỏi đồng đổ hoặc pad GND không còn via trong tầm nhìn. Ảnh giữa của T32 và T31 là board dựng từ `plan.json` của commit trước bằng `refkit/plan.py` mới: chỉ luật thay đổi, layout chưa sửa.
+
+![T10 trước và sau](../refkit/img/khe-dong-do-truoc-sau-T10.png)
+
+![T32: trước, chỉ đổi luật, sau](../refkit/img/khe-dong-do-truoc-sau-T32.png)
+
+![T31: trước, chỉ đổi luật, sau](../refkit/img/khe-dong-do-truoc-sau-T31.png)
+
+![T29 trước và sau](../refkit/img/khe-dong-do-truoc-sau-T29.png)

@@ -1,5 +1,5 @@
 {
- "_note": "Pad GND dán trên các board tham chiếu ngoài của sources.json nối đất thế nào (python -m refkit.ground <board.kicad_pcb> --pads). 'on_pour': pad nằm trên vùng đổ đồng GND đã fill của chính lớp đó; 'on_pour_with_track': trong số đó, pad còn có track GND chạm vào; 'pour_only': pad chỉ nối bằng vùng đổ đồng (kiểu 'via cạnh pad + zone'); 'off_pour': lớp của pad không có đồng đổ GND tại đó, pad buộc phải đi dây. 'tie_mm_*': khoảng cách đồng-đồng (mm) từ mép pad tới via GND hoặc chân xuyên lỗ GND gần nhất: trên cùng đảo đồng và nhìn thẳng tới được nếu có, không thì via gần nhất trên cùng đảo ('pour_only_detour' đếm các pad như vậy), pad ngoài vùng đổ đồng thì đo dọc theo track. 'zones': mỗi kiểu zone GND của board (lớp, cách nối pad: yes = nối đặc, thermal = nan nhiệt, thru_hole_only..., khe hở zone). Kết luận dùng trong repo: phần lớn pad GND của board thật vẫn có track, nên 'không track GND' là chuẩn riêng của refdesigns/ (refkit/limits.json: ground_house) chứ không phải căn cứ trừ điểm; ngưỡng R_GND_TIE (ground_tie_mm) lấy từ phân bố tie_mm_all.",
+ "_note": "Pad GND dán trên các board tham chiếu ngoài của sources.json nối đất thế nào (python -m refkit.ground <board.kicad_pcb> --pads). 'on_pour': pad nằm trên vùng đổ đồng GND đã fill của chính lớp đó; 'on_pour_with_track': trong số đó, pad còn có track GND chạm vào; 'pour_only': pad chỉ nối bằng vùng đổ đồng (kiểu 'via cạnh pad + zone'); 'off_pour': lớp của pad không có đồng đổ GND tại đó, pad buộc phải đi dây. 'tie_mm_*': khoảng cách đồng-đồng (mm) từ mép pad tới via GND hoặc chân xuyên lỗ GND gần nhất: trên cùng đảo đồng và nhìn thẳng tới được nếu có, không thì via gần nhất trên cùng đảo ('pour_only_detour' đếm các pad như vậy), pad ngoài vùng đổ đồng thì đo dọc theo track. 'zones': mỗi kiểu zone GND của board (lớp, cách nối pad: yes = nối đặc, thermal = nan nhiệt, thru_hole_only..., khe hở zone). 'pour_gap': khe đồng-đồng từ mép từng đoạn track tới đồng đổ KHÁC NET trên cùng lớp, đo trên filled_polygon thật (python -m refkit.ground <board> --pour); chỉ tính đoạn có đồng đổ trong tầm 1.5 mm. 'gap_by_width': khe nhỏ nhất và trung vị theo từng bề rộng track; 'wide' = track rộng từ wide_track_mm trở lên, 'power' = track của net nguồn theo tên (refkit/measure_ref.py: net_class); 'gap_at_least_width_*' = phần có khe >= bề rộng của chính track đó. 'ground_vias': từng via GND trên từng lớp có vùng đổ GND: đồng đổ phủ kín vành via hay hở quá ground_house.via_uncovered_max_mm. Kết luận: board thật để một khe hở zone cho mọi bề rộng track, nên 'khe đồng đổ = bề rộng track' cũng là chuẩn riêng của refdesigns/, không trừ điểm. Kết luận dùng trong repo: phần lớn pad GND của board thật vẫn có track, nên 'không track GND' là chuẩn riêng của refdesigns/ (refkit/limits.json: ground_house) chứ không phải căn cứ trừ điểm; ngưỡng R_GND_TIE (ground_tie_mm) lấy từ phân bố tie_mm_all.",
  "tool": "refkit/ground.py",
  "total": {
   "smd_ground_pads": 338,
@@ -48,6 +48,35 @@
    "thermal": 16,
    "thru_hole_only": 5,
    "yes": 8
+  },
+  "pour_gap": {
+   "wide_track_mm": 0.4,
+   "boards_with_tracks_beside_pour": 9,
+   "wide": {
+    "boards": 5,
+    "segments": 1494,
+    "mm": 1832.2,
+    "gap_at_least_width_segments": 581,
+    "gap_at_least_width_mm": 447.0,
+    "gap_at_least_width_pct_of_mm": 24.4,
+    "boards_where_all_segments_comply": 0
+   },
+   "power": {
+    "boards": 8,
+    "segments": 581,
+    "mm": 965.4,
+    "gap_at_least_width_segments": 273,
+    "gap_at_least_width_mm": 326.2,
+    "gap_at_least_width_pct_of_mm": 33.8,
+    "boards_where_all_segments_comply": 2
+   },
+   "ground_vias": {
+    "via_layers": 673,
+    "fully_covered": 534,
+    "bare_beyond_slack": 94,
+    "centre_outside_pour": 11,
+    "boards": 10
+   }
   }
  },
  "boards": {
@@ -100,7 +129,39 @@
    ],
    "tie_mm_pour_only": [],
    "pour_only_detour": 0,
-   "untied": 1
+   "untied": 1,
+   "pour_gap": {
+    "tracks_beside_pour": 3,
+    "gap_by_width": {
+     "0.2": {
+      "segments": 3,
+      "min_gap_mm": 0.5,
+      "p50_gap_mm": 0.5
+     }
+    },
+    "wide": {
+     "segments": 0,
+     "mm": 0,
+     "gap_at_least_width_segments": 0,
+     "gap_at_least_width_mm": 0,
+     "gap_over_width_p50": null,
+     "gap_over_width_min": null
+    },
+    "power": {
+     "segments": 0,
+     "mm": 0,
+     "gap_at_least_width_segments": 0,
+     "gap_at_least_width_mm": 0,
+     "gap_over_width_p50": null,
+     "gap_over_width_min": null
+    },
+    "ground_vias": {
+     "via_layers": 19,
+     "fully_covered": 14,
+     "bare_beyond_slack": 2,
+     "centre_outside_pour": 0
+    }
+   }
   },
   "HeyPCB__esp32-s3-devkit": {
    "repo": "https://github.com/HeyPCB/esp32-s3-devkit",
@@ -182,7 +243,49 @@
    ],
    "tie_mm_pour_only": [],
    "pour_only_detour": 0,
-   "untied": 0
+   "untied": 0,
+   "pour_gap": {
+    "tracks_beside_pour": 227,
+    "gap_by_width": {
+     "0.127": {
+      "segments": 117,
+      "min_gap_mm": 0.2,
+      "p50_gap_mm": 0.2
+     },
+     "0.256": {
+      "segments": 28,
+      "min_gap_mm": 0.2,
+      "p50_gap_mm": 0.2
+     },
+     "0.4": {
+      "segments": 82,
+      "min_gap_mm": 0.2,
+      "p50_gap_mm": 0.2
+     }
+    },
+    "wide": {
+     "segments": 82,
+     "mm": 176.6,
+     "gap_at_least_width_segments": 9,
+     "gap_at_least_width_mm": 5.3,
+     "gap_over_width_p50": 0.5,
+     "gap_over_width_min": 0.5
+    },
+    "power": {
+     "segments": 62,
+     "mm": 137.3,
+     "gap_at_least_width_segments": 8,
+     "gap_at_least_width_mm": 5.3,
+     "gap_over_width_p50": 0.5,
+     "gap_over_width_min": 0.5
+    },
+    "ground_vias": {
+     "via_layers": 84,
+     "fully_covered": 82,
+     "bare_beyond_slack": 1,
+     "centre_outside_pour": 0
+    }
+   }
   },
   "Sleepdealr__RP2040-designguide": {
    "repo": "https://github.com/Sleepdealr/RP2040-designguide",
@@ -247,7 +350,64 @@
     2.363
    ],
    "pour_only_detour": 0,
-   "untied": 2
+   "untied": 2,
+   "pour_gap": {
+    "tracks_beside_pour": 367,
+    "gap_by_width": {
+     "0.2": {
+      "segments": 296,
+      "min_gap_mm": 0.2,
+      "p50_gap_mm": 0.575
+     },
+     "0.254": {
+      "segments": 21,
+      "min_gap_mm": 0.3,
+      "p50_gap_mm": 0.301
+     },
+     "0.381": {
+      "segments": 25,
+      "min_gap_mm": 0.3,
+      "p50_gap_mm": 0.304
+     },
+     "0.5": {
+      "segments": 19,
+      "min_gap_mm": 0.289,
+      "p50_gap_mm": 0.301
+     },
+     "0.6": {
+      "segments": 5,
+      "min_gap_mm": 0.3,
+      "p50_gap_mm": 0.3
+     },
+     "0.635": {
+      "segments": 1,
+      "min_gap_mm": 0.3,
+      "p50_gap_mm": 0.3
+     }
+    },
+    "wide": {
+     "segments": 25,
+     "mm": 58.8,
+     "gap_at_least_width_segments": 0,
+     "gap_at_least_width_mm": 0,
+     "gap_over_width_p50": 0.6,
+     "gap_over_width_min": 0.47
+    },
+    "power": {
+     "segments": 81,
+     "mm": 113.9,
+     "gap_at_least_width_segments": 45,
+     "gap_at_least_width_mm": 39.9,
+     "gap_over_width_p50": 1.08,
+     "gap_over_width_min": 0.47
+    },
+    "ground_vias": {
+     "via_layers": 50,
+     "fully_covered": 40,
+     "bare_beyond_slack": 2,
+     "centre_outside_pour": 0
+    }
+   }
   },
   "OLIMEX__ESP32-S3-DevKit-LiPo": {
    "repo": "https://github.com/OLIMEX/ESP32-S3-DevKit-LiPo",
@@ -359,7 +519,89 @@
    ],
    "tie_mm_pour_only": [],
    "pour_only_detour": 0,
-   "untied": 0
+   "untied": 0,
+   "pour_gap": {
+    "tracks_beside_pour": 869,
+    "gap_by_width": {
+     "0.2032": {
+      "segments": 80,
+      "min_gap_mm": 0.241,
+      "p50_gap_mm": 0.813
+     },
+     "0.254": {
+      "segments": 466,
+      "min_gap_mm": 0.241,
+      "p50_gap_mm": 0.604
+     },
+     "0.2794": {
+      "segments": 2,
+      "min_gap_mm": 0.51,
+      "p50_gap_mm": 0.76
+     },
+     "0.4064": {
+      "segments": 27,
+      "min_gap_mm": 0.381,
+      "p50_gap_mm": 0.58
+     },
+     "0.508": {
+      "segments": 113,
+      "min_gap_mm": 0.337,
+      "p50_gap_mm": 0.56
+     },
+     "0.5588": {
+      "segments": 2,
+      "min_gap_mm": 0.46,
+      "p50_gap_mm": 0.678
+     },
+     "0.6096": {
+      "segments": 8,
+      "min_gap_mm": 0.381,
+      "p50_gap_mm": 0.429
+     },
+     "0.762": {
+      "segments": 77,
+      "min_gap_mm": 0.249,
+      "p50_gap_mm": 0.381
+     },
+     "0.889": {
+      "segments": 4,
+      "min_gap_mm": 0.381,
+      "p50_gap_mm": 0.381
+     },
+     "1.016": {
+      "segments": 82,
+      "min_gap_mm": 0.381,
+      "p50_gap_mm": 0.382
+     },
+     "1.27": {
+      "segments": 8,
+      "min_gap_mm": 0.381,
+      "p50_gap_mm": 1.174
+     }
+    },
+    "wide": {
+     "segments": 321,
+     "mm": 376.9,
+     "gap_at_least_width_segments": 120,
+     "gap_at_least_width_mm": 90.7,
+     "gap_over_width_p50": 0.84,
+     "gap_over_width_min": 0.3
+    },
+    "power": {
+     "segments": 160,
+     "mm": 207.3,
+     "gap_at_least_width_segments": 76,
+     "gap_at_least_width_mm": 60.4,
+     "gap_over_width_p50": 0.94,
+     "gap_over_width_min": 0.3
+    },
+    "ground_vias": {
+     "via_layers": 94,
+     "fully_covered": 66,
+     "bare_beyond_slack": 23,
+     "centre_outside_pour": 5
+    }
+   }
   },
   "skot__bitaxe": {
    "repo": "https://github.com/skot/bitaxe",
@@ -532,7 +774,54 @@
     11.876
    ],
    "pour_only_detour": 1,
-   "untied": 2
+   "untied": 2,
+   "pour_gap": {
+    "tracks_beside_pour": 138,
+    "gap_by_width": {
+     "0.254": {
+      "segments": 100,
+      "min_gap_mm": 0.153,
+      "p50_gap_mm": 0.824
+     },
+     "0.4": {
+      "segments": 3,
+      "min_gap_mm": 0.508,
+      "p50_gap_mm": 1.037
+     },
+     "0.508": {
+      "segments": 24,
+      "min_gap_mm": 0.254,
+      "p50_gap_mm": 0.539
+     },
+     "1.5": {
+      "segments": 11,
+      "min_gap_mm": 0.254,
+      "p50_gap_mm": 0.254
+     }
+    },
+    "wide": {
+     "segments": 38,
+     "mm": 145.7,
+     "gap_at_least_width_segments": 16,
+     "gap_at_least_width_mm": 25.3,
+     "gap_over_width_p50": 0.9,
+     "gap_over_width_min": 0.17
+    },
+    "power": {
+     "segments": 54,
+     "mm": 182.4,
+     "gap_at_least_width_segments": 35,
+     "gap_at_least_width_mm": 64.6,
+     "gap_over_width_p50": 2.0,
+     "gap_over_width_min": 0.17
+    },
+    "ground_vias": {
+     "via_layers": 130,
+     "fully_covered": 125,
+     "bare_beyond_slack": 5,
+     "centre_outside_pour": 0
+    }
+   }
   },
   "TLDR-Electronics__STM8S003F3_PCB_Breakout_and_C_examples": {
    "repo": "https://github.com/TLDR-Electronics/STM8S003F3_PCB_Breakout_and_C_examples",
@@ -585,7 +874,44 @@
     1.002
    ],
    "pour_only_detour": 3,
-   "untied": 0
+   "untied": 0,
+   "pour_gap": {
+    "tracks_beside_pour": 117,
+    "gap_by_width": {
+     "0.25": {
+      "segments": 2,
+      "min_gap_mm": 0.578,
+      "p50_gap_mm": 1.238
+     },
+     "0.254": {
+      "segments": 115,
+      "min_gap_mm": 0.381,
+      "p50_gap_mm": 0.381
+     }
+    },
+    "wide": {
+     "segments": 0,
+     "mm": 0,
+     "gap_at_least_width_segments": 0,
+     "gap_at_least_width_mm": 0,
+     "gap_over_width_p50": null,
+     "gap_over_width_min": null
+    },
+    "power": {
+     "segments": 22,
+     "mm": 43.7,
+     "gap_at_least_width_segments": 22,
+     "gap_at_least_width_mm": 43.7,
+     "gap_over_width_p50": 1.5,
+     "gap_over_width_min": 1.5
+    },
+    "ground_vias": {
+     "via_layers": 26,
+     "fully_covered": 20,
+     "bare_beyond_slack": 5,
+     "centre_outside_pour": 0
+    }
+   }
   },
   "TG9541__stm8s001rs485": {
    "repo": "https://github.com/TG9541/stm8s001rs485",
@@ -622,7 +948,33 @@
    ],
    "tie_mm_pour_only": [],
    "pour_only_detour": 0,
-   "untied": 0
+   "untied": 0,
+   "pour_gap": {
+    "tracks_beside_pour": 0,
+    "gap_by_width": {},
+    "wide": {
+     "segments": 0,
+     "mm": 0,
+     "gap_at_least_width_segments": 0,
+     "gap_at_least_width_mm": 0,
+     "gap_over_width_p50": null,
+     "gap_over_width_min": null
+    },
+    "power": {
+     "segments": 0,
+     "mm": 0,
+     "gap_at_least_width_segments": 0,
+     "gap_at_least_width_mm": 0,
+     "gap_over_width_p50": null,
+     "gap_over_width_min": null
+    },
+    "ground_vias": {
+     "via_layers": 0,
+     "fully_covered": 0,
+     "bare_beyond_slack": 0,
+     "centre_outside_pour": 0
+    }
+   }
   },
   "W8LID__RS-485-FW": {
    "repo": "https://github.com/W8LID/RS-485-FW",
@@ -670,7 +1022,39 @@
     28.274
    ],
    "pour_only_detour": 3,
-   "untied": 6
+   "untied": 6,
+   "pour_gap": {
+    "tracks_beside_pour": 63,
+    "gap_by_width": {
+     "0.25": {
+      "segments": 63,
+      "min_gap_mm": 0.635,
+      "p50_gap_mm": 0.635
+     }
+    },
+    "wide": {
+     "segments": 0,
+     "mm": 0,
+     "gap_at_least_width_segments": 0,
+     "gap_at_least_width_mm": 0,
+     "gap_over_width_p50": null,
+     "gap_over_width_min": null
+    },
+    "power": {
+     "segments": 14,
+     "mm": 48.7,
+     "gap_at_least_width_segments": 14,
+     "gap_at_least_width_mm": 48.7,
+     "gap_over_width_p50": 2.54,
+     "gap_over_width_min": 2.54
+    },
+    "ground_vias": {
+     "via_layers": 14,
+     "fully_covered": 14,
+     "bare_beyond_slack": 0,
+     "centre_outside_pour": 0
+    }
+   }
   },
   "SolderedElectronics__RS-485-Transceiver-breakout-hardware-design": {
    "repo": "https://github.com/SolderedElectronics/RS-485-Transceiver-breakout-hardware-design",
@@ -713,7 +1097,39 @@
     0.85
    ],
    "pour_only_detour": 0,
-   "untied": 0
+   "untied": 0,
+   "pour_gap": {
+    "tracks_beside_pour": 53,
+    "gap_by_width": {
+     "0.3": {
+      "segments": 53,
+      "min_gap_mm": 0.254,
+      "p50_gap_mm": 0.254
+     }
+    },
+    "wide": {
+     "segments": 0,
+     "mm": 0,
+     "gap_at_least_width_segments": 0,
+     "gap_at_least_width_mm": 0,
+     "gap_over_width_p50": null,
+     "gap_over_width_min": null
+    },
+    "power": {
+     "segments": 15,
+     "mm": 36.5,
+     "gap_at_least_width_segments": 3,
+     "gap_at_least_width_mm": 2.7,
+     "gap_over_width_p50": 0.85,
+     "gap_over_width_min": 0.85
+    },
+    "ground_vias": {
+     "via_layers": 32,
+     "fully_covered": 32,
+     "bare_beyond_slack": 0,
+     "centre_outside_pour": 0
+    }
+   }
   },
   "iNavFlight__hardware": {
    "repo": "https://github.com/iNavFlight/hardware",
@@ -748,7 +1164,33 @@
    ],
    "tie_mm_pour_only": [],
    "pour_only_detour": 0,
-   "untied": 0
+   "untied": 0,
+   "pour_gap": {
+    "tracks_beside_pour": 0,
+    "gap_by_width": {},
+    "wide": {
+     "segments": 0,
+     "mm": 0,
+     "gap_at_least_width_segments": 0,
+     "gap_at_least_width_mm": 0,
+     "gap_over_width_p50": null,
+     "gap_over_width_min": null
+    },
+    "power": {
+     "segments": 0,
+     "mm": 0,
+     "gap_at_least_width_segments": 0,
+     "gap_at_least_width_mm": 0,
+     "gap_over_width_p50": null,
+     "gap_over_width_min": null
+    },
+    "ground_vias": {
+     "via_layers": 13,
+     "fully_covered": 8,
+     "bare_beyond_slack": 3,
+     "centre_outside_pour": 0
+    }
+   }
   },
   "joric__nrfmicro": {
    "repo": "https://github.com/joric/nrfmicro",
@@ -784,7 +1226,33 @@
    ],
    "tie_mm_pour_only": [],
    "pour_only_detour": 0,
-   "untied": 0
+   "untied": 0,
+   "pour_gap": {
+    "tracks_beside_pour": 0,
+    "gap_by_width": {},
+    "wide": {
+     "segments": 0,
+     "mm": 0,
+     "gap_at_least_width_segments": 0,
+     "gap_at_least_width_mm": 0,
+     "gap_over_width_p50": null,
+     "gap_over_width_min": null
+    },
+    "power": {
+     "segments": 0,
+     "mm": 0,
+     "gap_at_least_width_segments": 0,
+     "gap_at_least_width_mm": 0,
+     "gap_over_width_p50": null,
+     "gap_over_width_min": null
+    },
+    "ground_vias": {
+     "via_layers": 0,
+     "fully_covered": 0,
+     "bare_beyond_slack": 0,
+     "centre_outside_pour": 0
+    }
+   }
   },
   "OLIMEX__ESP32-POE": {
    "repo": "https://github.com/OLIMEX/ESP32-POE",
@@ -916,7 +1384,109 @@
     0.0
    ],
    "pour_only_detour": 0,
-   "untied": 1
+   "untied": 1,
+   "pour_gap": {
+    "tracks_beside_pour": 2332,
+    "gap_by_width": {
+     "0.1524": {
+      "segments": 952,
+      "min_gap_mm": 0.153,
+      "p50_gap_mm": 0.348
+     },
+     "0.2007": {
+      "segments": 28,
+      "min_gap_mm": 0.229,
+      "p50_gap_mm": 0.305
+     },
+     "0.2032": {
+      "segments": 29,
+      "min_gap_mm": 0.153,
+      "p50_gap_mm": 0.458
+     },
+     "0.254": {
+      "segments": 251,
+      "min_gap_mm": 0.153,
+      "p50_gap_mm": 0.463
+     },
+     "0.3048": {
+      "segments": 44,
+      "min_gap_mm": 0.301,
+      "p50_gap_mm": 0.68
+     },
+     "0.4064": {
+      "segments": 127,
+      "min_gap_mm": 0.155,
+      "p50_gap_mm": 0.51
+     },
+     "0.508": {
+      "segments": 357,
+      "min_gap_mm": 0.153,
+      "p50_gap_mm": 0.557
+     },
+     "0.6096": {
+      "segments": 143,
+      "min_gap_mm": 0.197,
+      "p50_gap_mm": 0.549
+     },
+     "0.762": {
+      "segments": 212,
+      "min_gap_mm": 0.169,
+      "p50_gap_mm": 0.418
+     },
+     "0.8636": {
+      "segments": 1,
+      "min_gap_mm": 0.325,
+      "p50_gap_mm": 0.325
+     },
+     "1.016": {
+      "segments": 163,
+      "min_gap_mm": 0.154,
+      "p50_gap_mm": 0.533
+     },
+     "1.27": {
+      "segments": 20,
+      "min_gap_mm": 0.305,
+      "p50_gap_mm": 0.699
+     },
+     "1.524": {
+      "segments": 3,
+      "min_gap_mm": 0.321,
+      "p50_gap_mm": 0.875
+     },
+     "2.286": {
+      "segments": 1,
+      "min_gap_mm": 1.165,
+      "p50_gap_mm": 1.165
+     },
+     "3.048": {
+      "segments": 1,
+      "min_gap_mm": 1.409,
+      "p50_gap_mm": 1.409
+     }
+    },
+    "wide": {
+     "segments": 1028,
+     "mm": 1074.2,
+     "gap_at_least_width_segments": 436,
+     "gap_at_least_width_mm": 325.7,
+     "gap_over_width_p50": 0.84,
+     "gap_over_width_min": 0.15
+    },
+    "power": {
+     "segments": 173,
+     "mm": 195.6,
+     "gap_at_least_width_segments": 70,
+     "gap_at_least_width_mm": 60.9,
+     "gap_over_width_p50": 0.7,
+     "gap_over_width_min": 0.15
+    },
+    "ground_vias": {
+     "via_layers": 211,
+     "fully_covered": 133,
+     "bare_beyond_slack": 53,
+     "centre_outside_pour": 6
+    }
+   }
   }
  }
 }

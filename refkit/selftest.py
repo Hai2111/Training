@@ -217,8 +217,22 @@ def main():
     house = scoring.load_limits()["ground_house"]
     expect("khe hở zone của trình biên dịch plan bằng khe hở ghi trong limits.json", planning.ZONE_CLEARANCE == house["zone_clearance_mm"] and ground.house_limit() == house["tie_max_mm"],
            f"{planning.ZONE_CLEARANCE} / {house['zone_clearance_mm']}")
+    expect("hệ số khe đồng đổ / bề rộng track của trình biên dịch plan bằng hệ số ghi trong limits.json",
+           planning.POUR_GAP_OVER_TRACK_WIDTH == house["pour_gap_over_track_width"] and ground.pour_rule() == (house["zone_clearance_mm"], house["pour_gap_over_track_width"]),
+           f"{planning.POUR_GAP_OVER_TRACK_WIDTH} / {house['pour_gap_over_track_width']}")
+    rules = planning.pour_rules([0.2, 0.25, 0.4, 0.4, 0.8])
+    expect("pour_rules: mỗi bề rộng lớn hơn khe hở gốc của zone một luật, các khoảng bề rộng không chồng nhau; track 0.2 và 0.25 mm không có luật",
+           rules.count("(rule ") == 2 and "B.Width >= 0.4mm && B.Width < 0.8mm\")" in rules and "(constraint clearance (min 0.4mm))" in rules
+           and "B.Width >= 0.8mm\")" in rules and "(constraint clearance (min 0.8mm))" in rules and "0.25mm" not in rules and "0.2mm" not in rules, rules)
     tied = ground.survey(board_model.Board(board))
     brief = ground.summary(tied)
+    with open(os.path.join(DESIGN, "board.kicad_dru"), encoding="utf-8") as handle:
+        expect("T10: board.kicad_dru đúng là luật sinh từ các bề rộng track của chính board", handle.read() == planning.pour_rules(segment["w"] for segment in board_model.Board(board).segments))
+    wide = [item for item in tied["pour"] if item["w"] > house["zone_clearance_mm"] + 1e-9 and item["gap_mm"] is not None]
+    expect("T10: KiCad đã fill theo board.kicad_dru: đồng đổ cách mỗi track rộng hơn 0.25 mm đúng bằng bề rộng track, và phủ kín mọi via GND",
+           wide and all(item["gap_mm"] >= item["w"] - 0.005 for item in wide) and min(item["gap_mm"] - item["w"] for item in wide) < 0.02
+           and brief["pour_gap"]["short"] == 0 and brief["uncovered_vias"] == 0 and tied["via_cover"],
+           str(brief["pour_gap"]))
     expect("T10: không có đoạn track GND nào, mọi pad GND dán chỉ nối bằng vùng đổ đồng", brief["track_segments"] == 0 and brief["smd_pads"] == brief["on_zone"] == brief["pour_only"] > 0, str(brief))
     expect("T10: mỗi pad có via hoặc chân xuyên lỗ GND trong tầm nhìn, không xa hơn ngưỡng của bộ tham chiếu", not ground.house_problems(tied) and brief["tie_mm"]["max"] <= house["tie_max_mm"],
            f"xa nhất {brief['tie_mm']['max']} mm, ngưỡng {house['tie_max_mm']} mm")
@@ -252,6 +266,19 @@ def main():
         report = scoring.score_file("T10", wired, None)
         expect("đi dây cho pad GND của tụ -> vi phạm quy ước của bộ tham chiếu, nhưng bộ chấm không trừ điểm board vì có track GND",
                ground.summary(tied)["traced_pads"] == 1 and any("track GND" in text for text in problems) and not any(item["check"].startswith("R_GND") for item in report["findings"]), str(problems))
+        fat = os.path.join(work, "fat.kicad_pcb")
+        mutate.mutate(board, fat, "widen_track", net="+3V3", width=0.8)
+        tied = ground.survey(board_model.Board(fat))
+        problems = ground.pour_problems(tied["pour"])
+        expect("nới track +3V3 từ 0.5 ra 0.8 mm mà không fill lại -> đồng đổ đứng gần hơn bề rộng track (0.35 mm < 0.8 mm), vi phạm quy ước",
+               problems and all(text.startswith("track +3V3 rộng 0.8 mm") for text in problems) and set(problems) <= set(ground.house_problems(tied))
+               and ground.summary(tied)["pour_gap"]["by_width"]["0.8"][1] == 0.35, str(problems[:2]))
+        near = os.path.join(work, "near.kicad_pcb")
+        mutate.mutate(board, near, "ground_via_beside_track", ref="U1")
+        tied = ground.survey(board_model.Board(near))
+        problems = ground.via_cover_problems(tied["via_cover"])
+        expect("dời via GND của LDO tới sát track +5V (khe 0.2 mm, DRC vẫn cho) -> via đứng trong dải đồng đổ đã lùi khỏi track, vi phạm quy ước",
+               len(problems) == 1 and problems[0].startswith("via GND") and "F.Cu" in problems[0] and problems[0] in ground.house_problems(tied), str(problems))
     finally:
         shutil.rmtree(work, ignore_errors=True)
     horseshoe = [(0.0, 0.0), (5.0, 0.0), (5.0, 5.0), (4.0, 5.0), (4.0, 1.0), (1.0, 1.0), (1.0, 5.0), (0.0, 5.0)]
@@ -282,7 +309,14 @@ def main():
     for folder in sorted(glob.glob(os.path.join(ROOT, "refdesigns", "T[0-9][0-9]_*"))):
         if os.path.exists(os.path.join(folder, "board.kicad_pcb")):
             offenders += [f"{os.path.basename(folder)[:3]} {text}" for text in ground.house_problems(ground.survey(board_model.Board(os.path.join(folder, "board.kicad_pcb"))))]
-    expect("mọi thiết kế tham chiếu đạt quy ước nối đất", not offenders, str(offenders[:6]))
+    expect("mọi thiết kế tham chiếu đạt quy ước nối đất (kể cả khe đồng đổ = bề rộng track và đồng đổ phủ kín via GND)", not offenders, str(offenders[:6]))
+    unruled = []
+    for folder in sorted(glob.glob(os.path.join(ROOT, "refdesigns", "T[0-9][0-9]_*"))):
+        rules_file, pcb = os.path.join(folder, "board.kicad_dru"), os.path.join(folder, "board.kicad_pcb")
+        if os.path.exists(pcb) and (not os.path.exists(rules_file)
+                                    or open(rules_file, encoding="utf-8").read() != planning.pour_rules(segment["w"] for segment in board_model.Board(pcb).segments)):
+            unruled.append(os.path.basename(folder)[:3])
+    expect("mọi thiết kế tham chiếu kèm board.kicad_dru khớp các bề rộng track của board", not unruled, str(unruled))
     split, single = [], 0
     for folder in sorted(glob.glob(os.path.join(ROOT, "refdesigns", "T[0-9][0-9]_*"))):
         if not os.path.exists(os.path.join(folder, "board.kicad_pcb")):

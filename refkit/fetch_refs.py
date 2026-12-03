@@ -89,6 +89,36 @@ def _spread(values):
             "within_1mm_pct": within(1.0), "within_2mm_pct": within(2.0), "within_4mm_pct": within(4.0)}
 
 
+WIDE_TRACK_MM = 0.4                                       # "track rộng" khi so khe đồng đổ với bề rộng track: bằng power_width_mm.good của limits.json
+
+
+def _pour_share(items):
+    """Các đoạn track có đồng đổ bên cạnh: bao nhiêu đoạn / mm có khe tới đồng đổ không nhỏ hơn bề rộng của chính track đó."""
+    kept = [item for item in items if item["gap_mm"] >= item["w"] - 0.005]
+    ratios = sorted(round(item["gap_mm"] / item["w"], 2) for item in items)
+    return {"segments": len(items), "mm": round(sum(item["mm"] for item in items), 1), "gap_at_least_width_segments": len(kept),
+            "gap_at_least_width_mm": round(sum(item["mm"] for item in kept), 1), "gap_over_width_p50": ground.quantile(ratios, 0.5),
+            "gap_over_width_min": ratios[0] if ratios else None}
+
+
+def pour_evidence(board, nets):
+    """Khe giữa đồng đổ và track khác net, và độ phủ của đồng đổ lên via GND, trên một board ngoài (refkit.ground: pour_gaps, via_cover)."""
+    beside = [item for item in ground.pour_gaps(board) if item["gap_mm"] is not None]
+    by_width = {}
+    for item in beside:
+        by_width.setdefault(f"{item['w']:g}", []).append(item["gap_mm"])
+    cover = ground.via_cover(board, nets)
+    slack = ground.via_cover_limit()
+    return {"tracks_beside_pour": len(beside),
+            "gap_by_width": {width: {"segments": len(gaps), "min_gap_mm": min(gaps), "p50_gap_mm": ground.quantile(sorted(gaps), 0.5)}
+                             for width, gaps in sorted(by_width.items(), key=lambda pair: float(pair[0]))},
+            "wide": _pour_share([item for item in beside if item["w"] >= WIDE_TRACK_MM - 1e-9]),
+            "power": _pour_share([item for item in beside if measure_ref.net_class(item["net"]) == "power"]),
+            "ground_vias": {"via_layers": len(cover), "fully_covered": sum(1 for item in cover if item["edge_mm"] >= item["size"] / 2 - 1e-9),
+                            "bare_beyond_slack": sum(1 for item in cover if item["edge_mm"] < item["size"] / 2 - slack - 1e-9),
+                            "centre_outside_pour": sum(1 for item in cover if item["edge_mm"] < 0)}}
+
+
 def ground_evidence(fetched):
     """fetched -> nội dung evidence/external/ground.json: pad GND dán của từng board ngoài nối đất bằng gì, và cách via/chân xuyên lỗ GND gần nhất bao xa."""
     boards = {}
@@ -110,7 +140,7 @@ def ground_evidence(fetched):
                         "tie_mm_all": sorted(pad["tie_mm"] for pad in pads if pad["tie_mm"] is not None),
                         "tie_mm_pour_only": sorted(pad["tie_mm"] for pad in pour_only if pad["tie_mm"] is not None),
                         "pour_only_detour": sum(1 for pad in pour_only if pad["how"] == "zone, vòng"),
-                        "untied": sum(1 for pad in pads if pad["tie_mm"] is None)}
+                        "untied": sum(1 for pad in pads if pad["tie_mm"] is None), "pour_gap": pour_evidence(board, nets)}
     total = {key: sum(item[key] for item in boards.values()) for key in ("smd_ground_pads", "on_pour", "on_pour_with_track", "pour_only", "off_pour", "untied", "track_segments", "vias")}
     total["boards"] = len(boards)
     total["boards_with_ground_tracks"] = sum(1 for item in boards.values() if item["track_segments"])
@@ -126,12 +156,29 @@ def ground_evidence(fetched):
             modes[zone["pad_connection"]] = modes.get(zone["pad_connection"], 0) + 1
     total["zone_clearance_mm"] = dict(sorted(clearances.items()))
     total["zone_pad_connection"] = dict(sorted(modes.items()))
+    pour = {"wide_track_mm": WIDE_TRACK_MM, "boards_with_tracks_beside_pour": sum(1 for item in boards.values() if item["pour_gap"]["tracks_beside_pour"])}
+    for group in ("wide", "power"):
+        rows = [item["pour_gap"][group] for item in boards.values() if item["pour_gap"][group]["segments"]]
+        length, kept = sum(row["mm"] for row in rows), sum(row["gap_at_least_width_mm"] for row in rows)
+        pour[group] = {"boards": len(rows), "segments": sum(row["segments"] for row in rows), "mm": round(length, 1),
+                       "gap_at_least_width_segments": sum(row["gap_at_least_width_segments"] for row in rows), "gap_at_least_width_mm": round(kept, 1),
+                       "gap_at_least_width_pct_of_mm": round(100.0 * kept / length, 1) if length else None,
+                       "boards_where_all_segments_comply": sum(1 for row in rows if row["gap_at_least_width_segments"] == row["segments"])}
+    vias = [item["pour_gap"]["ground_vias"] for item in boards.values()]
+    pour["ground_vias"] = {key: sum(row[key] for row in vias) for key in ("via_layers", "fully_covered", "bare_beyond_slack", "centre_outside_pour")}
+    pour["ground_vias"]["boards"] = sum(1 for row in vias if row["via_layers"])
+    total["pour_gap"] = pour
     note = ("Pad GND dán trên các board tham chiếu ngoài của sources.json nối đất thế nào (python -m refkit.ground <board.kicad_pcb> --pads). "
             "'on_pour': pad nằm trên vùng đổ đồng GND đã fill của chính lớp đó; 'on_pour_with_track': trong số đó, pad còn có track GND chạm vào; "
             "'pour_only': pad chỉ nối bằng vùng đổ đồng (kiểu 'via cạnh pad + zone'); 'off_pour': lớp của pad không có đồng đổ GND tại đó, pad buộc phải đi dây. "
             "'tie_mm_*': khoảng cách đồng-đồng (mm) từ mép pad tới via GND hoặc chân xuyên lỗ GND gần nhất: trên cùng đảo đồng và nhìn thẳng tới được nếu có, "
             "không thì via gần nhất trên cùng đảo ('pour_only_detour' đếm các pad như vậy), pad ngoài vùng đổ đồng thì đo dọc theo track. "
             "'zones': mỗi kiểu zone GND của board (lớp, cách nối pad: yes = nối đặc, thermal = nan nhiệt, thru_hole_only..., khe hở zone). "
+            "'pour_gap': khe đồng-đồng từ mép từng đoạn track tới đồng đổ KHÁC NET trên cùng lớp, đo trên filled_polygon thật (python -m refkit.ground <board> --pour); "
+            "chỉ tính đoạn có đồng đổ trong tầm 1.5 mm. 'gap_by_width': khe nhỏ nhất và trung vị theo từng bề rộng track; 'wide' = track rộng từ wide_track_mm trở lên, "
+            "'power' = track của net nguồn theo tên (refkit/measure_ref.py: net_class); 'gap_at_least_width_*' = phần có khe >= bề rộng của chính track đó. "
+            "'ground_vias': từng via GND trên từng lớp có vùng đổ GND: đồng đổ phủ kín vành via hay hở quá ground_house.via_uncovered_max_mm. "
+            "Kết luận: board thật để một khe hở zone cho mọi bề rộng track, nên 'khe đồng đổ = bề rộng track' cũng là chuẩn riêng của refdesigns/, không trừ điểm. "
             "Kết luận dùng trong repo: phần lớn pad GND của board thật vẫn có track, nên 'không track GND' là chuẩn riêng của refdesigns/ (refkit/limits.json: ground_house) "
             "chứ không phải căn cứ trừ điểm; ngưỡng R_GND_TIE (ground_tie_mm) lấy từ phân bố tie_mm_all.")
     return {"_note": note, "tool": "refkit/ground.py", "total": total, "boards": boards}

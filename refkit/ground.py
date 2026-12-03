@@ -8,16 +8,19 @@
     python -m refkit.ground board.kicad_pcb --via 6.2,6.9   khe hở còn dư của một via GND đặt tại toạ độ đó
     ... --pad-gap 0.1                                       khe tối thiểu tới pad dán cùng net cho --spots/--via (mặc định 0.15 mm)
     python -m refkit.ground board.kicad_pcb --islands       từng đảo đồng GND của từng lớp: diện tích, số via, số chân xuyên lỗ, pad dán trên nó
+    python -m refkit.ground board.kicad_pcb --pour          khe giữa vùng đổ đồng và từng bề rộng track; từng via GND được đồng đổ phủ tới đâu
     python -m refkit.ground board.kicad_pcb --png gnd.png   ảnh soi nối đất: vùng đổ đồng THẬT, pad/via/track GND tô sáng, vạch pad - via
     ... --region 0,0,12,8 --scale 80 --layer F.Cu           vùng (mm), điểm ảnh trên mm và lớp đồng của ảnh
     ... --net GND                                           mặc định: mọi net có tên kiểu GND
 
 Quy ước của bộ thiết kế tham chiếu (yêu cầu của chủ repo): PAD GND KHÔNG ĐI DÂY. Đổ zone GND trên lớp của pad và đặt một via GND
 ngay cạnh pad; pad nối với via qua vùng đổ đồng, via nối xuống mặt GND ở lớp kia. Chân xuyên lỗ GND tự nó là chỗ nối hai lớp.
-house_problems() kiểm đúng ba điều: không còn track GND; mọi pad GND dán nằm trên vùng đổ đồng; mỗi pad có via hoặc chân xuyên lỗ GND
-trong tầm nhìn, cách mép pad không quá ground_house.tie_max_mm của refkit/limits.json. Đó là chuẩn riêng của refdesigns/: phần lớn
-board thật bên ngoài vẫn đi dây GND (evidence/external/ground.json), nên refkit/score.py KHÔNG trừ điểm một board vì có track GND;
-nó chỉ trừ khi pad GND ở xa mọi via/chân xuyên lỗ (R_GND_TIE).
+house_problems() kiểm năm điều: không còn track GND; mọi pad GND dán nằm trên vùng đổ đồng; mỗi pad có via hoặc chân xuyên lỗ GND
+trong tầm nhìn, cách mép pad không quá ground_house.tie_max_mm của refkit/limits.json; đồng đổ cách một track rộng w (khác net) không dưới w
+(pour_problems: "pour zone cho trace nguồn rộng w thì clearance bằng w", hệ số ở ground_house.pour_gap_over_track_width); và đồng đổ phủ kín
+vành của mọi via GND (via_cover_problems: via đứng sát một track rộng sẽ nằm trong dải đồng đổ đã lùi ra). Đó là chuẩn riêng của refdesigns/:
+phần lớn board thật bên ngoài vẫn đi dây GND và để một khe hở zone chung cho mọi bề rộng track (evidence/external/ground.json), nên
+refkit/score.py KHÔNG trừ điểm một board vì những điều này; nó chỉ trừ khi pad GND ở xa mọi via/chân xuyên lỗ (R_GND_TIE).
 
 Module này đo đúng điều đó trên file board đã fill zone:
   * "traced": pad có track GND chạm vào (cùng lớp) hay không;
@@ -181,6 +184,7 @@ def survey(board, nets=None):
     """Từng pad GND dán của board: {"pad", "net", "layer", "at", "zone", "traced", "tie_mm", "tie", "how"}; kèm tổng track và via của các net đó.
 
     Pad nối đất qua vùng đổ đồng còn có "line": hai đầu của đoạn thẳng từ pad tới via/chân xuyên lỗ được tính (render() vẽ đoạn này).
+    "via_cover": đồng đổ phủ từng via nối đất tới đâu (via_cover); "pour": khe giữa đồng đổ và từng đoạn track khác net (pour_gaps).
     """
     nets = list(nets) if nets is not None else ground_nets(board)
     pads, tracks, vias, unfilled = [], [], 0, False
@@ -243,7 +247,7 @@ def survey(board, nets=None):
                     entry.update({"tie_mm": round(length, 3), "tie": name, "how": "track"})
             pads.append(entry)
     return {"nets": nets, "pads": pads, "track_segments": len(tracks), "track_mm": round(sum(math.dist(s["a"], s["b"]) for s in tracks), 2),
-            "vias": vias, "unfilled": unfilled}
+            "vias": vias, "unfilled": unfilled, "via_cover": via_cover(board, nets), "pour": pour_gaps(board)}
 
 
 def quantile(values, share):
@@ -255,16 +259,25 @@ def summary(result):
     """Tóm tắt của survey(): số pad, số pad còn track, tổng track GND, phân bố khoảng cách pad - via.
 
     "pour_only": pad nằm trên vùng đổ đồng và không có track nào chạm vào (đúng kiểu "via cạnh pad + zone");
-    "detour": pad mà via gần nhất trên cùng đảo đồng không nhìn thẳng tới được (đồng phải đi vòng quanh một track khác net).
+    "detour": pad mà via gần nhất trên cùng đảo đồng không nhìn thẳng tới được (đồng phải đi vòng quanh một track khác net);
+    "uncovered_vias": số via GND mà đồng đổ không phủ kín vành; "pour_gap": khe giữa đồng đổ và track theo từng bề rộng track,
+    "short" = số đoạn track mà đồng đổ đứng gần hơn mức cần (bề rộng của chính track đó, tối thiểu khe hở gốc của zone).
     """
     pads = result["pads"]
     ties = sorted(pad["tie_mm"] for pad in pads if pad["tie_mm"] is not None)
-    return {"nets": result["nets"], "smd_pads": len(pads), "on_zone": sum(1 for pad in pads if pad["zone"]),
-            "traced_pads": sum(1 for pad in pads if pad["traced"]), "pour_only": sum(1 for pad in pads if pad["zone"] and not pad["traced"]),
-            "track_segments": result["track_segments"], "track_mm": result["track_mm"],
-            "vias": result["vias"], "tie_mm": {"p50": quantile(ties, 0.5), "p90": quantile(ties, 0.9), "max": ties[-1] if ties else None},
-            "detour": [pad["pad"] for pad in pads if pad["how"] == "zone, vòng"],
-            "untied": [pad["pad"] for pad in pads if pad["tie_mm"] is None], "unfilled": result["unfilled"]}
+    out = {"nets": result["nets"], "smd_pads": len(pads), "on_zone": sum(1 for pad in pads if pad["zone"]),
+           "traced_pads": sum(1 for pad in pads if pad["traced"]), "pour_only": sum(1 for pad in pads if pad["zone"] and not pad["traced"]),
+           "track_segments": result["track_segments"], "track_mm": result["track_mm"],
+           "vias": result["vias"], "tie_mm": {"p50": quantile(ties, 0.5), "p90": quantile(ties, 0.9), "max": ties[-1] if ties else None},
+           "detour": [pad["pad"] for pad in pads if pad["how"] == "zone, vòng"],
+           "untied": [pad["pad"] for pad in pads if pad["tie_mm"] is None], "unfilled": result["unfilled"]}
+    if "via_cover" in result:                                # via GND mà đồng đổ không phủ kín vành
+        out["uncovered_vias"] = len(via_cover_problems(result["via_cover"]))
+    if "pour" in result:                                     # khe đồng đổ theo bề rộng track: {"0.4": [số đoạn có đồng đổ bên cạnh, khe nhỏ nhất, khe cần]}
+        brief = pour_summary(result["pour"])
+        out["pour_gap"] = {"by_width": {width: [row["beside_pour"], row["min_gap_mm"], row["needed_mm"]] for width, row in brief["by_width"].items()},
+                           "ok_pct": brief["ok_pct"], "short": len(brief["short"])}
+    return out
 
 
 def house_limit():
@@ -279,7 +292,9 @@ def house_problems(result, tie_max=None):
     Quy ước (yêu cầu của chủ repo, áp cho refdesigns/; KHÔNG phải luật trừ điểm cho board của agent):
       1. không có đoạn track nào trên net GND;
       2. mọi pad GND dán nằm trên vùng đổ đồng GND của chính lớp đó, zone đã fill;
-      3. mỗi pad có một via GND hoặc chân xuyên lỗ GND cách mép pad không quá tie_max mm, nhìn thẳng tới được trên đồng.
+      3. mỗi pad có một via GND hoặc chân xuyên lỗ GND cách mép pad không quá tie_max mm, nhìn thẳng tới được trên đồng;
+      4. đồng đổ phủ kín vành của mọi via GND (via_cover_problems);
+      5. đồng đổ cách một track rộng w không dưới w, tối thiểu khe hở gốc của zone (pour_problems).
     """
     out = []
     tie_max = house_limit() if tie_max is None else tie_max
@@ -298,6 +313,193 @@ def house_problems(result, tie_max=None):
             out.append(f"{pad['pad']}: via gần nhất ({pad['tie']}, {pad['tie_mm']} mm) bị đồng khác net chắn, đồng đổ phải đi vòng")
         elif pad["tie_mm"] > tie_max + 1e-9:
             out.append(f"{pad['pad']}: via/chân xuyên lỗ gần nhất ({pad['tie']}) cách mép pad {pad['tie_mm']} mm > {tie_max} mm")
+    out += via_cover_problems(result.get("via_cover", []))
+    out += pour_problems(result.get("pour", []))
+    return out
+
+
+# ------------------------------------------------------------------ khe giữa vùng đổ đồng và track
+POUR_REACH = 1.5                                         # mm: đồng đổ xa mép track hơn thế này thì không tính là "ở cạnh track"
+
+
+def _segment_gap(first_a, first_b, second_a, second_b):
+    """Khoảng cách nhỏ nhất giữa hai đoạn thẳng (0 nếu cắt nhau)."""
+    def side(origin, target, point):
+        return (target[0] - origin[0]) * (point[1] - origin[1]) - (target[1] - origin[1]) * (point[0] - origin[0])
+
+    if (side(first_a, first_b, second_a) * side(first_a, first_b, second_b) < 0
+            and side(second_a, second_b, first_a) * side(second_a, second_b, first_b) < 0):
+        return 0.0
+    return min(model.point_segment_distance(first_a, second_a, second_b), model.point_segment_distance(first_b, second_a, second_b),
+               model.point_segment_distance(second_a, first_a, first_b), model.point_segment_distance(second_b, first_a, first_b))
+
+
+def pour_walls(board, cell=1.0):
+    """Mọi cạnh thật của đồng đổ (zone đã fill, mọi net), xếp theo lớp vào lưới ô `cell` mm: {lớp: {(ô x, ô y): [(đầu, cuối, net của zone)]}}.
+
+    Zone chưa fill không có cạnh nào ở đây (không đo được khe); khe rộng 0 mà KiCad dùng để nối lỗ vào biên đã được bỏ (Islands._walls).
+    """
+    grid = {}
+    for net in sorted({zone["net"] for zone in board.zones if not zone["keepout"] and zone.get("fills")}):
+        islands = Islands(board, net)
+        for layer, shapes in islands.shapes.items():
+            cells = grid.setdefault(layer, {})
+            for index in range(len(shapes)):
+                for a, b in islands._walls(layer, index):
+                    for cx in range(int(math.floor(min(a[0], b[0]) / cell)), int(math.floor(max(a[0], b[0]) / cell)) + 1):
+                        for cy in range(int(math.floor(min(a[1], b[1]) / cell)), int(math.floor(max(a[1], b[1]) / cell)) + 1):
+                            cells.setdefault((cx, cy), []).append((a, b, net))
+    return grid
+
+
+def pour_gaps(board, reach=POUR_REACH, cell=1.0):
+    """Từng đoạn track: khe đồng-đồng nhỏ nhất từ mép track tới đồng đổ KHÁC NET trên cùng lớp, đo trên filled_polygon thật.
+
+    [{"net", "layer", "w", "a", "b", "mm", "gap_mm", "pour", "at"}]: "gap_mm" là None khi trong tầm `reach` mm quanh track không có đồng đổ nào;
+    "pour" là net của vùng đổ gần nhất, "at" là trung điểm cạnh đồng đổ gần track nhất (để tìm chỗ đó trên board).
+    """
+    grid = pour_walls(board, cell)
+    out = []
+    for segment in board.segments:
+        cells = grid.get(segment["layer"], {})
+        a, b, half = segment["a"], segment["b"], segment["w"] / 2
+        far = half + reach
+        best, seen = None, set()
+        for cx in range(int(math.floor((min(a[0], b[0]) - far) / cell)), int(math.floor((max(a[0], b[0]) + far) / cell)) + 1):
+            for cy in range(int(math.floor((min(a[1], b[1]) - far) / cell)), int(math.floor((max(a[1], b[1]) + far) / cell)) + 1):
+                for wall in cells.get((cx, cy), ()):
+                    if wall[2] == segment["net"] or wall in seen:
+                        continue
+                    seen.add(wall)
+                    gap = _segment_gap(a, b, wall[0], wall[1]) - half
+                    if gap <= reach and (best is None or gap < best[0]):
+                        best = (gap, wall)
+        entry = {"net": segment["net"], "layer": segment["layer"], "w": round(segment["w"], 4), "a": [round(a[0], 3), round(a[1], 3)],
+                 "b": [round(b[0], 3), round(b[1], 3)], "mm": round(math.dist(a, b), 3), "gap_mm": None, "pour": None, "at": None}
+        if best:
+            wall = best[1]
+            entry.update({"gap_mm": round(max(best[0], 0.0), 3), "pour": wall[2],
+                          "at": [round((wall[0][0] + wall[1][0]) / 2, 3), round((wall[0][1] + wall[1][1]) / 2, 3)]})
+        out.append(entry)
+    return out
+
+
+def pour_rule():
+    """(khe hở gốc của zone, hệ số k) của quy ước "khe giữa đồng đổ và một track rộng w = k x w": refkit/limits.json, mục ground_house."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "limits.json"), encoding="utf-8") as handle:
+        house = json.load(handle)["ground_house"]
+    return float(house["zone_clearance_mm"]), float(house["pour_gap_over_track_width"])
+
+
+def pour_needed(width, base, factor=1.0):
+    """Khe tối thiểu giữa đồng đổ và một track rộng `width`: k x bề rộng track, nhưng không nhỏ hơn khe hở gốc của zone."""
+    return max(base, factor * width)
+
+
+def pour_summary(gaps, base=None, factor=None, slack=0.005):
+    """Tóm tắt pour_gaps() theo bề rộng track.
+
+    "by_width": {"0.4": {"segments", "mm", "beside_pour", "min_gap_mm", "needed_mm"}}: beside_pour = số đoạn có đồng đổ trong tầm POUR_REACH;
+    "short": những đoạn mà khe tới đồng đổ nhỏ hơn mức cần (pour_needed) quá `slack` mm; "ok_pct": phần chiều dài track cạnh đồng đổ đạt mức cần.
+    """
+    if base is None or factor is None:
+        base, factor = pour_rule()
+    by_width, short, beside_mm, ok_mm = {}, [], 0.0, 0.0
+    for item in gaps:
+        row = by_width.setdefault(f"{item['w']:g}", {"segments": 0, "mm": 0.0, "beside_pour": 0, "min_gap_mm": None,
+                                                     "needed_mm": round(pour_needed(item["w"], base, factor), 3)})
+        row["segments"] += 1
+        row["mm"] = round(row["mm"] + item["mm"], 3)
+        if item["gap_mm"] is None:
+            continue
+        row["beside_pour"] += 1
+        row["min_gap_mm"] = item["gap_mm"] if row["min_gap_mm"] is None else min(row["min_gap_mm"], item["gap_mm"])
+        beside_mm += item["mm"]
+        if item["gap_mm"] < pour_needed(item["w"], base, factor) - slack:
+            short.append(item)
+        else:
+            ok_mm += item["mm"]
+    return {"zone_clearance_mm": base, "gap_over_width": factor, "segments": len(gaps), "beside_pour": sum(row["beside_pour"] for row in by_width.values()),
+            "by_width": {key: by_width[key] for key in sorted(by_width, key=float)},
+            "ok_pct": round(100.0 * ok_mm / beside_mm, 1) if beside_mm else None,
+            "short": [{key: item[key] for key in ("net", "layer", "w", "gap_mm", "pour", "at")} for item in short]}
+
+
+def pour_problems(gaps, base=None, factor=None, slack=0.005):
+    """Những đoạn track mà đồng đổ khác net nằm gần hơn bề rộng của chính track đó. Rỗng = đạt.
+
+    Quy ước của bộ thiết kế tham chiếu (yêu cầu của chủ repo): đổ đồng quanh một track rộng w thì khe hở phải bằng w. Track hẹp hơn khe hở gốc
+    của zone giữ khe hở gốc. refkit/plan.py ghi quy ước này thành luật riêng của KiCad (board.kicad_dru) để chính KiCad fill và DRC theo nó;
+    hàm này đo lại trên vùng đổ đồng thật, nên một track được nới rộng mà chưa fill lại cũng bị bắt.
+    """
+    out = []
+    if base is None or factor is None:
+        base, factor = pour_rule()
+    for item in pour_summary(gaps, base, factor, slack)["short"]:
+        needed = pour_needed(item["w"], base, factor)
+        out.append(f"track {item['net']} rộng {item['w']} mm trên {item['layer']}: đồng đổ {item['pour']} cách mép track {item['gap_mm']} mm < {needed:g} mm "
+                   f"tại ({item['at'][0]}, {item['at'][1]})")
+    return out
+
+
+def via_cover(board, nets=None, cell=1.0):
+    """Từng via nối đất, trên từng lớp có vùng đổ đồng đã fill của chính net đó: đồng đổ phủ vành via tới đâu.
+
+    [{"net", "at", "size", "layer", "edge_mm"}]: edge_mm = khoảng cách từ tâm via tới mép đồng đổ gần nhất (tối đa `cell` mm); ÂM khi tâm via nằm ngoài
+    mọi đảo đồng, tức là via đứng trong khe hở mà vùng đổ chừa cho một track hay pad khác net. Đồng đổ phủ kín vành via khi edge_mm >= size / 2.
+    Chỉ xét via nằm trong đường bao của zone trên lớp đó (zone chỉ đổ một phần board thì via ở ngoài không tính).
+
+    Vì sao phải đo: khe hở giữa vùng đổ và một track rộng w là w (pour_problems), trong khi luật khe hở đồng-đồng chỉ đòi 0.2 mm. Một via GND đặt sát
+    track nguồn vẫn qua DRC nhưng nằm trọn trong dải đồng đổ đã lùi ra: pad GND cạnh nó không còn nối với nó qua vùng đổ nữa.
+    """
+    nets = list(nets) if nets is not None else ground_nets(board)
+    grid = pour_walls(board, cell)
+    out = []
+    for net in nets:
+        islands = Islands(board, net)
+        if islands.unfilled:
+            continue
+        outlines = [(layer, zone["outline"]) for zone in board.zones if zone["net"] == net and not zone["keepout"] and len(zone["outline"]) >= 3
+                    for layer in zone["layers"]]
+        for via in board.vias:
+            if via["net"] != net:
+                continue
+            for layer in sorted(islands.shapes):
+                if not any(own == layer and model.point_in_polygon(via["at"], shape) for own, shape in outlines):
+                    continue
+                cx, cy = int(math.floor(via["at"][0] / cell)), int(math.floor(via["at"][1] / cell))
+                nearest = cell
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        for a, b, owner in grid.get(layer, {}).get((cx + dx, cy + dy), ()):
+                            if owner == net:
+                                nearest = min(nearest, model.point_segment_distance(via["at"], a, b))
+                inside = bool(islands.of_points(layer, [via["at"]]))
+                out.append({"net": net, "at": [round(via["at"][0], 3), round(via["at"][1], 3)], "size": via["size"], "layer": layer,
+                            "edge_mm": round(nearest if inside else -nearest, 3)})
+    return out
+
+
+def via_cover_limit():
+    """Phần vành via GND được phép hở khỏi đồng đổ (mm): refkit/limits.json, mục ground_house."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "limits.json"), encoding="utf-8") as handle:
+        return float(json.load(handle)["ground_house"]["via_uncovered_max_mm"])
+
+
+def via_cover_problems(cover, slack=None):
+    """Những via nối đất mà đồng đổ không phủ kín vành (hở quá `slack` mm). Rỗng = đạt."""
+    slack = via_cover_limit() if slack is None else slack
+    out = []
+    for item in cover:
+        radius = item["size"] / 2
+        if item["edge_mm"] >= radius - slack - 1e-9:
+            continue
+        if item["edge_mm"] < 0:
+            out.append(f"via {item['net']} tại ({item['at'][0]}, {item['at'][1]}): tâm via nằm ngoài đồng đổ của lớp {item['layer']} "
+                       f"(mép đồng đổ cách tâm {-item['edge_mm']} mm): via đứng trong khe hở của đồng khác net")
+        else:
+            out.append(f"via {item['net']} tại ({item['at'][0]}, {item['at'][1]}): đồng đổ của lớp {item['layer']} chỉ phủ tới cách tâm via {item['edge_mm']} mm, "
+                       f"vành via rộng tới {radius:g} mm (hở {round(radius - item['edge_mm'], 3)} mm > {slack} mm)")
     return out
 
 
@@ -430,6 +632,7 @@ def render(board, result=None, region=None, scale=60, layer="F.Cu", tie_max=None
     via GND trắng, track GND cam; đồng khác net trên lớp đó đỏ sẫm, track của lớp kia xanh lam. Mỗi pad GND dán có một vạch từ mép pad
     tới via hoặc chân xuyên lỗ được tính là chỗ nối đất của nó: vàng khi đạt (tie_ok), đỏ khi chỗ nối ấy bị đồng khác net chắn hoặc xa quá tie_max.
     Pad không đạt nào cũng được khoanh đỏ, kể cả pad không chạm vùng đổ đồng và pad mà đảo đồng của nó không có via nào (hai loại này không có vạch).
+    Via GND mà đồng đổ của lớp này không phủ kín vành cũng được khoanh đỏ; đoạn track mà đồng đổ đứng gần hơn mức cần (bề rộng của chính nó) có một vạch đỏ dọc tâm.
     `region` = (x0, y0, x1, y1) mm, mặc định cả board; `scale` = điểm ảnh trên mm.
     """
     from PIL import Image, ImageDraw
@@ -499,6 +702,17 @@ def render(board, result=None, region=None, scale=60, layer="F.Cu", tie_max=None
         if not good:
             centre, radius = px(pad["at"]), max(0.55 * zoom, 6 * over)
             draw.ellipse([centre[0] - radius, centre[1] - radius, centre[0] + radius, centre[1] + radius], outline=colours["bad"], width=max(2, int(0.07 * zoom)))
+    if result.get("via_cover"):                              # via GND hở khỏi đồng đổ của lớp đang soi
+        slack = via_cover_limit()
+        for item in result["via_cover"]:
+            if item["layer"] == layer and item["edge_mm"] < item["size"] / 2 - slack - 1e-9:
+                centre, radius = px(item["at"]), max(0.55 * zoom, 6 * over)
+                draw.ellipse([centre[0] - radius, centre[1] - radius, centre[0] + radius, centre[1] + radius], outline=colours["bad"], width=max(2, int(0.07 * zoom)))
+    if result.get("pour"):                                   # track mà đồng đổ đứng gần hơn bề rộng của nó
+        base, factor = pour_rule()
+        for item in result["pour"]:
+            if item["layer"] == layer and item["gap_mm"] is not None and item["gap_mm"] < pour_needed(item["w"], base, factor) - 0.005:
+                line(item["a"], item["b"], colours["bad"], 0.08)
     if board.outline:
         draw.rectangle([px((board.outline[0], board.outline[1])), px((board.outline[2], board.outline[3]))], outline=colours["outline"], width=max(2, int(0.06 * zoom)))
     return picture.resize((size[0] // over, size[1] // over), Image.LANCZOS)
@@ -509,10 +723,13 @@ def main():
     parser.add_argument("pcb")
     parser.add_argument("--net", action="append", help="tên net nối đất; mặc định mọi net tên kiểu GND")
     parser.add_argument("--pads", action="store_true", help="in từng pad")
-    parser.add_argument("--house", action="store_true", help="kiểm quy ước của bộ thiết kế tham chiếu (không track GND, via trong tầm nhìn, <= ground_house.tie_max_mm); mã thoát 1 nếu vi phạm")
+    parser.add_argument("--house", action="store_true",
+                        help="kiểm quy ước của bộ thiết kế tham chiếu (không track GND, via trong tầm nhìn <= ground_house.tie_max_mm, đồng đổ cách track rộng w không dưới w, "
+                             "đồng đổ phủ kín via GND); mã thoát 1 nếu vi phạm")
     parser.add_argument("--spots", metavar="REF.PAD", help="liệt kê chỗ đặt được via quanh pad này (pad trùng số: REF.PAD#k)")
     parser.add_argument("--via", metavar="X,Y", help="khe hở còn dư của một via GND đặt tại toạ độ này")
     parser.add_argument("--islands", action="store_true", help="in từng đảo đồng GND của từng lớp: diện tích, số via, số chân xuyên lỗ, pad dán nằm trên nó")
+    parser.add_argument("--pour", action="store_true", help="in khe giữa vùng đổ đồng và track theo từng bề rộng track, và những via GND mà đồng đổ không phủ kín")
     parser.add_argument("--png", metavar="FILE", help="lưu ảnh soi nối đất: vùng đổ đồng thật, pad/via/track GND tô sáng, vạch pad - via (cần Pillow)")
     parser.add_argument("--region", metavar="X0,Y0,X1,Y1", help="vùng của ảnh --png tính bằng mm; mặc định cả board")
     parser.add_argument("--scale", type=float, default=60, help="điểm ảnh trên mm của ảnh --png (mặc định 60)")
@@ -545,13 +762,27 @@ def main():
         for pad in result["pads"]:
             print(f"{pad['pad']:10} {pad['layer']:5} {'zone ' if pad['zone'] else 'ngoài zone'} {'có track ' if pad['traced'] else 'không track'} "
                   f"nối đất: {pad['tie_mm']} mm tới {pad['tie']} ({pad['how']})")
+    if args.pour:
+        brief = pour_summary(result["pour"])
+        for width, row in brief["by_width"].items():
+            gap = "không có đồng đổ trong tầm" if row["min_gap_mm"] is None else f"khe nhỏ nhất tới đồng đổ {row['min_gap_mm']} mm"
+            print(f"track rộng {width:>5} mm: {row['segments']:3} đoạn, {row['mm']:7.2f} mm; {row['beside_pour']:3} đoạn có đồng đổ bên cạnh; {gap} (cần >= {row['needed_mm']:g} mm)")
+        for text in pour_problems(result["pour"]):
+            print("KHE ĐỒNG ĐỔ:", text)
+        bare = [item for item in result["via_cover"] if item["edge_mm"] < item["size"] / 2]
+        print(f"via GND: {len(result['via_cover'])} lượt (via x lớp có vùng đổ), {len(result['via_cover']) - len(bare)} lượt được đồng đổ phủ kín vành")
+        for item in bare:
+            state = f"hở {round(item['size'] / 2 - item['edge_mm'], 3)} mm vành" if item["edge_mm"] >= 0 else "TÂM NẰM NGOÀI đồng đổ"
+            print(f"   via {item['net']} ({item['at'][0]}, {item['at'][1]}) {item['layer']}: mép đồng đổ cách tâm {item['edge_mm']} mm -> {state}")
     print(json.dumps(summary(result), ensure_ascii=False))
     if args.house:
         problems = house_problems(result)
         for line in problems:
             print("QUY ƯỚC GND:", line)
         if not problems:
-            print(f"Đạt quy ước GND: không track, mọi pad có via/chân xuyên lỗ trong {house_limit()} mm trên vùng đổ đồng.")
+            base, factor = pour_rule()
+            print(f"Đạt quy ước GND: không track, mọi pad có via/chân xuyên lỗ trong {house_limit()} mm trên vùng đổ đồng, đồng đổ phủ kín mọi via GND, "
+                  f"và cách mỗi track không dưới {factor:g} x bề rộng track (tối thiểu {base:g} mm).")
         sys.exit(1 if problems else 0)
 
 

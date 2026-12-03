@@ -257,9 +257,42 @@ def track_under_part(tree, ref, net, width=0.2, overhang=0.6, layer=None, _sourc
                  ["layer", sexpr.Str(layer)], copy.deepcopy(sexpr.child(source, "net")), ["uuid", sexpr.Str(str(uuid.uuid4()))]])
 
 
+def widen_track(tree, net, width=0.8, **_):
+    """Nới mọi track của một net ra `width` mm mà KHÔNG fill lại zone: đồng đổ vẫn đứng ở khe hở cũ, gần hơn bề rộng mới của track."""
+    for node in sexpr.children(tree, "segment"):
+        if _net_name(node) == net:
+            sexpr.child(node, "width")[1] = f"{width:g}"
+
+
+def ground_via_beside_track(tree, ref, gap=0.2, _source=None, **_):
+    """Dời via GND cạnh pad GND của linh kiện `ref` tới sát track khác net rộng nhất ở gần nó (khe đồng-đồng `gap` mm, đủ cho DRC):
+    khe hở vẫn hợp lệ, nhưng via đứng trong dải mà vùng đổ đồng phải lùi khỏi track đó, nên đồng đổ không còn phủ nó."""
+    from refkit import board as model
+    board, pad, via = _ground_pad(_source, ref)
+    layer = next(name for name in pad.layers if name.endswith(".Cu"))
+    tracks = [segment for segment in board.segments if segment["layer"] == layer and segment["net"] != pad.net and math.dist(segment["a"], segment["b"]) > 1e-6]
+    if not tracks:
+        raise SystemExit(f"lớp {layer} không có track khác net nào")
+    widest = max(segment["w"] for segment in tracks)
+    track = min((segment for segment in tracks if segment["w"] >= widest - 1e-9), key=lambda segment: model.point_segment_distance(via["at"], segment["a"], segment["b"]))
+    (ax, ay), (bx, by) = track["a"], track["b"]
+    length2 = (bx - ax) ** 2 + (by - ay) ** 2
+    along = max(0.0, min(1.0, ((via["at"][0] - ax) * (bx - ax) + (via["at"][1] - ay) * (by - ay)) / length2))
+    foot = (ax + along * (bx - ax), ay + along * (by - ay))
+    away = (via["at"][0] - foot[0], via["at"][1] - foot[1])
+    reach = math.hypot(*away)
+    unit = (away[0] / reach, away[1] / reach) if reach > 1e-6 else (-(by - ay) / math.sqrt(length2), (bx - ax) / math.sqrt(length2))
+    target = _step(foot, (unit, track["w"] / 2 + gap + via["size"] / 2))
+    for node in sexpr.children(tree, "via"):
+        if _net_name(node) == pad.net and math.dist(sexpr.numbers(node, "at")[:2], via["at"]) < 1e-4:
+            sexpr.child(node, "at")[1:3] = [_number(target[0]), _number(target[1])]
+            return
+    raise SystemExit(f"không tìm thấy nút via tại {via['at']}")
+
+
 KINDS = {function.__name__: function for function in
          (far_satellite, flipped_satellite, overlap, drop_net_tracks, thin_track, swap_pad_nets, remove_part, remove_zones, skew_vertex,
-          diagonal_entry, off_axis_entry, bend_at_pad, via_at_pad, drop_ground_via, ground_track, track_under_part)}
+          diagonal_entry, off_axis_entry, bend_at_pad, via_at_pad, drop_ground_via, ground_track, track_under_part, widen_track, ground_via_beside_track)}
 
 
 def mutate(source, destination, kind, **arguments):
@@ -281,7 +314,7 @@ def main():
     args = parser.parse_args()
     if args.list or not args.kind:
         for name, function in KINDS.items():
-            print(f"{name:18} {function.__doc__}")
+            print(f"{name:24} {' '.join(function.__doc__.split())}")
         return
     if os.path.abspath(args.pcb) == os.path.abspath(args.out):
         raise SystemExit("không ghi đè board gốc: chọn --out khác")

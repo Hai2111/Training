@@ -67,7 +67,9 @@ def ldo_ap2112(d, ux, uy, U="U1", CI="C1", CO="C2", vin="+5V", vout="+3V3", en_t
             why="EN nối VIN dưới thân SOT-23-5 (khe 0.95 mm) để không chắn chân GND khỏi tụ vào; mỗi đầu ra khỏi pad 0.2 mm thẳng (nửa bề rộng track) rồi mới vát.")
     if ci_via:
         d.gv(f"{CI}.2", "s 1.05")
-    d.gv(f"{U}.2", "w 1.2", why="Chân GND của LDO: via ngay ngoài đầu pad (khe 0.24 mm), giữa chân GND và pad GND của tụ vào (khe 0.21 mm): hai pad chung một đường xuống mặt GND.")
+    d.gv(f"{U}.2", "w 1.18", "s 0.2",
+         why="Chân GND của LDO: via ngay ngoài đầu pad (khe 0.22 mm), giữa chân GND và pad GND của tụ vào (khe 0.21 mm): hai pad chung một đường xuống mặt GND. "
+             "Via lệch 0.2 mm về S so với trục pad: đồng đổ lùi khỏi track VIN rộng 0.5 mm đúng 0.5 mm, via đứng đúng trục pad sẽ hở 0.1 mm vành ra ngoài đồng đổ.")
     d.r(vout, f"{U}.5", f"{CO}.1", w=0.5, why="VOUT thẳng vào tụ ra.")
     d.gv(f"{CO}.2", "s 1.05")
     return {"in": (ux - 3.3, uy - 0.95), "pin": f"{U}.1", "out": f"{CO}.1"}
@@ -184,7 +186,7 @@ def stm8_north(d, ux, uy, U="U1", CV="C1", CD="C2", RN="R1", vdd="+5V"):
     d.gv(f"{U}.7", [round(ux - 0.8, 4), round(uy - 4.2, 4)],
          why="Via GND chung của chân VSS và tụ VCAP, nằm trong khe 1.23 mm giữa hàng tụ và hàng chân IC: cách đầu pad VSS 0.30 mm, pad GND của tụ VCAP 0.38 mm, "
              "pad chân 6 0.35 mm và track VCAP 0.40 mm.")
-    d.gv(f"{CD}.2", "w 1.1", why="Via hồi của tụ 100n, phía W của pad GND (phía N để trống cho đường nguồn vào).")
+    d.gv(f"{CD}.2", "s 1.05", why="Via hồi của tụ 100n ngay dưới pad GND (khe 0.28 mm): phía N để trống cho đường nguồn vào, phía W nằm trong dải đồng đổ đã lùi khỏi trunk +5V của tải.")
     d.r("NRST", f"{U}.4", f"z:{RN}.2", why="Chân 4 lên R kéo: thẳng ra khỏi pad chân IC, một đoạn chéo 1.03 mm giữa khe, thẳng vào pad R theo trục pad.")
 
 
@@ -245,7 +247,11 @@ def nmos_channel(d, qx, qy, Q, RS, RP, pwm, gate):
     d.r(gate, f"{RS}.2", f"{Q}.1", why="R nối tiếp thẳng xuống chân G, 1.6 mm.")
     d.r(gate, f"{RS}.2", f"{RP}.1", why="Sang R kéo xuống, 2.05 mm, thẳng trục hai pad.")
     d.gv(f"{RP}.2", "n 0.975", why="Via GND của R kéo xuống.")
-    d.gv(f"{Q}.2", "s 1.5375", why="Via GND ngay dưới chân S: dòng tải hồi về mặt B.Cu.")
+    for step in ("n 0.45", "s 0.45"):
+        d.gv(f"{Q}.2", "w 0.82", step,
+             why="Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S "
+                 "không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy "
+                 "đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này.")
     return {"pwm": f"{RS}.1", "drain": f"{Q}.3"}
 
 

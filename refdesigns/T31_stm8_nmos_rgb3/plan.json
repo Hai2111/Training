@@ -194,9 +194,9 @@
    "net": "GND",
    "via_at": [
     "C2.2",
-    "w 1.1"
+    "s 1.05"
    ],
-   "why": "Via hồi của tụ 100n, phía W của pad GND (phía N để trống cho đường nguồn vào)."
+   "why": "Via hồi của tụ 100n ngay dưới pad GND (khe 0.28 mm): phía N để trống cho đường nguồn vào, phía W nằm trong dải đồng đổ đã lùi khỏi trunk +5V của tải."
   },
   {
    "net": "NRST",
@@ -240,9 +240,19 @@
    "net": "GND",
    "via_at": [
     "Q1.2",
-    "s 1.5375"
+    "w 0.82",
+    "n 0.45"
    ],
-   "why": "Via GND ngay dưới chân S: dòng tải hồi về mặt B.Cu."
+   "why": "Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "Q1.2",
+    "w 0.82",
+    "s 0.45"
+   ],
+   "why": "Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này."
   },
   {
    "net": "GATE2",
@@ -276,9 +286,19 @@
    "net": "GND",
    "via_at": [
     "Q2.2",
-    "s 1.5375"
+    "w 0.82",
+    "n 0.45"
    ],
-   "why": "Via GND ngay dưới chân S: dòng tải hồi về mặt B.Cu."
+   "why": "Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "Q2.2",
+    "w 0.82",
+    "s 0.45"
+   ],
+   "why": "Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này."
   },
   {
    "net": "GATE3",
@@ -312,9 +332,19 @@
    "net": "GND",
    "via_at": [
     "Q3.2",
-    "s 1.5375"
+    "w 0.82",
+    "n 0.45"
    ],
-   "why": "Via GND ngay dưới chân S: dòng tải hồi về mặt B.Cu."
+   "why": "Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "Q3.2",
+    "w 0.82",
+    "s 0.45"
+   ],
+   "why": "Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này."
   },
   {
    "net": "PWM3",
@@ -424,13 +454,15 @@
      3.5,
      2.425
     ],
+    "y=5.5",
+    "sw 2.5",
     "y=25.8",
     "se 0.4",
     "x=13.15",
     "ne 0.4",
     "J3.1"
    ],
-   "why": "Nguồn tải tách vuông góc khỏi đường nguồn vào ngay sau header, xuống dọc cạnh W (ngoài kênh 3), chạy dưới hàng chân của connector tải (dưới thân nhựa JST, cách pad 0.43 mm) rồi lên chân 1 ở đầu E từ phía dưới. 0.8 mm, tách khỏi phần điều khiển; không cắt đường tải hay đường PWM nào."
+   "why": "Nguồn tải tách vuông góc khỏi đường nguồn vào ngay sau header, xuống qua chân GND của header (khe 0.35 mm) rồi chéo ra làn sát cạnh W (tâm cách mép board 1.0 mm): đồng đổ phải cách track 0.8 mm này đúng 0.8 mm, nên trunk đứng cạnh kênh 3 sẽ lấy mất đồng đổ dưới pad GND của R kéo và chân S. Ở làn sát mép, dải lùi của đồng đổ dừng ở x = 2.2 mm, cách các via GND của kênh 3 hơn 1.5 mm. Sau đó chạy dưới hàng chân của connector tải (dưới thân nhựa JST, cách pad 0.43 mm) rồi lên chân 1 ở đầu E từ phía dưới; không cắt đường tải hay đường PWM nào."
   },
   {
    "net": "NRST",
@@ -463,9 +495,10 @@
  ],
  "accepted": [
   "Một via tín hiệu trên SWIM: chân 18 nằm giữa hai đường PWM, header nạp ở cạnh E; đầu kia của đoạn B.Cu là chân xuyên lỗ nên không cần via thứ hai.",
-  "Đường +5V của tải dài 34 mm và nằm dưới thân nhựa của connector JST (lớp F.Cu, có solder mask): chân 1 của connector ở đầu E khi connector xoay 180° cho khớp thứ tự kênh."
+  "Trunk +5V của tải đi qua phía E chân GND của header nguồn (khe 0.35 mm) trước khi dạt ra mép: phía đó của chân không còn đồng đổ (dải lùi 0.8 mm); chân vẫn chạm vùng đổ F.Cu ở phía W và nối mặt B.Cu bằng chính lỗ mạ.",
+  "Đường +5V của tải dài 36 mm và nằm dưới thân nhựa của connector JST (lớp F.Cu, có solder mask): chân 1 của connector ở đầu E khi connector xoay 180° cho khớp thứ tự kênh."
  ],
  "unverified": [
-  "Dòng tải không có trong topology: track tải 0.8 mm chịu ~2.0 A theo IPC-2221; mỗi chân S chỉ có một via 0.3 mm (~1.5 A) cộng zone F.Cu."
+  "Dòng tải không có trong topology: track tải 0.8 mm chịu ~2.0 A theo IPC-2221; mỗi chân S có hai via 0.3 mm (~3.0 A)."
  ]
 }

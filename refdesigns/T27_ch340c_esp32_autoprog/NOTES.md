@@ -13,13 +13,14 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 87.0 · bố trí 98.4 · đi dây 77.7 |
 | Board | 23.65 x 45.0 mm = 1064.2 mm² (dataset gợi ý 900 mm²; tổng courtyard 1727.6 mm²) |
-| Track / via | 97 đoạn, 283.9 mm / 19 via ({'gnd': 13, 'power': 2, 'signal': 4}) |
+| Track / via | 97 đoạn, 283.9 mm / 19 via ({'power': 2, 'gnd': 13, 'signal': 4}) |
 | Giao cắt ratsnest / HPWL | 15 / 289.3 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: acute_branch 1, under_own 7 |
 | Nối đất (`refkit/ground.py`) | 20 pad GND dán, 20 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 13 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.27 mm, xa nhất 0.59 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
+| Khe đồng đổ quanh track (`board.kicad_dru`) | track 0.25 mm: khe nhỏ nhất 0.25 mm; track 0.3 mm: khe nhỏ nhất 0.318 mm; track 0.4 mm: khe nhỏ nhất 0.4 mm; track 0.5 mm: khe nhỏ nhất 0.5 mm; track 0.6 mm: khe nhỏ nhất 0.6 mm; track 0.8 mm: khe nhỏ nhất 0.8 mm (quy ước: khe = 1 × bề rộng track, tối thiểu 0.25 mm); 0 via GND bị hở khỏi đồng đổ |
 | Track vào pad | 64 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 4 cảnh báo {'warning:silk_edge_clearance': 4} |
-| DRC thuộc đúng file này | có (SHA256 `abd0e3bb0f8301e5…`, chạy 2026-12-03T05:53:35Z) |
+| DRC thuộc đúng file này | có (SHA256 `9478dec614975a24…`, chạy 2026-12-03T08:09:10Z; kèm luật riêng `board.kicad_dru` SHA256 `3f2b24d1991bd15e…`) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 

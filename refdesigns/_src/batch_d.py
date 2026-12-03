@@ -48,7 +48,7 @@ def _loads(d, ux, uy, qy, centres, xj3, count):
     d.r("+5V", "J1.1", f"y={round(yj3 - 1.4 - run, 4)}", f"se {run}", "J3.1", w=0.8,
         why="Nguồn tải rời chân vuông của header nguồn thẳng xuống dọc cạnh W, chéo một đoạn rồi 0.5 mm thẳng xuống chân 1 của connector tải; 0.8 mm, tách khỏi phần điều khiển.")
     d.zone()
-    d.unverify("Dòng tải không có trong topology: track tải 0.8 mm chịu ~2.0 A theo IPC-2221; mỗi chân S chỉ có một via 0.3 mm (~1.5 A) cộng zone F.Cu.")
+    d.unverify("Dòng tải không có trong topology: track tải 0.8 mm chịu ~2.0 A theo IPC-2221; mỗi chân S có hai via 0.3 mm (~3.0 A).")
 
 
 def T30():
@@ -63,7 +63,7 @@ def T31():
     pitch = 3.825                            # bước kênh: R nối tiếp của kênh 3 và kênh 1 nằm thẳng dưới hai làn dọc hai đầu chip
     centres = {3: round(ux - 0.95 - pitch, 4), 2: ux - 0.95, 1: round(ux - 0.95 + pitch, 4)}
     xj, xj3, yj3 = ux + 6.5, ux + 3.05, qy + 5.3
-    xt = 3.5                                 # trunk +5V của tải dọc cạnh W
+    xt, xw = 3.5, 1.0                        # trunk +5V của tải: tách khỏi đường nguồn vào ở xt, rồi dạt ra làn sát cạnh W ở xw
     d = Design("T31", 19.0, 27.0, "513 mm2 (gợi ý 900). Chip xoay -90°: nhìn từ hàng kênh, ba chân PWM nằm theo thứ tự PA3 - PD3 - PD4, "
                                   "nên ba kênh xếp 3-2-1 từ W sang E và connector tải xoay 180°. Không đường PWM nào phải bắt chéo.")
     stm8_north(d, ux, uy)
@@ -90,9 +90,11 @@ def T31():
     d.r("+5V", "J1.1", [ux - 3.075, uy - 6.575], w=0.5,
         why="Nguồn vào thẳng từ chân vuông của header tới điểm ngay trên pad tụ 100n, gặp đường nguồn của khối chip tại chỗ nó gập xuống pad tụ.")
     d.r("+5V", "R1.1", "J2.1", w=0.4, why="Đường nguồn phía N chip đi tiếp thẳng tới chân 1 của header SWIM, qua tâm pad 1 của R kéo NRST.")
-    d.r("+5V", [xt, uy - 6.575], f"y={round(yj3 + 1.3, 4)}", "se 0.4", f"x={round(xj3 - 0.4, 4)}", "ne 0.4", "J3.1", w=0.8,
-        why="Nguồn tải tách vuông góc khỏi đường nguồn vào ngay sau header, xuống dọc cạnh W (ngoài kênh 3), chạy dưới hàng chân của connector tải (dưới thân nhựa JST, cách pad 0.43 mm) "
-            "rồi lên chân 1 ở đầu E từ phía dưới. 0.8 mm, tách khỏi phần điều khiển; không cắt đường tải hay đường PWM nào.")
+    d.r("+5V", [xt, uy - 6.575], f"y={round(uy - 3.5, 4)}", f"sw {round(xt - xw, 4)}", f"y={round(yj3 + 1.3, 4)}", "se 0.4", f"x={round(xj3 - 0.4, 4)}", "ne 0.4", "J3.1", w=0.8,
+        why="Nguồn tải tách vuông góc khỏi đường nguồn vào ngay sau header, xuống qua chân GND của header (khe 0.35 mm) rồi chéo ra làn sát cạnh W (tâm cách mép board 1.0 mm): "
+            "đồng đổ phải cách track 0.8 mm này đúng 0.8 mm, nên trunk đứng cạnh kênh 3 sẽ lấy mất đồng đổ dưới pad GND của R kéo và chân S. "
+            "Ở làn sát mép, dải lùi của đồng đổ dừng ở x = 2.2 mm, cách các via GND của kênh 3 hơn 1.5 mm. Sau đó chạy dưới hàng chân của connector tải "
+            "(dưới thân nhựa JST, cách pad 0.43 mm) rồi lên chân 1 ở đầu E từ phía dưới; không cắt đường tải hay đường PWM nào.")
     # --- NRST trên F.Cu, SWIM một via
     d.r("NRST", "R1.2", f"x={round(ux + 4.0, 4)}", "se 0.4", f"y={round(uy - 2.295, 4)}", "se 0.4", "J2.3",
         why="Từ pad 2 của R kéo sang E (vuông góc cạnh dài, đúng tâm), xuống giữa chip và header (cách làn PWM1 0.32 mm) rồi vào chân 3 của header từ phía W. Không via.")
@@ -101,8 +103,10 @@ def T31():
             "SWIM vào đầu trong của pad, xuống B.Cu bằng một via dưới thân chip (cách đầu pad 0.28 mm) và đi tới chân xuyên lỗ của header: một via.")
     d.zone()
     d.accept("Một via tín hiệu trên SWIM: chân 18 nằm giữa hai đường PWM, header nạp ở cạnh E; đầu kia của đoạn B.Cu là chân xuyên lỗ nên không cần via thứ hai.")
-    d.accept("Đường +5V của tải dài 34 mm và nằm dưới thân nhựa của connector JST (lớp F.Cu, có solder mask): chân 1 của connector ở đầu E khi connector xoay 180° cho khớp thứ tự kênh.")
-    d.unverify("Dòng tải không có trong topology: track tải 0.8 mm chịu ~2.0 A theo IPC-2221; mỗi chân S chỉ có một via 0.3 mm (~1.5 A) cộng zone F.Cu.")
+    d.accept("Trunk +5V của tải đi qua phía E chân GND của header nguồn (khe 0.35 mm) trước khi dạt ra mép: phía đó của chân không còn đồng đổ (dải lùi 0.8 mm); "
+             "chân vẫn chạm vùng đổ F.Cu ở phía W và nối mặt B.Cu bằng chính lỗ mạ.")
+    d.accept("Đường +5V của tải dài 36 mm và nằm dưới thân nhựa của connector JST (lớp F.Cu, có solder mask): chân 1 của connector ở đầu E khi connector xoay 180° cho khớp thứ tự kênh.")
+    d.unverify("Dòng tải không có trong topology: track tải 0.8 mm chịu ~2.0 A theo IPC-2221; mỗi chân S có hai via 0.3 mm (~3.0 A).")
     return d
 
 

@@ -5,14 +5,15 @@
     python -m refkit.reference check     chấm lại và so với file đã commit; khác là lỗi (dùng trong CI)
 
 `check` còn bắt buộc ba chuẩn riêng của bộ tham chiếu (không phải luật chấm điểm): 0 lỗi hình học chặn (refkit/geometry.py), cặp vi sai khớp
-con số DRC của KiCad (pairs.json), và quy ước nối đất "pad GND không đi dây: via cạnh pad + zone" (refkit/ground.py: house_problems;
-ngưỡng ở refkit/limits.json mục ground_house).
+con số DRC của KiCad (pairs.json), và quy ước nối đất (refkit/ground.py: house_problems; ngưỡng ở refkit/limits.json mục ground_house):
+pad GND không đi dây, via cạnh pad + zone; đồng đổ cách một track rộng w không dưới w và phủ kín mọi via GND; board.kicad_dru khớp các bề rộng track.
 
 Mỗi thư mục refdesigns/Txx_<tên>/ gồm:
   plan.json          bản layout viết tay: vị trí, tuyến, lý do (nguồn sự thật)
   board.kicad_pcb    do refkit/plan.py biên dịch từ plan.json bằng KiCad
   board.kicad_pro    luật thiết kế đã dùng
-  drc.json           DRC native của KiCad;  drc.meta.json: SHA256 của board lúc chạy DRC
+  board.kicad_dru    luật riêng của KiCad do refkit/plan.py sinh: khe giữa vùng đổ đồng và một track rộng w bằng w (zone filler và DRC của KiCad đều đọc file này)
+  drc.json           DRC native của KiCad;  drc.meta.json: SHA256 của board và của board.kicad_dru lúc chạy DRC
   score.json         kết quả refkit/score.py (metrics.geometry: kiểm hình học từng net; metrics.pad_entry: cách track vào pad; đều từ refkit/geometry.py;
                      metrics.ground: pad GND nối đất thế nào, từ refkit/ground.py)
   pairs.json         chỉ ở thiết kế có cặp vi sai KiCad nhận ra theo tên net: số đo cặp của refkit/diffpair.py kèm con số DRC của chính KiCad
@@ -30,6 +31,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from refkit import board as model
 from refkit import diffpair, geometry, ground
+from refkit import plan as planning
 from refkit import score as scoring
 
 ROOT = scoring.ROOT
@@ -95,13 +97,20 @@ def notes(topology, folder, plan, report):
         lines.append(f"| Nối đất (`refkit/ground.py`) | {tied['smd_pads']} pad GND dán, {tied['pour_only']} pad chỉ nối bằng vùng đổ đồng, {tied['track_segments']} đoạn track GND; "
                      f"{tied['vias']} via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị {spread['p50']} mm, xa nhất {spread['max']} mm "
                      f"(quy ước của bộ tham chiếu: ≤ {house['tie_max_mm']} mm, nhìn thẳng tới được trên đồng) |")
+        gaps = tied.get("pour_gap", {}).get("by_width", {})
+        beside = [(width, row) for width, row in gaps.items() if row[1] is not None]
+        if beside:
+            lines.append("| Khe đồng đổ quanh track (`board.kicad_dru`) | " + "; ".join(f"track {width} mm: khe nhỏ nhất {row[1]} mm" for width, row in beside)
+                         + f" (quy ước: khe = {house['pour_gap_over_track_width']:g} × bề rộng track, tối thiểu {house['zone_clearance_mm']} mm); "
+                         f"{tied.get('uncovered_vias', 0)} via GND bị hở khỏi đồng đổ |")
     entries = metrics.get("pad_entry")
     if entries and entries.get("crossings"):
         lines.append(f"| Track vào pad | {entries['crossings']} chỗ trục track cắt mép pad cùng net: {entries['clean_pct']} % vuông góc và đúng trục "
                      f"({entries['diagonal']} chéo, {entries['off_axis']} lệch trục, {entries['grazes']} chỗ đồng của đoạn gập lấn vào pad) |")
     if isinstance(drc, dict):
         lines += [f"| DRC native | KiCad {drc.get('kicad_version')}: {drc['errors']} lỗi, {drc['unconnected']} chưa nối, {drc['warnings']} cảnh báo {drc['by_kind'] if drc['by_kind'] else ''} |",
-                  f"| DRC thuộc đúng file này | {'có' if metrics.get('drc_bound_to_this_file') else 'KHÔNG'} (SHA256 `{report['pcb_sha256'][:16]}…`, chạy {meta.get('utc', '?')}) |"]
+                  f"| DRC thuộc đúng file này | {'có' if metrics.get('drc_bound_to_this_file') else 'KHÔNG'} (SHA256 `{report['pcb_sha256'][:16]}…`, chạy {meta.get('utc', '?')}"
+                  + (f"; kèm luật riêng `{meta['rules']}` SHA256 `{meta['rules_sha256'][:16]}…`" if meta.get("rules_sha256") else "") + ") |"]
     lines += ["", "## Bố trí (do người viết quyết định, công cụ chỉ đặt)", "", f"Board: {plan['board'].get('why', '')}", "",
               "| Ref | Linh kiện | x, y (mm) | Góc | Vì sao |", "|---|---|---|---|---|"]
     parts = {part["ref"]: part for part in topology["parts"]}
@@ -248,7 +257,8 @@ def pair_problems(reports):
 
 
 def ground_problems(reports):
-    """Quy ước của bộ tham chiếu: pad GND không đi dây, via cạnh pad + zone (ground.house_problems), zone GND đúng khe hở và nối đặc như ground_house ghi."""
+    """Quy ước của bộ tham chiếu: pad GND không đi dây, via cạnh pad + zone, đồng đổ cách track rộng w không dưới w và phủ kín via GND (ground.house_problems);
+    zone GND đúng khe hở gốc và nối đặc như ground_house ghi; board.kicad_dru đúng là luật sinh từ các bề rộng track của board (plan.pour_rules)."""
     out = []
     house = scoring.load_limits()["ground_house"]
     for topology_id, (folder, _) in reports.items():
@@ -262,6 +272,18 @@ def ground_problems(reports):
                 out.append(f"{topology_id}: zone {zone['net']} trên {zone['layers']} có khe hở {zone['clearance']} mm, quy ước là {house['zone_clearance_mm']} mm")
             if zone["connect"] != "yes":
                 out.append(f"{topology_id}: zone {zone['net']} trên {zone['layers']} nối pad kiểu '{zone['connect']}', quy ước là nối đặc")
+        rules = os.path.join(folder, "board.kicad_dru")
+        if not os.path.exists(rules):
+            out.append(f"{topology_id}: thiếu board.kicad_dru (luật khe đồng đổ = bề rộng track; dựng lại bằng refkit.plan)")
+        else:
+            with open(rules, encoding="utf-8") as handle:
+                if handle.read() != planning.pour_rules(segment["w"] for segment in board.segments):
+                    out.append(f"{topology_id}: board.kicad_dru không khớp các bề rộng track của board (dựng lại bằng refkit.plan)")
+            meta_path = os.path.join(folder, "drc.meta.json")
+            if os.path.exists(meta_path):
+                with open(meta_path, encoding="utf-8") as handle:
+                    if json.load(handle).get("rules_sha256") != model.sha256(rules):
+                        out.append(f"{topology_id}: DRC trong drc.json chưa chạy với board.kicad_dru hiện tại (chạy lại python -m refkit.drc)")
     return out
 
 

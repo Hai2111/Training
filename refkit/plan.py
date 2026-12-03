@@ -45,6 +45,10 @@ DEFAULT_CLASSES = {
 # nên pad GND buộc phải có track. 0.25 mm là giá trị hay gặp nhất ở các board tham chiếu ngoài (0.2-0.508 mm; evidence/external/ground.json).
 # Phải bằng ground_house.zone_clearance_mm của refkit/limits.json (refkit/selftest.py kiểm).
 ZONE_CLEARANCE = 0.25
+# Khe giữa vùng đổ đồng và một track rộng w phải bằng k x w (yêu cầu của chủ repo: "pour zone cho trace nguồn rộng w thì clearance bằng w"; k = 1).
+# KiCad không có ô nào ghi "khe hở = bề rộng track", nên pour_rules() viết mỗi bề rộng lớn hơn ZONE_CLEARANCE thành một luật riêng trong board.kicad_dru:
+# cả zone filler lẫn DRC của KiCad đọc file đó. Phải bằng ground_house.pour_gap_over_track_width của refkit/limits.json (refkit/selftest.py kiểm).
+POUR_GAP_OVER_TRACK_WIDTH = 1.0
 # Net class của các cặp vi sai mà KiCad nhận ra theo tên net (…P/…N, …+/…-): "DP Width" / "DP Gap" là số mà công cụ Route Differential Pair
 # (menu Route, phím 6) của KiCad lấy khi vẽ cặp bằng tay trên board này. Cặp mang tên khác (RS485_A/RS485_B) thì công cụ đó không nhận, nên không gán.
 PAIR_CLASS = {"clearance": 0.2, "track_width": 0.25, "via_diameter": 0.6, "via_drill": 0.3,
@@ -85,6 +89,25 @@ def write_project(path, topology, plan):
                                                      + [{"netclass": "DiffPair", "pattern": name} for name in paired]}}
     with open(path, "w", encoding="utf-8") as handle:
         json.dump(project, handle, indent=2)
+
+
+def pour_rules(widths, base=ZONE_CLEARANCE, factor=POUR_GAP_OVER_TRACK_WIDTH):
+    """Nội dung file luật riêng của KiCad (.kicad_dru): vùng đổ đồng cách một track rộng w đúng factor x w, cho mọi bề rộng có trên board.
+
+    Mỗi bề rộng một luật, điều kiện là một khoảng bề rộng không chồng nhau nên thứ tự luật không quan trọng. Track có factor x w không lớn hơn `base`
+    thì không có luật: zone giữ khe hở gốc của nó (một luật riêng sẽ THAY khe hở gốc chứ không cộng thêm). Pad và via không thuộc luật này.
+    """
+    steps = sorted({round(float(width), 4) for width in widths if factor * float(width) > base + 1e-9})
+    lines = ["(version 1)",
+             "# Sinh bởi refkit/plan.py từ plan.json; không sửa tay. Board Setup > Design Rules > Custom Rules của KiCad hiện đúng nội dung này.",
+             f"# Quy ước: đổ đồng quanh một track rộng w thì khe hở = {factor:g} x w. Khe hở gốc của zone là {base:g} mm,",
+             "# nên chỉ track rộng hơn mức đó mới cần luật; track hẹp hơn, pad và via giữ khe hở gốc."]
+    for index, width in enumerate(steps):
+        upper = f" && B.Width < {steps[index + 1]:g}mm" if index + 1 < len(steps) else ""
+        lines += [f'(rule "pour_gap_track_{width:g}mm"',
+                  f'  (condition "A.Type == \'Zone\' && B.Type == \'Track\' && B.Width >= {width:g}mm{upper}")',
+                  f"  (constraint clearance (min {round(factor * width, 4):g}mm)))"]
+    return "\n".join(lines) + "\n"
 
 
 def footprint_dir(library, override=None):
@@ -161,6 +184,7 @@ def build(topology, components, plan, out_path, stage="route", fp_dir=None, show
             print(f"{key:12} {wanted.get((ref, number), '-'):12} " + "  ".join(f"({x:.3f}, {y:.3f})" for x, y in pads[key]))
 
     counts = {"tracks": 0, "vias": 0, "zones": 0}
+    widths = []                                              # bề rộng của mọi đoạn track đã đặt: mỗi bề rộng một luật khe hở đồng đổ (pour_rules)
     if stage == "route":
         layer_id = {"F.Cu": pcbnew.F_Cu, "B.Cu": pcbnew.B_Cu}
         expanded = []                                        # [(route, net, tracks, vias)]; một route "pair" cho hai net
@@ -190,6 +214,7 @@ def build(topology, components, plan, out_path, stage="route", fp_dir=None, show
                     segment.SetStart(at(*start))
                     segment.SetEnd(at(*end))
                     segment.SetWidth(mm(track["width"]))
+                    widths.append(track["width"])
                     segment.SetLayer(layer_id[track["layer"]])
                     segment.SetNet(nets[name])
                     board.Add(segment)
@@ -227,9 +252,11 @@ def build(topology, components, plan, out_path, stage="route", fp_dir=None, show
                 counts["zones"] += 1
 
     write_project(os.path.splitext(out_path)[0] + ".kicad_pro", topology, plan)
+    with open(os.path.splitext(out_path)[0] + ".kicad_dru", "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(pour_rules(widths))
     pcbnew.SaveBoard(out_path, board, True)
     if counts["zones"]:
-        board = pcbnew.LoadBoard(out_path)               # nạp lại để zone fill dùng luật trong .kicad_pro
+        board = pcbnew.LoadBoard(out_path)               # nạp lại để zone fill dùng luật trong .kicad_pro và luật riêng trong .kicad_dru
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
         pcbnew.SaveBoard(out_path, board, True)
     return {"board": out_path, "footprints": len(topology["parts"]), "nets": len(nets), **counts, "kicad": pcbnew.Version()}

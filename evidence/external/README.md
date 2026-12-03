@@ -197,7 +197,7 @@ Số liệu gốc ở `ground.json`; đo lại bằng `python -m refkit.fetch_re
 | nrfmicro | 13 | 0 | 0 | 0 | 13 | 88 | 2 | không có zone GND |
 | ESP32-POE | 65 | 52 | 51 | 1 | 13 | 449 | 68 | B.Cu, F.Cu: nan nhiệt, 0.3048; F.Cu, In1.Cu, In2.Cu: nan nhiệt, 0.254; In2.Cu: đặc, 0 |
 | **Tổng 12 board** | **338** | **199** | **155** (77.9 %) | **44** (13.0 % số pad) | **139** | **1232** | **316** | |
-| 50 thiết kế của nhánh này | 388 | 388 | 0 | 388 | 0 | 0 | 281 | F.Cu, B.Cu: đặc, 0.25 |
+| 50 thiết kế của nhánh này | 388 | 388 | 0 | 388 | 0 | 0 | 296 | F.Cu, B.Cu: đặc, 0.25 (quanh một track rộng w: w) |
 
 | Mép pad → via hoặc chân xuyên lỗ GND gần nhất (mm) | Số pad đo được | Trung vị | 90 % trong | ≤ 1.0 mm | ≤ 2.0 mm | ≤ 4.0 mm |
 |---|---|---|---|---|---|---|
@@ -217,6 +217,42 @@ Số liệu gốc ở `ground.json`; đo lại bằng `python -m refkit.fetch_re
 - Giới hạn: phép đo coi pad là hình chữ nhật; "trên vùng đổ đồng" là xét hình học của đa giác fill lưu trong file (board ngoài có thể đã sửa sau lần fill cuối); pad ngoài vùng đổ đồng được đo dọc track,
   12 pad không tới được via hay chân xuyên lỗ nào theo cách đo này.
 
+### Khe giữa vùng đổ đồng và track, theo bề rộng track
+
+Chủ repo yêu cầu thêm: *"nếu pour zone cho trace nguồn với độ rộng w thì clearance phải bằng với w."* `refkit/ground.py` (`pour_gaps`) đo trên đa giác fill thật khe đồng–đồng từ mép từng đoạn track
+tới đồng đổ **khác net** trên cùng lớp; chỉ tính đoạn có đồng đổ trong tầm 1.5 mm. Cột "net nguồn theo tên" dùng bộ phân loại tên net của `refkit/measure_ref.py`.
+Hai cột cuối là phép đo đi kèm (`via_cover`): đồng đổ có phủ kín vành từng via GND không, trên từng lớp có vùng đổ GND. Số liệu gốc ở `ground.json` (mục `pour_gap`).
+
+| Board | Đoạn track có đồng đổ khác net bên cạnh | Track rộng ≥ 0.4 mm: đoạn / mm | … có khe ≥ bề rộng track: đoạn / mm | Khe ÷ bề rộng (trung vị) | Bề rộng track → khe nhỏ nhất tới đồng đổ (mm) | Net nguồn theo tên: đoạn / mm | … có khe ≥ bề rộng: đoạn / mm | Via GND × lớp: phủ kín / hở quá 0.06 mm |
+|---|---|---|---|---|---|---|---|---|
+| ez-uart-adapter | 3 | — | — | — | — | — | — | 14 / 2 trong 19 |
+| esp32-s3-devkit | 227 | 82 / 176.6 | 9 / 5.3 | 0.5 | 0.4 → 0.2 | 62 / 137.3 | 8 / 5.3 | 82 / 1 trong 84 |
+| RP2040-designguide | 367 | 25 / 58.8 | 0 / 0 | 0.6 | 0.5 → 0.289; 0.6 → 0.3; 0.635 → 0.3 | 81 / 113.9 | 45 / 39.9 | 40 / 2 trong 50 |
+| ESP32-S3-DevKit-LiPo | 869 | 321 / 376.9 | 120 / 90.7 | 0.84 | 0.4064 → 0.381; 0.508 → 0.337; 0.762 → 0.249; 1.016 → 0.381 | 160 / 207.3 | 76 / 60.4 | 66 / 23 trong 94 |
+| bitaxe | 138 | 38 / 145.7 | 16 / 25.3 | 0.9 | 0.4 → 0.508; 0.508 → 0.254; 1.5 → 0.254 | 54 / 182.4 | 35 / 64.6 | 125 / 5 trong 130 |
+| STM8S003F3_PCB_Breakou | 117 | — | — | — | — | 22 / 43.7 | 22 / 43.7 | 20 / 5 trong 26 |
+| stm8s001rs485 | 0 | — | — | — | — | — | — | — |
+| RS-485-FW | 63 | — | — | — | — | 14 / 48.7 | 14 / 48.7 | 14 / 0 trong 14 |
+| RS-485-Transceiver-bre | 53 | — | — | — | — | 15 / 36.5 | 3 / 2.7 | 32 / 0 trong 32 |
+| hardware | 0 | — | — | — | — | — | — | 8 / 3 trong 13 |
+| nrfmicro | 0 | — | — | — | — | — | — | — |
+| ESP32-POE | 2332 | 1028 / 1074.2 | 436 / 325.7 | 0.84 | 0.508 → 0.153; 0.6096 → 0.197; 0.762 → 0.169; 1.016 → 0.154 | 173 / 195.6 | 70 / 60.9 | 133 / 53 trong 211 |
+| **Tổng 12 board** | | **1494 / 1832.2** (5 board) | **581 / 447.0** (24.4 % chiều dài) | | | **581 / 965.4** (8 board) | **273 / 326.2** (33.8 %) | **534 / 94 trong 673** |
+| 50 thiết kế của nhánh này, trước lần soát thứ sáu (commit `24a48e3`) | 1594 | 611 / 1650.1 | 21 / 19.1 (1.2 %) | 0.62 | 0.4 → 0.25; 0.5 → 0.25; 0.6 → 0.25; 0.8 → 0.25 | 610 / 1618.6 | 67 / 85.6 (5.3 %) | 560 / 0 trong 564 |
+| sau lần soát thứ sáu | 1595 | 613 / 1653.6 | 613 / 1653.6 (100.0 %) | 1.0 | 0.4 → 0.4; 0.5 → 0.5; 0.6 → 0.6; 0.8 → 0.8 | 612 / 1622.1 | 612 / 1622.1 (100.0 %) | 577 / 0 trong 592 |
+
+Đọc bảng:
+
+- **Board thật dùng một khe hở cho mọi bề rộng track.** Khe nhỏ nhất quanh track rộng từ 0.4 mm là 0.15–0.29 mm ở cả năm board có track như vậy cạnh đồng đổ, dù track rộng 0.4 hay 1.5 mm
+  (bitaxe: 11 đoạn track 1.5 mm cách đồng đổ 0.254 mm; RP2040-designguide: track 0.5–0.635 mm cách 0.3 mm; esp32-s3-devkit: track 0.4 mm cách 0.2 mm).
+  Chỉ 24.4 % chiều dài track rộng có khe không nhỏ hơn bề rộng của chính nó, và không board nào giữ được ở mọi đoạn.
+- Với net nguồn tính theo tên: 33.8 % của 965.4 mm ở 8 board. Hai board đạt ở mọi đoạn (breakout STM8S003 và RS-485-FW)
+  vì net nguồn của chúng chỉ rộng 0.25 mm còn đồng đổ đứng cách mọi track 0.381 và 0.635 mm: một khe hở lớn cho mọi track, không phải khe hở theo bề rộng.
+- Vì vậy "khe đồng đổ = bề rộng track" cũng là **quy ước riêng của `refdesigns/`** (`ground_house.pour_gap_over_track_width`), không phải căn cứ trừ điểm. Nhánh này áp nó cho mọi track rộng hơn khe hở gốc 0.25 mm của zone;
+  `refkit/plan.py` viết nó thành luật riêng của KiCad (`board.kicad_dru`) nên zone filler và DRC của KiCad cùng theo, và `refkit.reference check` đo lại.
+- Via GND: 534 trong 673 lượt via × lớp ở 10 board được đồng đổ phủ kín vành (79.3 %); 94 lượt hở quá 0.06 mm (14.0 %), trong đó 11 lượt có tâm via nằm ngoài đồng đổ.
+  "Đồng đổ phủ kín mọi via GND" (`ground_house.via_uncovered_max_mm`) vì thế cũng là quy ước riêng: nó là điều kiện để "pad nối với via qua vùng đổ" còn đúng khi vùng đổ đã lùi khỏi các track rộng.
+- Giới hạn: khe là giá trị nhỏ nhất dọc cả đoạn track, nên một đoạn dài chỉ sát đồng đổ ở một đầu vẫn bị tính cả chiều dài; board ngoài có thể đã sửa sau lần fill cuối; cung tròn được tính như hai dây cung.
 ## Thiết kế tham chiếu của nhánh này, đo bằng cùng công cụ
 
 | Topology | Khe tụ nguồn (min–max) | Đường đồng tụ (max) | Khe điện trở (min–max) | Bề rộng nguồn trung vị | Via GND / tổng | Lệch cặp vi sai |
@@ -338,3 +374,5 @@ Giới hạn của phép đo này: trừ `pad_entry`, các phép kiểm coi pad 
 7. **Hình học track.** Đoạn lệch khỏi bội số 45° gần như không tồn tại ở board thật (1 trên 6750 đoạn, 11/12 board không có), nên `refkit` trừ điểm nó (`R_OFF_ANGLE`). Mẩu track ngắn, track đè, đầu track lệch tâm pad, via trên pad thì có ở 6–12 trên 12 board: `refkit` chỉ ghi các số đó vào `metrics.geometry`, và chỉ bộ thiết kế tham chiếu của nhánh này tự buộc mình phải bằng 0.
 8. **Track vào pad.** Ở 12 board ngoài chỉ 64.9 % chỗ track cắt mép pad là vuông góc và đúng trục (47.3–91.1 % tuỳ board), và 7/12 board có via nằm trên hoặc sát pad dưới 0.1 mm. `refkit` không trừ điểm việc này; nó ghi `metrics.pad_entry` và buộc riêng 50 thiết kế tham chiếu phải đạt 100 %.
 9. **Track qua bụng linh kiện.** 32 trong 324 linh kiện hai pad (9.9 %) ở 12 board ngoài có track khác net đi giữa hai pad, ở 6/12 board; 6 board còn lại không có chỗ nào. `refkit` không trừ điểm việc này; nó ghi `under_body` vào `metrics.geometry` và buộc riêng 50 thiết kế tham chiếu phải bằng 0 (trước lần soát thứ năm: 42 trong 309, 13.6 %).
+10. **Khe đồng đổ quanh track.** Ở board ngoài vùng đổ để một khe hở cho mọi bề rộng track: chỉ 24.4 % chiều dài track rộng từ 0.4 mm (5 board) và 33.8 % chiều dài net nguồn (8 board) có khe không nhỏ hơn bề rộng track; 94/673 lượt via GND × lớp bị hở khỏi đồng đổ quá 0.06 mm.
+    `refkit` không trừ điểm hai việc này; nó ghi `metrics.ground.pour_gap` và `uncovered_vias`, và buộc riêng 50 thiết kế tham chiếu phải đạt: khe bằng bề rộng track ở cả 613 đoạn track rộng từ 0.4 mm (trước lần soát thứ sáu: 1.2 % chiều dài), đồng đổ phủ kín cả 296 via GND.
