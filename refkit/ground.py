@@ -428,8 +428,8 @@ def render(board, result=None, region=None, scale=60, layer="F.Cu", tie_max=None
 
     Nền lục sẫm là VÙNG ĐỔ ĐỒNG GND THẬT (filled_polygon KiCad đã fill) của `layer`, không phải đường bao zone; pad GND lục sáng,
     via GND trắng, track GND cam; đồng khác net trên lớp đó đỏ sẫm, track của lớp kia xanh lam. Mỗi pad GND dán có một vạch từ mép pad
-    tới via hoặc chân xuyên lỗ được tính là chỗ nối đất của nó: vàng khi đạt (tie_ok), đỏ khi via bị chắn hoặc xa quá tie_max.
-    Pad không chạm vùng đổ đồng, hoặc không có via nào trên đảo đồng của nó, được khoanh đỏ.
+    tới via hoặc chân xuyên lỗ được tính là chỗ nối đất của nó: vàng khi đạt (tie_ok), đỏ khi chỗ nối ấy bị đồng khác net chắn hoặc xa quá tie_max.
+    Pad không đạt nào cũng được khoanh đỏ, kể cả pad không chạm vùng đổ đồng và pad mà đảo đồng của nó không có via nào (hai loại này không có vạch).
     `region` = (x0, y0, x1, y1) mm, mặc định cả board; `scale` = điểm ảnh trên mm.
     """
     from PIL import Image, ImageDraw

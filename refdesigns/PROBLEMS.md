@@ -288,8 +288,8 @@ Còn lại, cần biết:
 
 Bốn ảnh dưới do `python -m refkit.ground board --png` vẽ từ file board trước (commit `34ef3c4`) và sau. Nền lục sẫm là vùng đổ đồng GND **thật** của F.Cu
 (đa giác fill KiCad lưu trong file), không phải đường bao zone; pad GND lục sáng, via GND trắng, track GND cam, đồng net khác đỏ sẫm, track B.Cu xanh lam.
-Vạch vàng nối mỗi pad GND với via được tính là chỗ nối đất của nó. Ở ảnh "trước", khoanh đỏ và vạch đỏ đánh dấu pad không có via nào trong tầm nhìn
-trên vùng đổ đồng: lúc đó nó nối bằng track. Khe hở quanh đồng khác net hẹp lại từ 0.5 xuống 0.25 mm; mép vùng đổ đồng vẫn cách mép board 0.3 mm ở cả hai ảnh.
+Vạch vàng nối mỗi pad GND với via được tính là chỗ nối đất của nó. Ở ảnh "trước", khoanh đỏ và vạch đỏ đánh dấu pad không có via hay chân xuyên lỗ GND nào
+trong tầm nhìn trên vùng đổ đồng trong 1.0 mm: lúc đó nó nối bằng track. Khe hở quanh đồng khác net hẹp lại từ 0.5 xuống 0.25 mm; mép vùng đổ đồng vẫn cách mép board 0.3 mm ở cả hai ảnh.
 
 ![T10 trước và sau](../refkit/img/pad-gnd-truoc-sau-T10.png)
 

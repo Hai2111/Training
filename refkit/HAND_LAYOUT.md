@@ -244,7 +244,7 @@ python -m refkit.ground board.kicad_pcb --png gnd.png    ảnh soi nối đất 
 
 Ảnh `--png` vẽ **vùng đổ đồng thật** (đa giác fill KiCad lưu trong file, không phải đường bao zone) màu lục sẫm, pad GND lục sáng, via GND trắng,
 track GND cam, đồng net khác đỏ sẫm, track của lớp kia xanh lam. Mỗi pad GND dán có một vạch vàng tới via hoặc chân xuyên lỗ được tính là chỗ nối đất của nó;
-vạch đỏ là via gần nhất bị đồng khác net chắn hoặc xa quá ngưỡng, khoanh đỏ là pad không chạm vùng đổ đồng hoặc đảo đồng của nó không có via nào.
+pad không đạt được khoanh đỏ: via gần nhất bị đồng khác net chắn hoặc xa quá 1.0 mm (vạch tới nó cũng đỏ), pad không chạm vùng đổ đồng, hoặc đảo đồng của nó không có via nào.
 Nhìn ảnh này trước khi tin con số: một cổ đồng hẹp, một đảo đồng bị track cắt rời hiện ra ngay, còn bảng `--pads` thì không cho thấy.
 
 Đồng đổ F.Cu thường **không phải một khối**: track tín hiệu cắt nó thành đảo (14/50 thiết kế tham chiếu có 2–7 đảo F.Cu). Vì vậy via phải nằm trên chính đảo của pad,
