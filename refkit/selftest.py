@@ -19,7 +19,7 @@ import types
 
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from refkit import board as board_model, diffpair, flow, geometry, ground, mutate, plan as planning, route_lang, score as scoring, sexpr
+from refkit import board as board_model, diffpair, flow, geometry, ground, mutate, plan as planning, room, route_lang, score as scoring, sexpr
 
 ROOT = scoring.ROOT
 DESIGN = os.path.join(ROOT, "refdesigns", "T10_ldo_ap2112k")
@@ -410,6 +410,81 @@ def main():
             counted[item["kind"]] = counted.get(item["kind"], 0) + 1
     expect("mọi thiết kế tham chiếu: tụ, TVS và chân nguồn IC ESD trên net nguồn đều đứng đúng thứ tự nguồn cấp -> (TVS) -> pad tụ -> pad tải", not offenders and counted.get("cap", 0) > 0, str(offenders[:6]))
     print(f"  ghi nhận: đã xét {counted.get('cap', 0)} tụ, {counted.get('tvs', 0)} TVS, {counted.get('esd', 0)} chân nguồn IC ESD trên net nguồn (python -m refkit.flow --topo Txx --pcb board)")
+
+    print("room: còn chỗ thì giãn ra - track không đứng sát đồng khác net khi phía bên kia còn trống")
+    room_house = scoring.load_limits()["room_house"]
+    expect("thông số của phép đo chỗ trống lấy từ limits.json (room_house): khe 0.5 mm, lệch tâm 0.1 mm, vùng thoát 1.5 mm, tầm 2.0 mm, dải sát mép 0.25 mm, đoạn tối thiểu 0.5 mm",
+           {key: value for key, value in room.house().items() if key != "evidence"}
+           == {"gap_mm": 0.5, "centre_tolerance_mm": 0.1, "escape_mm": 1.5, "reach_mm": 2.0, "edge_keep_mm": 0.25, "min_run_mm": 0.5} and room_house == room.house(), str(room_house)[:160])
+
+    def lanes(*rows, outline=(0.0, 0.0, 30.0, 30.0)):
+        """Board giả: mỗi hàng (tên net, tung độ) là một track ngang 0.25 mm dài 10 mm; không pad, không via."""
+        segments = [{"a": (10.0, y), "b": (20.0, y), "w": 0.25, "layer": "F.Cu", "net": net, "kind": "segment"} for net, y in rows]
+        return types.SimpleNamespace(segments=segments, vias=[], outline=outline, pads=lambda: [])
+
+    found = room.survey(lanes(("A", 10.0), ("B", 10.5)), {}, room_house)
+    expect("hai track song song cách nhau 0.25 mm giữa vùng trống: cả hai bị ép suốt 10 mm, mỗi track một đoạn, sát track kia",
+           found["squeezed_mm"] == 20.0 and [(run["net"], run["beside"], run["gap_mm"], run["mm"]) for run in found["runs"]] == [("A", "track B", 0.25, 10.0), ("B", "track A", 0.25, 10.0)],
+           str(room.summary(found)))
+    found = room.survey(lanes(("USB_DP", 10.0), ("USB_DN", 10.5)), {"USB_DP": "USB_DN", "USB_DN": "USB_DP"}, room_house)
+    share = room.pair_share(found)
+    expect("cũng hai track đó nhưng là một cặp vi sai: tính như MỘT dây, không bị ép; 20 mm track đang đi cặp, 0 mm có đồng khác net trong tầm",
+           not found["runs"] and share == {"coupled_mm": 20.0, "near_mm": 0, "near_pct": 0.0, "squeezed_mm": 0}, str(share))
+    found = room.survey(lanes(("USB_DP", 10.0), ("USB_DN", 10.5), ("C", 9.45)), {"USB_DP": "USB_DN", "USB_DN": "USB_DP"}, room_house)
+    expect("thêm một track khác net cách phía ngoài của cặp 0.3 mm: CẢ HAI net của cặp bị báo (cặp đứng sát đồng khác trong khi phía kia trống), và track đó cũng bị báo",
+           sorted((run["net"], run["beside"], run["pair"]) for run in found["runs"]) == [("C", "track USB_DP", False), ("USB_DN", "track C", True), ("USB_DP", "track C", True)]
+           and room.pair_share(found)["squeezed_mm"] == 20.0, str([(run["net"], run["beside"], run["pair"], run["gap_mm"]) for run in found["runs"]]))
+    found = room.survey(lanes(("A", 10.0), ("B", 10.5), ("C", 11.0)), {}, room_house)
+    expect("ba track cách đều 0.25 mm: track giữa đứng giữa hành lang nên không bị báo, hai track ngoài bị báo",
+           sorted(run["net"] for run in found["runs"]) == ["A", "C"], str([run["net"] for run in found["runs"]]))
+    found = room.survey(lanes(("A", 10.0), ("B", 10.75)), {}, room_house)
+    expect("hai track cách nhau đúng 0.5 mm: đạt", not found["runs"] and found["judged_mm"] == 20.0, str(room.summary(found)))
+    found = room.survey(lanes(("A", 0.675)), {}, room_house)
+    expect("một track cách mép board 0.55 mm (0.3 mm tính từ dải 0.25 mm sát mép) trong khi phía trong trống: bị báo là sát mép board",
+           [(run["beside"], run["gap_mm"]) for run in found["runs"]] == [("mép board", 0.3)], str(found["runs"]))
+    paired = board_model.Board(os.path.join(PAIRED, "board.kicad_pcb"))
+    found = room.survey(paired, room.pairs_of(topologies["T24"]), room_house)
+    share = room.pair_share(found)
+    expect("T24: không đoạn nào bị ép; cặp USB đi cặp hơn 10 mm ngoài vùng thoát và không chỗ nào bị dồn về một phía",
+           not room.problems(found) and found["judged_mm"] > 20 and share["coupled_mm"] > 10 and share["squeezed_mm"] == 0, f"{room.summary(found)} {share}")
+    found = room.survey(paired, {}, room_house)
+    expect("T24 nếu KHÔNG khai cặp vi sai: D+ và D- bị coi là hai track ép nhau (0.25 mm) - phép đo cần biết cặp để không bắt nhầm",
+           {run["net"] for run in found["runs"]} == {"USB_DP", "USB_DN"} and all(run["gap_mm"] == 0.25 for run in found["runs"]), str([(run["net"], run["beside"], run["gap_mm"]) for run in found["runs"]][:4]))
+    work = tempfile.mkdtemp(prefix="refkit-selftest-")
+    try:
+        crowded = os.path.join(work, "crowded.kicad_pcb")
+        mutate.mutate(os.path.join(PAIRED, "board.kicad_pcb"), crowded, "crowd_track", net="UART_RX")
+        mutated = board_model.Board(crowded)
+        found = room.survey(mutated, room.pairs_of(topologies["T24"]), room_house)
+        wrong = room.problems(found)
+        shapes = geometry.audit(mutated)
+        expect("T24 đẩy làn UART_RX sát làn UART_TX (khe 0.2 mm, đủ cho DRC) -> room báo cả hai net, khe 0.2 mm, hơn 5 mm mỗi net; hình học vẫn sạch (mọi góc giữ nguyên)",
+               len(wrong) == 2 and {run["net"] for run in found["runs"]} == {"UART_RX", "UART_TX"} and all(run["gap_mm"] == 0.2 and run["mm"] > 5 for run in found["runs"])
+               and wrong[0].startswith("UART_TX (F.Cu) đi sát track UART_RX") and not any(shapes[name] for name in geometry.BLOCKING), str(wrong))
+        report = scoring.score_file("T24", crowded, None)
+        expect("... và score.py ghi các đoạn đó vào metrics.room mà không trừ điểm (quy ước của bộ tham chiếu, không phải luật chấm); board vẫn nối đủ",
+               report["metrics"]["room"]["problems"] == wrong and report["metrics"]["room"]["runs"] == 2 and report["status"] == "ROUTED_UNVERIFIED"
+               and not any("ROOM" in item["check"] for item in report["findings"] + report["gates"]), str({key: report["metrics"]["room"][key] for key in ("squeezed_mm", "runs")}))
+        try:
+            import PIL  # noqa: F401  (chỉ ảnh soi mới cần Pillow)
+            shot, zoom = room.render(mutated, found, scale=40, labels=False), 40
+            spot = next(sample["at"] for sample in found["samples"] if sample["squeezed"] and sample["net"] == "UART_TX")
+            pixel = shot.getpixel((int((spot[0] + 1.0) * zoom), int((spot[1] + 1.0) * zoom)))
+            expect("ảnh soi chỗ trống của board đó: mẫu bị ép của UART_TX được tô đỏ", all(abs(got - want) <= 12 for got, want in zip(pixel, room.RENDER_COLOURS["squeezed"])), str(pixel))
+        except ImportError:
+            print("  bỏ qua ảnh soi chỗ trống (refkit.room --png): chưa cài Pillow")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    offenders, judged, shorts = [], 0.0, 0
+    for folder in sorted(glob.glob(os.path.join(ROOT, "refdesigns", "T[0-9][0-9]_*"))):
+        if not os.path.exists(os.path.join(folder, "board.kicad_pcb")):
+            continue
+        found = room.survey(board_model.Board(os.path.join(folder, "board.kicad_pcb")), room.pairs_of(topologies[os.path.basename(folder)[:3]]), room_house)
+        offenders += [f"{os.path.basename(folder)[:3]} {text}" for text in room.problems(found)]
+        judged += found["judged_mm"]
+        shorts += len(found["short_runs"])
+    expect("mọi thiết kế tham chiếu: không đoạn track nào (từ 0.5 mm) đứng sát đồng khác net trong khi phía bên kia còn chỗ", not offenders and judged > 1000, str(offenders[:6]))
+    print(f"  ghi nhận: đã xét {judged:.1f} mm track ngoài vùng thoát quanh pad; {shorts} chỗ ngắn hơn 0.5 mm không tính (python -m refkit.room board --topo Txx)")
 
     print("score: thiết kế tham chiếu")
     drc = os.path.join(DESIGN, "drc.json")

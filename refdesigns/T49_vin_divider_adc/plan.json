@@ -65,10 +65,10 @@
   "R2": {
    "at": [
     12.1,
-    9.425
+    9.625
    ],
    "rot": -90,
-   "why": "Nhánh trên của cầu chia đứng ngay trên pad 1 của R3: pad 2 xuống R3, pad 1 (VIN) ở trên, cách trunk +3V3 0.3 mm."
+   "why": "Nhánh trên của cầu chia đứng ngay trên pad 1 của R3: pad 2 xuống R3, pad 1 (VIN) ở trên, cách trunk +3V3 0.5 mm (trước lần soát thứ tám 0.3 mm, phía bắc trunk trống)."
   },
   "J2": {
    "at": [
@@ -188,7 +188,7 @@
     "R3.1",
     "R2.2"
    ],
-   "why": "Từ pad R3 thẳng lên pad 2 của R2, 1.65 mm."
+   "why": "Từ pad R3 thẳng lên pad 2 của R2, 1.45 mm."
   },
   {
    "net": "VIN",
@@ -200,7 +200,7 @@
     "via",
     "J2.1"
    ],
-   "why": "Trunk +3V3 (W -> E) và đường VIN -> IO4 (N -> S) buộc phải cắt nhau; trước đây trunk luồn giữa hai pad của R2. Nay VIN đi 6.3 mm trên B.Cu: từ chân xuyên lỗ của connector (chỗ đổi lớp sẵn có) thẳng xuống một via cạnh pad 1 của R2 (khe 0.25 mm), chui dưới trunk +3V3."
+   "why": "Trunk +3V3 (W -> E) và đường VIN -> IO4 (N -> S) buộc phải cắt nhau; trước đây trunk luồn giữa hai pad của R2. Nay VIN đi 6.3 mm trên B.Cu: từ chân xuyên lỗ của connector (chỗ đổi lớp sẵn có) thẳng xuống một via cạnh pad 1 của R2 (khe 0.25 mm), chui dưới trunk +3V3; via cách trunk 0.6 mm."
   },
   {
    "net": "GND",

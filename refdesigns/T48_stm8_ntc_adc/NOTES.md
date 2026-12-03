@@ -13,15 +13,16 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 99.7 · bố trí 100.0 · đi dây 99.4 |
 | Board | 22.9 x 11.7 mm = 267.9 mm² (dataset gợi ý 400 mm²; tổng courtyard 140.2 mm²) |
-| Track / via | 29 đoạn, 72.8 mm / 4 via ({'gnd': 4}) |
+| Track / via | 29 đoạn, 73.1 mm / 4 via ({'gnd': 4}) |
 | Giao cắt ratsnest / HPWL | 2 / 88.9 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: under_own 1 |
 | Nối đất (`refkit/ground.py`) | 5 pad GND dán, 5 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 4 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.3 mm, xa nhất 0.383 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
 | Khe đồng đổ quanh track (`board.kicad_dru`) | track 0.25 mm: khe nhỏ nhất 0.25 mm; track 0.4 mm: khe nhỏ nhất 0.4 mm; track 0.5 mm: khe nhỏ nhất 0.5 mm (quy ước: khe = 1 × bề rộng track, tối thiểu 0.25 mm); 0 via GND bị hở khỏi đồng đổ |
 | Thứ tự dòng nguồn (`refkit/flow.py`) | 1/1 tụ đứng đúng trên đường nguồn cấp → (TVS) → pad tụ → pad tải; 1/1 cặp (linh kiện, pad phía sau) mà mọi đường đồng từ nguồn đều qua pad linh kiện |
+| Chỗ trống quanh track (`refkit/room.py`) | 0 / 32.55 mm track (ngoài vùng thoát 1.5 mm quanh pad của nó) đứng cách đồng khác net dưới 0.5 mm trong khi phía bên kia còn chỗ; 0 đoạn |
 | Track vào pad | 20 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `8235770a593da495…`, chạy 2026-12-03T08:05:53Z; kèm luật riêng `board.kicad_dru` SHA256 `59f94116bc82336e…`) |
+| DRC thuộc đúng file này | có (SHA256 `f213dfea11fd79c5…`, chạy 2026-12-03T13:09:21Z; kèm luật riêng `board.kicad_dru` SHA256 `59f94116bc82336e…`) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -61,11 +62,11 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | GND | via, không track | — | `U1.7 → [6.2, 6.9]` | Via GND chung của chân VSS và tụ VCAP, nằm trong khe 1.23 mm giữa cột tụ và cột chân IC: cách đầu pad VSS 0.30 mm, pad GND của tụ VCAP 0.38 mm, pad chân 6 0.35 mm và track VCAP 0.40 mm. Vòng VCAP -> tụ -> VSS khép kín trên vùng đổ đồng F.Cu ngay tại hai pad, via đưa cả hai xuống mặt B.Cu; gầm chip để trống cho tín hiệu. |
 | GND | via, không track | — | `C2.2 → x=4.0` | Via hồi của tụ 100n. |
 | NRST | F.Cu | 0.25 | `U1.4 → z:R1.2` | Chân 4 sang R kéo: thẳng ra khỏi pad chân IC, một đoạn chéo 1.03 mm giữa khe, thẳng vào pad R theo trục pad. |
-| +5V | F.Cu | 0.4 | `R1.1 → y=1.4999999999999993 → ne 0.3 → x=20.75 → se 0.25 → J2.1` | Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu. Tuyến chạy phía trên các linh kiện nằm trước header, vát 45° rồi xuống chân vuông từ phía N theo trục pad. |
+| +5V | F.Cu | 0.4 | `R1.1 → y=1.3499999999999999 → ne 0.3 → x=20.75 → se 0.25 → J2.1` | Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu. Tuyến chạy phía trên các linh kiện nằm trước header, vát 45° rồi xuống chân vuông từ phía N theo trục pad. |
 | SWIM | F.Cu | 0.25 | `U1.18 → x=14.15 → se 0.6 → J2.2` | Gập 45° ngay sau hàng pad để tránh linh kiện của chân 19, rồi thẳng. |
-| NRST | F.Cu | 0.25 | `U1.4 → x=8.6 → se 0.3 → y=10.6 → se 0.3 → x=19.099999999999998 → ne 0.3 → y=9.215 → d:J2.3` | NRST chui dưới thân TSSOP, ra ở đầu dưới chip, vòng phía nam rồi lên chân 3 của header. Không via. |
+| NRST | F.Cu | 0.25 | `U1.4 → x=8.6 → se 0.3 → y=10.5 → se 0.3 → x=19.099999999999998 → ne 0.3 → y=9.215 → d:J2.3` | NRST chui dưới thân TSSOP, ra ở đầu dưới chip, vòng phía nam rồi lên chân 3 của header. Không via. |
 | NTC_ADC | F.Cu | 0.25 | `U1.19 → C3.1 → R2.2 → TH1.1` | Một đoạn thẳng 4.7 mm qua ba pad: tụ lọc gần chân nhất. |
-| +5V | F.Cu | 0.4 | `R2.1 → y=1.1999999999999993` | R trên của cầu chia lên trunk +5V. |
+| +5V | F.Cu | 0.4 | `R2.1 → y=1.0499999999999998` | R trên của cầu chia lên trunk +5V. Trunk đi cao hơn bản trước 0.15 mm: cách pad GND của tụ lọc và của NTC 0.53-0.58 mm, cách mép board 0.6 mm (trước lần soát thứ tám: 0.38-0.43 mm tới hai pad đó, phía mép board còn 0.75 mm). |
 | GND | via, không track | — | `C3.2 → w 1.0` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
 | GND | via, không track | — | `TH1.2 → e 1.0` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
 | GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó. |
@@ -81,11 +82,11 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 
 GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo cùng công thức; net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất.
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.27, VCAP ×1.0, NRST ×1.46, SWIM ×1.03, NTC_ADC ×1.0.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.28, VCAP ×1.0, NRST ×1.45, SWIM ×1.03, NTC_ADC ×1.0.
 
 ## Điểm bị trừ và lý do chấp nhận
 
-- **R_DETOUR** (−0.55): net NRST: track 23.9 mm so với cây ngắn nhất 16.4 mm (x1.46).
+- **R_DETOUR** (−0.51): net NRST: track 23.7 mm so với cây ngắn nhất 16.4 mm (x1.45).
 
 ## Chưa kiểm chứng
 

@@ -211,24 +211,24 @@
    "path": [
     "U1.39",
     [
-     27.9,
+     28.15,
      2.76
     ],
     [
-     28.3,
+     28.55,
      3.16
     ],
     [
-     28.3,
+     28.55,
      8.35
     ],
     [
-     28.7,
+     28.95,
      8.75
     ],
     "J2.3"
    ],
-   "why": "IO1 ra E, xuống làn ngoài, vào chân 3 của J2 từ phía W."
+   "why": "IO1 ra E, xuống làn ngoài, vào chân 3 của J2 từ phía W. Làn SDA cách làn SCL 0.5 mm và cách pad của J2 1.5 mm (trước lần soát thứ tám: 0.25 mm với SCL suốt 4.8 mm, phía J2 còn 1.75 mm)."
   },
   {
    "net": "I2C_SDA",
@@ -281,7 +281,7 @@
     ],
     "J2.4"
    ],
-   "why": "IO2 ra E, xuống làn trong (cách SDA 0.5 mm), vào chân 4 của J2."
+   "why": "IO2 ra E, xuống làn trong (khe 0.5 mm tới làn SDA, 0.88 mm tới cột chân E của module), vào chân 4 của J2."
   },
   {
    "net": "I2C_SCL",
@@ -322,13 +322,15 @@
    "width": 0.5,
    "path": [
     "J1.1",
-    "x=29.3",
+    "x=3.200000000000001",
+    "se 0.3",
+    "x=29.1",
     "se 0.3",
     "y=17.05",
     "se 0.3",
     "J3.1"
    ],
-   "why": "+3V3 sang cạnh E trên B.Cu: cả hai đầu là chân xuyên lỗ nên không cần via nào (vòng quanh module trên F.Cu dài hơn 55 mm). Thẳng dưới module, vát 45°, xuống làn phía W của hai hàng chân, vát 45° rồi vào chân 1 của J3 theo trục chân."
+   "why": "+3V3 sang cạnh E trên B.Cu: cả hai đầu là chân xuyên lỗ nên không cần via nào (vòng quanh module trên F.Cu dài hơn 55 mm). Rời chân vuông theo trục pad, hạ 0.3 mm bằng một đoạn 45° (cách via GND chung của hai tụ nguồn 0.76 mm; đi thẳng thì 0.46 mm), thẳng dưới module, vát 45°, xuống làn phía W của hai hàng chân (cách pad của J2 0.525 mm; trước lần soát thứ tám 0.325 mm, phía W trống), vát 45° rồi vào chân 1 của J3 theo trục chân."
   },
   {
    "net": "+3V3",
@@ -337,11 +339,11 @@
    "path": [
     "J2.1",
     [
-     29.6,
+     29.4,
      4.75
     ]
    ],
-   "why": "Chân 1 của J2 nối ngang 1.45 mm vào làn +3V3 trên B.Cu, vuông góc với làn."
+   "why": "Chân 1 của J2 nối ngang 1.65 mm vào làn +3V3 trên B.Cu, vuông góc với làn."
   },
   {
    "net": "IO0",

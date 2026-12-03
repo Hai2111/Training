@@ -1,9 +1,9 @@
 {
  "topology": "T46",
  "board": {
-  "w": 39.8,
-  "h": 20.9,
-  "why": "832 mm2 (gợi ý 900). Chiều rộng do bốn nút xếp một hàng ở cạnh S quyết định; các nút cách nhau 9.3 mm để ngón +5V đi lên giữa chúng."
+  "w": 40.25,
+  "h": 21.35,
+  "why": "859 mm2 (gợi ý 900). Chiều rộng do bốn nút xếp một hàng ở cạnh S quyết định; các nút cách nhau 9.3 mm để ngón +5V đi lên giữa chúng. Lần soát thứ tám: board 39.8 x 20.9 -> 40.25 x 21.35 mm để thanh cái +5V cạnh S và đoạn +5V cạnh E cách pad của nút và cách mép board 0.5 mm (trước: 0.3 mm tới pad, 0.25 mm tới mép, suốt 46 mm)."
  },
  "placement": {
   "U1": {
@@ -48,7 +48,7 @@
   },
   "J2": {
    "at": [
-    37.25,
+    37.7,
     10.4
    ],
    "rot": 180,
@@ -277,7 +277,7 @@
     "ne 0.3",
     "y=2.1",
     "ne 0.3",
-    "x=32.48",
+    "x=32.93",
     "se 3.52",
     "J2.3"
    ],
@@ -289,7 +289,7 @@
    "width": 0.25,
    "path": [
     "U1.18",
-    "x=32.215",
+    "x=32.665",
     "se 3.785",
     "J2.2"
    ],
@@ -306,7 +306,7 @@
     "C3.1",
     "R3.2"
    ],
-   "why": "Ra khỏi hàng pad, gập 45° xuống cột của nó, qua pad tụ rồi tới R nối tiếp. Chân thấp hơn gập trước nên bốn đường lồng nhau."
+   "why": "Ra khỏi hàng pad, gập 45° xuống cột của nó, qua pad tụ rồi tới R nối tiếp. Chân thấp hơn gập trước nên bốn đường lồng nhau. Phía trên chân 16 còn 1.3 mm trống tới đường SWIM: đường của nút 3 nhích lên 0.2 mm, của nút 4 nhích lên 0.4 mm ngay ngoài hàng pad, để ba đường dài cách nhau và cách SWIM 0.6-0.65 mm (trước lần soát thứ tám: 0.4 mm suốt 5.8 mm, phía trên còn 1.05 mm)."
   },
   {
    "net": "BTN1",
@@ -352,7 +352,7 @@
     "C4.1",
     "R5.2"
    ],
-   "why": "Ra khỏi hàng pad, gập 45° xuống cột của nó, qua pad tụ rồi tới R nối tiếp. Chân thấp hơn gập trước nên bốn đường lồng nhau."
+   "why": "Ra khỏi hàng pad, gập 45° xuống cột của nó, qua pad tụ rồi tới R nối tiếp. Chân thấp hơn gập trước nên bốn đường lồng nhau. Phía trên chân 16 còn 1.3 mm trống tới đường SWIM: đường của nút 3 nhích lên 0.2 mm, của nút 4 nhích lên 0.4 mm ngay ngoài hàng pad, để ba đường dài cách nhau và cách SWIM 0.6-0.65 mm (trước lần soát thứ tám: 0.4 mm suốt 5.8 mm, phía trên còn 1.05 mm)."
   },
   {
    "net": "BTN2",
@@ -383,12 +383,14 @@
    "width": 0.4,
    "path": [
     [
-     11.2,
-     20.2
+     11.35,
+     20.4
     ],
+    "y=14.7",
+    "nw 0.15",
     "R4.1"
    ],
-   "why": "Ngón +5V: tách khỏi thanh cái cạnh S, đi lên trong khe 1.3 mm giữa pad của hai nút kề nhau (cách mỗi bên 0.3 mm trở lên) tới pad 1 của pull-up."
+   "why": "Ngón +5V: tách khỏi thanh cái cạnh S, đi lên ĐÚNG GIỮA khe 1.3 mm giữa pad của hai nút kề nhau (0.45 mm mỗi bên; trước lần soát thứ tám: 0.3 mm bên này, 0.6 mm bên kia), qua khỏi hàng pad thì chéo 0.15 mm sang cột pad 1 của pull-up rồi thẳng vào pad."
   },
   {
    "net": "GND",
@@ -404,12 +406,14 @@
    "width": 0.25,
    "path": [
     "U1.15",
+    "x=14.5",
+    "ne 0.2",
     "x=20.8",
     "se 0.2",
     "C5.1",
     "R7.2"
    ],
-   "why": "Ra khỏi hàng pad, gập 45° xuống cột của nó, qua pad tụ rồi tới R nối tiếp. Chân thấp hơn gập trước nên bốn đường lồng nhau."
+   "why": "Ra khỏi hàng pad, gập 45° xuống cột của nó, qua pad tụ rồi tới R nối tiếp. Chân thấp hơn gập trước nên bốn đường lồng nhau. Phía trên chân 16 còn 1.3 mm trống tới đường SWIM: đường của nút 3 nhích lên 0.2 mm, của nút 4 nhích lên 0.4 mm ngay ngoài hàng pad, để ba đường dài cách nhau và cách SWIM 0.6-0.65 mm (trước lần soát thứ tám: 0.4 mm suốt 5.8 mm, phía trên còn 1.05 mm)."
   },
   {
    "net": "BTN3",
@@ -440,12 +444,14 @@
    "width": 0.4,
    "path": [
     [
-     20.5,
-     20.2
+     20.65,
+     20.4
     ],
+    "y=14.7",
+    "nw 0.15",
     "R6.1"
    ],
-   "why": "Ngón +5V: tách khỏi thanh cái cạnh S, đi lên trong khe 1.3 mm giữa pad của hai nút kề nhau (cách mỗi bên 0.3 mm trở lên) tới pad 1 của pull-up."
+   "why": "Ngón +5V: tách khỏi thanh cái cạnh S, đi lên ĐÚNG GIỮA khe 1.3 mm giữa pad của hai nút kề nhau (0.45 mm mỗi bên; trước lần soát thứ tám: 0.3 mm bên này, 0.6 mm bên kia), qua khỏi hàng pad thì chéo 0.15 mm sang cột pad 1 của pull-up rồi thẳng vào pad."
   },
   {
    "net": "GND",
@@ -461,12 +467,14 @@
    "width": 0.25,
    "path": [
     "U1.16",
+    "x=14.2",
+    "ne 0.4",
     "x=23.8",
     "se 0.2",
     "C6.1",
     "R9.2"
    ],
-   "why": "Ra khỏi hàng pad, gập 45° xuống cột của nó, qua pad tụ rồi tới R nối tiếp. Chân thấp hơn gập trước nên bốn đường lồng nhau."
+   "why": "Ra khỏi hàng pad, gập 45° xuống cột của nó, qua pad tụ rồi tới R nối tiếp. Chân thấp hơn gập trước nên bốn đường lồng nhau. Phía trên chân 16 còn 1.3 mm trống tới đường SWIM: đường của nút 3 nhích lên 0.2 mm, của nút 4 nhích lên 0.4 mm ngay ngoài hàng pad, để ba đường dài cách nhau và cách SWIM 0.6-0.65 mm (trước lần soát thứ tám: 0.4 mm suốt 5.8 mm, phía trên còn 1.05 mm)."
   },
   {
    "net": "BTN4",
@@ -499,12 +507,14 @@
    "width": 0.4,
    "path": [
     [
-     29.8,
-     20.2
+     29.95,
+     20.4
     ],
+    "y=14.7",
+    "nw 0.15",
     "R8.1"
    ],
-   "why": "Ngón +5V: tách khỏi thanh cái cạnh S, đi lên trong khe 1.3 mm giữa pad của hai nút kề nhau (cách mỗi bên 0.3 mm trở lên) tới pad 1 của pull-up."
+   "why": "Ngón +5V: tách khỏi thanh cái cạnh S, đi lên ĐÚNG GIỮA khe 1.3 mm giữa pad của hai nút kề nhau (0.45 mm mỗi bên; trước lần soát thứ tám: 0.3 mm bên này, 0.6 mm bên kia), qua khỏi hàng pad thì chéo 0.15 mm sang cột pad 1 của pull-up rồi thẳng vào pad."
   },
   {
    "net": "GND",
@@ -521,15 +531,15 @@
    "path": [
     "J1.1",
     "R2.1",
-    "y=19.8",
+    "y=20.0",
     "se 0.4",
-    "x=38.7",
+    "x=38.9",
     "ne 0.4",
     "y=10.8",
     "nw 0.4",
     "J2.1"
    ],
-   "why": "+5V đi vòng ngoài thay cho đường ngang giữa chip và nút: từ chân vuông của header nguồn thẳng xuống dọc cạnh W qua pad 1 của pull-up nút 1, chạy dọc cạnh S dưới hàng pad GND của nút (thanh cái cho ba ngón), lên dọc cạnh E rồi vào chân 1 của header SWIM theo trục pad. Không cắt cột tín hiệu nào, không via."
+   "why": "+5V đi vòng ngoài thay cho đường ngang giữa chip và nút: từ chân vuông của header nguồn thẳng xuống dọc cạnh W qua pad 1 của pull-up nút 1, chạy dọc cạnh S dưới hàng pad GND của nút (thanh cái cho ba ngón; cách pad 0.5 mm, cách mép board 0.75 mm), lên dọc cạnh E (cách pad nút 4 0.5 mm) rồi vào chân 1 của header SWIM theo trục pad. Không cắt cột tín hiệu nào, không via."
   },
   {
    "net": "GND",
@@ -598,7 +608,7 @@
  ],
  "accepted": [
   "Tụ và R nối tiếp của nút 2–4 cách chân MCU 3.6–9.7 mm: bốn chân PC3–PC6 cách nhau 0.65 mm, mỗi cột R cần 3.0 mm; chỉ cột đầu tiên ở sát chân.",
-  "NRST và SWIM dài 30 mm: header SWIM nằm sát cạnh E của board rộng 39.8 mm.",
+  "NRST và SWIM dài 30 mm: header SWIM nằm sát cạnh E của board rộng 40.25 mm.",
   "Board rộng hơn 1.3 mm và cao hơn 1.4 mm so với bản có R nối tiếp vắt ngang đường +5V: ba khe giữa các nút mở từ 0.5 lên 1.3 mm cho ngón +5V, và hàng pull-up cùng thanh cái cạnh S cần thêm chiều cao. Đổi lại không track nào đi giữa hai pad của một linh kiện và không cần via."
  ]
 }

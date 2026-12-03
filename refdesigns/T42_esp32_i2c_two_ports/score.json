@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.4",
+ "tool": "refkit.score 1.5",
  "topology": "T42",
  "name": "esp32_i2c_two_ports",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "8eefca49e797d16d38149b1e9cec3beddd294e06677b11c1daf4f1fc9cb6a229",
+ "pcb_sha256": "1fc3b50dbe5174a660a74b56cc68aa5f5c35a5848d5fe685bfd8381f989d5066",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -13,7 +13,7 @@
  "score": {
   "total": 95.5,
   "placement": 94.4,
-  "routing": 96.4,
+  "routing": 96.3,
   "before_hard_cap": 95.5
  },
  "hard_count": 0,
@@ -44,7 +44,7 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.03,
+   "lost": 0.04,
    "msg": "net +3V3: track 60.9 mm so với cây ngắn nhất 46.5 mm (x1.31)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "+3V3",
@@ -86,7 +86,7 @@
   "area_ratio": 0.55,
   "suggested_area_mm2": 400,
   "area_vs_suggested": 2.22,
-  "tracks": 42,
+  "tracks": 44,
   "vias": 6,
   "track_len_mm": 127.0,
   "routed": true,
@@ -113,6 +113,21 @@
      "count": 2,
      "ordered": 2
     }
+   },
+   "problems": []
+  },
+  "room": {
+   "judged_mm": 61.86,
+   "squeezed_mm": 0,
+   "squeezed_pct": 0.0,
+   "runs": 0,
+   "pair_runs": 0,
+   "worst": [],
+   "pair": {
+    "coupled_mm": 0,
+    "near_mm": 0,
+    "near_pct": null,
+    "squeezed_mm": 0
    },
    "problems": []
   },
@@ -182,7 +197,7 @@
       0.4
      ],
      "0.5": [
-      9,
+      11,
       0.5,
       0.5
      ]

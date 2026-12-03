@@ -4,8 +4,8 @@
     python -m refkit.fetch_refs [--dir ext] [--check]
 
 Đọc evidence/external/sources.json. Với mỗi nguồn: lấy đúng commit, chỉ checkout file .kicad_pcb
-đã ghi, kiểm SHA256, chạy refkit/measure_ref.py, refkit/geometry.py, refkit/diffpair.py, refkit/ground.py và refkit/flow.py (pin_cuts). --check so kết quả đo với các file
-*.measure.json, geometry.json, pairs.json, ground.json và flow.json đã commit. CAD của bên ngoài KHÔNG được chép vào repo này: chỉ lưu số đo,
+đã ghi, kiểm SHA256, chạy refkit/measure_ref.py, refkit/geometry.py, refkit/diffpair.py, refkit/ground.py, refkit/flow.py (pin_cuts) và refkit/room.py. --check so kết quả đo với các file
+*.measure.json, geometry.json, pairs.json, ground.json, flow.json và room.json đã commit. CAD của bên ngoài KHÔNG được chép vào repo này: chỉ lưu số đo,
 URL, commit và giấy phép.
 
     python -m refkit.fetch_refs --kicad-cli "C:\\Program Files\\KiCad\\10.0\\bin\\kicad-cli.exe"
@@ -22,7 +22,7 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from refkit import board as model
-from refkit import diffpair, flow, geometry, ground, measure_ref
+from refkit import diffpair, flow, geometry, ground, measure_ref, room
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVIDENCE = os.path.join(ROOT, "evidence", "external")
@@ -212,6 +212,40 @@ def flow_evidence(fetched, measured):
             "total": total, "boards": boards}
 
 
+def room_evidence(fetched):
+    """fetched -> nội dung evidence/external/room.json: chỗ trống quanh track của từng board, đo bằng refkit/room.py với thông số room_house của limits.json.
+    Cặp vi sai: theo hậu tố tên net như KiCad, cộng các cặp khai trong sources.json mục 'pairs' (RS-485 A/B)."""
+    limits = room.house()
+    boards = {}
+    for source, pcb in fetched:
+        board = model.Board(pcb)
+        pairs = room.pairs_by_name(board)
+        for first, second in source.get("pairs") or []:
+            pairs[first], pairs[second] = second, first
+        found = room.survey(board, pairs, limits)
+        name = source["repo"].rsplit("github.com/", 1)[1].replace("/", "__")
+        boards[name] = {"repo": source["repo"], "commit": source["commit"], "pcb": source["pcb"], "pcb_sha256": source["pcb_sha256"],
+                        **room.summary(found), "pair": room.pair_share(found)}
+    judged = sum(item["judged_mm"] for item in boards.values())
+    squeezed = sum(item["squeezed_mm"] for item in boards.values())
+    coupled = sum(item["pair"]["coupled_mm"] for item in boards.values())
+    near = sum(item["pair"]["near_mm"] for item in boards.values())
+    pair_squeezed = sum(item["pair"]["squeezed_mm"] for item in boards.values())
+    shares = sorted(item["squeezed_pct"] for item in boards.values() if item["squeezed_pct"] is not None)
+    total = {"boards": len(boards), "judged_mm": round(judged, 1), "squeezed_mm": round(squeezed, 1), "squeezed_pct": round(100.0 * squeezed / judged, 1) if judged else None,
+             "squeezed_pct_min": shares[0] if shares else None, "squeezed_pct_max": shares[-1] if shares else None,
+             "boards_under_5_pct": sum(1 for value in shares if value < 5.0), "runs": sum(item["runs"] for item in boards.values()),
+             "pair_runs": sum(item["pair_runs"] for item in boards.values()), "boards_with_coupled_pairs": sum(1 for item in boards.values() if item["pair"]["coupled_mm"]),
+             "pair_coupled_mm": round(coupled, 1), "pair_near_mm": round(near, 1), "pair_near_pct": round(100.0 * near / coupled, 1) if coupled else None,
+             "pair_squeezed_mm": round(pair_squeezed, 1), "pair_squeezed_pct": round(100.0 * pair_squeezed / coupled, 1) if coupled else None}
+    return {"_note": ("Chỗ trống quanh track trên board bên ngoài, đo bằng refkit/room.py (survey) với đúng thông số room_house của refkit/limits.json: dọc từng track, ngoài vùng thoát "
+                      "escape_mm quanh pad cùng net, một mẫu 'bị ép' khi đồng khác net (pad, track, via cùng lớp, mép board) ở một bên cách dưới gap_mm trong khi track không đứng giữa "
+                      "hành lang (lệch quá centre_tolerance_mm); đoạn ngắn hơn min_run_mm không tính. 'pair': riêng phần hai net của một cặp vi sai đang đi cặp, bao nhiêu mm track "
+                      "có đồng khác net cách phía ngoài của cặp dưới gap_mm (near) và bao nhiêu trong đó bị dồn về một phía (squeezed). "
+                      "Dùng để biết quy ước 'còn chỗ thì giãn ra' của bộ thiết kế tham chiếu chặt hơn thông lệ bao nhiêu; KHÔNG dùng để đặt ngưỡng chấm điểm."),
+            "tool": "refkit/room.py", "limits": {key: value for key, value in limits.items() if key != "evidence"}, "total": total, "boards": boards}
+
+
 def pair_evidence(fetched, saved=None, cli=None):
     """fetched -> nội dung evidence/external/pairs.json: mọi cặp vi sai của từng board, đo bằng refkit/diffpair.py.
 
@@ -338,6 +372,20 @@ def main():
           f"{total['in_line']} cặp pad tụ chặn mọi đường tới chân ({total['in_line_pct']} %), {total['bypassed']} cặp có đường không qua pad tụ; {total['pour'] + total['cap_on_pour']} cặp cấp qua vùng đổ đồng")
     if not same_flow:
         failed.append("flow.json")
+    spare = room_evidence(fetched)
+    target = os.path.join(EVIDENCE, "room.json")
+    if args.check:
+        with open(target, encoding="utf-8") as handle:
+            same_room = json.load(handle) == json.loads(json.dumps(spare))
+    else:
+        same_room = True
+        with open(target, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(json.dumps(spare, indent=1, ensure_ascii=False) + "\n")
+    total = spare["total"]
+    print(f"{'ok  ' if same_room else 'KHÁC'} room.json: {total['squeezed_mm']} / {total['judged_mm']} mm track bị ép ({total['squeezed_pct']} %; từng board {total['squeezed_pct_min']}-{total['squeezed_pct_max']} %) "
+          f"trên {total['boards']} board; cặp vi sai đang đi cặp: {total['pair_near_mm']} / {total['pair_coupled_mm']} mm có đồng khác net trong tầm ({total['pair_near_pct']} %)")
+    if not same_room:
+        failed.append("room.json")
     sys.exit(1 if failed else 0)
 
 

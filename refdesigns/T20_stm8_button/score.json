@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.4",
+ "tool": "refkit.score 1.5",
  "topology": "T20",
  "name": "stm8_button",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "ddfe9e769d60a7b14aa7255aa788524ac2c3bc8f6d86dc8f34a465902bb7c15a",
+ "pcb_sha256": "0a8a6f9d51793148baede53c78596a4579c3162b3c9b6602d9b1546cd7cdc45c",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -12,8 +12,8 @@
  },
  "score": {
   "total": 98.7,
-  "placement": 99.5,
-  "routing": 98.1,
+  "placement": 99.4,
+  "routing": 98.0,
   "before_hard_cap": 98.7
  },
  "hard_count": 0,
@@ -23,8 +23,8 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 1.74,
-   "msg": "net +5V: track 45.8 mm so với cây ngắn nhất 23.8 mm (x1.93)",
+   "lost": 1.76,
+   "msg": "net +5V: track 46.0 mm so với cây ngắn nhất 23.8 mm (x1.93)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "+5V",
    "value": 1.93
@@ -39,6 +39,16 @@
    "ref": "R3",
    "target": "U1.13",
    "value": 3.14
+  },
+  {
+   "check": "P_EDGE",
+   "severity": "SOFT",
+   "group": "placement",
+   "lost": 0.08,
+   "msg": "SW1 cách cạnh S 1.05 mm",
+   "fix": "đưa SW1 sát cạnh S (<= 1.0 mm), miệng connector hướng ra ngoài",
+   "ref": "SW1",
+   "value": 1.05
   }
  ],
  "metrics": {
@@ -74,16 +84,16 @@
   "hpwl_mm": 100.5,
   "board_mm": [
    21.9,
-   19.1
+   19.35
   ],
-  "area_mm2": 418.3,
+  "area_mm2": 423.8,
   "courtyard_area_mm2": 191.2,
-  "area_ratio": 2.19,
+  "area_ratio": 2.22,
   "suggested_area_mm2": 400,
-  "area_vs_suggested": 1.05,
+  "area_vs_suggested": 1.06,
   "tracks": 33,
   "vias": 5,
-  "track_len_mm": 91.8,
+  "track_len_mm": 92.0,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -107,6 +117,21 @@
      "count": 1,
      "ordered": 1
     }
+   },
+   "problems": []
+  },
+  "room": {
+   "judged_mm": 44.65,
+   "squeezed_mm": 0,
+   "squeezed_pct": 0.0,
+   "runs": 0,
+   "pair_runs": 0,
+   "worst": [],
+   "pair": {
+    "coupled_mm": 0,
+    "near_mm": 0,
+    "near_pct": null,
+    "squeezed_mm": 0
    },
    "problems": []
   },

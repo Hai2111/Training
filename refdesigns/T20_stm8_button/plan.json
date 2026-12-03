@@ -2,8 +2,8 @@
  "topology": "T20",
  "board": {
   "w": 21.9,
-  "h": 19.1,
-  "why": "418 mm2 (gợi ý 400). Lõi T18 ở trên, nút nhấn ở cạnh S. +5V của header SWIM đi vòng quanh nút theo mép S và E để không cắt cột tín hiệu của nút."
+  "h": 19.35,
+  "why": "424 mm2 (gợi ý 400). Lõi T18 ở trên, nút nhấn ở cạnh S. +5V của header SWIM đi vòng quanh nút theo mép S và E để không cắt cột tín hiệu của nút. Lần soát thứ tám: board cao thêm 0.25 mm (19.1 -> 19.35) để đoạn +5V dọc cạnh S cách hàng pad GND của nút và cách mép board 0.5 mm (trước: 0.4 và 0.35 mm)."
  },
  "placement": {
   "U1": {
@@ -193,10 +193,10 @@
    "width": 0.25,
    "path": [
     "U1.18",
-    "x=14.3",
+    "x=14.8",
     "d:J2.2"
    ],
-   "why": "Ra khỏi hàng pad 0.7 mm rồi gập 45° xuống header."
+   "why": "Ra khỏi hàng pad 1.2 mm rồi gập 45° xuống header. Chỗ gập lùi về E 0.5 mm so với lõi T18: đoạn chéo này chạy song song với đoạn chéo của BTN_IN, ở chỗ cũ hai đoạn cách nhau 0.28 mm, ở đây 0.63 mm."
   },
   {
    "net": "+5V",
@@ -221,13 +221,13 @@
      9.5,
      9.9
     ],
-    "y=17.9",
+    "y=18.0",
     "se 0.4",
     "x=19.55",
     "ne 0.4",
     "J2.1"
    ],
-   "why": "+5V sang header SWIM đi vòng ngoài nút: tách vuông góc khỏi nhánh pull-up ở phía W của nút (cách pad nút 0.55 mm), xuống cạnh S, chạy dưới hàng pad GND của nút (khe 0.4 mm), lên dọc cạnh E vào chân 1 của header từ phía dưới theo trục pad. Cột tín hiệu của nút không bị cắt, không via."
+   "why": "+5V sang header SWIM đi vòng ngoài nút: tách vuông góc khỏi nhánh pull-up ở phía W của nút (cách pad nút 0.55 mm), xuống cạnh S, chạy dưới hàng pad GND của nút (khe 0.5 mm, cách mép board 0.75 mm), lên dọc cạnh E vào chân 1 của header từ phía dưới theo trục pad. Cột tín hiệu của nút không bị cắt, không via."
   },
   {
    "net": "BTN_IN",

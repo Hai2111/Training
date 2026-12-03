@@ -19,9 +19,10 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Nối đất (`refkit/ground.py`) | 8 pad GND dán, 8 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 6 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.25 mm, xa nhất 0.3 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
 | Khe đồng đổ quanh track (`board.kicad_dru`) | track 0.25 mm: khe nhỏ nhất 0.251 mm; track 0.4 mm: khe nhỏ nhất 0.4 mm; track 0.5 mm: khe nhỏ nhất 0.5 mm (quy ước: khe = 1 × bề rộng track, tối thiểu 0.25 mm); 0 via GND bị hở khỏi đồng đổ |
 | Thứ tự dòng nguồn (`refkit/flow.py`) | 3/3 tụ đứng đúng trên đường nguồn cấp → (TVS) → pad tụ → pad tải; 3/3 cặp (linh kiện, pad phía sau) mà mọi đường đồng từ nguồn đều qua pad linh kiện |
+| Chỗ trống quanh track (`refkit/room.py`) | 0 / 14.05 mm track (ngoài vùng thoát 1.5 mm quanh pad của nó) đứng cách đồng khác net dưới 0.5 mm trong khi phía bên kia còn chỗ; 0 đoạn |
 | Track vào pad | 20 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 2 cảnh báo {'warning:silk_edge_clearance': 2} |
-| DRC thuộc đúng file này | có (SHA256 `6d41b357543cb2f7…`, chạy 2026-12-03T08:08:15Z; kèm luật riêng `board.kicad_dru` SHA256 `59f94116bc82336e…`) |
+| DRC thuộc đúng file này | có (SHA256 `142e44b847b3215d…`, chạy 2026-12-03T13:32:18Z; kèm luật riêng `board.kicad_dru` SHA256 `59f94116bc82336e…`) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -36,7 +37,7 @@ Board: 686 mm2 (gợi ý 20x20 không khả thi). Module xoay -90°: anten nhô 
 | C3 | C_0603 1u | 15.345, 10.9 | 180° | Tụ EN nằm ngang trong cột EN, hàng thứ hai (khe 2.4 mm tới chân EN): pad 1 nằm trên đường EN, pad GND quay về W, phía trên đường VIN_ADC. Pad 1 lệch 0.2 mm về W so với chân EN để courtyard không chạm courtyard của tụ 10u. |
 | R1 | R_0603 10k | 16.12, 8.475 | -90° | R kéo EN đứng ngay trên tụ EN, cùng cột: pad 2 nhận đường EN đi thẳng lên từ pad tụ, pad 1 nằm trên trunk +3V3. |
 | R3 | R_0603 33k | 11.275, 11.9 | 180° | Nhánh dưới của cầu chia nằm ở cuối đường VIN_ADC, phía W cột EN: pad 1 nhận đường từ tụ lọc, pad GND quay ra xa. |
-| R2 | R_0603 100k | 12.1, 9.425 | -90° | Nhánh trên của cầu chia đứng ngay trên pad 1 của R3: pad 2 xuống R3, pad 1 (VIN) ở trên, cách trunk +3V3 0.3 mm. |
+| R2 | R_0603 100k | 12.1, 9.625 | -90° | Nhánh trên của cầu chia đứng ngay trên pad 1 của R3: pad 2 xuống R3, pad 1 (VIN) ở trên, cách trunk +3V3 0.5 mm (trước lần soát thứ tám 0.3 mm, phía bắc trunk trống). |
 | J2 | JST_PH_2 VIN | 11.075, 2.3 | 0° | Cạnh N; chân 1 (VIN) thẳng hàng với via của VIN. |
 | J1 | HDR_2 3V3 | 1.85, 7.65 | 0° | Cạnh W; chân 1 (+3V3) cùng tung độ với pad 1 của R kéo EN: trunk là một đường thẳng. |
 
@@ -63,8 +64,8 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | +3V3 | F.Cu | 0.5 | `J1.1 → R1.1 → x=17.19 → se 0.4 → C1.1` | Trunk +3V3 thẳng từ header sang E, đi XUYÊN QUA pad 1 của R kéo EN, vát 45° rồi xuống tụ 10u, tụ 100n, chân 3V3. Rộng 0.5 mm suốt chiều dài: không còn chỗ thắt để lọt giữa hai pad của một điện trở. |
 | EN | F.Cu | 0.25 | `U1.3 → z:C3.1 → R1.2` | EN đi thẳng lên giữa tụ 100n và tụ lọc ADC, một đoạn chéo 0.2 mm, vào pad tụ EN từ phía dưới theo trục pad, rời pad thẳng lên pad 2 của R kéo. 4.9 mm, không via. |
 | VIN_ADC | F.Cu | 0.4 | `U1.4 → C4.1 → y=12.1 → nw 0.2 → R3.1` | Chân IO4 -> pad tụ lọc (thẳng) -> vát 45° -> chạy về W giữa hàng tụ thứ nhất và tụ EN (khe 0.33 và 0.38 mm) -> vào pad 1 của R3 từ phía E theo trục pad. Tụ lọc nằm sát chân ADC, cầu chia ở xa hơn. |
-| VIN_ADC | F.Cu | 0.4 | `R3.1 → R2.2` | Từ pad R3 thẳng lên pad 2 của R2, 1.65 mm. |
-| VIN | F.Cu | 0.4 | `R2.1 → x=11.075 → via → J2.1` | Trunk +3V3 (W -> E) và đường VIN -> IO4 (N -> S) buộc phải cắt nhau; trước đây trunk luồn giữa hai pad của R2. Nay VIN đi 6.3 mm trên B.Cu: từ chân xuyên lỗ của connector (chỗ đổi lớp sẵn có) thẳng xuống một via cạnh pad 1 của R2 (khe 0.25 mm), chui dưới trunk +3V3. |
+| VIN_ADC | F.Cu | 0.4 | `R3.1 → R2.2` | Từ pad R3 thẳng lên pad 2 của R2, 1.45 mm. |
+| VIN | F.Cu | 0.4 | `R2.1 → x=11.075 → via → J2.1` | Trunk +3V3 (W -> E) và đường VIN -> IO4 (N -> S) buộc phải cắt nhau; trước đây trunk luồn giữa hai pad của R2. Nay VIN đi 6.3 mm trên B.Cu: từ chân xuyên lỗ của connector (chỗ đổi lớp sẵn có) thẳng xuống một via cạnh pad 1 của R2 (khe 0.25 mm), chui dưới trunk +3V3; via cách trunk 0.6 mm. |
 | GND | via, không track | — | `C4.2 → [12.5, 12.95]` | Via GND của tụ lọc ADC. |
 | GND | via, không track | — | `C3.2 → n 1.05` | Via GND của tụ EN, ngay phía trên pad. |
 | GND | via, không track | — | `R3.2 → w 1.0` | Via GND của nhánh dưới cầu chia: điểm tham chiếu của phép đo. |
@@ -81,7 +82,7 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 
 GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo cùng công thức; net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất.
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.04, EN ×1.01, VIN ×1.15, VIN_ADC ×1.11.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +3V3 ×1.04, EN ×1.01, VIN ×1.14, VIN_ADC ×1.12.
 
 ## Điểm bị trừ và lý do chấp nhận
 

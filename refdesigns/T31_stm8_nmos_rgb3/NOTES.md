@@ -12,20 +12,21 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 |---|---|
 | Trạng thái | **PASS** |
 | Điểm | tổng 98.0 · bố trí 100.0 · đi dây 96.3 |
-| Board | 19.0 x 27.0 mm = 513.0 mm² (dataset gợi ý 900 mm²; tổng courtyard 241.8 mm²) |
+| Board | 19.0 x 27.45 mm = 521.5 mm² (dataset gợi ý 900 mm²; tổng courtyard 241.8 mm²) |
 | Track / via | 53 đoạn, 131.7 mm / 12 via ({'gnd': 11, 'signal': 1}) |
 | Giao cắt ratsnest / HPWL | 5 / 144.1 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: under_own 2 |
 | Nối đất (`refkit/ground.py`) | 9 pad GND dán, 9 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 11 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.275 mm, xa nhất 0.383 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
 | Khe đồng đổ quanh track (`board.kicad_dru`) | track 0.25 mm: khe nhỏ nhất 0.25 mm; track 0.4 mm: khe nhỏ nhất 0.4 mm; track 0.5 mm: khe nhỏ nhất 0.5 mm; track 0.6 mm: khe nhỏ nhất 0.6 mm; track 0.8 mm: khe nhỏ nhất 0.8 mm (quy ước: khe = 1 × bề rộng track, tối thiểu 0.25 mm); 0 via GND bị hở khỏi đồng đổ |
 | Thứ tự dòng nguồn (`refkit/flow.py`) | 1/1 tụ đứng đúng trên đường nguồn cấp → (TVS) → pad tụ → pad tải; 1/1 cặp (linh kiện, pad phía sau) mà mọi đường đồng từ nguồn đều qua pad linh kiện |
+| Chỗ trống quanh track (`refkit/room.py`) | 0 / 55.81 mm track (ngoài vùng thoát 1.5 mm quanh pad của nó) đứng cách đồng khác net dưới 0.5 mm trong khi phía bên kia còn chỗ; 0 đoạn |
 | Track vào pad | 38 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `9dbfa71a64771ff5…`, chạy 2026-12-03T08:06:37Z; kèm luật riêng `board.kicad_dru` SHA256 `d4fc2686bc6f4ab9…`) |
+| DRC thuộc đúng file này | có (SHA256 `c16c462d4e248a17…`, chạy 2026-12-03T13:16:29Z; kèm luật riêng `board.kicad_dru` SHA256 `d4fc2686bc6f4ab9…`) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
-Board: 513 mm2 (gợi ý 900). Chip xoay -90°: nhìn từ hàng kênh, ba chân PWM nằm theo thứ tự PA3 - PD3 - PD4, nên ba kênh xếp 3-2-1 từ W sang E và connector tải xoay 180°. Không đường PWM nào phải bắt chéo.
+Board: 522 mm2 (gợi ý 900). Chip xoay -90°: nhìn từ hàng kênh, ba chân PWM nằm theo thứ tự PA3 - PD3 - PD4, nên ba kênh xếp 3-2-1 từ W sang E và connector tải xoay 180°. Không đường PWM nào phải bắt chéo. Lần soát thứ tám: board cao thêm 0.45 mm (27.0 -> 27.45) để trunk +5V của tải dưới connector cách hàng pad 0.5 mm và cách mép board 0.75 mm (trước: 0.43 mm và 0.4 mm suốt 11 mm); làn của nó dọc cạnh W dời vào 0.15 mm.
 
 | Ref | Linh kiện | x, y (mm) | Góc | Vì sao |
 |---|---|---|---|---|
@@ -95,7 +96,7 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | LOAD3 | F.Cu | 0.6 | `Q3.3 → y=21.3 → w=0.8 → se 1.825 → J3.4` | Rời chân D thẳng theo trục pad với bề rộng bằng pad (0.6 mm), mở ra 0.8 mm khi đã cách mép pad 0.43 mm; một đoạn chéo về hoành độ chân connector rồi thẳng xuống chân. |
 | +5V | F.Cu | 0.5 | `J1.1 → [7.425, 2.425]` | Nguồn vào thẳng từ chân vuông của header tới điểm ngay trên pad tụ 100n, gặp đường nguồn của khối chip tại chỗ nó gập xuống pad tụ. |
 | +5V | F.Cu | 0.4 | `R1.1 → J2.1` | Đường nguồn phía N chip đi tiếp thẳng tới chân 1 của header SWIM, qua tâm pad 1 của R kéo NRST. |
-| +5V | F.Cu | 0.8 | `[3.5, 2.425] → y=5.5 → sw 2.5 → y=25.8 → se 0.4 → x=13.15 → ne 0.4 → J3.1` | Nguồn tải tách vuông góc khỏi đường nguồn vào ngay sau header, xuống qua chân GND của header (khe 0.35 mm) rồi chéo ra làn sát cạnh W (tâm cách mép board 1.0 mm): đồng đổ phải cách track 0.8 mm này đúng 0.8 mm, nên trunk đứng cạnh kênh 3 sẽ lấy mất đồng đổ dưới pad GND của R kéo và chân S. Ở làn sát mép, dải lùi của đồng đổ dừng ở x = 2.2 mm, cách các via GND của kênh 3 hơn 1.5 mm. Sau đó chạy dưới hàng chân của connector tải (dưới thân nhựa JST, cách pad 0.43 mm) rồi lên chân 1 ở đầu E từ phía dưới; không cắt đường tải hay đường PWM nào. |
+| +5V | F.Cu | 0.8 | `[3.65, 2.425] → y=5.7 → sw 2.5 → y=25.875 → se 0.4 → x=13.15 → ne 0.4 → J3.1` | Nguồn tải tách vuông góc khỏi đường nguồn vào ngay sau header, xuống qua chân GND của header (khe 0.5 mm, cả ở đoạn chéo; trước lần soát thứ tám: 0.35 và 0.26 mm) rồi chéo ra làn cạnh W (tâm cách mép board 1.15 mm, mép track cách mép board 0.75 mm; trước: 0.6 mm): đồng đổ phải cách track 0.8 mm này đúng 0.8 mm, nên trunk đứng cạnh kênh 3 sẽ lấy mất đồng đổ dưới pad GND của R kéo và chân S. Ở làn cạnh W, dải lùi của đồng đổ dừng ở x = 2.35 mm, cách các via GND của kênh 3 1.3 mm. Sau đó chạy dưới hàng chân của connector tải (cách pad 0.5 mm, cách mép board 0.75 mm) rồi lên chân 1 ở đầu E từ phía dưới; không cắt đường tải hay đường PWM nào. |
 | NRST | F.Cu | 0.25 | `R1.2 → x=14.5 → se 0.4 → y=6.705 → se 0.4 → J2.3` | Từ pad 2 của R kéo sang E (vuông góc cạnh dài, đúng tâm), xuống giữa chip và header (cách làn PWM1 0.32 mm) rồi vào chân 3 của header từ phía W. Không via. |
 | SWIM | F.Cu | 0.25 | `U1.18 → y=10.55 → via → y=7.0 → ne 2.435 → J2.2` | PD1 (chân 18) nằm ở hàng dưới, giữa PWM2 và các kênh: muốn tới header SWIM ở cạnh E trên F.Cu phải cắt PWM2 và PWM1. SWIM vào đầu trong của pad, xuống B.Cu bằng một via dưới thân chip (cách đầu pad 0.28 mm) và đi tới chân xuyên lỗ của header: một via. |
 | GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó. |
@@ -120,7 +121,7 @@ Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.56, VCAP
 - **R_DETOUR** (−0.33): net +5V: track 57.9 mm so với cây ngắn nhất 37.2 mm (x1.56).
 
 - Một via tín hiệu trên SWIM: chân 18 nằm giữa hai đường PWM, header nạp ở cạnh E; đầu kia của đoạn B.Cu là chân xuyên lỗ nên không cần via thứ hai.
-- Trunk +5V của tải đi qua phía E chân GND của header nguồn (khe 0.35 mm) trước khi dạt ra mép: phía đó của chân không còn đồng đổ (dải lùi 0.8 mm); chân vẫn chạm vùng đổ F.Cu ở phía W và nối mặt B.Cu bằng chính lỗ mạ.
+- Trunk +5V của tải đi qua phía E chân GND của header nguồn (khe 0.5 mm) trước khi dạt ra mép: phía đó của chân không còn đồng đổ (dải lùi 0.8 mm); chân vẫn chạm vùng đổ F.Cu ở phía W và nối mặt B.Cu bằng chính lỗ mạ.
 - Đường +5V của tải dài 36 mm và nằm dưới thân nhựa của connector JST (lớp F.Cu, có solder mask): chân 1 của connector ở đầu E khi connector xoay 180° cho khớp thứ tự kênh.
 
 ## Chưa kiểm chứng

@@ -2,8 +2,8 @@
  "topology": "T31",
  "board": {
   "w": 19.0,
-  "h": 27.0,
-  "why": "513 mm2 (gợi ý 900). Chip xoay -90°: nhìn từ hàng kênh, ba chân PWM nằm theo thứ tự PA3 - PD3 - PD4, nên ba kênh xếp 3-2-1 từ W sang E và connector tải xoay 180°. Không đường PWM nào phải bắt chéo."
+  "h": 27.45,
+  "why": "522 mm2 (gợi ý 900). Chip xoay -90°: nhìn từ hàng kênh, ba chân PWM nằm theo thứ tự PA3 - PD3 - PD4, nên ba kênh xếp 3-2-1 từ W sang E và connector tải xoay 180°. Không đường PWM nào phải bắt chéo. Lần soát thứ tám: board cao thêm 0.45 mm (27.0 -> 27.45) để trunk +5V của tải dưới connector cách hàng pad 0.5 mm và cách mép board 0.75 mm (trước: 0.43 mm và 0.4 mm suốt 11 mm); làn của nó dọc cạnh W dời vào 0.15 mm."
  },
  "placement": {
   "U1": {
@@ -451,18 +451,18 @@
    "width": 0.8,
    "path": [
     [
-     3.5,
+     3.65,
      2.425
     ],
-    "y=5.5",
+    "y=5.7",
     "sw 2.5",
-    "y=25.8",
+    "y=25.875",
     "se 0.4",
     "x=13.15",
     "ne 0.4",
     "J3.1"
    ],
-   "why": "Nguồn tải tách vuông góc khỏi đường nguồn vào ngay sau header, xuống qua chân GND của header (khe 0.35 mm) rồi chéo ra làn sát cạnh W (tâm cách mép board 1.0 mm): đồng đổ phải cách track 0.8 mm này đúng 0.8 mm, nên trunk đứng cạnh kênh 3 sẽ lấy mất đồng đổ dưới pad GND của R kéo và chân S. Ở làn sát mép, dải lùi của đồng đổ dừng ở x = 2.2 mm, cách các via GND của kênh 3 hơn 1.5 mm. Sau đó chạy dưới hàng chân của connector tải (dưới thân nhựa JST, cách pad 0.43 mm) rồi lên chân 1 ở đầu E từ phía dưới; không cắt đường tải hay đường PWM nào."
+   "why": "Nguồn tải tách vuông góc khỏi đường nguồn vào ngay sau header, xuống qua chân GND của header (khe 0.5 mm, cả ở đoạn chéo; trước lần soát thứ tám: 0.35 và 0.26 mm) rồi chéo ra làn cạnh W (tâm cách mép board 1.15 mm, mép track cách mép board 0.75 mm; trước: 0.6 mm): đồng đổ phải cách track 0.8 mm này đúng 0.8 mm, nên trunk đứng cạnh kênh 3 sẽ lấy mất đồng đổ dưới pad GND của R kéo và chân S. Ở làn cạnh W, dải lùi của đồng đổ dừng ở x = 2.35 mm, cách các via GND của kênh 3 1.3 mm. Sau đó chạy dưới hàng chân của connector tải (cách pad 0.5 mm, cách mép board 0.75 mm) rồi lên chân 1 ở đầu E từ phía dưới; không cắt đường tải hay đường PWM nào."
   },
   {
    "net": "NRST",
@@ -495,7 +495,7 @@
  ],
  "accepted": [
   "Một via tín hiệu trên SWIM: chân 18 nằm giữa hai đường PWM, header nạp ở cạnh E; đầu kia của đoạn B.Cu là chân xuyên lỗ nên không cần via thứ hai.",
-  "Trunk +5V của tải đi qua phía E chân GND của header nguồn (khe 0.35 mm) trước khi dạt ra mép: phía đó của chân không còn đồng đổ (dải lùi 0.8 mm); chân vẫn chạm vùng đổ F.Cu ở phía W và nối mặt B.Cu bằng chính lỗ mạ.",
+  "Trunk +5V của tải đi qua phía E chân GND của header nguồn (khe 0.5 mm) trước khi dạt ra mép: phía đó của chân không còn đồng đổ (dải lùi 0.8 mm); chân vẫn chạm vùng đổ F.Cu ở phía W và nối mặt B.Cu bằng chính lỗ mạ.",
   "Đường +5V của tải dài 36 mm và nằm dưới thân nhựa của connector JST (lớp F.Cu, có solder mask): chân 1 của connector ở đầu E khi connector xoay 180° cho khớp thứ tự kênh."
  ],
  "unverified": [

@@ -25,10 +25,10 @@
   "R1": {
    "at": [
     8.25,
-    10.675
+    10.975
    ],
    "rot": -90,
-   "why": "CC1: thẳng dưới pad A5, hạ thấp 0.2 mm để nhường chỗ cho chỗ gập của cặp D+/D-; khe 1.03 mm."
+   "why": "CC1: thẳng dưới pad A5, thấp hơn CC2 0.525 mm: cặp D+/D- chéo sang W xong (ở y = 9.65) rồi mới đi ngang qua pad của R1 (mép trên 9.75), cách pad 0.5 mm. Courtyard cách courtyard CH340C 0.045 mm. (Trước lần soát thứ tám: R1 ở y = 10.675, cặp đi cách pad của nó 0.3 mm trong khi phía R2 còn 1.0 mm.)"
   },
   "C1": {
    "at": [
@@ -142,7 +142,7 @@
    ],
    "path": [
     "y=8.95",
-    "sw 0.4",
+    "sw 0.6",
     "y=15.93",
     "se 0.5",
     "x=8.165"
@@ -185,13 +185,13 @@
    "width": 0.25,
    "path": [
     "U2.3",
-    "x=11.5",
+    "x=11.75",
     "se 0.3",
-    "y=22.5",
-    "se 1.5",
+    "y=22.75",
+    "se 1.25",
     "J2.3"
    ],
-   "why": "RXD song song phía ngoài TXD, cách 0.25 mm, chéo 1.5 mm sang cột chân 3 rồi 0.3 mm thẳng xuống chân."
+   "why": "RXD song song phía ngoài TXD, cách 0.5 mm (trước lần soát thứ tám: 0.25 mm suốt 2 mm trong khi phía E còn trống), chéo 1.25 mm sang cột chân 3 rồi thẳng xuống chân."
   },
   {
    "net": "CC2",
@@ -224,16 +224,16 @@
     "y=6.83",
     "ne 0.32",
     "w=0.4",
-    "ne 0.61",
-    "x=8.52",
-    "se 0.61",
+    "ne 0.835",
+    "x=8.295",
+    "se 0.835",
     "w=0.25",
     "se 0.32",
     "y=7.17",
     "w=0.4",
     "J1.A4"
    ],
-   "why": "Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị. Rộng 0.4 mm; chỉ thắt còn 0.25 mm ở hai chỗ lách qua lỗ định vị (mỗi chỗ 0.79 mm: từ trong pad ra tới hết 0.45 mm đầu của đoạn chéo), để chỗ gập nằm cách mép pad 0.14 mm (không đoạn chéo nào lấn vào pad) mà đồng vẫn cách lỗ định vị 0.28 mm. Hai cổ thắt cộng lại 1.6 mm, dưới mức 2 mm mà quy tắc bề rộng net nguồn cho phép."
+   "why": "Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị. Rộng 0.4 mm; chỉ thắt còn 0.25 mm ở hai chỗ lách qua lỗ định vị (mỗi chỗ 0.79 mm: từ trong pad ra tới hết 0.45 mm đầu của đoạn chéo), để chỗ gập nằm cách mép pad 0.14 mm (không đoạn chéo nào lấn vào pad) mà đồng vẫn cách lỗ định vị 0.28 mm. Hai cổ thắt cộng lại 1.6 mm, dưới mức 2 mm mà quy tắc bề rộng net nguồn cho phép. Đoạn ngang ở y = 5.675: cách chữ U của đường dữ liệu bên dưới 0.5 mm."
   },
   {
    "net": "+5V",
@@ -325,7 +325,7 @@
    "width": 0.4,
    "path": [
     "U2.4",
-    "x=6.7",
+    "x=7.1",
     "sw 0.3",
     "y=22.85",
     "sw 0.4",
@@ -334,7 +334,7 @@
     "C4.1",
     "U2.16"
    ],
-   "why": "V3 nối VCC: từ đầu trong của chân 4 chui dưới thân SOIC (phía dưới chỗ cặp USB kết thúc), ra khỏi gầm chip ở đầu dưới, gặp pad tụ 100n TRƯỚC rồi mới vào chân 16. Không via, tụ không treo sau chân."
+   "why": "V3 nối VCC: từ đầu trong của chân 4 chui dưới thân SOIC (phía dưới chỗ cặp USB kết thúc), ra khỏi gầm chip ở đầu dưới, gặp pad tụ 100n TRƯỚC rồi mới vào chân 16. Không via, tụ không treo sau chân. Đoạn dọc dưới thân chip đứng giữa đầu pad cột W và via GND của chân 1, 0.85 mm mỗi bên (trước lần soát thứ tám: cách đầu pad cột W 0.45 mm, phía kia trống)."
   },
   {
    "net": "GND",
@@ -356,9 +356,9 @@
    "net": "GND",
    "via_at": [
     "R1.2",
-    "s 0.975"
+    "s 0.9"
    ],
-   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
+   "why": "Via GND của CC1: ngắn hơn via của CC2 0.075 mm để cách pad chân 8 của CH340C 0.26 mm."
   }
  ],
  "unverified": [

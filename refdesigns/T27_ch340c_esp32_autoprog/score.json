@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.4",
+ "tool": "refkit.score 1.5",
  "topology": "T27",
  "name": "ch340c_esp32_autoprog",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "934cdf67fad09c6c51e8a7841da130eb7d07fb9212e1549f0d0ca7d8cc4bfb09",
+ "pcb_sha256": "8beaabddf6ab80e16fb1cf0bf69796251146475322d011067d6a534fbd7d79f6",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -13,7 +13,7 @@
  "score": {
   "total": 88.1,
   "placement": 98.4,
-  "routing": 79.8,
+  "routing": 79.7,
   "before_hard_cap": 88.1
  },
  "hard_count": 0,
@@ -32,11 +32,11 @@
    "check": "R_DECOUPLE_PATH",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 2.72,
-   "msg": "C5 -> U2.VOUT: đường đồng 4.63 mm (tốt <= 3.0, tối đa 5.0)",
+   "lost": 2.73,
+   "msg": "C5 -> U2.VOUT: đường đồng 4.64 mm (tốt <= 3.0, tối đa 5.0)",
    "fix": "rút ngắn đường đồng từ tụ tới chân nguồn; nguồn nên đi qua pad tụ rồi mới vào chân IC",
    "ref": "C5",
-   "value": 4.63
+   "value": 4.64
   },
   {
    "check": "P_SAT_GAP",
@@ -44,7 +44,7 @@
    "group": "placement",
    "lost": 1.61,
    "msg": "C6 (decoupling) cách pad đích U3.2 2.17 mm đồng–đồng (tốt <= 1.5, tối đa 3.0)",
-   "fix": "dời C6 về phía U3.2 tại (20.89, 25.75)",
+   "fix": "dời C6 về phía U3.2 tại (22.24, 25.75)",
    "ref": "C6",
    "target": "U3.2",
    "value": 2.17
@@ -63,31 +63,41 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.56,
-   "msg": "net UART0_TX: track 52.0 mm so với cây ngắn nhất 29.3 mm (x1.77)",
+   "lost": 0.59,
+   "msg": "net UART0_TX: track 53.3 mm so với cây ngắn nhất 29.7 mm (x1.80)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "UART0_TX",
-   "value": 1.77
+   "value": 1.8
   },
   {
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.49,
-   "msg": "net IO0: track 38.3 mm so với cây ngắn nhất 22.4 mm (x1.71)",
+   "lost": 0.45,
+   "msg": "net IO0: track 37.1 mm so với cây ngắn nhất 22.1 mm (x1.67)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "IO0",
-   "value": 1.71
+   "value": 1.67
   },
   {
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.39,
-   "msg": "net UART0_RX: track 48.8 mm so với cây ngắn nhất 29.9 mm (x1.63)",
+   "lost": 0.38,
+   "msg": "net UART0_RX: track 48.9 mm so với cây ngắn nhất 30.2 mm (x1.62)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "UART0_RX",
-   "value": 1.63
+   "value": 1.62
+  },
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 0.03,
+   "msg": "net +3V3: track 61.6 mm so với cây ngắn nhất 46.4 mm (x1.33)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "+3V3",
+   "value": 1.33
   },
   {
    "check": "P_SAT_GAP",
@@ -95,10 +105,40 @@
    "group": "placement",
    "lost": 0.02,
    "msg": "C5 (ldo_cap) cách pad đích U2.2 2.01 mm đồng–đồng (tốt <= 2.0, tối đa 4.0)",
-   "fix": "dời C5 về phía U2.2 tại (22.25, 7.12)",
+   "fix": "dời C5 về phía U2.2 tại (23.60, 7.12)",
    "ref": "C5",
    "target": "U2.2",
    "value": 2.01
+  },
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 0.01,
+   "msg": "net USB_DP: track 17.1 mm so với cây ngắn nhất 13.1 mm (x1.30)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "USB_DP",
+   "value": 1.3
+  },
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 0.01,
+   "msg": "net EN: track 18.6 mm so với cây ngắn nhất 14.2 mm (x1.30)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "EN",
+   "value": 1.3
+  },
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 0.01,
+   "msg": "net DTR: track 10.1 mm so với cây ngắn nhất 7.7 mm (x1.31)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "DTR",
+   "value": 1.31
   }
  ],
  "metrics": {
@@ -126,7 +166,7 @@
    },
    "C2": {
     "kind": "decoupling",
-    "gap_mm": 0.52,
+    "gap_mm": 0.53,
     "target": "U1.4"
    },
    "C3": {
@@ -175,20 +215,20 @@
     "target": "Q2.1"
    }
   },
-  "ratsnest_crossings": 15,
-  "hpwl_mm": 291.8,
+  "ratsnest_crossings": 13,
+  "hpwl_mm": 297.2,
   "board_mm": [
-   23.65,
+   25.0,
    46.3
   ],
-  "area_mm2": 1095.0,
+  "area_mm2": 1157.5,
   "courtyard_area_mm2": 1727.6,
-  "area_ratio": 0.63,
+  "area_ratio": 0.67,
   "suggested_area_mm2": 900,
-  "area_vs_suggested": 1.22,
-  "tracks": 101,
+  "area_vs_suggested": 1.29,
+  "tracks": 99,
   "vias": 18,
-  "track_len_mm": 288.3,
+  "track_len_mm": 296.8,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -196,7 +236,7 @@
    "C2": 1.98,
    "C3": 2.75,
    "C4": 2.3,
-   "C5": 4.63,
+   "C5": 4.64,
    "C6": 3.65,
    "C7": 1.85
   },
@@ -229,26 +269,41 @@
    },
    "problems": []
   },
+  "room": {
+   "judged_mm": 192.78,
+   "squeezed_mm": 0,
+   "squeezed_pct": 0.0,
+   "runs": 0,
+   "pair_runs": 0,
+   "worst": [],
+   "pair": {
+    "coupled_mm": 18.41,
+    "near_mm": 4.16,
+    "near_pct": 22.6,
+    "squeezed_mm": 0
+   },
+   "problems": []
+  },
   "detour_ratio": {
-   "+5V": 1.2,
+   "+5V": 1.21,
    "CC1": 1.05,
    "CC2": 1.0,
-   "USB_DP": 1.26,
-   "USB_DN": 1.18,
-   "+3V3": 1.25,
-   "EN": 1.29,
-   "UART0_RX": 1.63,
-   "UART0_TX": 1.77,
-   "DTR": 1.27,
+   "USB_DP": 1.3,
+   "USB_DN": 1.22,
+   "+3V3": 1.33,
+   "EN": 1.3,
+   "UART0_RX": 1.62,
+   "UART0_TX": 1.8,
+   "DTR": 1.31,
    "RTS": 1.02,
    "Q1_B": 1.0,
    "Q2_B": 1.0,
-   "IO0": 1.71
+   "IO0": 1.67
   },
   "vias_by_class": {
+   "power": 2,
    "gnd": 12,
-   "signal": 4,
-   "power": 2
+   "signal": 4
   },
   "sharp_corners": 0,
   "geometry": {
@@ -264,10 +319,10 @@
    "acute_branch": 0,
    "wider_than_pad": 0,
    "loop": 0,
-   "under_own": 7
+   "under_own": 5
   },
   "pad_entry": {
-   "crossings": 64,
+   "crossings": 63,
    "diagonal": 0,
    "off_axis": 0,
    "grazes": 0,
@@ -280,12 +335,12 @@
      "USB_DN"
     ],
     "len_mm": [
-     16.39,
-     17.0
+     17.14,
+     17.75
     ],
     "mismatch_mm": 0.6,
     "tight_mm": 11.64,
-    "tight_pct": 68.5,
+    "tight_pct": 65.6,
     "gap_mm": 0.25,
     "kicad_pair": true
    }
@@ -303,8 +358,8 @@
    "vias": 12,
    "tie_mm": {
     "p50": 0.27,
-    "p90": 0.445,
-    "max": 0.735
+    "p90": 0.305,
+    "max": 0.445
    },
    "detour": [],
    "untied": [],
@@ -323,13 +378,13 @@
       0.3
      ],
      "0.4": [
-      28,
+      26,
       0.4,
       0.4
      ],
      "0.5": [
       2,
-      0.5,
+      0.501,
       0.5
      ],
      "0.6": [

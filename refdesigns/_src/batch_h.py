@@ -56,17 +56,19 @@ def T18():
     d.accept("NRST dài (x1.3): chân NRST ở cột trái còn header nạp ở cạnh phải; đi dưới thân chip là đường ngắn nhất không cần via.")
     d.unverify("Track NRST chạy dưới thân TSSOP-20: hợp lệ về DRC; chưa kiểm nhiễu ghép vào NRST (net reset có R kéo 10k, không có tụ trong topology).")
     return d
-
-
 def T24():
-    cx, cy = 7.0, 17.7
-    d = Design("T24", 13.5, 28.6, "Gợi ý 15x15 không khả thi (tổng courtyard khoảng 250 mm2 > 225 mm2). Xếp dọc theo dòng tín hiệu N -> S: USB-C, CC/bulk, CH340C, connector UART; 386 mm2.")
+    cx, cy = 7.85, 17.7
+    d = Design("T24", 14.35, 28.75, "Gợi ý 15x15 không khả thi (tổng courtyard khoảng 250 mm2 > 225 mm2). Xếp dọc theo dòng tín hiệu N -> S: USB-C, CC/bulk, CH340C, connector UART; 413 mm2. "
+                                    "Rộng hơn bản trước 0.85 mm: tâm chip dời sang trục của cặp D+/D-, và hai làn UART ở cạnh W cách nhau, cách tụ V3 và cách mép board 0.5 mm.")
     chip_x = usb_ch340_r0(d, cx, cy)["chip_x"]
-    d.at("J2", chip_x - 4.35, cy + 7.5, 0, "Cạnh S; thứ tự GND, TX, RX từ W sang E khớp với TXD (ngoài) / RXD (trong) đi xuống dọc cạnh W.")
-    d.r("UART_TX", "U1.2", "x=1.45", "sw 0.3", "y=22.5", "se 1.0", "x=4.3", "se 0.6", "J2.2",
-        why="TXD ra phía W, xuống dọc mép board, vòng trên chân GND của connector, chéo 0.6 mm rồi thẳng xuống chân 2.")
-    d.r("UART_RX", "U1.3", "x=1.95", "sw 0.3", "y=22.2", "se 0.8", "x=6.2", "se 0.7", "J2.3",
-        why="RXD song song phía trong TXD, cách 0.25 mm, chéo 0.7 mm rồi thẳng xuống chân 3.")
+    yj = cy + 7.65
+    d.at("J2", chip_x - 4.45, yj, 0, "Cạnh S; thứ tự GND, TX, RX từ W sang E khớp với TXD (ngoài) / RXD (trong) đi xuống dọc cạnh W. "
+                                      "Mép trên của pad cách hàng chân dưới của CH340C 2.03 mm: vừa đủ cho hai đoạn ngang của UART với ba khe 0.5 mm.")
+    d.r("UART_TX", "U1.2", "x=1.2", "sw 0.3", f"y={round(yj - 2.33, 4)}", "se 0.8", "x=4.4", "se 0.5", "J2.2",
+        why="TXD ra phía W, xuống dọc cạnh W ở làn ngoài (cách mép board 0.775 mm), vòng trên chân GND của connector (khe 0.53 mm), chéo 0.5 mm rồi thẳng xuống chân 2.")
+    d.r("UART_RX", "U1.3", "x=1.95", "sw 0.3", f"y={round(yj - 3.08, 4)}", "se 0.8", "x=6.2", "se 0.7", "J2.3",
+        why="RXD ở làn trong, cách làn TXD 0.5 mm và cách pad tụ V3 0.5 mm; đoạn ngang đi giữa hàng chân dưới của chip và đoạn ngang của TXD, cách mỗi bên 0.5 mm; chéo 0.7 mm rồi thẳng xuống chân 3. "
+            "(Bản trước hai làn cách nhau 0.25 mm suốt 15 mm trong khi phía ngoài còn chỗ.)")
     d.zone()
     d.accept("R_DETOUR trên UART_TX/RX: chân TXD/RXD ở phía trên cột trái còn connector UART ở cạnh S; hai track đi vòng mép W để không cắt cặp USB.")
     d.unverify("Cặp D+/D- rộng 0.25 mm, khe 0.25 mm trên board 2 lớp 1.6 mm: trở kháng vi sai ước lượng khoảng 150 Ω (IPC-2141), không phải 90 Ω của chuẩn USB, "

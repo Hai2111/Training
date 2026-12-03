@@ -134,18 +134,20 @@ def T17():
 
 def T34():
     d = Design("T34", 23.9, 12.75, "305 mm2: buzzer đường kính 12 mm quyết định; gợi ý 15x15 không chứa nổi (courtyard 234 mm2).")
-    d.at("J1", 1.9, 2.5, 0, "Cạnh W.")
-    d.at("R1", 5.2, 5.04, 0, "R base thẳng hàng với chân điều khiển; khe 0.6 mm.")
-    d.at("Q1", 8.7, 5.99, 0, "B và E quay về phía tín hiệu, C quay về buzzer.")
-    d.at("D1", 7.6375, 2.5, 0, "Diode dập song song buzzer: cathode cùng tung độ với chân +5V của header, anode cùng hoành độ với chân C của transistor, nên cả hai nối bằng một đoạn thẳng vào đúng trục pad.")
+    yr = 2.65                            # hàng header - diode: thấp hơn bản trước 0.15 mm để đường +5V dọc cạnh N cách pad diode và cách mép board 0.5 mm
+    d.at("J1", 1.9, yr, 0, "Cạnh W.")
+    d.at("R1", 5.2, yr + 2.54, 0, "R base thẳng hàng với chân điều khiển; khe 0.6 mm.")
+    d.at("Q1", 8.7, yr + 3.49, 0, "B và E quay về phía tín hiệu, C quay về buzzer.")
+    d.at("D1", 7.6375, yr, 0, "Diode dập song song buzzer: cathode cùng tung độ với chân +5V của header, anode cùng hoành độ với chân C của transistor, nên cả hai nối bằng một đoạn thẳng vào đúng trục pad.")
     d.at("BZ1", 21.3, 6.35, 180, "Cạnh E; chân - quay về transistor.")
     d.r("BUZ_CTRL", "J1.2", "R1.1", why="Thẳng.")
     d.r("BUZ_B", "R1.2", "Q1.1", why="Thẳng, 1.7 mm.")
-    d.r("BUZ_N", "Q1.3", "z:BZ1.2", w=0.5, why="C sang chân - của buzzer: thẳng ra khỏi pad, một đoạn chéo 0.36 mm giữa khe, thẳng vào chân.")
+    d.r("BUZ_N", "Q1.3", "z:BZ1.2", w=0.5, why="C sang chân - của buzzer: thẳng ra khỏi pad, một đoạn chéo 0.21 mm giữa khe, thẳng vào chân.")
     d.r("BUZ_N", "Q1.3", "D1.2", w=0.5, why="C lên thẳng anode của diode dập (cùng hoành độ): vòng dập ngắn, vào pad đúng trục.")
     d.r("+5V", "J1.1", "D1.1", w=0.5, why="+5V thẳng vào cathode, đúng trục pad.")
-    d.r("+5V", "D1.1", "y=1.2", "ne 0.35", "x=18.3", "se 3.0", "BZ1.1", w=0.5,
-        why="Từ tâm pad cathode đi thẳng lên theo trục pad, gập 45° cách mép pad 0.4 mm, chạy dọc cạnh N phía trên anode (khe 0.5 mm), chéo xuống dưới thân buzzer rồi vào chân + từ phía trên theo trục pad.")
+    d.r("+5V", "D1.1", f"y={yr - 1.3}", "ne 0.35", "x=18.3", "se 3.0", "BZ1.1", w=0.5,
+        why="Từ tâm pad cathode đi thẳng lên theo trục pad, gập 45° cách mép pad 0.4 mm, chạy dọc cạnh N phía trên anode (khe 0.5 mm) và cách mép board 0.75 mm "
+            "(trước lần soát thứ tám: 0.6 mm suốt 12 mm, trong đó 7 mm phía nam trống), chéo xuống dưới thân buzzer rồi vào chân + từ phía trên theo trục pad.")
     d.gv("Q1.2", "w 1.3", why="Chân E của transistor: via ngay đầu ngoài của pad (khe 0.26 mm), về phía chân GND của header. Dòng buzzer hồi về qua vùng đổ đồng hai lớp, không track.")
     d.zone()
     return d

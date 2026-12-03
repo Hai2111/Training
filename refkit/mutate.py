@@ -312,10 +312,71 @@ def bypass_track(tree, ref, onto, net, width=0.25, _source=None, **_):
                  ["layer", sexpr.Str(layer)], copy.deepcopy(sexpr.child(source, "net")), ["uuid", sexpr.Str(str(uuid.uuid4()))]])
 
 
+def crowd_track(tree, net, gap=0.2, _source=None, **_):
+    """Đẩy đoạn thẳng dài nhất của `net` (đoạn có hai đầu là điểm gập thường) sang ngang, về phía đồng khác net gần nó nhất, tới khi khe đồng-đồng còn `gap` mm
+    (đủ cho DRC); hai đoạn kề được kéo dài hoặc rút ngắn theo, nên tuyến vẫn nối liền và giữ nguyên mọi góc. Board vẫn nối đủ, nhưng track đứng sát hàng xóm
+    trong khi phía bên kia còn trống: đúng điều quy ước "còn chỗ thì giãn ra" cấm (python -m refkit.room)."""
+    from refkit import board as model
+    from refkit import room
+    board = model.Board(_source)
+    limits = room.house()
+    own = [segment for segment in board.segments if segment["net"] == net and segment["kind"] == "segment"]
+    busy = [pad.at for pad in board.pads() if pad.net == net] + [via["at"] for via in board.vias if via["net"] == net]
+
+    def plain_bend(point, segment):
+        """Đoạn duy nhất khác của net gặp `segment` tại `point` (cùng lớp, không song song), hoặc None nếu ở đó có pad, via hay chữ T."""
+        if any(math.dist(point, spot) < 0.3 for spot in busy):
+            return None
+        met = [other for other in own if other is not segment and other["layer"] == segment["layer"] and min(math.dist(point, other["a"]), math.dist(point, other["b"])) < 1e-4]
+        return met[0] if len(met) == 1 else None
+
+    for segment in sorted(own, key=lambda item: -math.dist(item["a"], item["b"])):
+        length = math.dist(segment["a"], segment["b"])
+        if length < 2.0:
+            break
+        before, after = plain_bend(segment["a"], segment), plain_bend(segment["b"], segment)
+        if before is None or after is None:
+            continue
+        unit = ((segment["b"][0] - segment["a"][0]) / length, (segment["b"][1] - segment["a"][1]) / length)
+        normal = (-unit[1], unit[0])
+        around = room._Neighbours(board, segment, limits["reach_mm"], limits["edge_keep_mm"])
+        nearest = {1: limits["reach_mm"], -1: limits["reach_mm"]}
+        for step in range(1, 20):
+            point = _step(segment["a"], (unit, length * step / 20.0))
+            for side, found in around.sides(point, unit, segment["w"] / 2, {net}).items():
+                nearest[side] = min(nearest[side], found[0])
+        side = 1 if nearest[1] <= nearest[-1] else -1
+        shift = nearest[side] - gap
+        if nearest[side] >= limits["reach_mm"] - 1e-9 or shift < 0.1:
+            continue
+        moved = []
+        for point, other in ((segment["a"], before), (segment["b"], after)):
+            far = other["b"] if math.dist(point, other["a"]) < 1e-4 else other["a"]
+            reach = math.dist(point, far)
+            along = ((point[0] - far[0]) / reach, (point[1] - far[1]) / reach)
+            across = along[0] * normal[0] + along[1] * normal[1]
+            if abs(across) < 1e-6 or reach + side * shift / across < 0.3:
+                moved = None
+                break
+            moved.append((point, _step(point, (along, side * shift / across))))
+        if not moved:
+            continue
+        for node in sexpr.children(tree, "segment"):
+            if _net_name(node) != net:
+                continue
+            for name in ("start", "end"):
+                end = sexpr.child(node, name)
+                for old, new in moved:
+                    if math.dist((float(end[1]), float(end[2])), old) < 1e-4:
+                        end[1:3] = [_number(new[0]), _number(new[1])]
+        return
+    raise SystemExit(f"net {net} không có đoạn thẳng nào dài từ 2 mm, hai đầu là điểm gập thường, có đồng khác net ở bên cạnh để đẩy vào")
+
+
 KINDS = {function.__name__: function for function in
          (far_satellite, flipped_satellite, overlap, drop_net_tracks, thin_track, swap_pad_nets, remove_part, remove_zones, skew_vertex,
           diagonal_entry, off_axis_entry, bend_at_pad, via_at_pad, drop_ground_via, ground_track, track_under_part, widen_track, ground_via_beside_track,
-          bypass_track)}
+          bypass_track, crowd_track)}
 
 
 def mutate(source, destination, kind, **arguments):

@@ -23,6 +23,9 @@ Ba tầng:
                       metrics["supply_flow"] ghi thứ tự dòng nguồn trên từng net nguồn (refkit/flow.py): bao nhiêu tụ, TVS, IC ESD
                       đứng đúng trên đường nguồn cấp -> (TVS) -> pad tụ -> pad tải, và từng chỗ sai ("problems"). Quy ước của bộ
                       tham chiếu, chỉ để đọc, không trừ điểm.
+                      metrics["room"] ghi chỗ trống quanh track (refkit/room.py): bao nhiêu mm track, ngoài vùng thoát quanh pad của nó,
+                      đứng sát đồng khác net (dưới 0.5 mm) trong khi phía bên kia còn chỗ, và từng đoạn như vậy ("problems").
+                      Quy ước "còn chỗ thì giãn ra" của bộ tham chiếu (room_house), chỉ để đọc, không trừ điểm.
 
 Ngưỡng nằm trong refkit/limits.json, mỗi ngưỡng ghi căn cứ đo từ thiết kế tham chiếu bên ngoài.
 Trạng thái: FAIL | PLACED | ROUTED_UNVERIFIED | PASS. PASS chỉ khi có DRC native sạch VÀ
@@ -39,10 +42,10 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from refkit import board as model
-from refkit import diffpair, flow, geometry, ground
+from refkit import diffpair, flow, geometry, ground, room
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "refkit.score 1.4"
+VERSION = "refkit.score 1.5"
 LDO_PARTS = ("AMS1117", "AP2112")
 
 
@@ -365,6 +368,12 @@ class Scorer:
         #     Quy ước của bộ thiết kế tham chiếu; chỉ ghi nhận, không trừ điểm: chưa có phép đo nào trên thiết kế tham chiếu bên ngoài để đặt ngưỡng.
         ordered = flow.check(board, self.topo, self.comps)
         self.metrics["supply_flow"] = dict(flow.summary(ordered), problems=flow.problems(ordered))
+
+        # --- chỗ trống quanh track (refkit/room.py): track có đứng sát đồng khác net trong khi phía bên kia còn chỗ không. Quy ước của bộ thiết kế tham chiếu;
+        #     chỉ ghi nhận, không trừ điểm: trên board ngoài 29.1 % chiều dài track bị ép theo cùng phép đo (evidence/external/room.json).
+        partners = {pcb_name[first]: pcb_name[second] for first, second in room.pairs_of(self.topo).items() if first in pcb_name and second in pcb_name}
+        spare = room.survey(board, partners, lim["room_house"])
+        self.metrics["room"] = dict(room.summary(spare), pair=room.pair_share(spare), problems=room.problems(spare))
 
         # --- đường vòng
         signal_like = [n for n in self.topo["nets"] if n["class"] != "gnd" and n["name"] in pcb_name]

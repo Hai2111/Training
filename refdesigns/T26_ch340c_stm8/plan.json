@@ -1,14 +1,14 @@
 {
  "topology": "T26",
  "board": {
-  "w": 18.1,
-  "h": 33.9,
-  "why": "614 mm2 (gợi ý 900). Xếp dọc: USB-C, CH340C, STM8; UART đi xuống dọc cạnh W, +5V đi xuống dọc cạnh E qua header SWIM rồi vòng phía nam chip tới tụ VDD."
+  "w": 18.75,
+  "h": 34.6,
+  "why": "649 mm2 (gợi ý 900). Xếp dọc: USB-C, CH340C, STM8; UART đi xuống dọc cạnh W, +5V đi xuống dọc cạnh E qua header SWIM rồi vòng phía nam chip tới tụ VDD. Rộng hơn bản trước 0.65 mm và dài hơn 0.7 mm: các làn dọc mép board cách mép 0.75 mm và cách pad bên trong 0.5 mm; hai làn UART cách nhau 0.55 mm."
  },
  "placement": {
   "J1": {
    "at": [
-    7.6,
+    8.55,
     3.65
    ],
    "rot": 180,
@@ -16,7 +16,7 @@
   },
   "R2": {
    "at": [
-    5.85,
+    6.8,
     10.45
    ],
    "rot": -90,
@@ -24,7 +24,7 @@
   },
   "R1": {
    "at": [
-    8.55,
+    9.5,
     10.45
    ],
    "rot": -90,
@@ -32,15 +32,15 @@
   },
   "U1": {
    "at": [
-    7.85,
+    8.05,
     17.7
    ],
    "rot": 0,
-   "why": "CH340C ngay dưới connector: cặp D+/D- đi thẳng xuống, chui dưới thân SOIC và rẽ vào chân 5/6 từ đầu trong của pad."
+   "why": "CH340C ngay dưới connector, tâm chip nằm trên trục của cặp D+/D-: cặp đi thẳng xuống giữa kênh dưới thân SOIC, cách hai hàng pad như nhau, rồi rẽ vào chân 5/6 từ đầu trong của pad."
   },
   "C2": {
    "at": [
-    3.25,
+    3.45,
     17.84
    ],
    "rot": -90,
@@ -48,7 +48,7 @@
   },
   "D1": {
    "at": [
-    10.535,
+    11.485,
     9.4
    ],
    "rot": 0,
@@ -56,7 +56,7 @@
   },
   "C1": {
    "at": [
-    11.0,
+    11.95,
     10.87
    ],
    "rot": 0,
@@ -64,7 +64,7 @@
   },
   "C3": {
    "at": [
-    12.35,
+    12.55,
     14.03
    ],
    "rot": -90,
@@ -72,7 +72,7 @@
   },
   "R4": {
    "at": [
-    2.525,
+    2.725,
     14.525
    ],
    "rot": 180,
@@ -80,15 +80,15 @@
   },
   "R5": {
    "at": [
-    3.3,
-    22.825
+    3.5,
+    22.325
    ],
    "rot": 90,
-   "why": "R 1k của PD5_TX đứng nối tiếp trên làn trong, giữa hai chip: CH_RX vào pad 2 từ phía trên, UART_TX rời pad 1 xuống chân 2. UART_RX đi vòng phía W của nó; không track nào đi giữa hai pad."
+   "why": "R 1k của PD5_TX đứng nối tiếp trên làn trong, giữa hai chip: CH_RX vào pad 2 từ phía W, UART_TX rời pad 1 xuống chân 2. UART_RX đi vòng phía W của nó; không track nào đi giữa hai pad. Cao hơn bản trước 0.5 mm để khe giữa nó và R kéo NRST đủ cho UART_RX đi qua với 0.5 mm mỗi bên."
   },
   "U2": {
    "at": [
-    7.8,
+    8.0,
     27.85
    ],
    "rot": 0,
@@ -96,7 +96,7 @@
   },
   "C4": {
    "at": [
-    2.5,
+    2.7,
     28.7
    ],
    "rot": 90,
@@ -104,7 +104,7 @@
   },
   "C5": {
    "at": [
-    2.5,
+    2.7,
     31.7
    ],
    "rot": -90,
@@ -112,7 +112,7 @@
   },
   "R3": {
    "at": [
-    1.65,
+    1.85,
     25.85
    ],
    "rot": 0,
@@ -120,7 +120,7 @@
   },
   "J2": {
    "at": [
-    16.0,
+    16.2,
     31.75
    ],
    "rot": 180,
@@ -150,16 +150,16 @@
     "y=6.83",
     "ne 0.32",
     "w=0.4",
-    "ne 0.61",
-    "x=9.12",
-    "se 0.61",
+    "ne 0.835",
+    "x=9.845",
+    "se 0.835",
     "w=0.25",
     "se 0.32",
     "y=7.17",
     "w=0.4",
     "J1.A4"
    ],
-   "why": "Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị. Rộng 0.4 mm; chỉ thắt còn 0.25 mm ở hai chỗ lách qua lỗ định vị (mỗi chỗ 0.79 mm: từ trong pad ra tới hết 0.45 mm đầu của đoạn chéo), để chỗ gập nằm cách mép pad 0.14 mm (không đoạn chéo nào lấn vào pad) mà đồng vẫn cách lỗ định vị 0.28 mm. Hai cổ thắt cộng lại 1.6 mm, dưới mức 2 mm mà quy tắc bề rộng net nguồn cho phép."
+   "why": "Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị. Rộng 0.4 mm; chỉ thắt còn 0.25 mm ở hai chỗ lách qua lỗ định vị (mỗi chỗ 0.79 mm: từ trong pad ra tới hết 0.45 mm đầu của đoạn chéo), để chỗ gập nằm cách mép pad 0.14 mm (không đoạn chéo nào lấn vào pad) mà đồng vẫn cách lỗ định vị 0.28 mm. Hai cổ thắt cộng lại 1.6 mm, dưới mức 2 mm mà quy tắc bề rộng net nguồn cho phép. Đoạn ngang ở y = 5.675: cách chữ U của đường dữ liệu bên dưới 0.5 mm."
   },
   {
    "net": "USB_DP",
@@ -169,7 +169,7 @@
     "J1.B6",
     "y=6.7",
     "ne 0.2",
-    "x=7.6499999999999995",
+    "x=8.600000000000001",
     "se 0.2",
     "J1.A6"
    ],
@@ -181,10 +181,10 @@
    "width": 0.25,
    "path": [
     [
-     7.35,
+     8.3,
      8.8
     ],
-    "x=8.15",
+    "x=9.100000000000001",
     "ne 0.2",
     "J1.B7"
    ],
@@ -216,7 +216,7 @@
      "U1.6"
     ]
    ],
-   "why": "Cặp D+/D- rời hai pad kề nhau B6/A7 (bước 0.5 mm) và đi như một cặp: hai track 0.25 mm song song, khe 0.25 mm, thẳng xuống dưới thân chip. Hàng chân nằm dọc ngay bên cạnh cặp nên D+ (track phía W) rẽ vào chân 5 trước, D- đi tiếp 1.27 mm rồi rẽ vào chân 6."
+   "why": "Cặp D+/D- rời hai pad kề nhau B6/A7 (bước 0.5 mm) và đi như một cặp: hai track 0.25 mm song song, khe 0.25 mm, thẳng xuống dưới thân chip. Cặp nằm giữa kênh dưới thân chip, cách đầu pad của hai hàng chân 1.125 mm mỗi bên. D+ (track phía W) rẽ sang W vào chân 5 trước, D- đi tiếp 1.27 mm rồi rẽ vào chân 6; mỗi đuôi chéo 0.3 mm rồi đi thẳng theo trục pad."
   },
   {
    "net": "V3",
@@ -232,7 +232,7 @@
    "net": "GND",
    "via_at": [
     "U1.1",
-    "x=3.8"
+    "x=4.000000000000001"
    ],
    "why": "Chân GND của CH340C."
   },
@@ -318,7 +318,7 @@
     "C1.1",
     "y=11.95",
     "se 0.3",
-    "x=12.35"
+    "x=12.55"
    ],
    "why": "Cột nguồn: pad VBUS phải -> pad cathode TVS -> pad tụ bulk, mỗi pad được đi XUYÊN (vào mép trên, ra mép dưới, đúng trục); rồi vát 45° sang E thành trunk chạy ngang giữa tụ bulk và chân 16 (cách pad GND của tụ 0.40 mm, cách pad chân 16 0.45 mm). Trunk đi tiếp về E cho các tải khác của thiết kế."
   },
@@ -328,7 +328,7 @@
    "width": 0.4,
    "path": [
     [
-     12.35,
+     12.55,
      12.25
     ],
     "C3.1"
@@ -360,7 +360,7 @@
    "path": [
     "R3.1",
     [
-     0.825,
+     1.025,
      30.925
     ],
     "C5.1"
@@ -382,7 +382,7 @@
    "via_at": [
     "U2.7",
     [
-     3.6,
+     3.8,
      28.65
     ]
    ],
@@ -392,7 +392,7 @@
    "net": "GND",
    "via_at": [
     "C5.2",
-    "x=3.6",
+    "x=3.8",
     "n 0.075"
    ],
    "why": "Via hồi của tụ 100n ở phía E pad GND (khe 0.33 mm), giữa cột tụ và cột chân: phía W là đường nguồn đi dọc."
@@ -403,7 +403,7 @@
    "width": 0.25,
    "path": [
     "U2.4",
-    "x=2.75",
+    "x=2.95",
     "nw 0.275",
     "R3.2"
    ],
@@ -425,13 +425,15 @@
    "width": 0.25,
    "path": [
     "R4.2",
-    "y=23.45",
-    "se 1.55",
+    "y=15.2",
+    "sw 0.7",
+    "y=22.61",
+    "se 2.25",
     "y=25.950000000000003",
     "se 0.275",
     "U2.3"
    ],
-   "why": "Sau R4 đi xuống làn ngoài, vòng phía W rồi phía S của R5 (cách pad 0.27 mm), xuống khe giữa R kéo NRST và cột chân, vát 45° rồi vào chân 3 (PD6_RX) từ đầu ngoài của pad theo trục pad. Làn ngoài ở CH340C (chân 2, phía trên) tới chân thấp hơn ở STM8 (chân 3): hai đường UART lồng nhau, không cần bắt chéo."
+   "why": "Sau R4 đi thẳng xuống 0.2 mm, chéo 0.7 mm ra làn ngoài (cách mép board 0.825 mm, cách làn CH_RX 0.55 mm), xuống tới ngang R5, chéo 2.25 mm qua đúng giữa khe giữa góc pad R5 và góc pad R kéo NRST (0.5 mm mỗi bên), xuống khe giữa R kéo NRST và cột chân, vát 45° rồi vào chân 3 (PD6_RX) từ đầu ngoài của pad theo trục pad. Làn ngoài ở CH340C (chân 2, phía trên) tới chân thấp hơn ở STM8 (chân 3): hai đường UART lồng nhau, không cần bắt chéo."
   },
   {
    "net": "CH_RX",
@@ -439,13 +441,13 @@
    "width": 0.25,
    "path": [
     "U1.3",
-    "x=2.6499999999999995",
+    "x=2.4000000000000004",
     "sw 0.4",
-    "y=20.3",
-    "se 1.05",
+    "y=21.1",
+    "se 0.4",
     "R5.2"
    ],
-   "why": "RXD xuống làn trong, chéo 1.05 mm về cột của R5 rồi 0.25 mm thẳng vào pad 2 từ phía trên theo trục linh kiện."
+   "why": "RXD xuống làn trong (cách làn UART_RX 0.55 mm, cách pad tụ V3 0.85 mm), đi qua khỏi via GND của tụ V3 rồi mới vát 45° và vào pad 2 của R5 từ phía W, vuông góc mép pad và đúng tâm pad. (Đi chéo sớm hơn để vào pad từ phía trên thì đoạn chéo chỉ cách via đó 0.41 mm.)"
   },
   {
    "net": "UART_TX",
@@ -453,13 +455,13 @@
    "width": 0.25,
    "path": [
     "R5.1",
-    "y=24.2",
+    "y=23.75",
     "se 0.4",
     "y=25.3",
     "se 0.275",
     "U2.2"
    ],
-   "why": "Rời pad 1 của R5 thẳng xuống theo trục linh kiện, lệch 0.4 mm sang E để nhường làn cho UART_RX, vát 45° rồi vào chân 2 (PD5_TX) từ đầu ngoài của pad theo trục pad: 2.6 mm."
+   "why": "Rời pad 1 của R5 thẳng xuống theo trục linh kiện 0.2 mm, lệch ngay 0.4 mm sang E để nhường chỗ cho đoạn chéo của UART_RX (cách nó 0.57 mm), vát 45° rồi vào chân 2 (PD5_TX) từ đầu ngoài của pad theo trục pad: 3.1 mm."
   },
   {
    "net": "+5V",
@@ -467,16 +469,16 @@
    "width": 0.4,
    "path": [
     [
-     12.35,
+     12.55,
      12.25
     ],
-    "x=17.1",
+    "x=17.400000000000002",
     "se 0.4",
-    "y=31.35",
-    "sw 0.4",
+    "y=31.25",
+    "sw 0.5",
     "J2.1"
    ],
-   "why": "Trunk +5V đi tiếp về E sau chữ T của CH340C, vát 45°, xuống dọc cạnh E phía ngoài header SWIM (khe 0.45 mm tới các chân), vát 45° rồi 0.25 mm thẳng vào chân 1 của header từ phía E. Mọi tải của STM8 nằm sau pad tụ bulk; không tải nào lấy nguồn từ pad VBUS trái."
+   "why": "Trunk +5V đi tiếp về E sau chữ T của CH340C, vát 45°, xuống dọc cạnh E phía ngoài header SWIM (cách các chân 0.55 mm, cách mép board 0.75 mm), vát 45° rồi thẳng vào chân 1 của header từ phía E. Mọi tải của STM8 nằm sau pad tụ bulk; không tải nào lấy nguồn từ pad VBUS trái."
   },
   {
    "net": "+5V",
@@ -484,16 +486,16 @@
    "width": 0.4,
    "path": [
     "J2.1",
-    "x=6.1",
-    "sw 1.575",
-    "x=1.225",
+    "x=6.3",
+    "sw 1.9",
+    "x=1.425",
     "nw 0.4",
     [
-     0.825,
+     1.025,
      30.925
     ]
    ],
-   "why": "+5V đi XUYÊN qua chân 1 của header SWIM rồi sang MCU: chạy ngang phía nam chip, chéo 1.575 mm xuống dưới pad GND của tụ VDD (khe 0.2 mm), vòng ra ngoài cột tụ, vát 45° rồi lên dọc mép W tới điểm rẽ vào pad tụ VDD. Phía bắc nút nguồn của MCU bị hai đường UART vây kín, nên nguồn đến từ phía nam. Không via."
+   "why": "+5V đi XUYÊN qua chân 1 của header SWIM rồi sang MCU: chạy ngang phía nam chip, chéo 1.9 mm xuống dưới pad GND của tụ VDD (khe 0.525 mm; cách mép board 0.75 mm), vòng ra ngoài cột tụ, vát 45° rồi lên dọc mép W tới điểm rẽ vào pad tụ VDD. Phía bắc nút nguồn của MCU bị hai đường UART vây kín, nên nguồn đến từ phía nam. Không via."
   },
   {
    "net": "SWIM",
@@ -501,7 +503,7 @@
    "width": 0.25,
    "path": [
     "U2.18",
-    "x=11.7",
+    "x=11.9",
     "d:J2.2"
    ],
    "why": "Ra khỏi hàng pad rồi gập 45° xuống header."
@@ -512,7 +514,7 @@
    "width": 0.25,
    "path": [
     "U2.4",
-    "x=6.3",
+    "x=6.5",
     "via",
     "s:J2.3"
    ],
@@ -521,7 +523,7 @@
  ],
  "accepted": [
   "Một via tín hiệu trên NRST.",
-  "R_DETOUR trên +5V: nguồn của STM8 đi vòng cạnh E và phía nam chip (khoảng 45 mm) thay vì làn thẳng dọc cạnh W từ pad VBUS trái. Làn cũ lấy nguồn trước TVS và không qua tụ bulk; đường mới giữ đúng thứ tự pad VBUS -> TVS -> tụ bulk -> tải mà không thêm via nào."
+  "R_DETOUR trên +5V: nguồn của STM8 đi vòng cạnh E và phía nam chip (khoảng 46 mm) thay vì làn thẳng dọc cạnh W từ pad VBUS trái. Làn cũ lấy nguồn trước TVS và không qua tụ bulk; đường mới giữ đúng thứ tự pad VBUS -> TVS -> tụ bulk -> tải mà không thêm via nào."
  ],
  "unverified": [
   "Đồng F.Cu dưới thân connector USB-C (chữ U của D+ và tuyến nối hai pad VBUS): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12."

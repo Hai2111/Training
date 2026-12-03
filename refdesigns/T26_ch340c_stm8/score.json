@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.4",
+ "tool": "refkit.score 1.5",
  "topology": "T26",
  "name": "ch340c_stm8",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "8290a68fd9900cb20b4c3fd047bc1b02362a145d7c9e11c62d5b26eb8330c08d",
+ "pcb_sha256": "cf6f861c0d43e7ca729a186459580ff7f789f136d95bdc4a9681bd4f3c9c02e9",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 98.1,
+  "total": 97.9,
   "placement": 100.0,
-  "routing": 96.6,
-  "before_hard_cap": 98.1
+  "routing": 96.2,
+  "before_hard_cap": 97.9
  },
  "hard_count": 0,
  "gates": [],
@@ -32,6 +32,16 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
+   "lost": 0.51,
+   "msg": "net CH_RX: track 10.3 mm so với cây ngắn nhất 6.1 mm (x1.70)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "CH_RX",
+   "value": 1.7
+  },
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
    "lost": 0.24,
    "msg": "net +5V: track 70.3 mm so với cây ngắn nhất 47.4 mm (x1.48)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
@@ -42,11 +52,11 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.2,
-   "msg": "net CH_RX: track 9.5 mm so với cây ngắn nhất 6.5 mm (x1.46)",
+   "lost": 0.04,
+   "msg": "net USB_DP: track 15.8 mm so với cây ngắn nhất 11.9 mm (x1.33)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
-   "net": "CH_RX",
-   "value": 1.46
+   "net": "USB_DP",
+   "value": 1.33
   }
  ],
  "metrics": {
@@ -104,29 +114,29 @@
    },
    "R5": {
     "kind": "other",
-    "gap_mm": 1.39,
+    "gap_mm": 1.87,
     "target": "U2.2"
    }
   },
   "ratsnest_crossings": 5,
-  "hpwl_mm": 171.0,
+  "hpwl_mm": 172.5,
   "board_mm": [
-   18.1,
-   33.9
+   18.75,
+   34.6
   ],
-  "area_mm2": 613.6,
+  "area_mm2": 648.8,
   "courtyard_area_mm2": 316.0,
-  "area_ratio": 1.94,
+  "area_ratio": 2.05,
   "suggested_area_mm2": 900,
-  "area_vs_suggested": 0.68,
-  "tracks": 76,
+  "area_vs_suggested": 0.72,
+  "tracks": 78,
   "vias": 10,
-  "track_len_mm": 159.3,
+  "track_len_mm": 162.7,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
   "decoupling_path_mm": {
-   "C2": 2.12,
+   "C2": 2.13,
    "C3": 2.03,
    "C4": 2.44,
    "C5": 2.77
@@ -155,20 +165,35 @@
    },
    "problems": []
   },
+  "room": {
+   "judged_mm": 80.2,
+   "squeezed_mm": 0,
+   "squeezed_pct": 0.0,
+   "runs": 0,
+   "pair_runs": 0,
+   "worst": [],
+   "pair": {
+    "coupled_mm": 15.82,
+    "near_mm": 4.15,
+    "near_pct": 26.3,
+    "squeezed_mm": 0
+   },
+   "problems": []
+  },
   "detour_ratio": {
    "+5V": 1.48,
    "CC1": 1.05,
    "CC2": 1.0,
-   "USB_DP": 1.29,
-   "USB_DN": 1.2,
+   "USB_DP": 1.33,
+   "USB_DN": 1.24,
    "V3": 1.0,
    "VCAP": 1.0,
    "NRST": 1.05,
-   "SWIM": 1.07,
+   "SWIM": 1.08,
    "CH_TX": 1.0,
-   "UART_RX": 1.14,
+   "UART_RX": 1.19,
    "UART_TX": 1.25,
-   "CH_RX": 1.46
+   "CH_RX": 1.7
   },
   "vias_by_class": {
    "gnd": 9,
@@ -204,12 +229,12 @@
      "USB_DN"
     ],
     "len_mm": [
-     15.09,
-     15.7
+     15.84,
+     16.45
     ],
     "mismatch_mm": 0.6,
     "tight_mm": 10.34,
-    "tight_pct": 65.9,
+    "tight_pct": 62.9,
     "gap_mm": 0.25,
     "kicad_pair": true
    }

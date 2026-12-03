@@ -2,8 +2,8 @@
  "topology": "T50",
  "board": {
   "w": 36.15,
-  "h": 47.9,
-  "why": "1732 mm2 (gợi ý 1600). Module xoay -90°, anten nhô ra cạnh E. Trên: USB-C và LDO; dải giữa phía W: RS-485; dưới: khe thẻ (W) và nút BOOT cùng trên cạnh S."
+  "h": 48.4,
+  "why": "1750 mm2 (gợi ý 1600). Module xoay -90°, anten nhô ra cạnh E. Trên: USB-C và LDO; dải giữa phía W: RS-485; dưới: khe thẻ (W) và nút BOOT cùng trên cạnh S. Lần soát thứ tám: khối thẻ và nút BOOT lùi xuống 0.5 mm (board 47.9 -> 48.4) để đường CD cách thanh +3V3 của thẻ 0.5 mm và thanh đó cách pad GND của tụ 10u 0.5 mm; bốn đường của bó SPI cách nhau 0.5 mm, lấp vừa hành lang 3.3 mm giữa pad vỏ của khe thẻ và cột chân W của module (trước: bốn đường chụm lại, cách nhau 0.25 mm)."
  },
  "placement": {
   "J1": {
@@ -177,7 +177,7 @@
   "J3": {
    "at": [
     8.0,
-    38.975
+    39.48
    ],
    "rot": 0,
    "why": "Cạnh S, góc SW: hàng pad quay lên; bó SPI từ cột chân W của module đi xuống ngay cạnh đầu E của hàng pad."
@@ -185,7 +185,7 @@
   "C9": {
    "at": [
     6.7,
-    29.225
+    29.73
    ],
    "rot": 180,
    "why": "Tụ 100n ngay trên pad VDD (khe 0.95 mm); pad GND nằm chếch trên pad VSS, hai pad nối nhau qua vùng đổ đồng, mỗi pad có via ngay cạnh."
@@ -193,7 +193,7 @@
   "C8": {
    "at": [
     6.525,
-    27.275
+    27.78
    ],
    "rot": 180,
    "why": "Tụ 10u phía trên tụ 100n: tâm pad 1 nằm đúng trên đường thẳng xuống VDD và cùng tung độ với pad 1 của ba pull-up phía E, nên thanh +3V3 của chúng vào pad này đúng trục."
@@ -201,7 +201,7 @@
   "R7": {
    "at": [
     8.97,
-    28.1
+    28.605
    ],
    "rot": -90,
    "why": "Pull-up CMD: gần cột tụ nhất mà courtyard không chạm tụ 10u; pad 2 lệch pad CMD 0.4 mm."
@@ -209,7 +209,7 @@
   "R11": {
    "at": [
     10.43,
-    28.1
+    28.605
    ],
    "rot": -90,
    "why": "Pull-up DAT3 (CS), cách pull-up CMD 1.46 mm; pad 2 lệch pad DAT3 0.76 mm."
@@ -217,7 +217,7 @@
   "R10": {
    "at": [
     11.89,
-    28.1
+    28.605
    ],
    "rot": -90,
    "why": "Pull-up DAT2; pad 2 lệch pad DAT2 1.12 mm. Hàng pull-up cách hàng pad thẻ 1.33 mm: vừa đủ cho đoạn chéo dài nhất này cộng 0.1 mm thẳng ở mỗi đầu."
@@ -225,7 +225,7 @@
   "R8": {
    "at": [
     3.925,
-    28.1
+    28.605
    ],
    "rot": -90,
    "why": "Pull-up DAT0; pad 2 lệch pad DAT0 0.25 mm."
@@ -233,7 +233,7 @@
   "R9": {
    "at": [
     2.45,
-    28.1
+    28.605
    ],
    "rot": -90,
    "why": "Pull-up DAT1; pad 2 lệch pad DAT1 0.63 mm."
@@ -241,7 +241,7 @@
   "SW1": {
    "at": [
     21.3,
-    44.55
+    45.05
    ],
    "rot": 0,
    "why": "Cạnh S, bên phải khe thẻ; pad 1 bên trái nằm thẳng dưới chân IO0."
@@ -590,7 +590,7 @@
    "path": [
     [
      14.15,
-     13.7
+     13.8
     ],
     "y=19.900000000000002",
     "sw 0.4",
@@ -622,13 +622,13 @@
    "path": [
     [
      34.55,
-     13.7
+     13.8
     ],
     "x=8.524999999999999",
-    "sw 0.45",
+    "sw 0.35",
     "R5.1"
    ],
-   "why": "Thanh +3V3 tách từ làn dọc cạnh E, chạy về W phía bắc các đường RS-485: qua điểm rẽ vào VCC (dưới thân SOIC), chéo 0.45 mm rồi 0.25 mm thẳng vào pad 1 của R bias từ phía E theo trục pad."
+   "why": "Thanh +3V3 tách từ làn dọc cạnh E, chạy về W phía bắc các đường RS-485: qua điểm rẽ vào VCC (dưới thân SOIC), chéo 0.35 mm rồi 0.35 mm thẳng vào pad 1 của R bias từ phía E theo trục pad. Thấp hơn bản trước 0.1 mm: cách via GND của tụ bulk 0.55 mm và cách hàng chân trên của SP3485 0.55 mm (trước lần soát thứ tám: 0.45 và 0.65 mm)."
   },
   {
    "net": "RS485_TX",
@@ -674,11 +674,11 @@
     "U2.12",
     [
      20.69,
-     20.32
+     20.25
     ],
     [
      20.29,
-     19.92
+     19.85
     ],
     "x=15.95",
     "nw 0.3",
@@ -705,32 +705,32 @@
    "path": [
     "U2.18",
     [
-     13.6,
+     13.83,
      26.825
     ],
     [
-     13.2,
+     13.43,
      27.225
     ],
     [
-     13.2,
-     32.75
+     13.43,
+     33.405
     ],
     [
-     12.8,
-     33.15
+     13.03,
+     33.805
     ],
     [
      10.075,
-     33.15
+     33.805
     ],
     [
      9.675,
-     32.75
+     33.405
     ],
     "J3.2"
    ],
-   "why": "Như T44: thứ tự chân trên module ngược thứ tự pad của thẻ, cả bó đi vòng qua đầu E của hàng pad và vào pad từ phía nam, dưới thân khe thẻ. Không via."
+   "why": "Như T44: thứ tự chân trên module ngược thứ tự pad của thẻ, cả bó đi vòng qua đầu E của hàng pad và vào pad từ phía nam, dưới thân khe thẻ. Không via. Bốn track cách nhau 0.5 mm suốt đường đi (trước lần soát thứ tám: 0.25 mm suốt 16 mm, trong khi phía ngoài bó còn trống); làn trong cùng cách pad vỏ của khe thẻ 0.5 mm, mức ngang trên cùng cách via GND của pad vỏ 0.5 mm. Làn ngoài cùng cách cột chân W của module 0.5 mm."
   },
   {
    "net": "SD_CMD",
@@ -739,32 +739,32 @@
    "path": [
     "U2.19",
     [
-     14.05,
+     14.535,
      28.095
     ],
     [
-     13.65,
+     14.135,
      28.495
     ],
     [
-     13.65,
-     33.2
+     14.135,
+     34.11
     ],
     [
-     13.25,
-     33.6
+     13.735,
+     34.51
     ],
     [
      8.975,
-     33.6
+     34.51
     ],
     [
      8.575,
-     33.2
+     34.11
     ],
     "J3.3"
    ],
-   "why": "Như T44: thứ tự chân trên module ngược thứ tự pad của thẻ, cả bó đi vòng qua đầu E của hàng pad và vào pad từ phía nam, dưới thân khe thẻ. Không via."
+   "why": "Như T44: thứ tự chân trên module ngược thứ tự pad của thẻ, cả bó đi vòng qua đầu E của hàng pad và vào pad từ phía nam, dưới thân khe thẻ. Không via. Bốn track cách nhau 0.5 mm suốt đường đi (trước lần soát thứ tám: 0.25 mm suốt 16 mm, trong khi phía ngoài bó còn trống); làn trong cùng cách pad vỏ của khe thẻ 0.5 mm, mức ngang trên cùng cách via GND của pad vỏ 0.5 mm. Làn ngoài cùng cách cột chân W của module 0.5 mm."
   },
   {
    "net": "SD_CLK",
@@ -773,32 +773,32 @@
    "path": [
     "U2.20",
     [
-     14.5,
+     15.24,
      29.365
     ],
     [
-     14.1,
+     14.84,
      29.765
     ],
     [
-     14.1,
-     33.65
+     14.84,
+     34.815
     ],
     [
-     13.7,
-     34.05
+     14.44,
+     35.215
     ],
     [
      6.775,
-     34.05
+     35.215
     ],
     [
      6.375,
-     33.65
+     34.815
     ],
     "J3.5"
    ],
-   "why": "Như T44: thứ tự chân trên module ngược thứ tự pad của thẻ, cả bó đi vòng qua đầu E của hàng pad và vào pad từ phía nam, dưới thân khe thẻ. Không via."
+   "why": "Như T44: thứ tự chân trên module ngược thứ tự pad của thẻ, cả bó đi vòng qua đầu E của hàng pad và vào pad từ phía nam, dưới thân khe thẻ. Không via. Bốn track cách nhau 0.5 mm suốt đường đi (trước lần soát thứ tám: 0.25 mm suốt 16 mm, trong khi phía ngoài bó còn trống); làn trong cùng cách pad vỏ của khe thẻ 0.5 mm, mức ngang trên cùng cách via GND của pad vỏ 0.5 mm. Làn ngoài cùng cách cột chân W của module 0.5 mm."
   },
   {
    "net": "SD_D0",
@@ -807,32 +807,32 @@
    "path": [
     "U2.21",
     [
-     14.95,
+     15.945,
      30.635
     ],
     [
-     14.55,
+     15.545,
      31.035
     ],
     [
-     14.55,
-     34.1
+     15.545,
+     35.52
     ],
     [
-     14.15,
-     34.5
+     15.145,
+     35.92
     ],
     [
      4.575,
-     34.5
+     35.92
     ],
     [
      4.175,
-     34.1
+     35.52
     ],
     "J3.7"
    ],
-   "why": "Như T44: thứ tự chân trên module ngược thứ tự pad của thẻ, cả bó đi vòng qua đầu E của hàng pad và vào pad từ phía nam, dưới thân khe thẻ. Không via."
+   "why": "Như T44: thứ tự chân trên module ngược thứ tự pad của thẻ, cả bó đi vòng qua đầu E của hàng pad và vào pad từ phía nam, dưới thân khe thẻ. Không via. Bốn track cách nhau 0.5 mm suốt đường đi (trước lần soát thứ tám: 0.25 mm suốt 16 mm, trong khi phía ngoài bó còn trống); làn trong cùng cách pad vỏ của khe thẻ 0.5 mm, mức ngang trên cùng cách via GND của pad vỏ 0.5 mm. Làn ngoài cùng cách cột chân W của module 0.5 mm."
   },
   {
    "net": "SD_CD",
@@ -841,24 +841,24 @@
    "path": [
     "U2.17",
     [
-     1.8,
+     1.75,
      25.555
     ],
     [
-     1.4,
+     1.35,
      25.955
     ],
     [
-     1.4,
-     29.775
+     1.35,
+     30.23
     ],
     [
      2.125,
-     30.5
+     31.005
     ],
     "J3.9"
    ],
-   "why": "CD là chân ngoài cùng ở cả hai đầu: đi thẳng sang W phía trên hàng pull-up rồi xuống pad."
+   "why": "CD là chân ngoài cùng ở cả hai đầu: đi thẳng sang W phía trên hàng pull-up rồi xuống pad. Cách thanh +3V3 của thẻ 0.5 mm, làn dọc cách pad pull-up DAT1 0.525 mm (trước lần soát thứ tám: 0.245 và 0.475 mm)."
   },
   {
    "net": "+3V3",
@@ -884,13 +884,13 @@
     ],
     [
      3.3,
-     24.75
+     24.605
     ],
     "via",
-    "s:3.925,26.4",
+    "s:3.925,26.655",
     "via"
    ],
-   "why": "+3V3 của thẻ lấy từ pad tụ VCC của SP3485 (đã ở phía nam cặp A/B): rời pad tụ xuống dưới theo trục pad, rồi chui dưới đường CD bằng 1.8 mm B.Cu, lên lại bằng một via nằm trên thanh +3V3, cách pad pull-up 0.18 mm (không đè lên pad): vùng pull-up bị CD và bó SPI vây kín trên F.Cu."
+   "why": "+3V3 của thẻ lấy từ pad tụ VCC của SP3485 (đã ở phía nam cặp A/B): rời pad tụ xuống dưới theo trục pad, rồi chui dưới đường CD bằng 2.3 mm B.Cu, lên lại bằng một via nằm trên thanh +3V3, cách pad pull-up 0.43 mm (không đè lên pad): vùng pull-up bị CD và bó SPI vây kín trên F.Cu. Via đầu cách đường CD 0.55 mm."
   },
   {
    "net": "+3V3",
@@ -901,14 +901,14 @@
     "R8.1",
     [
      3.925,
-     26.4
+     26.655
     ],
     "ne 0.3",
-    "x=7.275",
-    "se 0.2",
+    "x=7.075",
+    "se 0.4",
     "C8.1"
    ],
-   "why": "Thanh +3V3: pull-up DAT1 -> pull-up DAT0 -> thẳng lên điểm via -> vát 45°, vòng phía trên pad GND của tụ 10u (khe 0.25 mm), vát 45° rồi 0.25 mm thẳng xuống pad 1 của tụ từ phía trên theo trục pad."
+   "why": "Thanh +3V3: pull-up DAT1 -> pull-up DAT0 -> thẳng lên điểm via -> vát 45°, vòng phía trên pad GND của tụ 10u (khe 0.5 mm; trước lần soát thứ tám 0.25 mm), vát 45° rồi 0.3 mm thẳng xuống pad 1 của tụ từ phía trên theo trục pad."
   },
   {
    "net": "+3V3",
@@ -997,7 +997,7 @@
     "J3.6",
     [
      5.225,
-     30.1
+     30.605
     ]
    ],
    "why": "Pad VSS của thẻ: via riêng ngay trên pad (khe 0.25 mm), lệch 0.05 mm về W để cách pad GND của tụ 100n 0.17 mm; như T44."

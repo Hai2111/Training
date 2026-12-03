@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.4",
+ "tool": "refkit.score 1.5",
  "topology": "T44",
  "name": "esp32_microsd",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "870aa043d77a69c3a73c0142b9dbaf3ae87d728180067409d01f6b36b7e53d5f",
+ "pcb_sha256": "1619ae0620b290c48ea3019a8acb8e1d22151cd95a76910f9e1177e7c254cdd4",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 90.3,
+  "total": 89.9,
   "placement": 94.5,
-  "routing": 86.9,
-  "before_hard_cap": 90.3
+  "routing": 86.1,
+  "before_hard_cap": 89.9
  },
  "hard_count": 0,
  "gates": [],
@@ -25,7 +25,7 @@
    "group": "placement",
    "lost": 3.48,
    "msg": "C4 (decoupling) cách pad đích J2.4 2.65 mm đồng–đồng (tốt <= 1.5, tối đa 3.0)",
-   "fix": "dời C4 về phía J2.4 tại (10.17, 26.15)",
+   "fix": "dời C4 về phía J2.4 tại (10.17, 26.80)",
    "ref": "C4",
    "target": "J2.4",
    "value": 2.65
@@ -64,21 +64,21 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 1.84,
-   "msg": "net SD_CS: track 17.1 mm so với cây ngắn nhất 7.1 mm (x2.40)",
+   "lost": 1.87,
+   "msg": "net SD_CMD: track 21.2 mm so với cây ngắn nhất 8.8 mm (x2.42)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
-   "net": "SD_CS",
-   "value": 2.4
+   "net": "SD_CMD",
+   "value": 2.42
   },
   {
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 1.69,
-   "msg": "net SD_CMD: track 19.1 mm so với cây ngắn nhất 8.3 mm (x2.31)",
+   "lost": 1.78,
+   "msg": "net SD_CS: track 18.4 mm so với cây ngắn nhất 7.8 mm (x2.37)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
-   "net": "SD_CMD",
-   "value": 2.31
+   "net": "SD_CS",
+   "value": 2.37
   },
   {
    "check": "R_DECOUPLE_PATH",
@@ -94,28 +94,28 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 1.05,
-   "msg": "net SD_CLK: track 19.8 mm so với cây ngắn nhất 10.3 mm (x1.93)",
+   "lost": 1.39,
+   "msg": "net SD_CLK: track 22.8 mm so với cây ngắn nhất 10.7 mm (x2.13)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "SD_CLK",
-   "value": 1.93
+   "value": 2.13
   },
   {
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.82,
-   "msg": "net SD_D0: track 26.0 mm so với cây ngắn nhất 14.5 mm (x1.79)",
+   "lost": 1.14,
+   "msg": "net SD_D0: track 29.3 mm so với cây ngắn nhất 14.8 mm (x1.98)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "SD_D0",
-   "value": 1.79
+   "value": 1.98
   },
   {
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
    "lost": 0.28,
-   "msg": "net SD_CD: track 15.5 mm so với cây ngắn nhất 10.6 mm (x1.47)",
+   "msg": "net SD_CD: track 16.2 mm so với cây ngắn nhất 11.0 mm (x1.47)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "SD_CD",
    "value": 1.47
@@ -181,19 +181,19 @@
    }
   },
   "ratsnest_crossings": 16,
-  "hpwl_mm": 204.9,
+  "hpwl_mm": 210.1,
   "board_mm": [
    27.4,
-   42.8
+   43.45
   ],
-  "area_mm2": 1172.7,
+  "area_mm2": 1190.5,
   "courtyard_area_mm2": 1804.6,
-  "area_ratio": 0.65,
+  "area_ratio": 0.66,
   "suggested_area_mm2": 900,
-  "area_vs_suggested": 1.3,
+  "area_vs_suggested": 1.32,
   "tracks": 77,
   "vias": 14,
-  "track_len_mm": 182.2,
+  "track_len_mm": 193.8,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -225,16 +225,31 @@
    },
    "problems": []
   },
+  "room": {
+   "judged_mm": 113.04,
+   "squeezed_mm": 0,
+   "squeezed_pct": 0.0,
+   "runs": 0,
+   "pair_runs": 0,
+   "worst": [],
+   "pair": {
+    "coupled_mm": 0,
+    "near_mm": 0,
+    "near_pct": null,
+    "squeezed_mm": 0
+   },
+   "problems": []
+  },
   "detour_ratio": {
    "+3V3": 1.27,
    "EN": 1.02,
    "IO0": 1.0,
-   "SD_CMD": 2.31,
-   "SD_D0": 1.79,
+   "SD_CMD": 2.42,
+   "SD_D0": 1.98,
    "SD_D1": 1.07,
    "SD_D2": 1.08,
-   "SD_CS": 2.4,
-   "SD_CLK": 1.93,
+   "SD_CS": 2.37,
+   "SD_CLK": 2.13,
    "SD_CD": 1.47
   },
   "vias_by_class": {

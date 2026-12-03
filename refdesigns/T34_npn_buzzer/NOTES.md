@@ -13,14 +13,15 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
 | Board | 23.9 x 12.75 mm = 304.7 mm² (dataset gợi ý 225 mm²; tổng courtyard 190.2 mm²) |
-| Track / via | 12 đoạn, 36.5 mm / 1 via ({'gnd': 1}) |
-| Giao cắt ratsnest / HPWL | 1 / 41.9 mm |
+| Track / via | 12 đoạn, 36.3 mm / 1 via ({'gnd': 1}) |
+| Giao cắt ratsnest / HPWL | 1 / 41.6 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: không có |
 | Nối đất (`refkit/ground.py`) | 1 pad GND dán, 1 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 1 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.262 mm, xa nhất 0.262 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
 | Khe đồng đổ quanh track (`board.kicad_dru`) | track 0.25 mm: khe nhỏ nhất 0.25 mm; track 0.5 mm: khe nhỏ nhất 0.5 mm (quy ước: khe = 1 × bề rộng track, tối thiểu 0.25 mm); 0 via GND bị hở khỏi đồng đổ |
+| Chỗ trống quanh track (`refkit/room.py`) | 0 / 14.18 mm track (ngoài vùng thoát 1.5 mm quanh pad của nó) đứng cách đồng khác net dưới 0.5 mm trong khi phía bên kia còn chỗ; 0 đoạn |
 | Track vào pad | 10 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `4a513eebb3e0b0d5…`, chạy 2026-12-03T08:04:05Z; kèm luật riêng `board.kicad_dru` SHA256 `560780e3fc70776a…`) |
+| DRC thuộc đúng file này | có (SHA256 `8afa0508d3aaf202…`, chạy 2026-12-03T13:32:22Z; kèm luật riêng `board.kicad_dru` SHA256 `560780e3fc70776a…`) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -28,10 +29,10 @@ Board: 305 mm2: buzzer đường kính 12 mm quyết định; gợi ý 15x15 kh�
 
 | Ref | Linh kiện | x, y (mm) | Góc | Vì sao |
 |---|---|---|---|---|
-| J1 | HDR_3 IN | 1.9, 2.5 | 0° | Cạnh W. |
-| R1 | R_0603 1k | 5.2, 5.04 | 0° | R base thẳng hàng với chân điều khiển; khe 0.6 mm. |
-| Q1 | MMBT3904 MMBT3904 | 8.7, 5.99 | 0° | B và E quay về phía tín hiệu, C quay về buzzer. |
-| D1 | SS14 SS14 | 7.6375, 2.5 | 0° | Diode dập song song buzzer: cathode cùng tung độ với chân +5V của header, anode cùng hoành độ với chân C của transistor, nên cả hai nối bằng một đoạn thẳng vào đúng trục pad. |
+| J1 | HDR_3 IN | 1.9, 2.65 | 0° | Cạnh W. |
+| R1 | R_0603 1k | 5.2, 5.19 | 0° | R base thẳng hàng với chân điều khiển; khe 0.6 mm. |
+| Q1 | MMBT3904 MMBT3904 | 8.7, 6.14 | 0° | B và E quay về phía tín hiệu, C quay về buzzer. |
+| D1 | SS14 SS14 | 7.6375, 2.65 | 0° | Diode dập song song buzzer: cathode cùng tung độ với chân +5V của header, anode cùng hoành độ với chân C của transistor, nên cả hai nối bằng một đoạn thẳng vào đúng trục pad. |
 | BZ1 | BUZZER Buzzer | 21.3, 6.35 | 180° | Cạnh E; chân - quay về transistor. |
 
 ## Vệ tinh so với ngưỡng có căn cứ ngoài
@@ -49,10 +50,10 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 |---|---|---|---|---|
 | BUZ_CTRL | F.Cu | 0.25 | `J1.2 → R1.1` | Thẳng. |
 | BUZ_B | F.Cu | 0.25 | `R1.2 → Q1.1` | Thẳng, 1.7 mm. |
-| BUZ_N | F.Cu | 0.5 | `Q1.3 → z:BZ1.2` | C sang chân - của buzzer: thẳng ra khỏi pad, một đoạn chéo 0.36 mm giữa khe, thẳng vào chân. |
+| BUZ_N | F.Cu | 0.5 | `Q1.3 → z:BZ1.2` | C sang chân - của buzzer: thẳng ra khỏi pad, một đoạn chéo 0.21 mm giữa khe, thẳng vào chân. |
 | BUZ_N | F.Cu | 0.5 | `Q1.3 → D1.2` | C lên thẳng anode của diode dập (cùng hoành độ): vòng dập ngắn, vào pad đúng trục. |
 | +5V | F.Cu | 0.5 | `J1.1 → D1.1` | +5V thẳng vào cathode, đúng trục pad. |
-| +5V | F.Cu | 0.5 | `D1.1 → y=1.2 → ne 0.35 → x=18.3 → se 3.0 → BZ1.1` | Từ tâm pad cathode đi thẳng lên theo trục pad, gập 45° cách mép pad 0.4 mm, chạy dọc cạnh N phía trên anode (khe 0.5 mm), chéo xuống dưới thân buzzer rồi vào chân + từ phía trên theo trục pad. |
+| +5V | F.Cu | 0.5 | `D1.1 → y=1.3499999999999999 → ne 0.35 → x=18.3 → se 3.0 → BZ1.1` | Từ tâm pad cathode đi thẳng lên theo trục pad, gập 45° cách mép pad 0.4 mm, chạy dọc cạnh N phía trên anode (khe 0.5 mm) và cách mép board 0.75 mm (trước lần soát thứ tám: 0.6 mm suốt 12 mm, trong đó 7 mm phía nam trống), chéo xuống dưới thân buzzer rồi vào chân + từ phía trên theo trục pad. |
 | GND | via, không track | — | `Q1.2 → w 1.3` | Chân E của transistor: via ngay đầu ngoài của pad (khe 0.26 mm), về phía chân GND của header. Dòng buzzer hồi về qua vùng đổ đồng hai lớp, không track. |
 | GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó. |
 
@@ -66,7 +67,7 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 
 GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo cùng công thức; net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất.
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.24, BUZ_CTRL ×1.0, BUZ_B ×1.0, BUZ_N ×1.02.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.23, BUZ_CTRL ×1.0, BUZ_B ×1.0, BUZ_N ×1.01.
 
 ## Chưa kiểm chứng
 

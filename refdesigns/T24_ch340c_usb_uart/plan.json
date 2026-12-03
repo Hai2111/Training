@@ -1,14 +1,14 @@
 {
  "topology": "T24",
  "board": {
-  "w": 13.5,
-  "h": 28.6,
-  "why": "Gợi ý 15x15 không khả thi (tổng courtyard khoảng 250 mm2 > 225 mm2). Xếp dọc theo dòng tín hiệu N -> S: USB-C, CC/bulk, CH340C, connector UART; 386 mm2."
+  "w": 14.35,
+  "h": 28.75,
+  "why": "Gợi ý 15x15 không khả thi (tổng courtyard khoảng 250 mm2 > 225 mm2). Xếp dọc theo dòng tín hiệu N -> S: USB-C, CC/bulk, CH340C, connector UART; 413 mm2. Rộng hơn bản trước 0.85 mm: tâm chip dời sang trục của cặp D+/D-, và hai làn UART ở cạnh W cách nhau, cách tụ V3 và cách mép board 0.5 mm."
  },
  "placement": {
   "J1": {
    "at": [
-    7.0,
+    7.85,
     3.65
    ],
    "rot": 180,
@@ -16,7 +16,7 @@
   },
   "R2": {
    "at": [
-    5.25,
+    6.1,
     10.45
    ],
    "rot": -90,
@@ -24,7 +24,7 @@
   },
   "R1": {
    "at": [
-    7.95,
+    8.8,
     10.45
    ],
    "rot": -90,
@@ -32,15 +32,15 @@
   },
   "U1": {
    "at": [
-    7.25,
+    7.35,
     17.7
    ],
    "rot": 0,
-   "why": "CH340C ngay dưới connector: cặp D+/D- đi thẳng xuống, chui dưới thân SOIC và rẽ vào chân 5/6 từ đầu trong của pad."
+   "why": "CH340C ngay dưới connector, tâm chip nằm trên trục của cặp D+/D-: cặp đi thẳng xuống giữa kênh dưới thân SOIC, cách hai hàng pad như nhau, rồi rẽ vào chân 5/6 từ đầu trong của pad."
   },
   "C2": {
    "at": [
-    2.65,
+    2.75,
     17.84
    ],
    "rot": -90,
@@ -48,7 +48,7 @@
   },
   "C1": {
    "at": [
-    10.4,
+    11.25,
     9.92
    ],
    "rot": 0,
@@ -56,7 +56,7 @@
   },
   "C3": {
    "at": [
-    11.75,
+    11.85,
     14.03
    ],
    "rot": -90,
@@ -65,10 +65,10 @@
   "J2": {
    "at": [
     2.9,
-    25.2
+    25.35
    ],
    "rot": 0,
-   "why": "Cạnh S; thứ tự GND, TX, RX từ W sang E khớp với TXD (ngoài) / RXD (trong) đi xuống dọc cạnh W."
+   "why": "Cạnh S; thứ tự GND, TX, RX từ W sang E khớp với TXD (ngoài) / RXD (trong) đi xuống dọc cạnh W. Mép trên của pad cách hàng chân dưới của CH340C 2.03 mm: vừa đủ cho hai đoạn ngang của UART với ba khe 0.5 mm."
   }
  },
  "zones": [
@@ -94,16 +94,16 @@
     "y=6.83",
     "ne 0.32",
     "w=0.4",
-    "ne 0.61",
-    "x=8.52",
-    "se 0.61",
+    "ne 0.835",
+    "x=9.145",
+    "se 0.835",
     "w=0.25",
     "se 0.32",
     "y=7.17",
     "w=0.4",
     "J1.A4"
    ],
-   "why": "Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị. Rộng 0.4 mm; chỉ thắt còn 0.25 mm ở hai chỗ lách qua lỗ định vị (mỗi chỗ 0.79 mm: từ trong pad ra tới hết 0.45 mm đầu của đoạn chéo), để chỗ gập nằm cách mép pad 0.14 mm (không đoạn chéo nào lấn vào pad) mà đồng vẫn cách lỗ định vị 0.28 mm. Hai cổ thắt cộng lại 1.6 mm, dưới mức 2 mm mà quy tắc bề rộng net nguồn cho phép."
+   "why": "Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị. Rộng 0.4 mm; chỉ thắt còn 0.25 mm ở hai chỗ lách qua lỗ định vị (mỗi chỗ 0.79 mm: từ trong pad ra tới hết 0.45 mm đầu của đoạn chéo), để chỗ gập nằm cách mép pad 0.14 mm (không đoạn chéo nào lấn vào pad) mà đồng vẫn cách lỗ định vị 0.28 mm. Hai cổ thắt cộng lại 1.6 mm, dưới mức 2 mm mà quy tắc bề rộng net nguồn cho phép. Đoạn ngang ở y = 5.675: cách chữ U của đường dữ liệu bên dưới 0.5 mm."
   },
   {
    "net": "USB_DP",
@@ -113,7 +113,7 @@
     "J1.B6",
     "y=6.7",
     "ne 0.2",
-    "x=7.05",
+    "x=7.8999999999999995",
     "se 0.2",
     "J1.A6"
    ],
@@ -125,10 +125,10 @@
    "width": 0.25,
    "path": [
     [
-     6.75,
+     7.6,
      8.8
     ],
-    "x=7.55",
+    "x=8.4",
     "ne 0.2",
     "J1.B7"
    ],
@@ -160,7 +160,7 @@
      "U1.6"
     ]
    ],
-   "why": "Cặp D+/D- rời hai pad kề nhau B6/A7 (bước 0.5 mm) và đi như một cặp: hai track 0.25 mm song song, khe 0.25 mm, thẳng xuống dưới thân chip. Hàng chân nằm dọc ngay bên cạnh cặp nên D+ (track phía W) rẽ vào chân 5 trước, D- đi tiếp 1.27 mm rồi rẽ vào chân 6."
+   "why": "Cặp D+/D- rời hai pad kề nhau B6/A7 (bước 0.5 mm) và đi như một cặp: hai track 0.25 mm song song, khe 0.25 mm, thẳng xuống dưới thân chip. Cặp nằm giữa kênh dưới thân chip, cách đầu pad của hai hàng chân 1.125 mm mỗi bên. D+ (track phía W) rẽ sang W vào chân 5 trước, D- đi tiếp 1.27 mm rồi rẽ vào chân 6; mỗi đuôi chéo 0.3 mm rồi đi thẳng theo trục pad."
   },
   {
    "net": "V3",
@@ -176,7 +176,7 @@
    "net": "GND",
    "via_at": [
     "U1.1",
-    "x=3.2"
+    "x=3.3"
    ],
    "why": "Chân GND của CH340C."
   },
@@ -253,7 +253,7 @@
     "C1.1",
     "y=11.95",
     "se 0.3",
-    "x=11.45",
+    "x=11.55",
     "se 0.3",
     "C3.1"
    ],
@@ -273,15 +273,15 @@
    "width": 0.25,
    "path": [
     "U1.2",
-    "x=1.45",
+    "x=1.2",
     "sw 0.3",
-    "y=22.5",
-    "se 1.0",
-    "x=4.3",
-    "se 0.6",
+    "y=23.02",
+    "se 0.8",
+    "x=4.4",
+    "se 0.5",
     "J2.2"
    ],
-   "why": "TXD ra phía W, xuống dọc mép board, vòng trên chân GND của connector, chéo 0.6 mm rồi thẳng xuống chân 2."
+   "why": "TXD ra phía W, xuống dọc cạnh W ở làn ngoài (cách mép board 0.775 mm), vòng trên chân GND của connector (khe 0.53 mm), chéo 0.5 mm rồi thẳng xuống chân 2."
   },
   {
    "net": "UART_RX",
@@ -291,13 +291,13 @@
     "U1.3",
     "x=1.95",
     "sw 0.3",
-    "y=22.2",
+    "y=22.27",
     "se 0.8",
     "x=6.2",
     "se 0.7",
     "J2.3"
    ],
-   "why": "RXD song song phía trong TXD, cách 0.25 mm, chéo 0.7 mm rồi thẳng xuống chân 3."
+   "why": "RXD ở làn trong, cách làn TXD 0.5 mm và cách pad tụ V3 0.5 mm; đoạn ngang đi giữa hàng chân dưới của chip và đoạn ngang của TXD, cách mỗi bên 0.5 mm; chéo 0.7 mm rồi thẳng xuống chân 3. (Bản trước hai làn cách nhau 0.25 mm suốt 15 mm trong khi phía ngoài còn chỗ.)"
   }
  ],
  "accepted": [

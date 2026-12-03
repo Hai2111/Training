@@ -11,21 +11,22 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Mục | Giá trị |
 |---|---|
 | Trạng thái | **PASS** |
-| Điểm | tổng 98.2 · bố trí 100.0 · đi dây 96.6 |
+| Điểm | tổng 98.1 · bố trí 100.0 · đi dây 96.6 |
 | Board | 20.5 x 30.4 mm = 623.2 mm² (dataset gợi ý 900 mm²; tổng courtyard 261.6 mm²) |
-| Track / via | 48 đoạn, 134.8 mm / 9 via ({'gnd': 8, 'sensitive': 1}) |
-| Giao cắt ratsnest / HPWL | 9 / 139.2 mm |
+| Track / via | 49 đoạn, 142.0 mm / 9 via ({'gnd': 8, 'sensitive': 1}) |
+| Giao cắt ratsnest / HPWL | 7 / 139.2 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: under_own 4 |
 | Nối đất (`refkit/ground.py`) | 7 pad GND dán, 7 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 8 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.275 mm, xa nhất 0.383 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
 | Khe đồng đổ quanh track (`board.kicad_dru`) | track 0.25 mm: khe nhỏ nhất 0.25 mm; track 0.4 mm: khe nhỏ nhất 0.4 mm; track 0.5 mm: khe nhỏ nhất 0.5 mm; track 0.6 mm: khe nhỏ nhất 0.6 mm; track 0.8 mm: khe nhỏ nhất 0.8 mm (quy ước: khe = 1 × bề rộng track, tối thiểu 0.25 mm); 0 via GND bị hở khỏi đồng đổ |
 | Thứ tự dòng nguồn (`refkit/flow.py`) | 1/1 tụ đứng đúng trên đường nguồn cấp → (TVS) → pad tụ → pad tải; 1/1 cặp (linh kiện, pad phía sau) mà mọi đường đồng từ nguồn đều qua pad linh kiện |
+| Chỗ trống quanh track (`refkit/room.py`) | 0 / 64.85 mm track (ngoài vùng thoát 1.5 mm quanh pad của nó) đứng cách đồng khác net dưới 0.5 mm trong khi phía bên kia còn chỗ; 0 đoạn |
 | Track vào pad | 39 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `a401a7bd7beec234…`, chạy 2026-12-03T08:06:59Z; kèm luật riêng `board.kicad_dru` SHA256 `d4fc2686bc6f4ab9…`) |
+| DRC thuộc đúng file này | có (SHA256 `b7e7f093cdc0510a…`, chạy 2026-12-03T13:17:27Z; kèm luật riêng `board.kicad_dru` SHA256 `d4fc2686bc6f4ab9…`) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
-Board: 623 mm2 (gợi ý 900). Như T30, thêm hai diode dập SMA giữa MOSFET và connector tải: D1 nằm ngang giữa đường +5V và LOAD1, D2 đứng thẳng dưới chân D của Q2.
+Board: 623 mm2 (gợi ý 900). Như T30, thêm hai diode dập SMA giữa MOSFET và connector tải: D1 nằm ngang giữa đường +5V và LOAD1, D2 nằm ngang cùng hàng với D1, anode thẳng dưới chân D của Q2, cathode quay ra E.
 
 | Ref | Linh kiện | x, y (mm) | Góc | Vì sao |
 |---|---|---|---|---|
@@ -42,7 +43,7 @@ Board: 623 mm2 (gợi ý 900). Như T30, thêm hai diode dập SMA giữa MOSFET
 | R4 | R_0603 100 | 13.4, 12.0 | -90° | R nối tiếp gate đứng ngay trên chân G: pad 2 cách pad G 0.6 mm (tham chiếu 0.53–1.08). |
 | R5 | R_0603 10k | 11.35, 12.0 | 90° | R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên, cách R nối tiếp 2.05 mm. |
 | D1 | SS14 SS14 | 6.85, 19.25 | 0° | Diode dập kênh 1: anode nằm thẳng dưới chân D của Q1 và thẳng trên chân 2 của connector (LOAD1 là một đường thẳng), cathode quay về trunk +5V phía W; khe 1.18 mm tới chân D. |
-| D2 | SS14 SS14 | 12.45, 21.05 | 90° | Diode dập kênh 2 đứng dọc, anode quay lên thẳng dưới chân D của Q2 (khe 0.63 mm), cathode quay xuống connector. Đứng hẳn về phía E của đường LOAD2 nên không track nào phải đi giữa hai pad của nó. |
+| D2 | SS14 SS14 | 14.45, 19.25 | 180° | Diode dập kênh 2 nằm ngang, cùng hàng với D1: anode thẳng dưới chân D của Q2 (khe 1.18 mm; LOAD2 đi XUYÊN pad anode, vào mép trên, ra mép dưới), cathode quay ra E, nơi đường +5V của nó đi xuống. (Trước lần soát thứ tám D2 đứng dọc dưới chân D: LOAD2 phải rẽ 90° trong pad anode rồi lách xuống giữa pad anode của D1 và pad cathode của D2, cách hai pad 0.35 và 0.3 mm.) |
 | J3 | JST_PH_3 LOAD | 6.85, 26.8 | 0° | Cạnh S; +5V, LOAD1, LOAD2 từ W sang E. |
 
 ## Vệ tinh so với ngưỡng có căn cứ ngoài
@@ -57,7 +58,7 @@ Board: 623 mm2 (gợi ý 900). Như T30, thêm hai diode dập SMA giữa MOSFET
 | D1 | other | Q1.3 | 1.18 mm | 3.0 / 6.0 mm |  |
 | R4 | gate | Q2.1 | 0.6 mm | 1.5 / 3.0 mm |  |
 | R5 | gate | Q2.1 | 1.41 mm | 1.5 / 3.0 mm |  |
-| D2 | other | Q2.3 | 0.62 mm | 3.0 / 6.0 mm |  |
+| D2 | other | Q2.3 | 1.18 mm | 3.0 / 6.0 mm |  |
 
 Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/README.md`.
 
@@ -87,11 +88,11 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | GND | via, không track | — | `Q2.2 → w 0.82 → s 0.45` | Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này. |
 | PWM1 | F.Cu | 0.25 | `U1.1 → x=9.5 → se 0.3 → R2.1` | PD4 (chân 1) vào đầu trong của pad, chui dưới thân chip xuống thẳng R nối tiếp của kênh 1. |
 | PWM2 | F.Cu | 0.25 | `U1.20 → x=11.700000000000001 → sw 0.3 → y=8.6 → se 2.0 → R4.1` | PD3 (chân 20) cũng chui dưới thân chip, ra ở đầu dưới, chéo 2.0 mm sang cột R nối tiếp của kênh 2 (cách pad chân 11 0.23 mm) rồi 0.18 mm thẳng xuống pad theo trục pad. |
-| LOAD1 | F.Cu | 0.6 | `Q1.3 → y=17.6 → w=0.8 → D1.2 → J3.2` | Một đường thẳng: D (cổ 0.6 mm bằng bề ngang pad, rồi 0.8 mm) -> pad anode D1 -> connector. D2 đứng hẳn về phía E nên không linh kiện nào nằm vắt qua đường này. |
-| LOAD2 | F.Cu | 0.6 | `Q2.3 → D2.2 → w=0.8 → x=11.1 → sw 0.25 → J3.3` | D thẳng xuống pad anode D2 (2.6 mm, cổ 0.6 mm bằng bề ngang pad D), rời pad sang W vuông góc cạnh dài và đúng tâm với bề rộng 0.8 mm, vát 45° khi đã cách mép pad 0.45 mm rồi thẳng xuống chân 3 của connector; cách pad anode D1 0.35 mm. |
+| LOAD1 | F.Cu | 0.6 | `Q1.3 → y=17.6 → w=0.8 → D1.2 → J3.2` | Một đường thẳng: D (cổ 0.6 mm bằng bề ngang pad, rồi 0.8 mm) -> pad anode D1 -> connector. D2 nằm hẳn về phía E nên không linh kiện nào nằm vắt qua đường này. |
+| LOAD2 | F.Cu | 0.6 | `Q2.3 → y=17.6 → w=0.8 → D2.2 → y=20.57 → sw 1.6 → J3.3` | D thẳng xuống (cổ 0.6 mm bằng bề ngang pad D, rồi 0.8 mm), đi XUYÊN pad anode D2 theo trục ngắn của pad, 0.42 mm thẳng sau mép pad rồi chéo 1.6 mm về cột chân 3 của connector và thẳng xuống chân. Suốt đường đi nó cách LOAD1 và mọi pad khác net ít nhất 1.2 mm. |
 | +5V | F.Cu | 0.8 | `J1.1 → y=18.05 → se 1.2 → D1.1` | Nguồn tải dọc cạnh W, chéo 1.2 mm rồi 0.5 mm thẳng vào cathode D1 từ phía W theo trục pad. |
 | +5V | F.Cu | 0.8 | `D1.1 → y=23.3 → se 2.0 → J3.1` | Rời cathode D1 thẳng xuống qua cạnh dưới của pad (không đi vào khe giữa hai pad của D1), chéo 2.0 mm về cột chân 1 rồi 0.6 mm thẳng xuống chân. |
-| +5V | F.Cu | 0.8 | `D2.1 → y=28.1 → sw 0.4 → x=7.25 → nw 0.4 → J3.1` | Cathode D2 về +5V: LOAD1 và LOAD2 chắn giữa nó và chân 1 nên đường này đi vòng phía nam hàng chân connector (dưới thân nhựa JST, cách pad 0.43 mm) rồi lên chân 1 từ phía dưới. Vòng dập kênh 2 (chân 3 -> D2 -> chân 1) khép kín quanh connector, không via. |
+| +5V | F.Cu | 0.8 | `D2.1 → y=28.175 → sw 0.4 → x=7.25 → nw 0.4 → J3.1` | Cathode D2 về +5V: LOAD1 và LOAD2 chắn giữa nó và chân 1 nên đường này rời pad cathode thẳng xuống ở phía E của connector, đi vòng phía nam hàng chân connector (cách pad 0.5 mm; trước lần soát thứ tám 0.43 mm) rồi lên chân 1 từ phía dưới. Vòng dập kênh 2 (chân 3 -> D2 -> chân 1) khép kín quanh connector, không via. |
 | GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó. |
 
 ## Kiểm tra vật lý
@@ -106,15 +107,16 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 
 GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo cùng công thức; net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất.
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.28, VCAP ×1.0, NRST ×1.06, SWIM ×1.0, PWM1 ×1.21, GATE1 ×1.0, LOAD1 ×1.0, PWM2 ×1.31, GATE2 ×1.0, LOAD2 ×1.12.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.31, VCAP ×1.0, NRST ×1.06, SWIM ×1.0, PWM1 ×1.21, GATE1 ×1.0, LOAD1 ×1.0, PWM2 ×1.31, GATE2 ×1.0, LOAD2 ×1.05.
 
 ## Điểm bị trừ và lý do chấp nhận
 
 - **R_VIA** (−3): 1 via trên net tín hiệu, 0 via trên net nguồn.
+- **R_DETOUR** (−0.02): net +5V: track 69.9 mm so với cây ngắn nhất 53.4 mm (x1.31).
 - **R_DETOUR** (−0.02): net PWM2: track 10.5 mm so với cây ngắn nhất 8.0 mm (x1.31).
 
 - Một via trên NRST: mọi hướng cùng lớp quanh chip đã dùng cho nguồn (bắc), SWIM (đông) và PWM (nam).
-- Đường +5V của D2 dài 12 mm và nằm dưới thân nhựa của connector JST (lớp F.Cu, có solder mask): đổi lại không track nào đi giữa hai pad của diode và không cần via.
+- Đường +5V của D2 dài 20 mm (trước lần soát thứ tám 12 mm), một phần nằm dưới thân nhựa của connector JST (lớp F.Cu, có solder mask): đổi lại không track nào đi giữa hai pad của diode và không cần via.
 
 ## Chưa kiểm chứng
 

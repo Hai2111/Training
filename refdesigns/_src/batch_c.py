@@ -19,10 +19,15 @@ def T19():
 
 def T20():
     ux, uy = 10.4, 5.7
-    xj, height = ux + 9.55, 19.1
-    d = Design("T20", 21.9, height, "418 mm2 (gợi ý 400). Lõi T18 ở trên, nút nhấn ở cạnh S. +5V của header SWIM đi vòng quanh nút theo mép S và E để không cắt cột tín hiệu của nút.")
+    xj, height = ux + 9.55, 19.35
+    d = Design("T20", 21.9, height, "424 mm2 (gợi ý 400). Lõi T18 ở trên, nút nhấn ở cạnh S. +5V của header SWIM đi vòng quanh nút theo mép S và E để không cắt cột tín hiệu của nút. "
+                                    "Lần soát thứ tám: board cao thêm 0.25 mm (19.1 -> 19.35) để đoạn +5V dọc cạnh S cách hàng pad GND của nút và cách mép board 0.5 mm (trước: 0.4 và 0.35 mm).")
     stm8_west(d, ux, uy)
     stm8_east_t18(d, ux, uy, xj=xj, trunk=4.2, feed=False)
+    d.routes = [route for route in d.routes if route.get("net") != "SWIM"]
+    d.r("SWIM", "U1.18", f"x={ux + 4.4}", "d:J2.2",
+        why="Ra khỏi hàng pad 1.2 mm rồi gập 45° xuống header. Chỗ gập lùi về E 0.5 mm so với lõi T18: đoạn chéo này chạy song song với đoạn chéo của BTN_IN, "
+            "ở chỗ cũ hai đoạn cách nhau 0.28 mm, ở đây 0.63 mm.")
     d.at("C3", ux + 4.6, uy + 2.4, -90, "Tụ chống dội ngay tại chân PC3 (chân 13): pad 1 thẳng hàng với chân, khe 0.53 mm.")
     d.at("R3", ux + 7.0, uy + 4.2, 90, "R nối tiếp đứng trên cột của nút: pad 2 (phía MCU) ở trên, pad 1 (phía nút) ở dưới, thẳng trên pad 1 bên phải của nút. Không track nào đi giữa hai pad của nó.")
     d.at("R2", ux + 2.9, uy + 5.025, -90, "Pull-up của nút, phía W của cột tín hiệu: pad 1 là điểm cuối của nhánh +5V đi ra từ tụ VDD, pad 2 xuống đường BTN.")
@@ -30,8 +35,8 @@ def T20():
     d.r("+5V", [ux - 4.6125, uy + 3.075], "se 1.125", "R2.1", w=0.4,
         why="Nhánh +5V cho pull-up: tách khỏi đoạn thẳng 0.21 mm ngay sau mép pad tụ 100n, chéo xuống dưới hàng chân rồi thẳng tới pad 1 của pull-up và DỪNG ở đó. "
             "Trước đây nó đi tiếp tới header SWIM và chui giữa hai pad của R nối tiếp.")
-    d.r("+5V", [ux - 0.9, uy + 4.2], f"y={round(height - 1.2, 4)}", "se 0.4", f"x={round(xj - 0.4, 4)}", "ne 0.4", "J2.1", w=0.4,
-        why="+5V sang header SWIM đi vòng ngoài nút: tách vuông góc khỏi nhánh pull-up ở phía W của nút (cách pad nút 0.55 mm), xuống cạnh S, chạy dưới hàng pad GND của nút (khe 0.4 mm), "
+    d.r("+5V", [ux - 0.9, uy + 4.2], f"y={round(height - 1.35, 4)}", "se 0.4", f"x={round(xj - 0.4, 4)}", "ne 0.4", "J2.1", w=0.4,
+        why="+5V sang header SWIM đi vòng ngoài nút: tách vuông góc khỏi nhánh pull-up ở phía W của nút (cách pad nút 0.55 mm), xuống cạnh S, chạy dưới hàng pad GND của nút (khe 0.5 mm, cách mép board 0.75 mm), "
             "lên dọc cạnh E vào chân 1 của header từ phía dưới theo trục pad. Cột tín hiệu của nút không bị cắt, không via.")
     d.r("BTN_IN", "U1.13", "C3.1", f"x={ux + 6.4}", "se 0.6", "R3.2", why="Chân 13 -> pad tụ -> R nối tiếp, 4.4 mm: thẳng qua pad tụ, vát 45° rồi xuống pad R từ phía trên theo trục pad.")
     d.r("BTN", "SW1.1#1", "SW1.1#2", why="Hai pad 1 của nút nối nhau dưới thân nút.")
@@ -47,17 +52,21 @@ def T20():
 
 
 def T35():
-    ux, uy = 10.4, 6.1
-    d = Design("T35", 27.3, 11.7, "319 mm2 (gợi ý 400). Bốn hàng R+LED nằm trong túi giữa SWIM (bắc), NRST (nam, đông) và chip (tây).")
+    ux, uy = 10.4, 6.0
+    d = Design("T35", 27.3, 11.95, "326 mm2 (gợi ý 400). Bốn hàng R+LED nằm trong túi giữa SWIM (bắc), NRST (nam, đông) và chip (tây). "
+                                   "Lần soát thứ tám: bốn hàng lùi xuống 0.175 mm để hàng trên cùng cách đường SWIM 0.5 mm (trước 0.325 mm, phía bắc SWIM trống), "
+                                   "đoạn NRST phía nam cách hàng dưới cùng và cách mép board 0.5 mm; board cao thêm 0.25 mm (11.7 -> 11.95).")
     stm8_west(d, ux, uy)
-    stm8_east_n(d, ux, uy, xj=ux + 15.0, loop_x=ux + 13.7)
-    rows = [(17, "LED4", "R5", "D4", -0.7, 5.35, 7.025), (16, "LED3", "R4", "D3", 0.8, 4.8, 7.325),
-            (15, "LED2", "R3", "D2", 2.3, 4.35, 7.725), (14, "LED1", "R2", "D1", 3.8, 3.8, 8.025)]
+    stm8_east_n(d, ux, uy, xj=ux + 15.0, loop_x=ux + 13.7, south=5.075)
+    # (chân, net, R, LED, hàng, chỗ gập, tâm R). Chỗ gập so le 0.42 mm: bốn đoạn chéo cách nhau 0.51 mm, và đường LED4 rời hàng chân trước khi ra khỏi
+    # vùng thoát 1.5 mm của đường SWIM (hai chân kề nhau, bước 0.65 mm: đi cạnh nhau thì khe chỉ 0.4 mm).
+    rows = [(17, "LED4", "R5", "D4", -0.525, 5.06, 7.05), (16, "LED3", "R4", "D3", 0.975, 4.64, 7.5),
+            (15, "LED2", "R3", "D2", 2.475, 4.22, 7.9), (14, "LED1", "R2", "D1", 3.975, 3.8, 8.2)]
     for pin, net, res, led, row, turn, rx in rows:
         d.at(res, ux + rx, uy + row, 0, f"R của {net}: pad 1 ngay sau đoạn chéo tách hàng; các R so le để mỗi cái gần chân của nó nhất.")
         d.at(led, ux + 11.3, uy + row, 180, "LED cùng hàng với R, anode quay về R, cathode ra via GND.")
         d.r(net, f"U1.{pin}", f"x={ux + turn}", f"d:{res}.1",
-            why="Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó, 0.18 mm thẳng trước mép pad R; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt.")
+            why="Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó, ít nhất 0.18 mm thẳng trước mép pad R; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt; bốn đoạn chéo cách nhau 0.5 mm.")
         d.r(net + "_A", f"{res}.2", f"{led}.2", why="Thẳng.")
         d.gv(f"{led}.1", "e 0.9", why="Via GND của cathode.")
     d.zone()
@@ -69,12 +78,13 @@ def T48():
     ux, uy = 10.4, 6.1
     d = Design("T48", 22.9, 11.7, "268 mm2 (gợi ý 400).")
     stm8_west(d, ux, uy)
-    stm8_east_n(d, ux, uy, xj=ux + 10.6, top=-4.9, loop_x=ux + 9.0, drop=0.6, entry="n")
+    stm8_east_n(d, ux, uy, xj=ux + 10.6, top=-5.05, loop_x=ux + 9.0, drop=0.6, entry="n")
     d.at("C3", ux + 4.6, uy - 3.05, 90, "Tụ lọc ADC ngay tại chân PD2 (chân 19): pad 1 nằm trên đường ADC, khe 0.53 mm.")
     d.at("R2", ux + 6.2, uy - 3.1, -90, "R trên của cầu chia: pad 2 trên đường ADC, pad 1 lên trunk +5V.")
     d.at("TH1", ux + 7.8, uy - 3.1, 90, "NTC: pad 1 trên đường ADC, pad 2 lên via GND.")
     d.r("NTC_ADC", "U1.19", "C3.1", "R2.2", "TH1.1", why="Một đoạn thẳng 4.7 mm qua ba pad: tụ lọc gần chân nhất.")
-    d.r("+5V", "R2.1", f"y={uy - 4.9}", w=0.4, why="R trên của cầu chia lên trunk +5V.")
+    d.r("+5V", "R2.1", f"y={uy - 5.05}", w=0.4, why="R trên của cầu chia lên trunk +5V. Trunk đi cao hơn bản trước 0.15 mm: cách pad GND của tụ lọc và của NTC 0.53-0.58 mm, cách mép board 0.6 mm "
+                                                    "(trước lần soát thứ tám: 0.38-0.43 mm tới hai pad đó, phía mép board còn 0.75 mm).")
     d.gv("C3.2", "w 1.0")
     d.gv("TH1.2", "e 1.0")
     d.zone()
@@ -83,15 +93,17 @@ def T48():
 
 def T46():
     ux, uy, trunk = 10.4, 5.7, 4.7
-    width, height = 39.8, 20.9
-    xj = 37.25                               # header SWIM sát cạnh E
     sy = 17.3                                # tâm hàng nút
     yu = sy - 3.75                           # hàng pull-up, ngay trên hàng nút
     yl = yu - 1.1                            # làn ngang của đường nút 1 và nút 4
-    bus = sy + 2.9                           # thanh cái +5V dọc cạnh S, dưới hàng pad GND của nút
+    bus = sy + 3.1                           # thanh cái +5V dọc cạnh S: cách hàng pad GND của nút 0.5 mm
     first, pitch = 6.7, 9.3                  # tâm nút 1 và bước nút: khe 1.3 mm giữa pad của hai nút kề nhau cho ngón +5V
-    xr = round(first + 3 * pitch + 4.0 + 0.5, 4)   # đoạn +5V dọc cạnh E, ngoài pad của nút 4
-    d = Design("T46", width, height, "832 mm2 (gợi ý 900). Chiều rộng do bốn nút xếp một hàng ở cạnh S quyết định; các nút cách nhau 9.3 mm để ngón +5V đi lên giữa chúng.")
+    xr = round(first + 3 * pitch + 4.0 + 0.7, 4)   # đoạn +5V dọc cạnh E: cách pad của nút 4 0.5 mm
+    width, height = round(xr + 0.95, 4), round(bus + 0.95, 4)   # track 0.4 mm của +5V cách mép board 0.75 mm (0.5 mm tính từ dải 0.25 mm sát mép)
+    xj = round(width - 2.55, 4)              # header SWIM sát cạnh E
+    d = Design("T46", width, height, "859 mm2 (gợi ý 900). Chiều rộng do bốn nút xếp một hàng ở cạnh S quyết định; các nút cách nhau 9.3 mm để ngón +5V đi lên giữa chúng. "
+                                     "Lần soát thứ tám: board 39.8 x 20.9 -> 40.25 x 21.35 mm để thanh cái +5V cạnh S và đoạn +5V cạnh E cách pad của nút và cách mép board 0.5 mm "
+                                     "(trước: 0.3 mm tới pad, 0.25 mm tới mép, suốt 46 mm).")
     stm8_west(d, ux, uy)
     stm8_east_t18(d, ux, uy, xj=xj, trunk=trunk, feed=False)
     d.routes = [route for route in d.routes if route.get("net") != "SWIM"]
@@ -110,8 +122,12 @@ def T46():
         d.at(series, x, uy + trunk, 90, "R nối tiếp đứng trên cột tín hiệu của nó: pad 2 phía MCU ở trên, pad 1 phía nút ở dưới. Không track nào đi giữa hai pad.")
         d.at(pull, round(xt - 0.825, 4), yu, 0, "Pull-up nằm ngang ngay trên pad 1 bên trái của nút: pad 2 thẳng trên pad nút, pad 1 nằm trên ngón +5V đi lên từ thanh cái cạnh S.")
         d.at(switch, sx, sy, 0, "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) quay ra mép. Khe 1.3 mm tới pad của nút bên cạnh là làn của ngón +5V.")
-        d.r(net + "_IN", f"U1.{pin}", f"x={x - 0.2}", "se 0.2", f"{cap}.1", f"{series}.2",
-            why="Ra khỏi hàng pad, gập 45° xuống cột của nó, qua pad tụ rồi tới R nối tiếp. Chân thấp hơn gập trước nên bốn đường lồng nhau.")
+        rise = (0.0, 0.0, 0.2, 0.4)[index]   # đường của nút 3 và nút 4 nhích lên: bốn đường cách nhau 0.6 mm thay cho 0.4 mm của bước chân 0.65 mm
+        start = [f"U1.{pin}"] + ([f"x={(0.0, 0.0, ux + 4.1, ux + 3.8)[index]}", f"ne {rise}"] if rise else [])
+        d.r(net + "_IN", *start, f"x={x - 0.2}", "se 0.2", f"{cap}.1", f"{series}.2",
+            why="Ra khỏi hàng pad, gập 45° xuống cột của nó, qua pad tụ rồi tới R nối tiếp. Chân thấp hơn gập trước nên bốn đường lồng nhau. "
+                "Phía trên chân 16 còn 1.3 mm trống tới đường SWIM: đường của nút 3 nhích lên 0.2 mm, của nút 4 nhích lên 0.4 mm ngay ngoài hàng pad, "
+                "để ba đường dài cách nhau và cách SWIM 0.6-0.65 mm (trước lần soát thứ tám: 0.4 mm suốt 5.8 mm, phía trên còn 1.05 mm).")
         if index == 0:
             d.r(net, f"{series}.1", f"y={round(yl - 0.4, 4)}", "sw 0.4", f"x={round(xt + 0.4, 4)}", "sw 0.4", f"{pull}.2", f"{switch}.1#1",
                 why="Nút 1 ở xa nhất về W: rời R nối tiếp thẳng xuống, chạy ngang ở làn trên (phía trên pull-up của nút 2, khe 0.5 mm), vát 45° rồi thẳng xuống qua pad 2 của pull-up tới pad nút.")
@@ -126,18 +142,21 @@ def T46():
                 why="Nút 4 ở xa nhất về E: đối xứng với nút 1, chạy ngang ở làn trên rồi xuống qua pad 2 của pull-up tới pad nút.")
         d.r(net, f"{switch}.1#1", f"{switch}.1#2", why="Hai pad 1 của nút nối nhau dưới thân nút.")
         if index:
-            d.r("+5V", [xf, bus], f"{pull}.1", w=0.4,
-                why="Ngón +5V: tách khỏi thanh cái cạnh S, đi lên trong khe 1.3 mm giữa pad của hai nút kề nhau (cách mỗi bên 0.3 mm trở lên) tới pad 1 của pull-up.")
+            xg = round(sx - 4.65, 4)         # giữa khe 1.3 mm của hai nút kề nhau
+            d.r("+5V", [xg, bus], f"y={round(sy - 2.6, 4)}", f"nw {round(xg - xf, 4)}", f"{pull}.1", w=0.4,
+                why="Ngón +5V: tách khỏi thanh cái cạnh S, đi lên ĐÚNG GIỮA khe 1.3 mm giữa pad của hai nút kề nhau (0.45 mm mỗi bên; trước lần soát thứ tám: 0.3 mm bên này, 0.6 mm bên kia), "
+                    "qua khỏi hàng pad thì chéo 0.15 mm sang cột pad 1 của pull-up rồi thẳng vào pad.")
         d.gv(f"{cap}.2", "s 0.975")
     d.r("+5V", "J1.1", "R2.1", f"y={round(bus - 0.4, 4)}", "se 0.4", f"x={round(xr - 0.4, 4)}", "ne 0.4", f"y={round(uy + trunk + 0.4, 4)}", "nw 0.4", "J2.1", w=0.4,
         why="+5V đi vòng ngoài thay cho đường ngang giữa chip và nút: từ chân vuông của header nguồn thẳng xuống dọc cạnh W qua pad 1 của pull-up nút 1, "
-            "chạy dọc cạnh S dưới hàng pad GND của nút (thanh cái cho ba ngón), lên dọc cạnh E rồi vào chân 1 của header SWIM theo trục pad. Không cắt cột tín hiệu nào, không via.")
+            "chạy dọc cạnh S dưới hàng pad GND của nút (thanh cái cho ba ngón; cách pad 0.5 mm, cách mép board 0.75 mm), lên dọc cạnh E (cách pad nút 4 0.5 mm) rồi vào chân 1 của header SWIM theo trục pad. "
+            "Không cắt cột tín hiệu nào, không via.")
     for switch in ("SW1", "SW2", "SW3", "SW4"):
         d.gv(f"{switch}.2#1", "n 1.1")
         d.gv(f"{switch}.2#2", "n 1.1", why="Mỗi pad GND của nút một via ngay phía trên pad, dưới thân nút (hai pad cách nhau 6.3 mm).")
     d.zone()
     d.accept("Tụ và R nối tiếp của nút 2–4 cách chân MCU 3.6–9.7 mm: bốn chân PC3–PC6 cách nhau 0.65 mm, mỗi cột R cần 3.0 mm; chỉ cột đầu tiên ở sát chân.")
-    d.accept("NRST và SWIM dài 30 mm: header SWIM nằm sát cạnh E của board rộng 39.8 mm.")
+    d.accept("NRST và SWIM dài 30 mm: header SWIM nằm sát cạnh E của board rộng 40.25 mm.")
     d.accept("Board rộng hơn 1.3 mm và cao hơn 1.4 mm so với bản có R nối tiếp vắt ngang đường +5V: ba khe giữa các nút mở từ 0.5 lên 1.3 mm cho ngón +5V, "
              "và hàng pull-up cùng thanh cái cạnh S cần thêm chiều cao. Đổi lại không track nào đi giữa hai pad của một linh kiện và không cần via.")
     return d
