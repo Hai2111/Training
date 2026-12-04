@@ -773,6 +773,7 @@ và 517.0 mm trong 3876.4 mm chiều dài hai bên track nguồn và cặp vi sa
 | Via chắn: cách chỗ nối đất gần nhất | | 1.69–6.09 mm, giữa 2.55 mm |
 | Via khâu: cách chỗ nối đất gần nhất | | 2.52–10.0 mm, giữa 4.12 mm |
 | Via trên net tín hiệu và nguồn | 32 ở 16 thiết kế | không đổi |
+| Vùng đổ đồng GND đã fill, trên tổng diện tích 50 board: F.Cu / B.Cu | 63.9 % / 90.0 % (từng thiết kế, giữa: 64.3 % / 87.7 %) | 64.7 % / 90.0 % (F.Cu thêm 194 mm²: các túi đồng ở L11) |
 | Đảo đồng GND trên F.Cu | 82 | 92 (xem L11) |
 | ... trong đó đảo có pad mà chỉ có một chỗ nối xuống B.Cu | 10 đảo ở 7 thiết kế | 8 đảo ở 6 thiết kế |
 | Thiết kế có board thay đổi | | cả 50 (48 chỉ thêm via; T35, T43 đổi cả via cạnh pad) |
@@ -874,8 +875,8 @@ Cái giá và giới hạn:
 - Mất một via cạnh pad nay ít bị bộ chấm thấy hơn (L8).
 - Không board nào được chế tạo hay đo.
 
-Các ảnh dưới do `refkit.stitch.render` vẽ từ file board (chữ và khung thêm sau), trái là commit `d1a9382`, phải là hiện tại: nền lục sẫm là chỗ đặt được một via khâu, nền đỏ sẫm là chỗ đặt được mà còn xa mọi chỗ nối đất,
-nền đen là chỗ không đặt được; track cam là net nguồn và cặp vi sai; via trắng đứng cạnh pad GND, via lam nhạt là via chắn, via lục là via khâu, vòng vàng sẫm là chân xuyên lỗ GND; chấm đỏ là chỗ đặt được via chắn mà thiếu.
+Các ảnh dưới do `refkit.stitch.render` vẽ từ file board (chữ và khung thêm sau), trái là commit `d1a9382`, phải là hiện tại: nền nâu sẫm là vùng đổ đồng GND thật của F.Cu (mặt B.Cu đổ kín bên dưới, không vẽ),
+nền đen là chỗ không có đồng (khe quanh track và pad); phủ lên đồng đổ, lục sẫm là chỗ đặt được một via khâu và đỏ sẫm là chỗ đặt được mà còn xa mọi chỗ nối đất; track cam là net nguồn và cặp vi sai; via trắng đứng cạnh pad GND, via lam nhạt là via chắn, via lục là via khâu, vòng vàng sẫm là chân xuyên lỗ GND; chấm đỏ là chỗ đặt được via chắn mà thiếu.
 
 ![T37 trước và sau](../refkit/img/via-khau-truoc-sau-T37.png)
 

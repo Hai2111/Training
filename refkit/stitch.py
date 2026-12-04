@@ -424,7 +424,7 @@ def problems(found):
     return out
 
 
-RENDER_COLOURS = {"background": (16, 22, 28), "outline": (214, 204, 60), "pad": (104, 70, 70), "track": (120, 80, 80), "track_other_layer": (52, 72, 110),
+RENDER_COLOURS = {"background": (16, 22, 28), "pour": (66, 50, 34), "outline": (214, 204, 60), "pad": (104, 70, 70), "track": (120, 80, 80), "track_other_layer": (52, 72, 110),
                   "fence_net": (232, 150, 60), "able": (30, 52, 44), "bare": (150, 40, 40), "pad_via": (235, 235, 235), "fence_via": (90, 220, 255),
                   "stitch_via": (120, 235, 130), "through": (190, 170, 110), "open": (255, 70, 70)}
 
@@ -452,7 +452,8 @@ def classify(found, field=None):
 
 
 def render(board, found, region=None, scale=30, field=None):
-    """Ảnh soi (cần Pillow): đồng F.Cu đỏ sẫm, track B.Cu lam sẫm, track cần hàng chắn màu cam; nền lục sẫm là chỗ đặt được via khâu, nền đỏ sẫm là chỗ đặt được
+    """Ảnh soi (cần Pillow): nền nâu sẫm là VÙNG ĐỔ ĐỒNG GND THẬT của F.Cu (filled_polygon KiCad đã fill), nền đen là chỗ không có đồng (khe quanh track và pad,
+    ngoài zone); pad F.Cu đỏ sẫm, track B.Cu lam sẫm, track cần hàng chắn màu cam; phủ lên đồng đổ: lục sẫm là chỗ đặt được via khâu, đỏ sẫm là chỗ đặt được
     mà còn xa mọi chỗ nối đất; via cạnh pad GND trắng, via chắn lam nhạt, via khâu lục, chân xuyên lỗ GND vàng sẫm; chấm đỏ là chỗ thiếu via chắn."""
     from PIL import Image, ImageDraw
     from refkit import geometry
@@ -477,6 +478,11 @@ def render(board, found, region=None, scale=30, field=None):
             inner = hole_mm * zoom
             draw.ellipse([centre[0] - inner, centre[1] - inner, centre[0] + inner, centre[1] + inner], fill=colours["background"])
 
+    for zone in board.zones:                                 # vùng đổ đồng thật của F.Cu, nằm dưới mọi thứ khác
+        if zone["net"] in field.nets and not zone["keepout"]:
+            for fill_layer, shape in zone.get("fills", []):
+                if fill_layer == "F.Cu" and len(shape) >= 3:
+                    draw.polygon([px(point) for point in shape], fill=colours["pour"])
     half = CELL_MM / 2
     bare = set(found["points"]["bare"])
     for cell in found["points"]["cells"]:
