@@ -13,16 +13,16 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 88.1 · bố trí 98.4 · đi dây 79.7 |
 | Board | 25.0 x 46.3 mm = 1157.5 mm² (dataset gợi ý 900 mm²; tổng courtyard 1727.6 mm²) |
-| Track / via | 99 đoạn, 296.8 mm / 18 via ({'power': 2, 'gnd': 12, 'signal': 4}) |
-| Giao cắt ratsnest / HPWL | 13 / 297.2 mm |
+| Track / via | 103 đoạn, 297.6 mm / 18 via ({'gnd': 12, 'signal': 4, 'power': 2}) |
+| Giao cắt ratsnest / HPWL | 13 / 297.9 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: under_own 5 |
 | Nối đất (`refkit/ground.py`) | 20 pad GND dán, 20 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 12 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.27 mm, xa nhất 0.445 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
 | Khe đồng đổ quanh track (`board.kicad_dru`) | track 0.25 mm: khe nhỏ nhất 0.25 mm; track 0.3 mm: khe nhỏ nhất 0.301 mm; track 0.4 mm: khe nhỏ nhất 0.4 mm; track 0.5 mm: khe nhỏ nhất 0.501 mm; track 0.6 mm: khe nhỏ nhất 0.6 mm; track 0.8 mm: khe nhỏ nhất 0.8 mm (quy ước: khe = 1 × bề rộng track, tối thiểu 0.25 mm); 0 via GND bị hở khỏi đồng đổ |
 | Thứ tự dòng nguồn (`refkit/flow.py`) | 7/7 tụ, 1/1 TVS đứng đúng trên đường nguồn cấp → (TVS) → pad tụ → pad tải; 13/13 cặp (linh kiện, pad phía sau) mà mọi đường đồng từ nguồn đều qua pad linh kiện |
-| Chỗ trống quanh track (`refkit/room.py`) | 0 / 192.78 mm track (ngoài vùng thoát 1.5 mm quanh pad của nó) đứng cách đồng khác net dưới 0.5 mm trong khi phía bên kia còn chỗ; 0 đoạn; cặp vi sai đang đi cặp: 4.16 / 18.41 mm có đồng khác net cách phía ngoài của cặp dưới 0.5 mm (đứng giữa hành lang), 0 mm bị dồn về một phía |
+| Chỗ trống quanh track (`refkit/room.py`) | 0.0 / 193.18 mm track (ngoài vùng thoát 1.5 mm quanh pad của nó) đứng cách đồng khác net dưới 0.5 mm trong khi phía bên kia còn chỗ; 0 đoạn; trong vùng thoát: 0.0 / 62.7 mm track đứng cách đồng không thuộc linh kiện nó đang rời dưới 0.5 mm, 0 đoạn; cặp vi sai đang đi cặp: 0.0 / 18.41 mm có đồng khác net cách phía ngoài của cặp dưới 0.5 mm (đứng giữa hành lang), 0.0 mm bị dồn về một phía |
 | Track vào pad | 63 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 4 cảnh báo {'warning:silk_edge_clearance': 4} |
-| DRC thuộc đúng file này | có (SHA256 `8beaabddf6ab80e1…`, chạy 2026-12-03T12:55:32Z; kèm luật riêng `board.kicad_dru` SHA256 `3f2b24d1991bd15e…`) |
+| DRC thuộc đúng file này | có (SHA256 `613b524680b79464…`, chạy 2026-12-03T15:46:50Z; kèm luật riêng `board.kicad_dru` SHA256 `3f2b24d1991bd15e…`) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -31,8 +31,8 @@ Board: 1158 mm2 (gợi ý 900). USB-C và CH340C ở nửa trên; module xoay -9
 | Ref | Linh kiện | x, y (mm) | Góc | Vì sao |
 |---|---|---|---|---|
 | J1 | USB_C_16P USB-C 16P | 8.65, 3.65 | 180° | Miệng USB-C ra cạnh N. |
-| R2 | R_0603 5.1k | 6.9, 10.45 | -90° | CC2: thẳng dưới pad B5, khe 0.8 mm. |
-| R1 | R_0603 5.1k | 9.6, 10.45 | -90° | CC1: lệch 0.3 mm về W so với pad A5 (nhường chỗ cho cột nguồn dưới pad VBUS phải); khe 0.8 mm. |
+| R2 | R_0603 5.1k | 6.6, 10.65 | -90° | CC2: lệch 0.3 mm về W so với pad B5, khe 1.0 mm tới pad connector. Lệch để cặp D+/D- đi giữa hai điện trở CC cách pad CC2 0.7 mm (đứng thẳng dưới pad B5 thì pad chỉ cách track D+ 0.4 mm, còn phía W của điện trở để trống). |
+| R1 | R_0603 5.1k | 9.6, 10.65 | -90° | CC1: lệch 0.3 mm về W so với pad A5 (nhường chỗ cho cột nguồn dưới pad VBUS phải), cách track D- 0.6 mm; khe 1.0 mm tới pad connector: thấp hơn bản trước 0.2 mm để mép trên pad cách nhánh nối hai pad D- 0.5 mm (trước 0.3 mm). |
 | U1 | CH340C CH340C | 8.15, 19.0 | 0° | CH340C ngay dưới connector, tâm chip nằm trên trục của cặp D+/D-: cặp đi thẳng xuống giữa kênh dưới thân SOIC, cách hai hàng pad như nhau, rồi rẽ vào chân 5/6 từ đầu trong của pad. |
 | C2 | C_0603 100n | 3.7, 19.14 | -90° | Tụ 100n của V3: pad 1 thẳng hàng chân 4. |
 | D1 | TVS_0402 TVS 5V | 11.1, 10.175 | -90° | TVS đứng ngay dưới pad VBUS phải: cathode đúng trục pad VBUS (khe 0.97 mm), nằm TRÊN đường +5V; anode quay xuống. |
@@ -55,8 +55,8 @@ Board: 1158 mm2 (gợi ý 900). USB-C và CH340C ở nửa trên; module xoay -9
 
 | Ref | Loại | Pad đích | Khe đồng–đồng | Ngưỡng tốt / tối đa | Đường đồng tới chân |
 |---|---|---|---|---|---|
-| R1 | cc | J1.A5 | 0.8 mm | 2.5 / 5.0 mm |  |
-| R2 | cc | J1.B5 | 0.8 mm | 2.5 / 5.0 mm |  |
+| R1 | cc | J1.A5 | 1.01 mm | 2.5 / 5.0 mm |  |
+| R2 | cc | J1.B5 | 1.01 mm | 2.5 / 5.0 mm |  |
 | D1 | esd | J1.A4 | 0.98 mm | 2.0 / 4.0 mm |  |
 | C1 | bulk | J1.A4 | 0.89 mm | 3.5 / 6.0 mm |  |
 | C2 | decoupling | U1.4 | 0.53 mm | 1.5 / 3.0 mm | 1.98 mm |
@@ -83,10 +83,10 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | +3V3 | F.Cu | 0.3 | `U1.4 → C2.1` | Chân V3 ra tụ 100n, thẳng. |
 | GND | via, không track | — | `U1.1 → x=4.1000000000000005` | Chân GND của CH340C. |
 | GND | via, không track | — | `C2.2 → s 1.05` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
-| CC2 | F.Cu | 0.25 | `J1.B5 → R2.1` | Thẳng. |
-| CC1 | F.Cu | 0.25 | `J1.A5 → y=8.75 → sw 0.3 → R1.1` | Thẳng xuống qua khỏi chữ U của D- rồi mới chéo 0.3 mm sang cột điện trở (cách đoạn vát của D- 0.21 mm), 0.18 mm thẳng vào pad theo trục pad. |
-| GND | via, không track | — | `R2.2 → s 0.975` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
-| GND | via, không track | — | `R1.2 → s 0.975` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
+| CC2 | F.Cu | 0.25 | `J1.B5 → y=8.75 → sw 0.3 → R2.1` | Thẳng xuống qua khỏi hàng pad, chéo 0.3 mm về W sang cột điện trở (ra xa cặp D+/D-), 0.38 mm thẳng vào pad theo trục pad. |
+| CC1 | F.Cu | 0.25 | `J1.A5 → y=8.75 → sw 0.3 → R1.1` | Thẳng xuống qua khỏi chữ U của D- rồi mới chéo 0.3 mm sang cột điện trở (cách đoạn vát của D- 0.21 mm trên 0.4 mm: hai track rời hai pad kề nhau của connector), 0.38 mm thẳng vào pad theo trục pad. |
+| GND | via, không track | — | `R2.2 → s 0.85` | Via GND của điện trở CC2 ngay dưới pad (khe 0.15 mm), phía trên chân 1 (GND) của CH340C. |
+| GND | via, không track | — | `R1.2 → s 0.85` | Via GND của điện trở CC1 ngay dưới pad (khe 0.15 mm); cách pad chân 16 của CH340C 0.33 mm. |
 | +5V | F.Cu | 0.4 | `J1.A4 → D1.1 → C1.1 → z:C4.1 → U2.3` | Pad VBUS phải thẳng xuống vào pad cathode của TVS (mép trên, đúng trục), rời pad về E, đi XUYÊN qua pad 1 của tụ bulk, một đoạn chéo 0.275 mm giữa khe 0.98 mm, xuyên qua pad tụ vào của LDO rồi vào chân VIN: nguồn -> TVS -> tụ bulk -> tụ vào -> chân VIN, không nhánh rẽ. |
 | +3V3 | F.Cu | 0.8 | `U2.2#1 → U2.2#2` | Chân VOUT nối tab dưới thân SOT-223. |
 | GND | via, không track | — | `D1.2 → s 0.9` | Via chung của anode TVS (khe 0.31 mm) và pad GND của tụ bulk (khe 0.45 mm), ngay dưới anode: dòng xung và dòng hồi của tụ xuống mặt GND tại cùng một chỗ. |
@@ -105,8 +105,8 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | +3V3 | F.Cu | 0.4 | `[13.25, 13.07] → via → d:2.8,18.365 → via → C2.1` | V3 (cột W) phải nối VCC (cột E) khi chip chạy 3.3 V. Phía bắc bị cặp USB chắn, phía đông bị DTR/RTS chắn: nhảy 12.6 mm qua B.Cu dưới thân chip. Via đầu nằm NGOÀI chip, trên đoạn thẳng vào pad tụ VCC (lần soát thứ tám: trước nó nằm trong kênh dưới thân chip, nơi bây giờ cặp D+/D- đi đúng giữa; để lại đó thì via cách D- 0.23 mm). Via thứ hai nằm phía NGOÀI pad tụ V3, nên dòng đi via -> pad tụ V3 -> chân 4 trên một đường thẳng. |
 | RTS | F.Cu | 0.25 | `U1.14 → [11.8, 17.095] → [12.305, 17.6] → R5.1` | RTS# ra E, hạ 0.5 mm bằng một đoạn 45° rồi chạy thẳng dưới R4 (khe 0.5 mm) tới pad 1 của R5. |
 | RTS | F.Cu | 0.25 | `Q1.2 → R5.1` | Emitter Q1 thẳng xuống pad 1 của R5: 2.8 mm, cùng một cột. |
-| DTR | F.Cu | 0.25 | `U1.13 → [12.95, 18.365] → se 1.65 → Q2.2` | DTR# thẳng ra E tới via, chéo 1.65 mm sang cột W rồi thẳng xuống emitter Q2. |
-| DTR | F.Cu | 0.25 | `[12.95, 18.365] → via → [12.95, 15.17] → via → R4.1` | Nhánh DTR lên R base của Q1 phải cắt đường RTS: nhảy 3.2 mm qua B.Cu ngay dưới đường RTS, lên lại ở via phía trên pad 1 của R4 rồi 1.05 mm thẳng vào pad (vuông góc cạnh dài, đúng tâm). Trước đây đường RTS chui giữa hai pad của R4 để khỏi dùng hai via này. |
+| DTR | F.Cu | 0.25 | `U1.13 → [12.95, 18.365] → se 0.2 → se 1.45 → Q2.2` | DTR# thẳng ra E, chéo 1.65 mm sang cột W rồi thẳng xuống emitter Q2; via của nhánh lên R4 nằm trên đoạn chéo, 0.2 mm sau chỗ gập. |
+| DTR | F.Cu | 0.25 | `[13.15, 18.565] → via → d:12.95,15.17 → via → R4.1` | Nhánh DTR lên R base của Q1 phải cắt đường RTS: nhảy 3.5 mm qua B.Cu ngay dưới đường RTS, lên lại ở via phía trên pad 1 của R4 rồi 1.05 mm thẳng vào pad (vuông góc cạnh dài, đúng tâm). Via dưới nằm trên đoạn chéo của DTR, thấp hơn chỗ gập 0.2 mm: mép via cách đường RTS 0.54 mm (đặt ngay ở chỗ gập thì chỉ 0.34 mm, trong khi phía dưới via trống). Trước đây đường RTS chui giữa hai pad của R4 để khỏi dùng hai via này. |
 | Q1_B | F.Cu | 0.25 | `R4.2 → Q1.1` | 1.5 mm, thẳng. |
 | Q2_B | F.Cu | 0.25 | `R5.2 → Q2.1` | 1.7 mm, thẳng. |
 | EN | F.Cu | 0.25 | `Q1.3 → [17.2, 12.8825] → [17.6, 13.2825] → [17.6, 22.6] → [18.0, 23.0] → [20.725, 23.0]` | Collector Q1 xuống phía E của hai transistor (cách pad của R5 0.5 mm; trước lần soát thứ tám là 0.4 mm) rồi vào nút EN từ phía W, giữa pad R kéo và pad tụ EN (khe 0.85 mm, track đứng giữa): không cắt nhánh +3V3 bao quanh R kéo. Chỗ rẽ vào khe cách góc pad +3V3 của R kéo 0.5 mm. |
@@ -129,7 +129,7 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 
 GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo cùng công thức; net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất.
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.21, CC1 ×1.05, CC2 ×1.0, USB_DP ×1.3, USB_DN ×1.22, +3V3 ×1.33, EN ×1.3, UART0_RX ×1.62, UART0_TX ×1.8, DTR ×1.31, RTS ×1.02, Q1_B ×1.0, Q2_B ×1.0, IO0 ×1.67.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.21, CC1 ×1.05, CC2 ×1.05, USB_DP ×1.3, USB_DN ×1.22, +3V3 ×1.33, EN ×1.3, UART0_RX ×1.62, UART0_TX ×1.8, DTR ×1.35, RTS ×1.02, Q1_B ×1.0, Q2_B ×1.0, IO0 ×1.67.
 
 Cặp vi sai USB_DP/USB_DN: 17.14 mm / 17.75 mm, lệch 0.6 mm (1 mm ≈ 6 ps trên FR-4; USB full-speed 12 Mbit/s có bit 83 ns). Trở kháng không kiểm soát được trên board 2 lớp 1.6 mm. Hai net đi cặp 11.64 mm = 65.6 % chiều dài, khe 0.25 mm (đoạn song song có khe ≤ 0.3 mm theo phép đo cặp vi sai của DRC KiCad, `refkit/diffpair.py`). DRC của KiCad 10.0.4 trên chính file này, luật dò khe 0–0.3 mm: không ghép cặp 6.1071 mm trên 17.7471 mm, skew -0.6022 mm (`pairs.json`). Ước lượng IPC-2141 cho hai track 0.25 mm, khe 0.25 mm trên lõi 1.5 mm (εr 4.5): mỗi track 130 Ω, vi sai 154 Ω; chuẩn USB là 90 Ω. Đây là ước lượng ngoài vùng chính xác của công thức, chồng lớp thật chưa biết.
 
@@ -142,11 +142,11 @@ Cặp vi sai USB_DP/USB_DN: 17.14 mm / 17.75 mm, lệch 0.6 mm (1 mm ≈ 6 ps tr
 - **R_DETOUR** (−0.59): net UART0_TX: track 53.3 mm so với cây ngắn nhất 29.7 mm (x1.80).
 - **R_DETOUR** (−0.45): net IO0: track 37.1 mm so với cây ngắn nhất 22.1 mm (x1.67).
 - **R_DETOUR** (−0.38): net UART0_RX: track 48.9 mm so với cây ngắn nhất 30.2 mm (x1.62).
+- **R_DETOUR** (−0.06): net DTR: track 10.4 mm so với cây ngắn nhất 7.7 mm (x1.35).
 - **R_DETOUR** (−0.03): net +3V3: track 61.6 mm so với cây ngắn nhất 46.4 mm (x1.33).
 - **P_SAT_GAP** (−0.02): C5 (ldo_cap) cách pad đích U2.2 2.01 mm đồng–đồng (tốt <= 2.0, tối đa 4.0).
 - **R_DETOUR** (−0.01): net USB_DP: track 17.1 mm so với cây ngắn nhất 13.1 mm (x1.30).
 - **R_DETOUR** (−0.01): net EN: track 18.6 mm so với cây ngắn nhất 14.2 mm (x1.30).
-- **R_DETOUR** (−0.01): net DTR: track 10.1 mm so với cây ngắn nhất 7.7 mm (x1.31).
 
 - Tụ 10u đứng ở cột ngoài, cách chân 3V3 2.2 mm (ngưỡng 'decoupling' 1.5 mm): chỗ sát chân dành cho tụ 100n và tụ EN; chấp nhận mất điểm P_SAT_GAP/R_DECOUPLE_PATH cho tụ 10u.
 - Via GND chung của hai tụ cách hai pad GND 0.13 mm: dưới mức 0.15 mm dùng cho các via khác, trên mức tối thiểu 0.10 mm của refkit/geometry.py (via_on_pad).

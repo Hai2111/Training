@@ -7,7 +7,7 @@ CHANNELS = [("Q1", "R2", "R3", "PWM1", "GATE1", "LOAD1"), ("Q2", "R4", "R5", "PW
 
 def _stm8_mosfets(tid, count, width, height, why):
     ux, uy = 10.4, 6.1
-    qy = uy + 9.4
+    qy = uy + 9.8                            # hàng MOSFET thấp hơn bản trước 0.4 mm: đoạn chéo của PWM2 cách góc pad chân 11 0.51 mm (trước 0.23 mm)
     d = Design(tid, width, height, why)
     stm8_west(d, ux, uy)
     stm8_east_n(d, ux, uy, xj=ux + {2: 8.2, 3: 9.2, 4: 12.75}[count])
@@ -18,13 +18,15 @@ def _stm8_mosfets(tid, count, width, height, why):
         taps.append(nmos_channel(d, qx, qy, q, rs, rp, pwm, gate))
     d.r("PWM1", "U1.1", f"x={ux - 0.9}", "se 0.3", "R2.1",
         why="PD4 (chân 1) vào đầu trong của pad, chui dưới thân chip xuống thẳng R nối tiếp của kênh 1.")
-    d.r("PWM2", "U1.20", f"x={ux + 1.3}", "sw 0.3", f"y={uy + 2.5}", "se 2.0", "R4.1",
-        why="PD3 (chân 20) cũng chui dưới thân chip, ra ở đầu dưới, chéo 2.0 mm sang cột R nối tiếp của kênh 2 (cách pad chân 11 0.23 mm) rồi 0.18 mm thẳng xuống pad theo trục pad.")
+    d.r("PWM2", "U1.20", f"x={ux + 1.3}", "sw 0.3", f"y={uy + 2.9}", "se 2.0", "R4.1",
+        why="PD3 (chân 20) cũng chui dưới thân chip, ra ở đầu dưới, chéo 2.0 mm sang cột R nối tiếp của kênh 2 (cách góc pad chân 11 0.51 mm, cách via GND của R kéo 0.74 mm) "
+            "rồi 0.18 mm thẳng xuống pad theo trục pad. Trước đợt hai của lần soát thứ tám đoạn chéo bắt đầu cao hơn 0.4 mm và đi cách góc pad chân 11 0.23 mm: "
+            "muốn đủ 0.5 mm mà vẫn vào pad theo trục thì cả hàng MOSFET phải lùi xuống 0.4 mm.")
     if count >= 3:
         x6 = round(centres[2] + 0.95, 4)                     # cột R nối tiếp của kênh 3
         d.r("PWM3", "U1.10", f"x={round(ux - 1.65, 4)}", "via", "se 0.275", f"x={round(x6 - 0.8, 4)}", "se 0.8", "via", "R6.1",
             why="PA3 (chân 10) nằm ở phía W của PWM1 và PWM2 nhưng kênh 3 ở phía E của hai kênh kia: với chip ở hướng này, thứ tự chân và thứ tự kênh không khớp, "
-                "phải có một chỗ bắt chéo. PWM3 xuống B.Cu bằng một via ở đầu trong của pad (cách pad 0.18 mm), đi 8.5 mm dưới PWM1 và PWM2, "
+                "phải có một chỗ bắt chéo. PWM3 xuống B.Cu bằng một via ở đầu trong của pad (cách pad 0.18 mm), đi 8.7 mm dưới PWM1 và PWM2, "
                 "lên lại ở via phía trên pad 1 của R nối tiếp kênh 3 rồi 1.08 mm thẳng vào pad theo trục linh kiện. "
                 "Trước đây đường này chạy trên F.Cu, chui giữa hai pad của bốn điện trở.")
         d.accept("Hai via tín hiệu trên PWM3: TIM2_CH3 (PA3) ở chân 10, bên trái của chân 1 và chân 20 khi nhìn từ hàng kênh, nên nó phải bắt chéo PWM1 và PWM2 để tới kênh 3.")
@@ -52,7 +54,8 @@ def _loads(d, ux, uy, qy, centres, xj3, count):
 
 
 def T30():
-    d, ux, uy, qy, centres = _stm8_mosfets("T30", 2, 20.5, 23.2, "476 mm2 (gợi ý 400). Lõi STM8 ở trên, hai kênh MOSFET ngay dưới chip, connector tải ở cạnh S.")
+    d, ux, uy, qy, centres = _stm8_mosfets("T30", 2, 20.5, 23.6, "484 mm2 (gợi ý 400). Lõi STM8 ở trên, hai kênh MOSFET ngay dưới chip, connector tải ở cạnh S. "
+                                                             "Dài hơn bản trước 0.4 mm: hàng MOSFET lùi xuống để đường PWM2 cách góc pad chân 11 0.5 mm.")
     _loads(d, ux, uy, qy, centres, ux - 2.75, 2)
     return d
 
@@ -73,15 +76,16 @@ def T31():
     d.at("J2", xj, uy - 6.975, 0, "Cạnh E: chân 1 (+5V) ngang đường nguồn chạy phía N chip; SWIM, NRST, GND ở dưới.")
     d.at("J3", xj3, yj3, 180, "Cạnh S, xoay 180°: chân 4-3-2 (LOAD3, LOAD2, LOAD1) từ W sang E trùng thứ tự ba kênh, chân 1 (+5V) ở đầu E.")
     for number, (q, rs, rp, pwm, gate, load) in zip((1, 2, 3), CHANNELS):
-        nmos_channel(d, centres[number], qy, q, rs, rp, pwm, gate)
+        nmos_channel(d, centres[number], qy, q, rs, rp, pwm, gate, via="e" if number == 1 else "n")     # kênh 1: phía trên R kéo là đường PWM2 chạy ngang
     # --- PWM: ba chân ở ba góc chip, mỗi đường đi thẳng xuống kênh của nó
     d.r("PWM3", "U1.10", f"x={round(ux - 3.425, 4)}", "sw 0.4", "R6.1",
         why="PA3 (chân 10, góc NW): rời pad sang W vuông góc cạnh dài và đúng tâm, vát 45° rồi thẳng xuống dọc đầu W của chip tới pad 1 của R nối tiếp kênh 3. "
             "Không đi dưới thân chip, không đi giữa hai pad của linh kiện nào, không via.")
     d.r("PWM1", "U1.1", f"x={round(ux + 3.425, 4)}", "se 0.4", "R2.1",
         why="PD4 (chân 1, góc NE): đối xứng với PWM3, thẳng xuống dọc đầu E của chip tới R nối tiếp kênh 1.")
-    d.r("PWM2", "U1.20", f"y={round(uy + 3.8, 4)}", "sw 0.4", f"x={round(centres[2] + 0.95 + 0.4, 4)}", "sw 0.4", "R4.1",
-        why="PD3 (chân 20, góc SE) rời pad thẳng xuống, chạy ngang 2.1 mm ngay dưới hàng chân (khe 0.48 mm) về cột R nối tiếp của kênh 2 ở giữa, rồi thẳng xuống pad theo trục linh kiện.")
+    d.r("PWM2", "U1.20", f"y={round(uy + 3.85, 4)}", "sw 0.4", f"x={round(centres[2] + 0.95 + 0.4, 4)}", "sw 0.4", "R4.1",
+        why="PD3 (chân 20, góc SE) rời pad thẳng xuống, chạy ngang 2.1 mm dưới hàng chân (khe 0.525 mm) về cột R nối tiếp của kênh 2 ở giữa, rồi thẳng xuống pad theo trục linh kiện. "
+            "Via GND của R kéo kênh 1 không còn nằm ngay dưới đoạn chạy ngang này (trước đợt hai của lần soát thứ tám: via cách track 0.28 mm, hàng chân cách 0.475 mm).")
     # --- tải
     for number, (q, rs, rp, pwm, gate, load) in zip((1, 2, 3), CHANNELS):
         offset = round((xj3 - 2.0 * number) - centres[number], 4)
@@ -99,8 +103,9 @@ def T31():
             "Ở làn cạnh W, dải lùi của đồng đổ dừng ở x = 2.35 mm, cách các via GND của kênh 3 1.3 mm. Sau đó chạy dưới hàng chân của connector tải "
             "(cách pad 0.5 mm, cách mép board 0.75 mm) rồi lên chân 1 ở đầu E từ phía dưới; không cắt đường tải hay đường PWM nào.")
     # --- NRST trên F.Cu, SWIM một via
-    d.r("NRST", "R1.2", f"x={round(ux + 4.0, 4)}", "se 0.4", f"y={round(uy - 2.295, 4)}", "se 0.4", "J2.3",
-        why="Từ pad 2 của R kéo sang E (vuông góc cạnh dài, đúng tâm), xuống giữa chip và header (cách làn PWM1 0.32 mm) rồi vào chân 3 của header từ phía W. Không via.")
+    d.r("NRST", "R1.2", f"x={round(ux + 4.4, 4)}", "se 0.4", f"y={round(uy - 2.295, 4)}", "se 0.4", "J2.3",
+        why="Từ pad 2 của R kéo sang E (vuông góc cạnh dài, đúng tâm), xuống giữa chip và header, đúng giữa làn PWM1 và hàng pad của header (0.725 mm mỗi bên; trước: cách làn PWM1 0.32 mm), "
+            "rồi vào chân 3 của header từ phía W. Không via.")
     d.r("SWIM", "U1.18", f"y={round(uy + 1.55, 4)}", "via", f"y={round(uy - 2.0, 4)}", "ne 2.435", "J2.2",
         why="PD1 (chân 18) nằm ở hàng dưới, giữa PWM2 và các kênh: muốn tới header SWIM ở cạnh E trên F.Cu phải cắt PWM2 và PWM1. "
             "SWIM vào đầu trong của pad, xuống B.Cu bằng một via dưới thân chip (cách đầu pad 0.28 mm) và đi tới chân xuyên lỗ của header: một via.")
@@ -114,14 +119,14 @@ def T31():
 
 
 def T32():
-    d, ux, uy, qy, centres = _stm8_mosfets("T32", 4, 25.1, 24.8, "622 mm2 (gợi ý 900).")
+    d, ux, uy, qy, centres = _stm8_mosfets("T32", 4, 25.1, 25.2, "633 mm2 (gợi ý 900). Dài hơn bản trước 0.4 mm: hàng MOSFET lùi xuống để đường PWM2 cách góc pad chân 11 0.5 mm.")
     _loads(d, ux, uy, qy, centres, ux - 1.15, 4)
     return d
 
 
 def T33():
-    d, ux, uy, qy, centres = _stm8_mosfets("T33", 2, 20.5, 30.4, "623 mm2 (gợi ý 900). Như T30, thêm hai diode dập SMA giữa MOSFET và connector tải: D1 nằm ngang giữa đường +5V và LOAD1, "
-                                                             "D2 nằm ngang cùng hàng với D1, anode thẳng dưới chân D của Q2, cathode quay ra E.")
+    d, ux, uy, qy, centres = _stm8_mosfets("T33", 2, 20.5, 30.8, "631 mm2 (gợi ý 900). Như T30, thêm hai diode dập SMA giữa MOSFET và connector tải: D1 nằm ngang giữa đường +5V và LOAD1, "
+                                                             "D2 nằm ngang cùng hàng với D1, anode thẳng dưới chân D của Q2, cathode quay ra E. Dài hơn bản trước 0.4 mm (hàng MOSFET lùi xuống cho đường PWM2).")
     xj3, y1, yj3 = ux - 3.55, qy + 3.75, qy + 11.3
     x2, y2 = centres[1], y1                  # D2: anode cùng cột với chân D của Q2, cùng hàng với D1 (hai courtyard cách nhau 0.6 mm theo chiều ngang)
     ys = yj3 + 1.775                         # đường +5V vòng phía nam hàng chân connector, cách hàng pad 0.5 mm

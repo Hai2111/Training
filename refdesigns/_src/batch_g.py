@@ -5,15 +5,16 @@ from common import Design, usb_esd, usb_power, ldo_ams1117, esp32_core, usb_ch34
 def T22():
     cx = 5.45
     mx, my = cx + 10.73, 25.0                    # chân IO19 (chân 13) nằm đúng dưới chân 3 của IC ESD: D- thẳng
-    ux, uy = mx + 2.0, 3.8
+    ux, uy = mx + 2.25, 3.8                      # LDO dời 0.25 mm về E: tụ vào của nó cách trunk +5V 0.5 mm khi trunk đã cách chân vỏ connector 0.53 mm
     d = Design("T22", 22.93, 40.9, "938 mm2 (gợi ý 900). Module xoay -90°: anten nhô ra cạnh E, xa connector USB ở góc NW; LDO ở góc NE ngay trên chân 3V3; D+/D- đi thẳng 2 mm từ IC ESD xuống IO20/IO19.")
-    front = usb_esd(d, cx, net="+5V")
+    front = usb_esd(d, cx, net="+5V", bulk_dx=5.6)
     ldo = ldo_ams1117(d, ux, uy, U="U2", CI="C2", CO="C3", co="s")
-    d.r("+5V", front["vbus_east"], [cx + 5.35, 6.6], [cx + 5.85, 6.1], "C2.1", "U2.3", w=0.5,
-        why="+5V rời pad tụ bulk lên khối LDO (nguồn -> TVS -> tụ bulk -> tụ vào -> chân VIN), đi phía E chân vỏ connector, vát 45° rồi 0.26 mm thẳng vào pad tụ vào theo trục pad, tiếp tới chân VIN.")
+    d.r("+5V", front["vbus_east"], [cx + 5.6, 6.55], [cx + 6.05, 6.1], "C2.1", "U2.3", w=0.5,
+        why="+5V rời pad tụ bulk lên khối LDO (nguồn -> TVS -> tụ bulk -> tụ vào -> chân VIN), đi phía E chân vỏ connector, vát 45° rồi 0.3 mm thẳng vào pad tụ vào theo trục pad, tiếp tới chân VIN. "
+            "Trunk đứng giữa chân vỏ connector (0.53 mm) và pad GND của tụ vào (0.5 mm); trước đợt hai của lần soát thứ tám nó cách chân vỏ 0.28 mm suốt 1.7 mm.")
     core = esp32_core(d, mx, my, -90, U="U3", CB="C4", CD="C5", RE="R3", CE="C6")
     P = core["P"]
-    d.r("+3V3", ldo["out"], [ux + 3.15, my - 15.06], P(-13.9, -3.99), "C4.1", w=0.6,
+    d.r("+3V3", ldo["out"], [ux + 3.15, my - 15.31], P(-13.9, -3.99), "C4.1", w=0.6,
         why="+3V3 rời pad tụ ra của LDO (tab -> pad tụ ra -> tải) xuống dọc cạnh E tới đường thẳng tụ 10u -> tụ 100n -> chân 3V3.")
     d.r("USB_DP", front["dp"], "z:U3.14",
         why="Chân 1 của IC ESD xuống IO20: thẳng ra khỏi pad, một đoạn chéo 0.63 mm giữa khe (bước chân module 1.27 mm, hai chân IC ESD cách nhau 1.9 mm), thẳng vào pad module theo trục pad.")
@@ -88,10 +89,12 @@ def T27():
     d.at("Q2", xb - 0.95, cy + 2.9, -90, "Q2 phía dưới: E và B quay lên đúng hai cột đó, C quay xuống (IO0).")
     d.r("RTS", "U1.14", [chip_x + 3.65, cy - 1.905], [chip_x + 4.155, rail], "R5.1", why="RTS# ra E, hạ 0.5 mm bằng một đoạn 45° rồi chạy thẳng dưới R4 (khe 0.5 mm) tới pad 1 của R5.")
     d.r("RTS", "Q1.2", "R5.1", why="Emitter Q1 thẳng xuống pad 1 của R5: 2.8 mm, cùng một cột.")
-    d.r("DTR", "U1.13", [xv, cy - 0.635], f"se {round(xl - xv, 4)}", "Q2.2", why="DTR# thẳng ra E tới via, chéo 1.65 mm sang cột W rồi thẳng xuống emitter Q2.")
-    d.r("DTR", [xv, cy - 0.635], "via", [xv, cy - 3.83], "via", "R4.1",
-        why="Nhánh DTR lên R base của Q1 phải cắt đường RTS: nhảy 3.2 mm qua B.Cu ngay dưới đường RTS, lên lại ở via phía trên pad 1 của R4 rồi 1.05 mm thẳng vào pad "
-            "(vuông góc cạnh dài, đúng tâm). Trước đây đường RTS chui giữa hai pad của R4 để khỏi dùng hai via này.")
+    d.r("DTR", "U1.13", [xv, cy - 0.635], "se 0.2", f"se {round(xl - xv - 0.2, 4)}", "Q2.2",
+        why="DTR# thẳng ra E, chéo 1.65 mm sang cột W rồi thẳng xuống emitter Q2; via của nhánh lên R4 nằm trên đoạn chéo, 0.2 mm sau chỗ gập.")
+    d.r("DTR", [round(xv + 0.2, 4), round(cy - 0.435, 4)], "via", f"d:{xv},{round(cy - 3.83, 4)}", "via", "R4.1",
+        why="Nhánh DTR lên R base của Q1 phải cắt đường RTS: nhảy 3.5 mm qua B.Cu ngay dưới đường RTS, lên lại ở via phía trên pad 1 của R4 rồi 1.05 mm thẳng vào pad "
+            "(vuông góc cạnh dài, đúng tâm). Via dưới nằm trên đoạn chéo của DTR, thấp hơn chỗ gập 0.2 mm: mép via cách đường RTS 0.54 mm (đặt ngay ở chỗ gập thì chỉ 0.34 mm, "
+            "trong khi phía dưới via trống). Trước đây đường RTS chui giữa hai pad của R4 để khỏi dùng hai via này.")
     d.r("Q1_B", "R4.2", "Q1.1", why="1.5 mm, thẳng.")
     d.r("Q2_B", "R5.2", "Q2.1", why="1.7 mm, thẳng.")
     d.r("EN", "Q1.3", [xb + 0.7, round(yq1 - 0.9375, 4)], [xb + 1.1, round(yq1 - 0.5375, 4)], [xb + 1.1, my - 11.9], [xb + 1.5, my - 11.5], [mx + 2.475, my - 11.5],
@@ -131,18 +134,23 @@ def T26():
     chip_x = taps["chip_x"]
     d.at("R4", chip_x - 5.325, cy - 3.175, 180, "R 1k của TXD ngay trước chân 2, thẳng hàng, khe 0.65 mm.")
     d.at("R5", ux - 4.5, yn + 0.325, 90, "R 1k của PD5_TX đứng nối tiếp trên làn trong, giữa hai chip: CH_RX vào pad 2 từ phía W, UART_TX rời pad 1 xuống chân 2. "
-                                         "UART_RX đi vòng phía W của nó; không track nào đi giữa hai pad. Cao hơn bản trước 0.5 mm để khe giữa nó và R kéo NRST đủ cho UART_RX đi qua với 0.5 mm mỗi bên.")
-    stm8_west(d, ux, uy, U="U2", CV="C4", CD="C5", RN="R3", J=None, nrst="south", feed="south")
+                                         "UART_RX đi vòng phía W của nó (đoạn chéo cách góc pad 1 1.3 mm); không track nào đi giữa hai pad.")
+    stm8_west(d, ux, uy, U="U2", CV="C4", CD="C5", RN="R3", J=None, feed="south", pull="sw")
+    y2, y3 = round(uy - 2.275, 4), round(uy - 1.625, 4)     # chân 2 (PD5_TX) và chân 3 (PD6_RX) của STM8
+    xt, xr = round(ux - 3.9, 4), round(ux - 4.32, 4)        # điểm gập cuối của UART_TX và UART_RX trước hàng chân: so le 0.42 mm để hai đoạn chéo cách nhau 0.5 mm
+    xl = round(chip_x - 6.85, 4)                            # làn ngoài của UART_RX dọc cạnh W
     d.r("CH_TX", "U1.2", "R4.1", why="Thẳng, 0.65 mm.")
-    d.r("UART_RX", "R4.2", f"y={cy - 2.5}", "sw 0.7", f"y={yn + 0.61}", "se 2.25", f"y={uy - 1.9}", "se 0.275", "U2.3",
-        why="Sau R4 đi thẳng xuống 0.2 mm, chéo 0.7 mm ra làn ngoài (cách mép board 0.825 mm, cách làn CH_RX 0.55 mm), xuống tới ngang R5, chéo 2.25 mm qua đúng giữa khe giữa góc pad R5 và góc pad R kéo NRST "
-            "(0.5 mm mỗi bên), xuống khe giữa R kéo NRST và cột chân, vát 45° rồi vào chân 3 (PD6_RX) từ đầu ngoài của pad theo trục pad. "
-            "Làn ngoài ở CH340C (chân 2, phía trên) tới chân thấp hơn ở STM8 (chân 3): hai đường UART lồng nhau, không cần bắt chéo.")
+    d.r("UART_RX", "R4.2", f"y={cy - 2.5}", "sw 0.7", f"y={round(y3 - (xr - xl), 4)}", f"se {round(xr - xl, 4)}", "U2.3",
+        why="Sau R4 đi thẳng xuống 0.2 mm, chéo 0.7 mm ra làn ngoài (cách mép board 0.825 mm, cách làn CH_RX 0.55 mm), xuống qua khỏi R5, rồi MỘT đoạn chéo 2.5 mm tới hàng chân 3 "
+            "và 0.72 mm thẳng vào chân 3 (PD6_RX) từ đầu ngoài của pad. Vùng trước chân 2-4 để trống (R kéo NRST đã dời sang phía W cột tụ): đoạn chéo cách track UART_TX và đoạn chéo của NRST 0.5 mm mỗi bên. "
+            "Làn ngoài ở CH340C (chân 2, phía trên) tới chân thấp hơn ở STM8 (chân 3): hai đường UART lồng nhau, không cần bắt chéo. "
+            "(Trước đợt hai của lần soát thứ tám: UART_RX lách qua khe 1.3 mm giữa pad R kéo NRST và hàng chân, cách pad 0.25 mm và cách UART_TX 0.2 mm.)")
     d.r("CH_RX", "U1.3", f"x={chip_x - 5.65}", "sw 0.4", f"y={yn - 0.9}", "se 0.4", "R5.2",
         why="RXD xuống làn trong (cách làn UART_RX 0.55 mm, cách pad tụ V3 0.85 mm), đi qua khỏi via GND của tụ V3 rồi mới vát 45° và vào pad 2 của R5 từ phía W, vuông góc mép pad và đúng tâm pad. "
             "(Đi chéo sớm hơn để vào pad từ phía trên thì đoạn chéo chỉ cách via đó 0.41 mm.)")
-    d.r("UART_TX", "R5.1", f"y={yn + 1.75}", "se 0.4", f"y={uy - 2.55}", "se 0.275", "U2.2",
-        why="Rời pad 1 của R5 thẳng xuống theo trục linh kiện 0.2 mm, lệch ngay 0.4 mm sang E để nhường chỗ cho đoạn chéo của UART_RX (cách nó 0.57 mm), vát 45° rồi vào chân 2 (PD5_TX) từ đầu ngoài của pad theo trục pad: 3.1 mm.")
+    d.r("UART_TX", "R5.1", f"y={round(y2 - (xt - (ux - 4.5)), 4)}", f"se {round(xt - (ux - 4.5), 4)}", "U2.2",
+        why="Rời pad 1 của R5 thẳng xuống theo trục linh kiện 1.4 mm, một đoạn chéo 0.6 mm tới hàng chân 2 rồi 0.3 mm thẳng vào chân 2 (PD5_TX) từ đầu ngoài của pad: 2.7 mm. "
+            "Cuối đoạn thẳng cách đoạn chéo của UART_RX 0.5 mm.")
     xj = ux + 8.2
     d.at("J2", xj, uy + 3.9, 180, "Cạnh E, xoay 180°: +5V ở dưới cùng (làn +5V dọc cạnh E vào chân này rồi đi tiếp sang MCU ở phía nam chip), rồi SWIM, NRST, GND lên trên.")
     d.r("+5V", taps["east"], f"x={xe - 0.4}", "se 0.4", f"y={round(uy + 3.4, 4)}", "sw 0.5", "J2.1", w=0.4,
@@ -167,16 +175,17 @@ def T37():
     qy, xj = uy + 9.9, ux + 9.2
     xrx, xtx = 0.9, 1.65                    # hai làn UART dọc cạnh W, CẢ HAI ở phía W của header: cách mép board 0.525 mm, cách nhau 0.5 mm, cách pad header 0.5 mm
     xh = 3.125                              # header UART: mỗi đường UART vào chân của nó từ phía W, đi xuyên pad rồi ra phía E sang MCU
-    yr = round(uy - 3.15, 4)                # chân 3 của header = tung độ UART_RX chạy ngang sang MCU, cách mép trên pad R kéo NRST 0.55 mm
+    yr = round(uy - 3.15, 4)                # chân 3 của header = tung độ UART_RX rời header về E
     yh = round(yr - 2.54, 4)                # chân 2 của header: UART_TX rời pad về E ở tung độ này
-    yt = round(yr - 0.75, 4)                # UART_TX chạy ngang phía trên UART_RX, cách 0.5 mm, trên đoạn cuối trước MCU
+    y2, y3 = round(uy - 2.275, 4), round(uy - 1.625, 4)     # chân 2 (PD5_TX) và chân 3 (PD6_RX) của STM8
+    xt, xr = round(ux - 3.9, 4), round(ux - 4.32, 4)        # điểm gập cuối của UART_TX và UART_RX trước hàng chân: so le 0.42 mm để hai đoạn chéo cách nhau 0.5 mm
     d = Design("T37", 24.35, 47.7, "1161 mm2 (gợi ý 900). Xếp dọc: USB-C + CH340C, header UART ở cạnh W, lõi STM8, ba kênh MOSFET, connector RGB ở cạnh S; header SWIM ở cạnh E. "
                                   "UART đi hết trên F.Cu và vào chân 2/3 của STM8 từ phía ngoài; mọi nhánh +5V tách khỏi một trunk chạy ngang ngay sau tụ bulk. "
                                   "Rộng hơn bản trước 1.1 mm và dài hơn 0.4 mm: header UART lùi vào 0.525 mm để hai làn UART đi phía W của nó (CH340C và lõi STM8 dời 0.5 mm về E theo), "
                                   "trunk +5V cạnh E cách pad header SWIM và cách mép board 0.5 mm, hàng MOSFET lùi xuống 0.4 mm cho PWMG.")
     taps = usb_ch340_r0(d, cx, cy, tvs="D1", east=True)
     chip_x = taps["chip_x"]
-    stm8_west(d, ux, uy, U="U2", CV="C4", CD="C5", RN="R3", J=None, nrst="south")
+    stm8_west(d, ux, uy, U="U2", CV="C4", CD="C5", RN="R3", J=None, pull="sw", pull_x=-6.85)
     stm8_east_n(d, ux, uy, U="U2", RN="R3", J2="J2", xj=xj, feed=False)
     centres = [ux - 1.45 + 3.6 * index for index in range(3)]
     nmos_channel(d, centres[0], qy, "Q3", "R8", "R9", "PWMB", "GATEB")
@@ -200,35 +209,40 @@ def T37():
     trunk_x = xj + 1.6                      # trunk 0.5 mm: cách pad header SWIM 0.5 mm, cách mép board 0.75 mm
     ytr = taps["yt"]                        # tung độ trunk +5V chạy ngang phía trên chân 16 của CH340C
     xm = round(cx + 6.45, 4)                # làn +5V của MCU, dọc phía E CH340C (cách via GND của tụ bulk 0.55 mm)
-    ya = round(yt - 1.0, 4)                 # làn đó chạy ngang về W, phía trên hai đường UART (cách UART_TX 0.675 mm)
-    xa = round(ux - 5.15, 4)                # via xuống B.Cu, ngay trước chỗ UART_TX rẽ xuống MCU: cách UART_TX 0.575 mm
+    ya = round(yr - 1.75, 4)                # làn đó chạy ngang về W, phía trên hai đường UART
+    xa = round(ux - 5.15, 4)                # via xuống B.Cu ở cuối làn: cách đoạn chéo của UART_TX 0.55 mm
+    xb, yb = round(ux - 8.25, 4), round(uy - 1.0, 4)        # via lên lại F.Cu ở phía W R kéo NRST, ngay ngoài courtyard của header UART
     d.r("+5V", taps["east"], [trunk_x - 0.4, ytr], [trunk_x, ytr + 0.4], [trunk_x, qy - 0.65], "sw 4.65", "J4.1", w=0.5,
         why="Trunk +5V đi tiếp về E sau chữ T của CH340C, rồi xuống dọc cạnh E (ngoài header SWIM), chéo 4.4 mm về cột chân 1 của connector RGB và thẳng xuống chân: "
             "pad VBUS -> TVS -> tụ bulk -> tải LED. Dòng LED không đi qua vùng MCU.")
     d.r("+5V", [trunk_x, uy - 4.165], "J2.1", w=0.5, why="Nhánh 1.6 mm vào chân 1 của header SWIM.")
-    d.r("+5V", [xm, ytr], f"y={round(ya - 0.4, 4)}", "sw 0.4", f"x={xa}", "via", f"s:{round(ux - 6.35, 4)},{round(uy - 0.75, 4)}", "via", [ux - 6.975, uy - 0.75], w=0.4,
+    d.r("+5V", [xm, ytr], f"y={round(ya - 0.4, 4)}", "sw 0.4", f"x={xa}", "via", f"s:{xb},{yb}", "via", f"y={round(uy - 0.025, 4)}", "se 0.4", "R3.1", w=0.4,
         why="+5V của MCU tách khỏi trunk bằng chữ T vuông góc ngay sau tụ bulk (không chung đoạn nào với dòng LED), xuống dọc phía E CH340C, chạy ngang về W phía trên hai đường UART, "
-            "rồi nhảy 4.65 mm qua B.Cu dưới hai đường UART (via trên cách UART_TX 0.575 mm) và lên lại ở via phía dưới R kéo NRST, cách nhánh dọc nối R kéo NRST với tụ VDD 0.625 mm, gặp nhánh đó vuông góc. "
+            "rồi nhảy 5.2 mm qua B.Cu dưới hai đường UART (via trên cách đoạn chéo của UART_TX 0.55 mm; đoạn B.Cu cắt hai đường UART gần vuông góc) và lên lại ở via phía W R kéo NRST, "
+            "ngay ngoài courtyard của header UART. Từ via xuống 1 mm, vát 45° rồi vào pad 1 của R kéo từ phía W đúng tâm pad; nhánh xuống tụ VDD rời chính pad đó (khối stm8_west). "
             "Nút nguồn của MCU bị vây kín trên F.Cu: bắc là hai đường UART, đông là cột chân, nam là các đường PWM; làn cũ dọc mép W chỉ tới được vì nó lấy nguồn ở pad VBUS trái, trước TVS và không qua tụ bulk.")
     # --- UART: F.Cu, qua header UART, vào chân 2/3 của STM8 từ phía ngoài
     d.at("J3", xh, round(yr - 5.08, 4), 0, "Cạnh W; GND, UART_TX, UART_RX từ trên xuống. Hai làn UART đi xuống ở phía W của header; mỗi đường rẽ vào chân của nó từ phía W, đi xuyên pad "
                                               "và rời pad về phía E sang MCU: hai đường không bắt chéo, không đường nào phải lách giữa header và chip. "
                                               "Header lùi vào 0.525 mm so với bản trước để hai làn có chỗ: courtyard cách mép board 1.36 mm.")
-    d.r("UART_RX", "U1.2", f"x={xrx + 0.4}", "sw 0.4", f"y={round(yr - 0.5, 4)}", "se 0.5", "J3.3", f"x={round(ux - 4.75, 4)}", "se 0.2", f"y={round(uy - 1.9, 4)}", "se 0.275", "U2.3",
+    d.r("UART_RX", "U1.2", f"x={xrx + 0.4}", "sw 0.4", f"y={round(yr - 0.5, 4)}", "se 0.5", "J3.3", f"x={round(xr - (y3 - yr), 4)}", f"se {round(y3 - yr, 4)}", "U2.3",
         why="TXD của CH340C xuống làn ngoài dọc cạnh W (cách mép board 0.525 mm, cách làn UART_TX 0.5 mm), qua khỏi chân 2 của header, vát 45° rồi vào chân 3 từ phía W đúng tâm pad; "
-            "rời pad về E, chạy ngang phía trên R kéo NRST (khe 0.55 mm), rẽ xuống khe giữa R kéo và cột chân rồi vào chân 3 (PD6_RX) từ đầu ngoài của pad theo trục pad. Không via.")
-    d.r("UART_TX", "U1.3", f"x={xtx + 0.4}", "sw 0.4", f"y={round(yh - 0.4, 4)}", "se 0.4", "J3.2", f"x={round(xh + 1.4, 4)}", f"se {round(yt - yh, 4)}", f"x={round(ux - 4.3, 4)}", "se 0.2", f"y={round(uy - 2.55, 4)}", "se 0.275", "U2.2",
-        why="RXD của CH340C xuống làn trong (cách pad tụ V3 1.8 mm, cách chân GND của header 0.5 mm), vát 45° rồi vào chân 2 của header từ phía W đúng tâm pad; rời pad về E, "
-            "chéo xuống hàng UART, chạy ngang phía trên UART_RX (khe 0.5 mm), rẽ xuống làn trong của khe rồi vào chân 2 (PD5_TX) từ đầu ngoài của pad. "
+            "rời pad về E, chạy ngang 2.7 mm, một đoạn chéo 1.5 mm xuống hàng chân 3 rồi 0.72 mm thẳng vào chân 3 (PD6_RX) từ đầu ngoài của pad. Không via. "
+            "Vùng trước chân 2-4 để trống (R kéo NRST đã dời sang phía W cột tụ): đoạn chéo này cách đoạn chéo của UART_TX và của NRST 0.5 mm mỗi bên.")
+    d.r("UART_TX", "U1.3", f"x={xtx + 0.4}", "sw 0.4", f"y={round(yh - 0.4, 4)}", "se 0.4", "J3.2", f"x={round(xt - (y2 - yh), 4)}", f"se {round(y2 - yh, 4)}", "U2.2",
+        why="RXD của CH340C xuống làn trong (cách pad tụ V3 1.8 mm, cách chân GND của header 0.5 mm), vát 45° rồi vào chân 2 của header từ phía W đúng tâm pad; rời pad về E 1.3 mm, "
+            "rồi MỘT đoạn chéo 3.4 mm xuống hàng chân 2 và 0.3 mm thẳng vào chân 2 (PD5_TX) từ đầu ngoài của pad. Đoạn chéo cách chỗ UART_RX bắt đầu chéo và cách via +5V 0.5 mm. "
             "Làn ngoài ở CH340C tới chân thấp hơn ở header và ở STM8: hai đường lồng nhau, không bắt chéo, không via. "
-            "(Bản trước: hai đường đi hai bên header, sát pad header 0.225 mm, rồi chạy cách nhau 0.2 mm tới MCU.)")
+            "(Trước lần soát thứ tám: hai đường đi hai bên header, sát pad header 0.225 mm, rồi chạy cách nhau 0.2 mm tới MCU. Sau đợt một của lần soát đó chúng vẫn chụm lại 0.2 mm "
+            "trong khe 1.3 mm giữa pad R kéo NRST và hàng chân.)")
     d.r("NRST", "U2.4", f"s:{ux - 1.45},{uy - 0.8}", "via", "d:J2.3",
         why="NRST cũng xuống B.Cu dưới thân chip và đi thẳng tới chân xuyên lỗ của header SWIM: một via, đặt cách track PWMB 0.525 mm (bản trước 0.38 mm).")
     d.zone()
     d.accept("Ba via tín hiệu: một trên NRST (đầu kia của đoạn B.Cu là chân xuyên lỗ của header SWIM) và hai trên PWMR (bắt chéo PWMB và PWMG).")
-    d.accept("Hai via nguồn trên nhánh +5V của MCU (nhảy 4.65 mm dưới hai đường UART): đổi lấy thứ tự pad VBUS -> TVS -> tụ bulk -> tải cho MCU mà không phải cho nguồn MCU đi chung trunk với dòng LED. "
+    d.accept("Hai via nguồn trên nhánh +5V của MCU (nhảy 5.2 mm dưới hai đường UART): đổi lấy thứ tự pad VBUS -> TVS -> tụ bulk -> tải cho MCU mà không phải cho nguồn MCU đi chung trunk với dòng LED. "
              "Hai cách không via đều kém hơn: lấy nguồn MCU ở cuối trunk LED (chung 45 mm với dòng PWM của LED) hoặc một làn riêng 100 mm vòng quanh board.")
-    d.accept("Header UART nằm hẳn phía trên R kéo NRST để hai đường UART đi trên F.Cu vào chân 2/3 từ phía ngoài; đổi lại bỏ được hai via UART.")
+    d.accept("Header UART nằm phía trên hàng chân 2/3 để hai đường UART đi trên F.Cu vào hai chân đó từ phía ngoài; đổi lại bỏ được hai via UART.")
+    d.accept("R kéo NRST cách chân 4 2.8 mm (trước 1.37 mm) và nguồn của MCU đi xuyên pad 1 của nó: đổi lấy vùng trước chân 2-4 trống cho hai đường UART và NRST xoè ra cách nhau 0.5 mm.")
     d.accept("P_EDGE: courtyard của header UART cách cạnh W 1.36 mm (quá mức 1.0 mm): hai làn UART đi giữa header và mép board với khe 0.5 mm mỗi phía cần 2.275 mm tới mép pad.")
     d.unverify("Dòng LED RGB không có trong topology: trunk +5V 0.5 mm (~1.4 A theo IPC-2221) và track tải 0.8 mm; mỗi chân S hai via 0.3 mm (~3.0 A).")
     return d
@@ -237,7 +251,7 @@ def T37():
 def T50():
     mx, my = 29.4, 30.0
     cx = mx - 10.9
-    lx, ly = mx + 2.0, 3.8
+    lx, ly = mx + 2.1, 3.8                      # LDO dời 0.1 mm về E: tụ vào của nó cách trunk +5V 0.525 mm khi trunk đã cách chân vỏ connector 0.53 mm
     ux, uy = 14.85, my - 13.2
     sx, yp = mx - 21.4, my + 1.755            # đường CD (chân 17 của module) nằm 6.2 mm phía trên tâm hàng pad của khe thẻ, như T44
     sy = yp + 7.725
@@ -252,13 +266,14 @@ def T50():
         return yp + offset
 
     # --- nguồn
-    taps = usb_power(d, cx, J="J1", RA="R1", RB="R2", C="C1", net="+5V", tvs="D1", side="e")
+    taps = usb_power(d, cx, J="J1", RA="R1", RB="R2", C="C1", net="+5V", tvs="D1", side="e", bulk_dx=5.6)
     ldo = ldo_ams1117(d, lx, ly, U="U1", CI="C2", CO="C3", co="s")
-    d.r("+5V", taps["tap"], [cx + 5.35, 6.6], [cx + 5.85, 6.1], "C2.1", "U1.3", w=0.5,
-        why="+5V rời pad tụ bulk lên khối LDO (nguồn -> TVS -> tụ bulk -> tụ vào -> chân VIN), đi phía E chân vỏ connector, vát 45° rồi thẳng vào pad tụ vào theo trục pad, tiếp tới chân VIN.")
+    d.r("+5V", taps["tap"], [cx + 5.6, 6.55], [cx + 6.05, 6.1], "C2.1", "U1.3", w=0.5,
+        why="+5V rời pad tụ bulk lên khối LDO (nguồn -> TVS -> tụ bulk -> tụ vào -> chân VIN), đi phía E chân vỏ connector, vát 45° rồi thẳng vào pad tụ vào theo trục pad, tiếp tới chân VIN. "
+            "Trunk đứng giữa chân vỏ connector (0.53 mm) và pad GND của tụ vào (0.525 mm); trước đợt hai của lần soát thứ tám nó cách chân vỏ 0.28 mm suốt 1.7 mm.")
     core = esp32_core(d, mx, my, -90, U="U2", CB="C4", CD="C5", RE="R3", CE="C6")
     P = core["P"]
-    d.r("+3V3", ldo["out"], [lx + 3.15, my - 15.06], P(-13.9, -3.99), "C4.1", w=0.6,
+    d.r("+3V3", ldo["out"], [lx + 3.15, my - 15.16], P(-13.9, -3.99), "C4.1", w=0.6,
         why="+3V3 rời pad tụ ra của LDO (tab -> pad tụ ra -> tải) xuống dọc cạnh E tới đường thẳng tụ 10u -> tụ 100n -> chân 3V3.")
     # --- RS-485
     block = rs485_block(d, ux, uy, U="U3", C="C7", J="J2", RT="R4", RU="R5", RD="R6", DA="D2", DB="D3", trunk_y=-3.0)

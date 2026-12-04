@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.5",
+ "tool": "refkit.score 1.6",
  "topology": "T32",
  "name": "stm8_nmos_4ch",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "78edfe21e7175567c5e17793342c034c1b0095caa80807a1d490c20d3e90b28d",
+ "pcb_sha256": "3e42c25639dca8e5b8f62a7208edf73c67b9fb1d763c69a5ceec19976d7d3a7b",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -27,16 +27,6 @@
    "msg": "3 via trên net tín hiệu, 0 via trên net nguồn",
    "fix": "ưu tiên đi cùng lớp; chỉ đổi lớp khi có lợi ích cụ thể về thoát pad hoặc đường hồi",
    "value": 3
-  },
-  {
-   "check": "R_DETOUR",
-   "severity": "SOFT",
-   "group": "routing",
-   "lost": 0.01,
-   "msg": "net PWM2: track 10.5 mm so với cây ngắn nhất 8.0 mm (x1.31)",
-   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
-   "net": "PWM2",
-   "value": 1.31
   }
  ],
  "metrics": {
@@ -54,7 +44,7 @@
    },
    "R1": {
     "kind": "other",
-    "gap_mm": 1.37,
+    "gap_mm": 1.33,
     "target": "U1.4"
    },
    "R2": {
@@ -99,19 +89,19 @@
    }
   },
   "ratsnest_crossings": 10,
-  "hpwl_mm": 185.4,
+  "hpwl_mm": 187.7,
   "board_mm": [
    25.1,
-   24.8
+   25.2
   ],
-  "area_mm2": 622.5,
+  "area_mm2": 632.5,
   "courtyard_area_mm2": 270.9,
-  "area_ratio": 2.3,
+  "area_ratio": 2.33,
   "suggested_area_mm2": 900,
-  "area_vs_suggested": 0.69,
+  "area_vs_suggested": 0.7,
   "tracks": 57,
   "vias": 17,
-  "track_len_mm": 158.5,
+  "track_len_mm": 160.4,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -138,17 +128,21 @@
    "problems": []
   },
   "room": {
-   "judged_mm": 73.69,
-   "squeezed_mm": 0,
+   "judged_mm": 75.32,
+   "squeezed_mm": 0.0,
    "squeezed_pct": 0.0,
    "runs": 0,
    "pair_runs": 0,
    "worst": [],
+   "near_judged_mm": 53.22,
+   "near_mm": 0.0,
+   "near_runs": 0,
+   "near_worst": [],
    "pair": {
-    "coupled_mm": 0,
-    "near_mm": 0,
+    "coupled_mm": 0.0,
+    "near_mm": 0.0,
     "near_pct": null,
-    "squeezed_mm": 0
+    "squeezed_mm": 0.0
    },
    "problems": []
   },
@@ -160,20 +154,20 @@
    "PWM1": 1.21,
    "GATE1": 1.0,
    "LOAD1": 1.08,
-   "PWM2": 1.31,
+   "PWM2": 1.3,
    "GATE2": 1.0,
    "LOAD2": 1.05,
-   "PWM3": 1.13,
+   "PWM3": 1.16,
    "GATE3": 1.0,
    "LOAD3": 1.05,
-   "PWM4": 1.15,
+   "PWM4": 1.17,
    "GATE4": 1.0,
    "LOAD4": 1.08
   },
   "vias_by_class": {
+   "sensitive": 1,
    "gnd": 14,
-   "signal": 2,
-   "sensitive": 1
+   "signal": 2
   },
   "sharp_corners": 0,
   "geometry": {

@@ -41,15 +41,15 @@
   "C3": {
    "at": [
     15.345,
-    10.9
+    10.58
    ],
    "rot": 180,
-   "why": "Tụ EN nằm ngang trong cột EN, hàng thứ hai (khe 2.4 mm tới chân EN): pad 1 nằm trên đường EN, pad GND quay về W, phía trên đường VIN_ADC. Pad 1 lệch 0.2 mm về W so với chân EN để courtyard không chạm courtyard của tụ 10u."
+   "why": "Tụ EN nằm ngang trong cột EN, hàng thứ hai (khe 2.7 mm tới chân EN): pad 1 nằm trên đường EN, pad GND quay về W, phía trên đường VIN_ADC. Pad 1 lệch 0.2 mm về W so với chân EN để courtyard không chạm courtyard của tụ 10u. Cao hơn bản trước 0.32 mm (cùng R kéo EN, trunk +3V3 và header +3V3): hành lang giữa hàng tụ thứ nhất và tụ EN rộng 1.42 mm, đủ cho đường VIN_ADC 0.4 mm với 0.51 mm mỗi bên (trước: 1.1 mm, 0.33 / 0.38 mm)."
   },
   "R1": {
    "at": [
     16.12,
-    8.475
+    8.155
    ],
    "rot": -90,
    "why": "R kéo EN đứng ngay trên tụ EN, cùng cột: pad 2 nhận đường EN đi thẳng lên từ pad tụ, pad 1 nằm trên trunk +3V3."
@@ -57,18 +57,18 @@
   "R3": {
    "at": [
     11.275,
-    11.9
+    11.765
    ],
    "rot": 180,
-   "why": "Nhánh dưới của cầu chia nằm ở cuối đường VIN_ADC, phía W cột EN: pad 1 nhận đường từ tụ lọc, pad GND quay ra xa."
+   "why": "Nhánh dưới của cầu chia nằm ở cuối đường VIN_ADC, phía W cột EN: pad 1 nhận đường từ tụ lọc, pad GND quay ra xa. Cùng tung độ với đường VIN_ADC chạy giữa hành lang."
   },
   "R2": {
    "at": [
     12.1,
-    9.625
+    9.49
    ],
    "rot": -90,
-   "why": "Nhánh trên của cầu chia đứng ngay trên pad 1 của R3: pad 2 xuống R3, pad 1 (VIN) ở trên, cách trunk +3V3 0.5 mm (trước lần soát thứ tám 0.3 mm, phía bắc trunk trống)."
+   "why": "Nhánh trên của cầu chia đứng ngay trên pad 1 của R3: pad 2 xuống R3, pad 1 (VIN) ở trên, cách trunk +3V3 0.69 mm."
   },
   "J2": {
    "at": [
@@ -81,7 +81,7 @@
   "J1": {
    "at": [
     1.85,
-    7.65
+    7.33
    ],
    "rot": 0,
    "why": "Cạnh W; chân 1 (+3V3) cùng tung độ với pad 1 của R kéo EN: trunk là một đường thẳng."
@@ -174,11 +174,11 @@
    "path": [
     "U1.4",
     "C4.1",
-    "y=12.1",
+    "y=11.965",
     "nw 0.2",
     "R3.1"
    ],
-   "why": "Chân IO4 -> pad tụ lọc (thẳng) -> vát 45° -> chạy về W giữa hàng tụ thứ nhất và tụ EN (khe 0.33 và 0.38 mm) -> vào pad 1 của R3 từ phía E theo trục pad. Tụ lọc nằm sát chân ADC, cầu chia ở xa hơn."
+   "why": "Chân IO4 -> pad tụ lọc (thẳng) -> vát 45° -> chạy về W đúng giữa hàng tụ thứ nhất và tụ EN (khe 0.51 mm mỗi bên; trước đợt hai của lần soát thứ tám: 0.33 và 0.38 mm) -> vào pad 1 của R3 từ phía E theo trục pad. Tụ lọc nằm sát chân ADC, cầu chia ở xa hơn."
   },
   {
    "net": "VIN_ADC",
@@ -236,7 +236,7 @@
  "accepted": [
   "Tụ 10u đứng ở cột ngoài, cách chân 3V3 2.2 mm (ngưỡng 'decoupling' 1.5 mm): chỗ sát chân dành cho tụ 100n và tụ EN; chấp nhận mất điểm P_SAT_GAP/R_DECOUPLE_PATH cho tụ 10u.",
   "Via GND chung của hai tụ cách hai pad GND 0.13 mm: dưới mức 0.15 mm dùng cho các via khác, trên mức tối thiểu 0.10 mm của refkit/geometry.py (via_on_pad).",
-  "R kéo EN cách chân EN 4.1 mm (ngưỡng 3.0): nó đứng trên tụ EN, pad 1 nằm trên trunk +3V3.",
+  "R kéo EN cách chân EN 4.4 mm (ngưỡng 3.0): nó đứng trên tụ EN, pad 1 nằm trên trunk +3V3; xa thêm 0.32 mm so với bản trước vì hành lang của đường VIN_ADC được nới.",
   "Một via trên VIN (R_VIA): VIN vượt trunk +3V3 trên B.Cu thay vì cho trunk luồn giữa hai pad của R2."
  ],
  "unverified": [

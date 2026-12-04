@@ -16,19 +16,19 @@
   },
   "R2": {
    "at": [
-    6.9,
-    10.45
+    6.6,
+    10.65
    ],
    "rot": -90,
-   "why": "CC2: thẳng dưới pad B5, khe 0.8 mm."
+   "why": "CC2: lệch 0.3 mm về W so với pad B5, khe 1.0 mm tới pad connector. Lệch để cặp D+/D- đi giữa hai điện trở CC cách pad CC2 0.7 mm (đứng thẳng dưới pad B5 thì pad chỉ cách track D+ 0.4 mm, còn phía W của điện trở để trống)."
   },
   "R1": {
    "at": [
     9.6,
-    10.45
+    10.65
    ],
    "rot": -90,
-   "why": "CC1: lệch 0.3 mm về W so với pad A5 (nhường chỗ cho cột nguồn dưới pad VBUS phải); khe 0.8 mm."
+   "why": "CC1: lệch 0.3 mm về W so với pad A5 (nhường chỗ cho cột nguồn dưới pad VBUS phải), cách track D- 0.6 mm; khe 1.0 mm tới pad connector: thấp hơn bản trước 0.2 mm để mép trên pad cách nhánh nối hai pad D- 0.5 mm (trước 0.3 mm)."
   },
   "U1": {
    "at": [
@@ -290,9 +290,11 @@
    "width": 0.25,
    "path": [
     "J1.B5",
+    "y=8.75",
+    "sw 0.3",
     "R2.1"
    ],
-   "why": "Thẳng."
+   "why": "Thẳng xuống qua khỏi hàng pad, chéo 0.3 mm về W sang cột điện trở (ra xa cặp D+/D-), 0.38 mm thẳng vào pad theo trục pad."
   },
   {
    "net": "CC1",
@@ -304,23 +306,23 @@
     "sw 0.3",
     "R1.1"
    ],
-   "why": "Thẳng xuống qua khỏi chữ U của D- rồi mới chéo 0.3 mm sang cột điện trở (cách đoạn vát của D- 0.21 mm), 0.18 mm thẳng vào pad theo trục pad."
+   "why": "Thẳng xuống qua khỏi chữ U của D- rồi mới chéo 0.3 mm sang cột điện trở (cách đoạn vát của D- 0.21 mm trên 0.4 mm: hai track rời hai pad kề nhau của connector), 0.38 mm thẳng vào pad theo trục pad."
   },
   {
    "net": "GND",
    "via_at": [
     "R2.2",
-    "s 0.975"
+    "s 0.85"
    ],
-   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
+   "why": "Via GND của điện trở CC2 ngay dưới pad (khe 0.15 mm), phía trên chân 1 (GND) của CH340C."
   },
   {
    "net": "GND",
    "via_at": [
     "R1.2",
-    "s 0.975"
+    "s 0.85"
    ],
-   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
+   "why": "Via GND của điện trở CC1 ngay dưới pad (khe 0.15 mm); cách pad chân 16 của CH340C 0.33 mm."
   },
   {
    "net": "+5V",
@@ -559,10 +561,11 @@
      12.95,
      18.365
     ],
-    "se 1.65",
+    "se 0.2",
+    "se 1.45",
     "Q2.2"
    ],
-   "why": "DTR# thẳng ra E tới via, chéo 1.65 mm sang cột W rồi thẳng xuống emitter Q2."
+   "why": "DTR# thẳng ra E, chéo 1.65 mm sang cột W rồi thẳng xuống emitter Q2; via của nhánh lên R4 nằm trên đoạn chéo, 0.2 mm sau chỗ gập."
   },
   {
    "net": "DTR",
@@ -570,18 +573,15 @@
    "width": 0.25,
    "path": [
     [
-     12.95,
-     18.365
+     13.15,
+     18.565
     ],
     "via",
-    [
-     12.95,
-     15.17
-    ],
+    "d:12.95,15.17",
     "via",
     "R4.1"
    ],
-   "why": "Nhánh DTR lên R base của Q1 phải cắt đường RTS: nhảy 3.2 mm qua B.Cu ngay dưới đường RTS, lên lại ở via phía trên pad 1 của R4 rồi 1.05 mm thẳng vào pad (vuông góc cạnh dài, đúng tâm). Trước đây đường RTS chui giữa hai pad của R4 để khỏi dùng hai via này."
+   "why": "Nhánh DTR lên R base của Q1 phải cắt đường RTS: nhảy 3.5 mm qua B.Cu ngay dưới đường RTS, lên lại ở via phía trên pad 1 của R4 rồi 1.05 mm thẳng vào pad (vuông góc cạnh dài, đúng tâm). Via dưới nằm trên đoạn chéo của DTR, thấp hơn chỗ gập 0.2 mm: mép via cách đường RTS 0.54 mm (đặt ngay ở chỗ gập thì chỉ 0.34 mm, trong khi phía dưới via trống). Trước đây đường RTS chui giữa hai pad của R4 để khỏi dùng hai via này."
   },
   {
    "net": "Q1_B",

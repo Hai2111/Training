@@ -35,18 +35,19 @@ TECHNIQUE = {
     "T28": "V3 nối VCC bằng track dưới thân SOIC, gặp pad tụ 100n trước chân 16; cặp USB đi cặp dưới thân chip, gập 45° rồi toả đối xứng vào chân 5 và 6; pad VBUS → tụ bulk → tụ vào → chân VIN trên một cột",
     "T30": "PWM đi giữa hai hàng chân của chính TSSOP xuống kênh MOSFET",
     "T31": "Chip xoay -90° để thứ tự ba chân PWM (PA3, PD3, PD4) khớp thứ tự ba kênh: không đường PWM nào bắt chéo, không via PWM",
-    "T32": "Bốn kênh lặp lại cách nhau 3.6 mm; không hướng xoay nào của chip khớp cả bốn kênh nên PWM3 nhảy 8.5 mm qua B.Cu",
+    "T32": "Bốn kênh lặp lại cách nhau 3.6 mm; không hướng xoay nào của chip khớp cả bốn kênh nên PWM3 nhảy 8.7 mm qua B.Cu",
     "T33": "D1 và D2 nằm ngang cùng một hàng, anode thẳng dưới chân D của Q1 và Q2: hai đường tải đi xuyên pad anode; +5V của D2 vòng phía nam hàng chân connector",
+    "T35": "Bốn hàng R+LED nằm trong túi giữa SWIM (bắc), NRST (nam, đông) và chip (tây): hàng trên cùng cách đường SWIM 0.5 mm, đoạn NRST phía nam cách hàng dưới cùng và cách mép board 0.5 mm; bốn đường LED lồng nhau, chéo 45° cách nhau 0.5 mm; làn NRST đi lên giữa bốn via GND của LED và hàng chân header SWIM",
     "T36": "Chuỗi thẳng W→E theo chiều dòng: header, R base, NPN, R kéo gate, P-MOS, connector tải; chân D quay về tải",
-    "T37": "UART đi F.Cu vào chân 2/3 từ phía ngoài: hai làn cách nhau 0.5 mm ở phía W header UART, mỗi đường đi xuyên chân của nó; sau tụ bulk trunk +5V chia ba chữ T (CH340C, MCU, LED): dòng LED đi cạnh E, nhánh MCU nhảy 4.65 mm qua B.Cu dưới hai đường UART; PWMR nhảy B.Cu",
+    "T37": "UART đi F.Cu vào chân 2/3 từ phía ngoài: hai làn cách nhau 0.5 mm ở phía W header UART, mỗi đường đi xuyên chân của nó; sau tụ bulk trunk +5V chia ba chữ T (CH340C, MCU, LED): dòng LED đi cạnh E, nhánh MCU nhảy 5.2 mm qua B.Cu dưới hai đường UART; R kéo NRST đứng phía W cột tụ để hai đường UART và NRST xoè so le vào chân 2/3/4; PWMR nhảy B.Cu",
     "T38": "DE đi giữa hai hàng chân của chính SOIC-8; A/B đối xứng",
     "T39": "TVS đứng ngay sau connector, trước mọi linh kiện khác",
     "T40": "Khối RS-485 đặt ngang hàng các chân IO17/IO18/IO8",
-    "T41": "Hai pull-up nằm trong hành lang giữa SDA và SCL; +3V3 của pull-up thứ hai lấy từ chân xuyên lỗ của header qua một via",
+    "T41": "Pull-up SDA treo dưới trunk +3V3, pull-up SCL treo phía dưới đường SCL: hành lang 2.54 mm giữa SDA và SCL để trống; +3V3 của pull-up SCL đi 10.6 mm trên B.Cu từ một via cạnh pad tới chân xuyên lỗ của JST",
     "T42": "+3V3 sang cạnh E bằng B.Cu giữa hai chân xuyên lỗ: không via",
     "T43": "Mỗi đường một làn riêng giữa các linh kiện: CLK vòng ngoài pad GND của hai tụ (0.5 mm mỗi bên), D0 đi B.Cu từ chân xuyên lỗ của header",
     "T44": "Bó SPI ngược thứ tự: vòng qua đầu hàng pad, vào pad từ phía nam dưới khe thẻ; bốn track cách nhau 0.5 mm",
-    "T46": "+5V là một thanh cái dọc mép W-S-E, cách pad nút và mép board 0.5 mm; ba ngón đi lên đúng giữa khe của hai nút kề nhau tới pull-up nằm ngay trên pad nút",
+    "T46": "+5V là một thanh cái dọc mép W-S-E, cách pad nút và mép board 0.5 mm; bước nút 9.6 mm để ba ngón đi thẳng lên đúng giữa khe của hai nút kề nhau (0.6 mm mỗi bên) tới pull-up nằm ngay trên pad nút",
     "T49": "Phía bắc hàng chân chia ba cột (3V3, EN, cầu chia ADC); VIN lấy từ chân xuyên lỗ của connector qua một via",
     "T50": "Ghép các khối đã kiểm: USB+LDO, RS-485, microSD, lõi ESP32",
 }
@@ -155,6 +156,7 @@ def main():
     flow_wrong = sum(len(item["unordered"]) for item in ordered)
     spare = [row["room"] for row in rows.values() if row["room"].get("judged_mm")]   # chỗ trống quanh track (refkit/room.py)
     room_judged, room_squeezed, room_runs = sum(item["judged_mm"] for item in spare), sum(item["squeezed_mm"] for item in spare), sum(item["runs"] for item in spare)
+    near_judged, near_crowded, near_runs = (sum(row["room"].get(key, 0) for row in rows.values()) for key in ("near_judged_mm", "near_mm", "near_runs"))
     with open(os.path.join(ROOT, "refkit", "limits.json"), encoding="utf-8") as handle:
         room_house = json.load(handle)["room_house"]
     lines = ["# Danh sách thiết kế tham chiếu", "",
@@ -172,7 +174,9 @@ def main():
              f"{flow_kinds['tvs'][0]} / {flow_kinds['tvs'][1]} diode TVS và {flow_kinds['esd'][0]} / {flow_kinds['esd'][1]} chân nguồn IC chống ESD đứng đúng trên đường đồng từ nguồn tới tải "
              f"({flow_pairs[0]} / {flow_pairs[1]} cặp linh kiện–pad phía sau không còn đường đi tắt; {flow_wrong} linh kiện đứng sai; `python -m refkit.flow --topo Txx --pcb <board> --house`). "
              f"**Còn chỗ thì giãn ra**: trên {room_judged:.1f} mm track nằm ngoài vùng thoát {room_house['escape_mm']} mm quanh pad của nó, {room_squeezed:.1f} mm ({room_runs} đoạn) đứng cách đồng khác net "
-             f"(pad, track, via, mép board) dưới {room_house['gap_mm']} mm trong khi phía bên kia còn chỗ; chỗ hành lang hẹp hơn thế thì track đứng giữa hành lang, cặp vi sai tính như một dây "
+             f"(pad, track, via, mép board) dưới {room_house['gap_mm']} mm trong khi phía bên kia còn chỗ; chỗ hành lang hẹp hơn thế thì track đứng giữa hành lang, cặp vi sai tính như một dây. "
+             f"Trong vùng thoát ({near_judged:.1f} mm track, không tính phần nằm trong pad của chính nó), {near_crowded:.1f} mm ({near_runs} đoạn) đứng cách đồng không thuộc linh kiện nó đang rời "
+             f"dưới {room_house['gap_mm']} mm: ở đó chỉ pad kề bên của chính linh kiện, cùng track và via của các pad đó, mới được đứng gần hơn "
              f"(`python -m refkit.room <board> --topo Txx --house`).", "",
              "- *Điểm* chấm bằng `refkit/score.py` với chính thiết kế này làm mốc giao cắt ratsnest (`baselines.json`), nên `P_CROSS` không bị trừ. "
              "Điểm cao chỉ nói thiết kế qua mọi phép kiểm hiện có, không nói nó tối ưu.",

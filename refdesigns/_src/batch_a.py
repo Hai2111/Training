@@ -74,8 +74,9 @@ def T11():
     d.at("R1", 5.2, 6.4, 0, "R nạp EN: pad 2 quay về nút EN; sát courtyard của header (khe 0.05 mm) nên không dịch về W được nữa.")
     d.at("C3", 8.2, 6.4, 0, "Tụ trễ EN: pad 1 chếch dưới chân EN (lệch 0.56 mm về E, khe 1.18 mm).")
     d.r("+5V", "J1.1", "C1.1", "U1.1", w=0.5, why="Header -> pad tụ -> VIN.")
-    d.r("+5V", [3.4, 2.55], "y=6.15", "se 0.25", "R1.1", w=0.4,
-        why="Nhánh xuống R nạp EN, đi ngoài tụ vào và via của nó, vát 45° rồi vào pad từ phía W theo trục pad (0.33 mm thẳng trước mép pad).")
+    d.r("+5V", [3.5, 2.55], "y=6.15", "se 0.25", "R1.1", w=0.4,
+        why="Nhánh xuống R nạp EN, đi giữa chân GND của header (khe 0.55 mm) và tụ vào (khe 0.525 mm; via GND của tụ 0.7 mm), vát 45° rồi vào pad từ phía W theo trục pad "
+            "(0.23 mm thẳng trước mép pad). Trước đợt hai của lần soát thứ tám nó đứng lệch về phía header: 0.45 mm tới chân GND, 0.625 mm tới tụ.")
     d.r("EN_LDO", "R1.2", "C3.1", why="Nút EN: R và C nối thẳng theo trục hai pad.")
     d.r("EN_LDO", "U1.3", "z:C3.1",
         why="Chân EN xuống pad tụ: thẳng ra khỏi pad chân IC, một đoạn chéo 0.56 mm giữa khe 1.18 mm, thẳng vào pad tụ từ phía trên theo trục pad. "
@@ -175,19 +176,21 @@ def T36():
 
 
 def T41():
-    d = Design("T41", 14.0, 11.9, "167 mm2 (gợi ý 225).")
+    d = Design("T41", 14.0, 12.5, "175 mm2 (gợi ý 225). Cao hơn bản trước 0.6 mm: pull-up SCL treo PHÍA DƯỚI đường SCL thay vì đứng trong hành lang 2.54 mm giữa SDA và SCL, "
+                                  "nơi pad +3V3 của nó chỉ cách đường SDA 0.37 mm.")
     d.at("J1", 1.9, 2.2, 0, "Cạnh W: +3V3, GND, SDA, SCL từ trên xuống.")
     d.at("C1", 4.45, 2.975, -90, "Tụ 100n trên đường +3V3 ngay sau header.")
-    d.at("R1", 5.4, 6.455, -90, "Pull-up SDA: pad 1 treo dưới trunk +3V3, pad 2 nằm trên đường SDA.")
-    d.at("R2", 6.95, 8.995, -90, "Pull-up SCL nằm trong hành lang giữa đường SDA và đường SCL: pad 2 nằm trên đường SCL, pad 1 cách đường SDA 0.37 mm. "
-                                "Không linh kiện nào vắt ngang một track.")
+    d.at("R1", 5.65, 6.455, -90, "Pull-up SDA: pad 1 treo dưới trunk +3V3, pad 2 nằm trên đường SDA. Lệch 0.25 mm về E so với bản trước: nhánh +3V3 xuống pad 1 cách pad GND của tụ 100n 0.525 mm (trước 0.275 mm).")
+    d.at("R2", 6.95, 10.645, 90, "Pull-up SCL treo phía dưới đường SCL: pad 2 nằm trên đường SCL, pad 1 (+3V3) quay xuống mép S (cách mép 0.63 mm). Hành lang giữa SDA và SCL để trống: "
+                                 "đứng trong hành lang đó thì pad 1 chỉ cách đường SDA 0.37 mm (bước chân header 2.54 mm, R 0603 dài 2.45 mm tính cả pad). Không linh kiện nào vắt ngang một track.")
     d.at("J2", 11.7, 3.28, -90, "Cạnh E, cùng thứ tự chân; SDA thẳng hàng với chân 3 của J1.")
     d.r("+3V3", "J1.1", "C1.1", "x=8.9", "se 1.08", "J2.1", w=0.4,
         why="Trunk +3V3 dọc cạnh N; sau nhánh pull-up SDA mới chéo 1.08 mm xuống hàng chân của JST, rồi 0.85 mm thẳng vào chân vuông theo trục pad.")
-    d.r("+3V3", [5.4, 2.2], "R1.1", w=0.4, why="Nhánh xuống pull-up SDA.")
+    d.r("+3V3", [5.65, 2.2], "R1.1", w=0.4, why="Nhánh xuống pull-up SDA, cách pad GND của tụ 100n 0.525 mm và via của nó 0.7 mm.")
     d.r("+3V3", "R2.1", "x=7.975", "via", [7.975, 5.58], [10.275, 3.28], "J2.1", w=0.4,
-        why="Pull-up SCL nằm phía nam đường SDA còn +3V3 ở phía bắc: đường SDA nối hai chân số 3 chia board làm đôi, nên trên một lớp chỉ có cách cho track luồn giữa hai pad của một điện trở. "
-            "Thay vào đó +3V3 của pull-up này đi 7.3 mm trên B.Cu: một via cạnh pad 1 (khe 0.25 mm, ngoài courtyard của JST), lên phía bắc, vát 45° rồi vào chân xuyên lỗ +3V3 của JST (chân xuyên lỗ là chỗ đổi lớp, không cần via thứ hai).")
+        why="Pull-up SCL nằm phía nam hai đường I2C còn +3V3 ở phía bắc: đường SDA và SCL nối hai connector chia board làm ba dải, nên trên một lớp chỉ có cách cho track luồn giữa hai pad của một điện trở. "
+            "Thay vào đó +3V3 của pull-up này đi 10.6 mm trên B.Cu, cắt vuông góc dưới SCL và SDA: một via cạnh pad 1 (khe 0.25 mm, ngoài courtyard của JST), lên phía bắc, vát 45° rồi vào chân xuyên lỗ +3V3 của JST "
+            "(chân xuyên lỗ là chỗ đổi lớp, không cần via thứ hai). Dài hơn bản trước 3.3 mm vì pull-up đã dời xuống dưới đường SCL.")
     d.r("I2C_SDA", "J1.3", "R1.2", "J2.3", why="Thẳng, qua pad 2 của pull-up SDA.")
     d.r("I2C_SCL", "J1.4", "R2.2", "x=9.5", "ne 0.54", "J2.4", why="Thẳng qua pad 2 của pull-up SCL, chéo 0.54 mm (bước 2.54 mm bên này, 2.0 mm bên kia), rồi 0.8 mm thẳng vào chân.")
     d.gv("C1.2", "s 1.05")

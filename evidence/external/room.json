@@ -1,5 +1,5 @@
 {
- "_note": "Chỗ trống quanh track trên board bên ngoài, đo bằng refkit/room.py (survey) với đúng thông số room_house của refkit/limits.json: dọc từng track, ngoài vùng thoát escape_mm quanh pad cùng net, một mẫu 'bị ép' khi đồng khác net (pad, track, via cùng lớp, mép board) ở một bên cách dưới gap_mm trong khi track không đứng giữa hành lang (lệch quá centre_tolerance_mm); đoạn ngắn hơn min_run_mm không tính. 'pair': riêng phần hai net của một cặp vi sai đang đi cặp, bao nhiêu mm track có đồng khác net cách phía ngoài của cặp dưới gap_mm (near) và bao nhiêu trong đó bị dồn về một phía (squeezed). Dùng để biết quy ước 'còn chỗ thì giãn ra' của bộ thiết kế tham chiếu chặt hơn thông lệ bao nhiêu; KHÔNG dùng để đặt ngưỡng chấm điểm.",
+ "_note": "Chỗ trống quanh track trên board bên ngoài, đo bằng refkit/room.py (survey) với đúng thông số room_house của refkit/limits.json: dọc từng track, ngoài vùng thoát escape_mm quanh pad cùng net, một mẫu 'bị ép' khi đồng khác net (pad, track, via cùng lớp, mép board) ở một bên cách dưới gap_mm trong khi track không đứng giữa hành lang (lệch quá centre_tolerance_mm); đoạn ngắn hơn min_run_mm không tính. 'pair': riêng phần hai net của một cặp vi sai đang đi cặp, bao nhiêu mm track có đồng khác net cách phía ngoài của cặp dưới gap_mm (near) và bao nhiêu trong đó bị dồn về một phía (squeezed). Trong vùng thoát (near_judged_mm: track cách pad cùng net dưới escape_mm, không tính phần nằm trong pad đó): một mẫu 'bị chèn' khi đồng không thuộc linh kiện track đang rời (pad của linh kiện khác, track của net không có pad trên linh kiện đó, via cách pad cùng net của nó quá pad_via_mm, mép board) đứng cách dưới gap_mm ở bất kỳ bên nào; 'near_mm', 'near_runs' là tổng các đoạn như vậy dài từ min_run_mm. Dùng để biết quy ước 'còn chỗ thì giãn ra' của bộ thiết kế tham chiếu chặt hơn thông lệ bao nhiêu; KHÔNG dùng để đặt ngưỡng chấm điểm.",
  "tool": "refkit/room.py",
  "limits": {
   "gap_mm": 0.5,
@@ -7,24 +7,32 @@
   "escape_mm": 1.5,
   "reach_mm": 2.0,
   "edge_keep_mm": 0.25,
-  "min_run_mm": 0.5
+  "min_run_mm": 0.5,
+  "pad_via_mm": 1.0
  },
  "total": {
   "boards": 12,
   "judged_mm": 8135.4,
-  "squeezed_mm": 2369.0,
-  "squeezed_pct": 29.1,
+  "squeezed_mm": 2388.3,
+  "squeezed_pct": 29.4,
   "squeezed_pct_min": 0.0,
-  "squeezed_pct_max": 43.7,
+  "squeezed_pct_max": 44.0,
   "boards_under_5_pct": 3,
-  "runs": 1097,
-  "pair_runs": 35,
+  "runs": 945,
+  "pair_runs": 28,
   "boards_with_coupled_pairs": 5,
   "pair_coupled_mm": 135.6,
   "pair_near_mm": 79.9,
   "pair_near_pct": 58.9,
   "pair_squeezed_mm": 56.8,
-  "pair_squeezed_pct": 41.9
+  "pair_squeezed_pct": 41.9,
+  "near_judged_mm": 2759.8,
+  "near_mm": 439.9,
+  "near_pct": 15.9,
+  "near_pct_min": 0.0,
+  "near_pct_max": 45.5,
+  "near_runs": 415,
+  "boards_without_near_runs": 1
  },
  "boards": {
   "easybe__ez-uart-adapter": {
@@ -33,10 +41,10 @@
    "pcb": "ez-uart-adapter.kicad_pcb",
    "pcb_sha256": "fb68e8eaa9d2cb6bf2b17c1eba348508a1c286a219a2dc1386e29722622d4237",
    "judged_mm": 133.13,
-   "squeezed_mm": 49.62,
-   "squeezed_pct": 37.3,
-   "runs": 29,
-   "pair_runs": 8,
+   "squeezed_mm": 49.82,
+   "squeezed_pct": 37.4,
+   "runs": 26,
+   "pair_runs": 5,
    "worst": [
     {
      "net": "RX",
@@ -50,28 +58,68 @@
      "beside": "track +5V",
      "mm": 4.96,
      "gap_mm": 0.2,
-     "other_side_mm": 0.92
+     "other_side_mm": 0.85
     },
     {
      "net": "/UD+",
      "beside": "pad U3.8",
-     "mm": 3.38,
+     "mm": 4.37,
      "gap_mm": 0.178,
      "other_side_mm": 1.11
+    },
+    {
+     "net": "/UD-",
+     "beside": "pad U3.8",
+     "mm": 3.66,
+     "gap_mm": 0.171,
+     "other_side_mm": 1.21
     },
     {
      "net": "+5V",
      "beside": "mép board",
      "mm": 1.98,
      "gap_mm": 0.15,
-     "other_side_mm": 1.36
+     "other_side_mm": 0.39
+    }
+   ],
+   "near_judged_mm": 105.95,
+   "near_mm": 14.42,
+   "near_runs": 5,
+   "near_worst": [
+    {
+     "net": "+5V",
+     "beside": "mép board",
+     "mm": 6.48,
+     "gap_mm": 0.15,
+     "other_side_mm": 2.0
+    },
+    {
+     "net": "+5V",
+     "beside": "mép board",
+     "mm": 3.43,
+     "gap_mm": 0.15,
+     "other_side_mm": 1.38
+    },
+    {
+     "net": "+3.3V",
+     "beside": "track +5V",
+     "mm": 3.12,
+     "gap_mm": 0.2,
+     "other_side_mm": 2.0
     },
     {
      "net": "Net-(J2-Pin_4)",
-     "beside": "via Net-(Q3-G)",
-     "mm": 1.8,
-     "gap_mm": 0.2,
-     "other_side_mm": 2.0
+     "beside": "track Net-(Q1-D)",
+     "mm": 0.8,
+     "gap_mm": 0.4,
+     "other_side_mm": 1.14
+    },
+    {
+     "net": "Net-(J1-CC2)",
+     "beside": "pad J1.SH",
+     "mm": 0.59,
+     "gap_mm": 0.364,
+     "other_side_mm": 0.89
     }
    ],
    "pair": {
@@ -79,7 +127,8 @@
     "near_mm": 11.57,
     "near_pct": 50.5,
     "squeezed_mm": 11.57
-   }
+   },
+   "near_pct": 13.6
   },
   "HeyPCB__esp32-s3-devkit": {
    "repo": "https://github.com/HeyPCB/esp32-s3-devkit",
@@ -87,11 +136,18 @@
    "pcb": "esp32-s3-devkit.kicad_pcb",
    "pcb_sha256": "72d334d0270046aa8142d45d46fc3e50d25f35719185848cfa25396d265fe068",
    "judged_mm": 665.78,
-   "squeezed_mm": 134.01,
-   "squeezed_pct": 20.1,
-   "runs": 76,
+   "squeezed_mm": 135.35,
+   "squeezed_pct": 20.3,
+   "runs": 71,
    "pair_runs": 0,
    "worst": [
+    {
+     "net": "GND",
+     "beside": "track IO12",
+     "mm": 7.73,
+     "gap_mm": 0.405,
+     "other_side_mm": 0.76
+    },
     {
      "net": "IO17",
      "beside": "track IO16",
@@ -119,21 +175,55 @@
      "mm": 5.39,
      "gap_mm": 0.136,
      "other_side_mm": 0.67
+    }
+   ],
+   "near_judged_mm": 283.8,
+   "near_mm": 16.79,
+   "near_runs": 16,
+   "near_worst": [
+    {
+     "net": "VBUS",
+     "beside": "pad J1.SH",
+     "mm": 2.08,
+     "gap_mm": 0.135,
+     "other_side_mm": 0.48
+    },
+    {
+     "net": "3V3",
+     "beside": "pad C2.2",
+     "mm": 1.51,
+     "gap_mm": 0.209,
+     "other_side_mm": 0.38
     },
     {
      "net": "GND",
-     "beside": "track IO12",
-     "mm": 4.95,
-     "gap_mm": 0.405,
-     "other_side_mm": 0.76
+     "beside": "track IO48",
+     "mm": 1.37,
+     "gap_mm": 0.35,
+     "other_side_mm": 0.92
+    },
+    {
+     "net": "3V3",
+     "beside": "track D1_VLED",
+     "mm": 1.36,
+     "gap_mm": 0.168,
+     "other_side_mm": 0.17
+    },
+    {
+     "net": "GND",
+     "beside": "track D1_VLED",
+     "mm": 1.19,
+     "gap_mm": 0.259,
+     "other_side_mm": 0.38
     }
    ],
    "pair": {
-    "coupled_mm": 0,
-    "near_mm": 0,
+    "coupled_mm": 0.0,
+    "near_mm": 0.0,
     "near_pct": null,
-    "squeezed_mm": 0
-   }
+    "squeezed_mm": 0.0
+   },
+   "near_pct": 5.9
   },
   "Sleepdealr__RP2040-designguide": {
    "repo": "https://github.com/Sleepdealr/RP2040-designguide",
@@ -141,45 +231,85 @@
    "pcb": "PCB/RP2040-Guide.kicad_pcb",
    "pcb_sha256": "dd33cfc77577ddddfd679fbb474d0f3d2ac06e801749660bf002b46cf029d829",
    "judged_mm": 1456.16,
-   "squeezed_mm": 355.52,
-   "squeezed_pct": 24.4,
-   "runs": 86,
+   "squeezed_mm": 356.67,
+   "squeezed_pct": 24.5,
+   "runs": 65,
    "pair_runs": 4,
    "worst": [
     {
      "net": "/GPIO0",
      "beside": "track /GPIO1",
-     "mm": 37.09,
-     "gap_mm": 0.2,
-     "other_side_mm": 1.24
-    },
-    {
-     "net": "/GPIO20",
-     "beside": "track /GPIO21",
-     "mm": 21.19,
-     "gap_mm": 0.2,
-     "other_side_mm": 0.43
-    },
-    {
-     "net": "/GPIO29",
-     "beside": "track /GPIO28",
-     "mm": 17.4,
+     "mm": 48.27,
      "gap_mm": 0.2,
      "other_side_mm": 2.0
     },
     {
-     "net": "CS",
-     "beside": "track SD1",
-     "mm": 15.07,
+     "net": "/GPIO15",
+     "beside": "track /GPIO14",
+     "mm": 32.4,
+     "gap_mm": 0.2,
+     "other_side_mm": 2.0
+    },
+    {
+     "net": "/GPIO29",
+     "beside": "track /GPIO28",
+     "mm": 32.36,
      "gap_mm": 0.2,
      "other_side_mm": 2.0
     },
     {
      "net": "/GPIO10",
      "beside": "track /GPIO11",
-     "mm": 14.53,
+     "mm": 28.08,
      "gap_mm": 0.2,
-     "other_side_mm": 0.41
+     "other_side_mm": 2.0
+    },
+    {
+     "net": "CS",
+     "beside": "track SD1",
+     "mm": 26.89,
+     "gap_mm": 0.2,
+     "other_side_mm": 1.94
+    }
+   ],
+   "near_judged_mm": 251.78,
+   "near_mm": 14.61,
+   "near_runs": 15,
+   "near_worst": [
+    {
+     "net": "+1V1",
+     "beside": "track SD3",
+     "mm": 1.65,
+     "gap_mm": 0.369,
+     "other_side_mm": 0.53
+    },
+    {
+     "net": "+3V3",
+     "beside": "track /GPIO22",
+     "mm": 1.5,
+     "gap_mm": 0.428,
+     "other_side_mm": 0.48
+    },
+    {
+     "net": "/D_+",
+     "beside": "via GND",
+     "mm": 1.36,
+     "gap_mm": 0.285,
+     "other_side_mm": 0.43
+    },
+    {
+     "net": "+1V1",
+     "beside": "track SWCLK",
+     "mm": 1.18,
+     "gap_mm": 0.267,
+     "other_side_mm": 0.68
+    },
+    {
+     "net": "/D_-",
+     "beside": "via GND",
+     "mm": 1.17,
+     "gap_mm": 0.281,
+     "other_side_mm": 0.43
     }
    ],
    "pair": {
@@ -187,7 +317,8 @@
     "near_mm": 3.91,
     "near_pct": 16.0,
     "squeezed_mm": 3.12
-   }
+   },
+   "near_pct": 5.8
   },
   "OLIMEX__ESP32-S3-DevKit-LiPo": {
    "repo": "https://github.com/OLIMEX/ESP32-S3-DevKit-LiPo",
@@ -195,17 +326,17 @@
    "pcb": "HARDWARE/ESP32-S3-DevKit-LiPo_Rev_B/ESP32-S3-DevKit-LiPo_Rev_B.kicad_pcb",
    "pcb_sha256": "381719f1a1124874a4369bfedebbc98d378fe6abf39d009a775668859eee8cab",
    "judged_mm": 1234.54,
-   "squeezed_mm": 305.63,
-   "squeezed_pct": 24.8,
-   "runs": 161,
+   "squeezed_mm": 309.02,
+   "squeezed_pct": 25.0,
+   "runs": 145,
    "pair_runs": 0,
    "worst": [
     {
      "net": "GND",
      "beside": "mép board",
-     "mm": 19.69,
+     "mm": 20.23,
      "gap_mm": 0.385,
-     "other_side_mm": 0.7
+     "other_side_mm": 2.0
     },
     {
      "net": "/GPIO19\\USB_D-",
@@ -215,33 +346,74 @@
      "other_side_mm": 1.49
     },
     {
-     "net": "/ESP_EN",
-     "beside": "track /GPIO5\\PWR_SENS",
-     "mm": 7.56,
-     "gap_mm": 0.229,
-     "other_side_mm": 0.97
-    },
-    {
      "net": "/GPIO6\\BAT_SENS",
      "beside": "track /GPIO5\\PWR_SENS",
-     "mm": 7.16,
+     "mm": 8.33,
      "gap_mm": 0.287,
-     "other_side_mm": 1.06
+     "other_side_mm": 1.11
+    },
+    {
+     "net": "/ESP_EN",
+     "beside": "track /GPIO5\\PWR_SENS",
+     "mm": 8.32,
+     "gap_mm": 0.229,
+     "other_side_mm": 1.14
     },
     {
      "net": "GND",
      "beside": "track +3.3V",
-     "mm": 6.86,
-     "gap_mm": 0.254,
-     "other_side_mm": 1.65
+     "mm": 7.76,
+     "gap_mm": 0.244,
+     "other_side_mm": 1.51
+    }
+   ],
+   "near_judged_mm": 456.2,
+   "near_mm": 85.48,
+   "near_runs": 81,
+   "near_worst": [
+    {
+     "net": "GND",
+     "beside": "track /GPIO19\\USB_D-",
+     "mm": 3.02,
+     "gap_mm": 0.465,
+     "other_side_mm": 1.51
+    },
+    {
+     "net": "Net-(BUT1-Pad1)",
+     "beside": "track +5V",
+     "mm": 3.02,
+     "gap_mm": 0.37,
+     "other_side_mm": 1.58
+    },
+    {
+     "net": "+3.3V",
+     "beside": "track /GPIO20\\USB_D+",
+     "mm": 3.0,
+     "gap_mm": 0.275,
+     "other_side_mm": 0.43
+    },
+    {
+     "net": "/ESP_EN",
+     "beside": "track /GPIO20\\USB_D+",
+     "mm": 2.82,
+     "gap_mm": 0.465,
+     "other_side_mm": 0.47
+    },
+    {
+     "net": "GND",
+     "beside": "track /GPIO20\\USB_D+",
+     "mm": 2.51,
+     "gap_mm": 0.279,
+     "other_side_mm": 2.0
     }
    ],
    "pair": {
-    "coupled_mm": 0,
-    "near_mm": 0,
+    "coupled_mm": 0.0,
+    "near_mm": 0.0,
     "near_pct": null,
-    "squeezed_mm": 0
-   }
+    "squeezed_mm": 0.0
+   },
+   "near_pct": 18.7
   },
   "skot__bitaxe": {
    "repo": "https://github.com/skot/bitaxe",
@@ -249,53 +421,94 @@
    "pcb": "bitaxeUltra.kicad_pcb",
    "pcb_sha256": "267a1aa4475efa098e13af90b2f5280f69b5e9ed2fc7f71da87dccb56a8adec9",
    "judged_mm": 1508.42,
-   "squeezed_mm": 557.53,
-   "squeezed_pct": 37.0,
-   "runs": 187,
+   "squeezed_mm": 559.49,
+   "squeezed_pct": 37.1,
+   "runs": 146,
    "pair_runs": 0,
    "worst": [
     {
      "net": "/SCL",
      "beside": "track /SDA",
-     "mm": 30.3,
-     "gap_mm": 0.158,
+     "mm": 36.19,
+     "gap_mm": 0.152,
+     "other_side_mm": 2.0
+    },
+    {
+     "net": "/SCL",
+     "beside": "track /SDA",
+     "mm": 32.95,
+     "gap_mm": 0.152,
+     "other_side_mm": 2.0
+    },
+    {
+     "net": "/ESP32/IO0",
+     "beside": "track /ESP32/EN",
+     "mm": 32.35,
+     "gap_mm": 0.152,
      "other_side_mm": 2.0
     },
     {
      "net": "/SDA",
      "beside": "track /SCL",
-     "mm": 21.83,
-     "gap_mm": 0.158,
-     "other_side_mm": 2.0
-    },
-    {
-     "net": "/BM1366/CI",
-     "beside": "track /BM1366/RO",
-     "mm": 20.12,
+     "mm": 31.95,
      "gap_mm": 0.152,
-     "other_side_mm": 2.0
+     "other_side_mm": 1.69
     },
     {
      "net": "/BM1366/RST_N",
      "beside": "track /BM1366/RO",
-     "mm": 19.45,
+     "mm": 27.58,
      "gap_mm": 0.152,
+     "other_side_mm": 1.36
+    }
+   ],
+   "near_judged_mm": 450.79,
+   "near_mm": 22.35,
+   "near_runs": 20,
+   "near_worst": [
+    {
+     "net": "Net-(U9-BP)",
+     "beside": "track /Power/PGOOD",
+     "mm": 2.66,
+     "gap_mm": 0.152,
+     "other_side_mm": 1.55
+    },
+    {
+     "net": "/BM1366/VDD1_0",
+     "beside": "track /BM1366/VDD2_0",
+     "mm": 2.28,
+     "gap_mm": 0.286,
+     "other_side_mm": 0.46
+    },
+    {
+     "net": "/BM1366/CLKI",
+     "beside": "track /BM1366/1V8",
+     "mm": 1.8,
+     "gap_mm": 0.229,
      "other_side_mm": 2.0
     },
     {
-     "net": "/BM1366/CI",
-     "beside": "track /BM1366/RO",
-     "mm": 17.02,
-     "gap_mm": 0.152,
+     "net": "/Fan/FAN_PWM",
+     "beside": "mép board",
+     "mm": 1.7,
+     "gap_mm": 0.1,
      "other_side_mm": 2.0
+    },
+    {
+     "net": "/ESP32/PWR_EN",
+     "beside": "track /VDD",
+     "mm": 1.51,
+     "gap_mm": 0.152,
+     "other_side_mm": 1.79
     }
    ],
    "pair": {
-    "coupled_mm": 0,
-    "near_mm": 0,
+    "coupled_mm": 0.0,
+    "near_mm": 0.0,
     "near_pct": null,
-    "squeezed_mm": 0
-   }
+    "squeezed_mm": 0.0
+   },
+   "near_pct": 5.0
   },
   "TLDR-Electronics__STM8S003F3_PCB_Breakout_and_C_examples": {
    "repo": "https://github.com/TLDR-Electronics/STM8S003F3_PCB_Breakout_and_C_examples",
@@ -303,9 +516,9 @@
    "pcb": "hardware/STM8S003F3.kicad_pcb",
    "pcb_sha256": "a82c380f985d4e8948d875fa4825951311db6b79248523a664d44423b944c3ac",
    "judged_mm": 110.17,
-   "squeezed_mm": 31.47,
-   "squeezed_pct": 28.6,
-   "runs": 24,
+   "squeezed_mm": 31.91,
+   "squeezed_pct": 29.0,
+   "runs": 23,
    "pair_runs": 0,
    "worst": [
     {
@@ -320,14 +533,14 @@
      "beside": "track PC3",
      "mm": 3.58,
      "gap_mm": 0.285,
-     "other_side_mm": 1.18
+     "other_side_mm": 0.91
     },
     {
      "net": "PD3",
      "beside": "track ~RST",
      "mm": 3.32,
      "gap_mm": 0.464,
-     "other_side_mm": 2.0
+     "other_side_mm": 1.89
     },
     {
      "net": "PC3",
@@ -339,17 +552,58 @@
     {
      "net": "PA3",
      "beside": "pad J3.1",
-     "mm": 1.48,
+     "mm": 1.91,
      "gap_mm": 0.291,
      "other_side_mm": 2.0
     }
    ],
+   "near_judged_mm": 107.14,
+   "near_mm": 8.04,
+   "near_runs": 9,
+   "near_worst": [
+    {
+     "net": "~RST",
+     "beside": "track PD3",
+     "mm": 1.53,
+     "gap_mm": 0.464,
+     "other_side_mm": 1.46
+    },
+    {
+     "net": "~RST",
+     "beside": "pad U1.11",
+     "mm": 1.28,
+     "gap_mm": 0.301,
+     "other_side_mm": 0.64
+    },
+    {
+     "net": "PC3",
+     "beside": "via PD1\\SWIM",
+     "mm": 0.97,
+     "gap_mm": 0.286,
+     "other_side_mm": 0.29
+    },
+    {
+     "net": "~RST",
+     "beside": "mép board",
+     "mm": 0.96,
+     "gap_mm": 0.377,
+     "other_side_mm": 0.75
+    },
+    {
+     "net": "VCAP",
+     "beside": "via GND",
+     "mm": 0.79,
+     "gap_mm": 0.321,
+     "other_side_mm": 0.77
+    }
+   ],
    "pair": {
-    "coupled_mm": 0,
-    "near_mm": 0,
+    "coupled_mm": 0.0,
+    "near_mm": 0.0,
     "near_pct": null,
-    "squeezed_mm": 0
-   }
+    "squeezed_mm": 0.0
+   },
+   "near_pct": 7.5
   },
   "TG9541__stm8s001rs485": {
    "repo": "https://github.com/TG9541/stm8s001rs485",
@@ -357,17 +611,31 @@
    "pcb": "stm8s001rs485.kicad_pcb",
    "pcb_sha256": "bf5f3b1fa7bffad10fb3a1c8130f8ba499dbe5c3fd0137fe1c25b2f309e685ef",
    "judged_mm": 51.08,
-   "squeezed_mm": 17.81,
-   "squeezed_pct": 34.9,
-   "runs": 16,
-   "pair_runs": 3,
+   "squeezed_mm": 18.18,
+   "squeezed_pct": 35.6,
+   "runs": 14,
+   "pair_runs": 2,
    "worst": [
     {
      "net": "+3V3",
      "beside": "mép board",
-     "mm": 2.13,
+     "mm": 2.49,
      "gap_mm": 0.08,
      "other_side_mm": 0.47
+    },
+    {
+     "net": "+3V3",
+     "beside": "mép board",
+     "mm": 1.98,
+     "gap_mm": 0.039,
+     "other_side_mm": 1.95
+    },
+    {
+     "net": "/B",
+     "beside": "pad U3.3",
+     "mm": 1.84,
+     "gap_mm": 0.162,
+     "other_side_mm": 2.0
     },
     {
      "net": "/A",
@@ -382,20 +650,46 @@
      "mm": 1.65,
      "gap_mm": 0.162,
      "other_side_mm": 2.0
+    }
+   ],
+   "near_judged_mm": 89.46,
+   "near_mm": 40.73,
+   "near_runs": 36,
+   "near_worst": [
+    {
+     "net": "Net-(C2-Pad2)",
+     "beside": "pad C3.1",
+     "mm": 2.53,
+     "gap_mm": 0.138,
+     "other_side_mm": 0.28
     },
     {
-     "net": "/SDA",
+     "net": "+3V3",
      "beside": "mép board",
-     "mm": 1.37,
-     "gap_mm": 0.442,
-     "other_side_mm": 0.97
+     "mm": 2.15,
+     "gap_mm": 0.448,
+     "other_side_mm": 0.62
     },
     {
      "net": "/SWIM.TX",
      "beside": "mép board",
-     "mm": 1.36,
-     "gap_mm": 0.232,
-     "other_side_mm": 0.45
+     "mm": 2.09,
+     "gap_mm": 0.22,
+     "other_side_mm": 0.51
+    },
+    {
+     "net": "/B",
+     "beside": "pad J1.2",
+     "mm": 1.65,
+     "gap_mm": 0.213,
+     "other_side_mm": 0.21
+    },
+    {
+     "net": "/SWIM.TX",
+     "beside": "pad R6.1",
+     "mm": 1.61,
+     "gap_mm": 0.152,
+     "other_side_mm": 0.37
     }
    ],
    "pair": {
@@ -403,7 +697,8 @@
     "near_mm": 8.33,
     "near_pct": 95.6,
     "squeezed_mm": 3.88
-   }
+   },
+   "near_pct": 45.5
   },
   "W8LID__RS-485-FW": {
    "repo": "https://github.com/W8LID/RS-485-FW",
@@ -428,15 +723,49 @@
      "beside": "mép board",
      "mm": 0.59,
      "gap_mm": 0.349,
-     "other_side_mm": 1.77
+     "other_side_mm": 1.9
+    }
+   ],
+   "near_judged_mm": 65.37,
+   "near_mm": 5.29,
+   "near_runs": 4,
+   "near_worst": [
+    {
+     "net": "Net-(Q1-Pad2)",
+     "beside": "pad R4.1",
+     "mm": 2.08,
+     "gap_mm": 0.2,
+     "other_side_mm": 0.4
+    },
+    {
+     "net": "Net-(Q1-Pad2)",
+     "beside": "mép board",
+     "mm": 1.35,
+     "gap_mm": 0.349,
+     "other_side_mm": 1.89
+    },
+    {
+     "net": "/TX",
+     "beside": "pad Q1.2",
+     "mm": 1.08,
+     "gap_mm": 0.295,
+     "other_side_mm": 2.0
+    },
+    {
+     "net": "Net-(Q1-Pad2)",
+     "beside": "mép board",
+     "mm": 0.78,
+     "gap_mm": 0.349,
+     "other_side_mm": 0.35
     }
    ],
    "pair": {
-    "coupled_mm": 0,
-    "near_mm": 0,
+    "coupled_mm": 0.0,
+    "near_mm": 0.0,
     "near_pct": null,
-    "squeezed_mm": 0
-   }
+    "squeezed_mm": 0.0
+   },
+   "near_pct": 8.1
   },
   "SolderedElectronics__RS-485-Transceiver-breakout-hardware-design": {
    "repo": "https://github.com/SolderedElectronics/RS-485-Transceiver-breakout-hardware-design",
@@ -454,15 +783,20 @@
      "beside": "track REn",
      "mm": 1.91,
      "gap_mm": 0.478,
-     "other_side_mm": 1.16
+     "other_side_mm": 1.31
     }
    ],
+   "near_judged_mm": 42.06,
+   "near_mm": 0.0,
+   "near_runs": 0,
+   "near_worst": [],
    "pair": {
-    "coupled_mm": 0,
-    "near_mm": 0,
+    "coupled_mm": 0.0,
+    "near_mm": 0.0,
     "near_pct": null,
-    "squeezed_mm": 0
-   }
+    "squeezed_mm": 0.0
+   },
+   "near_pct": 0.0
   },
   "iNavFlight__hardware": {
    "repo": "https://github.com/iNavFlight/hardware",
@@ -470,17 +804,51 @@
    "pcb": "PowerSwitch/PowerSwitch.kicad_pcb",
    "pcb_sha256": "4b567098a3d861e51b302e4e2d2c2a1ee75ce4d165779a715b82a0cc5e41cd76",
    "judged_mm": 2.27,
-   "squeezed_mm": 0,
+   "squeezed_mm": 0.0,
    "squeezed_pct": 0.0,
    "runs": 0,
    "pair_runs": 0,
    "worst": [],
+   "near_judged_mm": 16.19,
+   "near_mm": 5.64,
+   "near_runs": 4,
+   "near_worst": [
+    {
+     "net": "Net-(Q1-Pad3)",
+     "beside": "mép board",
+     "mm": 2.22,
+     "gap_mm": 0.325,
+     "other_side_mm": 1.16
+    },
+    {
+     "net": "/POWER_OUT",
+     "beside": "pad R2.2",
+     "mm": 1.31,
+     "gap_mm": 0.375,
+     "other_side_mm": 0.75
+    },
+    {
+     "net": "/POWER_OUT",
+     "beside": "pad Q1.1",
+     "mm": 1.18,
+     "gap_mm": 0.24,
+     "other_side_mm": 0.36
+    },
+    {
+     "net": "GND",
+     "beside": "mép board",
+     "mm": 0.93,
+     "gap_mm": 0.362,
+     "other_side_mm": 0.54
+    }
+   ],
    "pair": {
-    "coupled_mm": 0,
-    "near_mm": 0,
+    "coupled_mm": 0.0,
+    "near_mm": 0.0,
     "near_pct": null,
-    "squeezed_mm": 0
-   }
+    "squeezed_mm": 0.0
+   },
+   "near_pct": 34.8
   },
   "joric__nrfmicro": {
    "repo": "https://github.com/joric/nrfmicro",
@@ -488,11 +856,25 @@
    "pcb": "hardware/nrfmicro.kicad_pcb",
    "pcb_sha256": "4e97b60b7a941a044e42f400771658ac670ccfcb0f9e3b199a3cbd54fa22b1c8",
    "judged_mm": 283.5,
-   "squeezed_mm": 123.76,
-   "squeezed_pct": 43.7,
-   "runs": 69,
+   "squeezed_mm": 124.86,
+   "squeezed_pct": 44.0,
+   "runs": 59,
    "pair_runs": 9,
    "worst": [
+    {
+     "net": "POWER_PIN",
+     "beside": "track DATA+",
+     "mm": 8.74,
+     "gap_mm": 0.2,
+     "other_side_mm": 0.47
+    },
+    {
+     "net": "VBAT",
+     "beside": "track /P0.06",
+     "mm": 7.27,
+     "gap_mm": 0.4,
+     "other_side_mm": 2.0
+    },
     {
      "net": "DATA+",
      "beside": "track VBUS",
@@ -508,25 +890,51 @@
      "other_side_mm": 1.48
     },
     {
-     "net": "VBAT",
-     "beside": "track /P0.06",
-     "mm": 6.66,
-     "gap_mm": 0.4,
-     "other_side_mm": 2.0
-    },
-    {
-     "net": "/P0.06",
-     "beside": "track /P0.08",
-     "mm": 5.7,
-     "gap_mm": 0.25,
-     "other_side_mm": 1.32
-    },
-    {
-     "net": "POWER_PIN",
-     "beside": "track DATA+",
-     "mm": 4.62,
+     "net": "GND",
+     "beside": "track VBUS",
+     "mm": 5.89,
      "gap_mm": 0.2,
+     "other_side_mm": 2.0
+    }
+   ],
+   "near_judged_mm": 172.81,
+   "near_mm": 28.05,
+   "near_runs": 27,
+   "near_worst": [
+    {
+     "net": "GND",
+     "beside": "pad D2.2",
+     "mm": 1.7,
+     "gap_mm": 0.11,
+     "other_side_mm": 0.44
+    },
+    {
+     "net": "GND",
+     "beside": "pad U2.5",
+     "mm": 1.55,
+     "gap_mm": 0.294,
+     "other_side_mm": 0.31
+    },
+    {
+     "net": "Net-(D1-Pad1)",
+     "beside": "via DATA-",
+     "mm": 1.52,
+     "gap_mm": 0.202,
      "other_side_mm": 0.47
+    },
+    {
+     "net": "GND",
+     "beside": "pad U2.4",
+     "mm": 1.5,
+     "gap_mm": 0.2,
+     "other_side_mm": 0.85
+    },
+    {
+     "net": "nRF_VDD",
+     "beside": "pad R5.2",
+     "mm": 1.49,
+     "gap_mm": 0.225,
+     "other_side_mm": 0.22
     }
    ],
    "pair": {
@@ -534,7 +942,8 @@
     "near_mm": 35.65,
     "near_pct": 82.0,
     "squeezed_mm": 26.67
-   }
+   },
+   "near_pct": 16.2
   },
   "OLIMEX__ESP32-POE": {
    "repo": "https://github.com/OLIMEX/ESP32-POE",
@@ -542,22 +951,36 @@
    "pcb": "HARDWARE/ESP32-PoE-hardware-revision-M2/ESP32-PoE_Rev_M2.kicad_pcb",
    "pcb_sha256": "7c9f634768ff4e8aee67b8f2f83d0495ab00e2f50209c5dd133a9f39e8bce9fa",
    "judged_mm": 2505.8,
-   "squeezed_mm": 790.41,
-   "squeezed_pct": 31.5,
-   "runs": 446,
-   "pair_runs": 11,
+   "squeezed_mm": 799.78,
+   "squeezed_pct": 31.9,
+   "runs": 393,
+   "pair_runs": 8,
    "worst": [
     {
      "net": "/GPIO22\\EMAC_TXD1(RMII)",
      "beside": "track /GPIO19\\EMAC_TXD0(RMII)",
-     "mm": 19.42,
+     "mm": 21.02,
      "gap_mm": 0.152,
      "other_side_mm": 2.0
     },
     {
+     "net": "/GPIO16\\I2C-SCL",
+     "beside": "track /GPIO33",
+     "mm": 17.87,
+     "gap_mm": 0.152,
+     "other_side_mm": 1.05
+    },
+    {
+     "net": "/ESP_EN",
+     "beside": "track /GPIO0",
+     "mm": 16.91,
+     "gap_mm": 0.152,
+     "other_side_mm": 1.05
+    },
+    {
      "net": "/GPI35",
      "beside": "track /GPIO32",
-     "mm": 12.47,
+     "mm": 14.22,
      "gap_mm": 0.152,
      "other_side_mm": 0.67
     },
@@ -567,20 +990,46 @@
      "mm": 11.38,
      "gap_mm": 0.305,
      "other_side_mm": 0.51
+    }
+   ],
+   "near_judged_mm": 718.23,
+   "near_mm": 198.49,
+   "near_runs": 198,
+   "near_worst": [
+    {
+     "net": "GND",
+     "beside": "mép board",
+     "mm": 3.13,
+     "gap_mm": 0.171,
+     "other_side_mm": 1.81
     },
     {
-     "net": "/GPIO22\\EMAC_TXD1(RMII)",
-     "beside": "track /GPIO23\\MDC(RMII)",
-     "mm": 11.26,
-     "gap_mm": 0.305,
-     "other_side_mm": 1.76
+     "net": "Spare1",
+     "beside": "track Net-(U5-EN)",
+     "mm": 2.99,
+     "gap_mm": 0.318,
+     "other_side_mm": 1.15
     },
     {
-     "net": "/GPIO2\\HS2_DATA0",
-     "beside": "track /GPIO5\\SPI_CS",
-     "mm": 10.51,
+     "net": "GND",
+     "beside": "via /GPIO5\\SPI_CS",
+     "mm": 2.59,
+     "gap_mm": 0.285,
+     "other_side_mm": 2.0
+    },
+    {
+     "net": "GND",
+     "beside": "track /GPIO15\\HS2_CMD",
+     "mm": 2.19,
+     "gap_mm": 0.279,
+     "other_side_mm": 2.0
+    },
+    {
+     "net": "GND",
+     "beside": "track /GPIO13\\I2C-SDA",
+     "mm": 2.16,
      "gap_mm": 0.229,
-     "other_side_mm": 0.62
+     "other_side_mm": 1.5
     }
    ],
    "pair": {
@@ -588,7 +1037,8 @@
     "near_mm": 20.41,
     "near_pct": 56.6,
     "squeezed_mm": 11.51
-   }
+   },
+   "near_pct": 27.6
   }
  }
 }

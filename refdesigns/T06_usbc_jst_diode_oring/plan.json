@@ -3,7 +3,7 @@
  "board": {
   "w": 13.5,
   "h": 22.9,
-  "why": "309 mm2; gợi ý 15x15 không khả thi (courtyard 216 mm2 = 96%). Ngắn hơn bản trước 1.2 mm: không còn tuyến VBUS vòng phía nam hai điện trở CC, nên D1 đứng sát ngay dưới khối USB."
+  "why": "309 mm2; gợi ý 15x15 không khả thi (courtyard 216 mm2 = 96%). Ngắn hơn bản trước 1.2 mm: không còn tuyến VBUS vòng phía nam hai điện trở CC, nên D1 đứng ngay dưới khối USB."
  },
  "placement": {
   "J1": {
@@ -41,15 +41,15 @@
   "D1": {
    "at": [
     6.6,
-    13.7
+    14.0
    ],
    "rot": 180,
-   "why": "Schottky của nhánh USB nằm ngay dưới khối USB (courtyard cách courtyard hai điện trở CC 0.02 mm): anode nhận VBUS đi xuống từ pad tụ bulk, cathode quay về E."
+   "why": "Schottky của nhánh USB nằm ngay dưới khối USB (courtyard cách courtyard hai điện trở CC 0.32 mm): anode nhận VBUS đi xuống từ pad tụ bulk, cathode quay về E. Thấp hơn bản trước 0.3 mm để đoạn chéo của VBUS vào anode cách góc pad GND của điện trở CC2 0.53 mm (trước 0.32 mm)."
   },
   "C2": {
    "at": [
     11.3,
-    12.75
+    13.05
    ],
    "rot": 90,
    "why": "Tụ 22u tại nút OR, pad GND quay lên: pad 1 cùng tung độ cathode D1 (khe 0.73 mm) và cùng hoành độ cathode D2, nên cả hai cathode vào pad tụ bằng đoạn thẳng đúng trục."
@@ -157,11 +157,11 @@
    "width": 0.5,
    "path": [
     "C1.1",
-    "y=11.45",
+    "y=11.75",
     "se 1.05",
     "D1.2"
    ],
-   "why": "VBUS rời pad tụ bulk xuống dưới theo trục pad (nguồn -> pad tụ -> tải), một đoạn chéo 1.05 mm rồi 0.3 mm thẳng vào anode D1 từ phía trên theo trục pad."
+   "why": "VBUS rời pad tụ bulk xuống dưới theo trục pad (nguồn -> pad tụ -> tải), một đoạn chéo 1.05 mm (cách góc pad GND của điện trở CC2 0.53 mm) rồi 0.3 mm thẳng vào anode D1 từ phía trên theo trục pad."
   },
   {
    "net": "+5V",

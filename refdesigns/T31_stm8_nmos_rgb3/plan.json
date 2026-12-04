@@ -232,9 +232,9 @@
    "net": "GND",
    "via_at": [
     "R3.2",
-    "n 0.975"
+    "e 0.975"
    ],
-   "why": "Via GND của R kéo xuống."
+   "why": "Via GND của R kéo xuống ở phía E pad GND, giữa hai điện trở của kênh (khe 0.2 mm tới pad GND, 0.3 mm tới pad PWM của R nối tiếp): phía trên hàng điện trở để trống cho track PWM của kênh bên cạnh chạy ngang."
   },
   {
    "net": "GND",
@@ -376,13 +376,13 @@
    "width": 0.25,
    "path": [
     "U1.20",
-    "y=12.8",
+    "y=12.85",
     "sw 0.4",
     "x=10.9",
     "sw 0.4",
     "R4.1"
    ],
-   "why": "PD3 (chân 20, góc SE) rời pad thẳng xuống, chạy ngang 2.1 mm ngay dưới hàng chân (khe 0.48 mm) về cột R nối tiếp của kênh 2 ở giữa, rồi thẳng xuống pad theo trục linh kiện."
+   "why": "PD3 (chân 20, góc SE) rời pad thẳng xuống, chạy ngang 2.1 mm dưới hàng chân (khe 0.525 mm) về cột R nối tiếp của kênh 2 ở giữa, rồi thẳng xuống pad theo trục linh kiện. Via GND của R kéo kênh 1 không còn nằm ngay dưới đoạn chạy ngang này (trước đợt hai của lần soát thứ tám: via cách track 0.28 mm, hàng chân cách 0.475 mm)."
   },
   {
    "net": "LOAD1",
@@ -470,13 +470,13 @@
    "width": 0.25,
    "path": [
     "R1.2",
-    "x=14.5",
+    "x=14.9",
     "se 0.4",
     "y=6.705",
     "se 0.4",
     "J2.3"
    ],
-   "why": "Từ pad 2 của R kéo sang E (vuông góc cạnh dài, đúng tâm), xuống giữa chip và header (cách làn PWM1 0.32 mm) rồi vào chân 3 của header từ phía W. Không via."
+   "why": "Từ pad 2 của R kéo sang E (vuông góc cạnh dài, đúng tâm), xuống giữa chip và header, đúng giữa làn PWM1 và hàng pad của header (0.725 mm mỗi bên; trước: cách làn PWM1 0.32 mm), rồi vào chân 3 của header từ phía W. Không via."
   },
   {
    "net": "SWIM",

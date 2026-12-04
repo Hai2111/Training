@@ -13,14 +13,15 @@ def T03():
 
 
 def T06():
-    d = Design("T06", 13.5, 22.9, "309 mm2; gợi ý 15x15 không khả thi (courtyard 216 mm2 = 96%). Ngắn hơn bản trước 1.2 mm: không còn tuyến VBUS vòng phía nam hai điện trở CC, nên D1 đứng sát ngay dưới khối USB.")
+    d = Design("T06", 13.5, 22.9, "309 mm2; gợi ý 15x15 không khả thi (courtyard 216 mm2 = 96%). Ngắn hơn bản trước 1.2 mm: không còn tuyến VBUS vòng phía nam hai điện trở CC, nên D1 đứng ngay dưới khối USB.")
     taps = usb_power(d, 6.5, net="VBUS")
-    d.at("D1", 6.6, 13.7, 180, "Schottky của nhánh USB nằm ngay dưới khối USB (courtyard cách courtyard hai điện trở CC 0.02 mm): anode nhận VBUS đi xuống từ pad tụ bulk, cathode quay về E.")
-    d.at("C2", 11.3, 12.75, 90, "Tụ 22u tại nút OR, pad GND quay lên: pad 1 cùng tung độ cathode D1 (khe 0.73 mm) và cùng hoành độ cathode D2, nên cả hai cathode vào pad tụ bằng đoạn thẳng đúng trục.")
+    d.at("D1", 6.6, 14.0, 180, "Schottky của nhánh USB nằm ngay dưới khối USB (courtyard cách courtyard hai điện trở CC 0.32 mm): anode nhận VBUS đi xuống từ pad tụ bulk, cathode quay về E. "
+                               "Thấp hơn bản trước 0.3 mm để đoạn chéo của VBUS vào anode cách góc pad GND của điện trở CC2 0.53 mm (trước 0.32 mm).")
+    d.at("C2", 11.3, 13.05, 90, "Tụ 22u tại nút OR, pad GND quay lên: pad 1 cùng tung độ cathode D1 (khe 0.73 mm) và cùng hoành độ cathode D2, nên cả hai cathode vào pad tụ bằng đoạn thẳng đúng trục.")
     d.at("J2", 3.5, 18.2, -90, "Cạnh W; chân 1 (VEXT) thẳng hàng với D2.")
     d.at("D2", 9.3, 18.2, 180, "Schottky của nhánh ngoài, song song dưới D1, cathode cùng phía và thẳng dưới pad 1 của tụ.")
-    d.r("VBUS", taps["left"], "y=11.45", "se 1.05", "D1.2", w=0.5,
-        why="VBUS rời pad tụ bulk xuống dưới theo trục pad (nguồn -> pad tụ -> tải), một đoạn chéo 1.05 mm rồi 0.3 mm thẳng vào anode D1 từ phía trên theo trục pad.")
+    d.r("VBUS", taps["left"], "y=11.75", "se 1.05", "D1.2", w=0.5,
+        why="VBUS rời pad tụ bulk xuống dưới theo trục pad (nguồn -> pad tụ -> tải), một đoạn chéo 1.05 mm (cách góc pad GND của điện trở CC2 0.53 mm) rồi 0.3 mm thẳng vào anode D1 từ phía trên theo trục pad.")
     d.r("+5V", "D1.1", "C2.1", w=0.6, why="Cathode D1 thẳng vào tụ.")
     d.r("+5V", "D2.1", "C2.1", w=0.5, why="Cathode D2 thẳng lên pad 1 của tụ: nút OR nằm ngay trên pad tụ, 3.1 mm.")
     d.r("VEXT", "J2.1", "D2.2", w=0.6, why="Thẳng.")

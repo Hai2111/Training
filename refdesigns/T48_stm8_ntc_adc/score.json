@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.5",
+ "tool": "refkit.score 1.6",
  "topology": "T48",
  "name": "stm8_ntc_adc",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "f213dfea11fd79c56295049503f5ce9e49e5c0513388c7b1d94c850c3bfb03c5",
+ "pcb_sha256": "ecd6d1ea8663c3b3f4a810b34aa3ea88856b359652002ae97cb8f840fe349e5e",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -13,7 +13,7 @@
  "score": {
   "total": 99.7,
   "placement": 100.0,
-  "routing": 99.4,
+  "routing": 99.5,
   "before_hard_cap": 99.7
  },
  "hard_count": 0,
@@ -23,7 +23,7 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.51,
+   "lost": 0.49,
    "msg": "net NRST: track 23.7 mm so với cây ngắn nhất 16.4 mm (x1.45)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "NRST",
@@ -45,17 +45,17 @@
    },
    "R1": {
     "kind": "other",
-    "gap_mm": 1.37,
+    "gap_mm": 1.33,
     "target": "U1.4"
    },
    "C3": {
     "kind": "cap_signal",
-    "gap_mm": 0.53,
+    "gap_mm": 0.85,
     "target": "U1.19"
    }
   },
-  "ratsnest_crossings": 2,
-  "hpwl_mm": 88.9,
+  "ratsnest_crossings": 3,
+  "hpwl_mm": 89.6,
   "board_mm": [
    22.9,
    11.7
@@ -67,7 +67,7 @@
   "area_vs_suggested": 0.67,
   "tracks": 29,
   "vias": 4,
-  "track_len_mm": 73.1,
+  "track_len_mm": 73.5,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -95,17 +95,21 @@
    "problems": []
   },
   "room": {
-   "judged_mm": 32.55,
-   "squeezed_mm": 0,
+   "judged_mm": 32.72,
+   "squeezed_mm": 0.0,
    "squeezed_pct": 0.0,
    "runs": 0,
    "pair_runs": 0,
    "worst": [],
+   "near_judged_mm": 27.63,
+   "near_mm": 0.0,
+   "near_runs": 0,
+   "near_worst": [],
    "pair": {
-    "coupled_mm": 0,
-    "near_mm": 0,
+    "coupled_mm": 0.0,
+    "near_mm": 0.0,
     "near_pct": null,
-    "squeezed_mm": 0
+    "squeezed_mm": 0.0
    },
    "problems": []
   },

@@ -70,19 +70,21 @@ def T49():
     core = esp32_core(d, mx, my, rot, en=False)
     P = core["P"]
     d.at("C4", *P(-10.6, -0.675), rot - 90, "Tụ lọc ADC ngay ngoài chân IO4: pad 1 cùng hàng chân 4, khe 0.63 mm; pad GND quay về W.")
-    d.at("C3", 15.345, 10.9, 180, "Tụ EN nằm ngang trong cột EN, hàng thứ hai (khe 2.4 mm tới chân EN): pad 1 nằm trên đường EN, pad GND quay về W, phía trên đường VIN_ADC. "
-                                  "Pad 1 lệch 0.2 mm về W so với chân EN để courtyard không chạm courtyard của tụ 10u.")
-    d.at("R1", 16.12, 8.475, -90, "R kéo EN đứng ngay trên tụ EN, cùng cột: pad 2 nhận đường EN đi thẳng lên từ pad tụ, pad 1 nằm trên trunk +3V3.")
-    d.at("R3", 11.275, 11.9, 180, "Nhánh dưới của cầu chia nằm ở cuối đường VIN_ADC, phía W cột EN: pad 1 nhận đường từ tụ lọc, pad GND quay ra xa.")
-    d.at("R2", 12.1, 9.625, -90, "Nhánh trên của cầu chia đứng ngay trên pad 1 của R3: pad 2 xuống R3, pad 1 (VIN) ở trên, cách trunk +3V3 0.5 mm (trước lần soát thứ tám 0.3 mm, phía bắc trunk trống).")
+    d.at("C3", 15.345, 10.58, 180, "Tụ EN nằm ngang trong cột EN, hàng thứ hai (khe 2.7 mm tới chân EN): pad 1 nằm trên đường EN, pad GND quay về W, phía trên đường VIN_ADC. "
+                                   "Pad 1 lệch 0.2 mm về W so với chân EN để courtyard không chạm courtyard của tụ 10u. Cao hơn bản trước 0.32 mm (cùng R kéo EN, trunk +3V3 và header +3V3): "
+                                   "hành lang giữa hàng tụ thứ nhất và tụ EN rộng 1.42 mm, đủ cho đường VIN_ADC 0.4 mm với 0.51 mm mỗi bên (trước: 1.1 mm, 0.33 / 0.38 mm).")
+    d.at("R1", 16.12, 8.155, -90, "R kéo EN đứng ngay trên tụ EN, cùng cột: pad 2 nhận đường EN đi thẳng lên từ pad tụ, pad 1 nằm trên trunk +3V3.")
+    d.at("R3", 11.275, 11.765, 180, "Nhánh dưới của cầu chia nằm ở cuối đường VIN_ADC, phía W cột EN: pad 1 nhận đường từ tụ lọc, pad GND quay ra xa. Cùng tung độ với đường VIN_ADC chạy giữa hành lang.")
+    d.at("R2", 12.1, 9.49, -90, "Nhánh trên của cầu chia đứng ngay trên pad 1 của R3: pad 2 xuống R3, pad 1 (VIN) ở trên, cách trunk +3V3 0.69 mm.")
     d.at("J2", 11.075, 2.3, 0, "Cạnh N; chân 1 (VIN) thẳng hàng với via của VIN.")
-    d.at("J1", 1.85, 7.65, 0, "Cạnh W; chân 1 (+3V3) cùng tung độ với pad 1 của R kéo EN: trunk là một đường thẳng.")
+    d.at("J1", 1.85, 7.33, 0, "Cạnh W; chân 1 (+3V3) cùng tung độ với pad 1 của R kéo EN: trunk là một đường thẳng.")
     d.r("+3V3", "J1.1", "R1.1", "x=17.19", "se 0.4", "C1.1", w=0.5,
         why="Trunk +3V3 thẳng từ header sang E, đi XUYÊN QUA pad 1 của R kéo EN, vát 45° rồi xuống tụ 10u, tụ 100n, chân 3V3. Rộng 0.5 mm suốt chiều dài: không còn chỗ thắt để lọt giữa hai pad của một điện trở.")
     d.r("EN", "U1.3", "z:C3.1", "R1.2",
         why="EN đi thẳng lên giữa tụ 100n và tụ lọc ADC, một đoạn chéo 0.2 mm, vào pad tụ EN từ phía dưới theo trục pad, rời pad thẳng lên pad 2 của R kéo. 4.9 mm, không via.")
-    d.r("VIN_ADC", "U1.4", "C4.1", "y=12.1", "nw 0.2", "R3.1", w=0.4,
-        why="Chân IO4 -> pad tụ lọc (thẳng) -> vát 45° -> chạy về W giữa hàng tụ thứ nhất và tụ EN (khe 0.33 và 0.38 mm) -> vào pad 1 của R3 từ phía E theo trục pad. Tụ lọc nằm sát chân ADC, cầu chia ở xa hơn.")
+    d.r("VIN_ADC", "U1.4", "C4.1", "y=11.965", "nw 0.2", "R3.1", w=0.4,
+        why="Chân IO4 -> pad tụ lọc (thẳng) -> vát 45° -> chạy về W đúng giữa hàng tụ thứ nhất và tụ EN (khe 0.51 mm mỗi bên; trước đợt hai của lần soát thứ tám: 0.33 và 0.38 mm) "
+            "-> vào pad 1 của R3 từ phía E theo trục pad. Tụ lọc nằm sát chân ADC, cầu chia ở xa hơn.")
     d.r("VIN_ADC", "R3.1", "R2.2", w=0.4, why="Từ pad R3 thẳng lên pad 2 của R2, 1.45 mm.")
     d.r("VIN", "R2.1", "x=11.075", "via", "J2.1", w=0.4,
         why="Trunk +3V3 (W -> E) và đường VIN -> IO4 (N -> S) buộc phải cắt nhau; trước đây trunk luồn giữa hai pad của R2. Nay VIN đi 6.3 mm trên B.Cu: từ chân xuyên lỗ của connector "
@@ -91,7 +93,7 @@ def T49():
     d.gv("C3.2", "n 1.05", why="Via GND của tụ EN, ngay phía trên pad.")
     d.gv("R3.2", "w 1.0", why="Via GND của nhánh dưới cầu chia: điểm tham chiếu của phép đo.")
     d.zone()
-    d.accept("R kéo EN cách chân EN 4.1 mm (ngưỡng 3.0): nó đứng trên tụ EN, pad 1 nằm trên trunk +3V3.")
+    d.accept("R kéo EN cách chân EN 4.4 mm (ngưỡng 3.0): nó đứng trên tụ EN, pad 1 nằm trên trunk +3V3; xa thêm 0.32 mm so với bản trước vì hành lang của đường VIN_ADC được nới.")
     d.accept("Một via trên VIN (R_VIA): VIN vượt trunk +3V3 trên B.Cu thay vì cho trunk luồn giữa hai pad của R2.")
     d.unverify("Tỉ lệ cầu chia 100k/33k và dải VIN: không có trong dataset, không kiểm.")
     return d

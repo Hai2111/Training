@@ -25,18 +25,18 @@
   "R2": {
    "at": [
     2.8,
-    11.45
+    11.7
    ],
    "rot": -90,
-   "why": "CC2 ở bên trái IC ESD; khe 1.81 mm tới pad CC2 (tham chiếu 1.26–2.40)."
+   "why": "CC2 ở bên trái IC ESD; khe 2.06 mm tới pad CC2 (tham chiếu 1.26–2.40)."
   },
   "R1": {
    "at": [
     8.0,
-    11.45
+    11.7
    ],
    "rot": -90,
-   "why": "CC1 ở bên phải IC ESD, cùng tung độ với điện trở CC2; khe 1.81 mm, nhường chỗ cho nhánh VBUS chạy thẳng phía trên."
+   "why": "CC1 ở bên phải IC ESD, cùng tung độ với điện trở CC2; khe 2.06 mm: mép trên pad 1 cách nhánh VBUS chạy ngang phía trên 0.525 mm (trước đợt hai của lần soát thứ tám: 0.275 mm suốt 0.95 mm)."
   },
   "D1": {
    "at": [
@@ -48,7 +48,7 @@
   },
   "C1": {
    "at": [
-    10.8,
+    11.05,
     10.7
    ],
    "rot": -90,
@@ -56,7 +56,7 @@
   },
   "U2": {
    "at": [
-    18.18,
+    18.43,
     3.8
    ],
    "rot": 0,
@@ -64,7 +64,7 @@
   },
   "C2": {
    "at": [
-    12.28,
+    12.53,
     7.05
    ],
    "rot": -90,
@@ -72,7 +72,7 @@
   },
   "C3": {
    "at": [
-    20.38,
+    20.63,
     8.4
    ],
    "rot": 180,
@@ -209,11 +209,15 @@
    "width": 0.25,
    "path": [
     "J1.A5",
-    "y=10.0",
-    "se 0.625",
+    "y=8.6",
+    "se 0.26",
+    "y=9.6",
+    "se 0.18",
+    "y=10.655",
+    "se 0.22",
     "R1.1"
    ],
-   "why": "Thẳng xuống dọc IC ESD, vát 45° rồi vào pad điện trở từ phía W theo trục pad (0.2 mm thẳng trước mép pad): đi chéo sớm hơn sẽ áp sát nhánh VBUS phía trên."
+   "why": "Rời pad 0.18 mm rồi lệch ngay 0.26 mm về E, vào giữa hành lang giữa track D- và nhánh VBUS (0.51 mm mỗi bên; đi thẳng dưới pad thì chạy cách D- 0.25 mm suốt 1.6 mm). Khi nhánh VBUS đã rẽ về E, lệch thêm 0.18 mm để đi dọc pad chân 4 của IC ESD ở khe 0.515 mm (trước 0.3 mm), rồi vát 45° và vào pad điện trở từ phía W theo trục pad (0.17 mm thẳng trước mép pad). Ba chỗ lệch nhỏ, mỗi chỗ một lý do: pad connector bước 0.5 mm, via VBUS, pad IC ESD."
   },
   {
    "net": "+5V",
@@ -311,7 +315,7 @@
    "net": "GND",
    "via_at": [
     "C2.2",
-    "x=13.58"
+    "x=13.83"
    ],
    "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
   },
@@ -349,17 +353,17 @@
    "path": [
     "C1.1",
     [
-     10.8,
-     6.6
+     11.05,
+     6.55
     ],
     [
-     11.3,
+     11.5,
      6.1
     ],
     "C2.1",
     "U2.3"
    ],
-   "why": "+5V rời pad tụ bulk lên khối LDO (nguồn -> TVS -> tụ bulk -> tụ vào -> chân VIN), đi phía E chân vỏ connector, vát 45° rồi 0.26 mm thẳng vào pad tụ vào theo trục pad, tiếp tới chân VIN."
+   "why": "+5V rời pad tụ bulk lên khối LDO (nguồn -> TVS -> tụ bulk -> tụ vào -> chân VIN), đi phía E chân vỏ connector, vát 45° rồi 0.3 mm thẳng vào pad tụ vào theo trục pad, tiếp tới chân VIN. Trunk đứng giữa chân vỏ connector (0.53 mm) và pad GND của tụ vào (0.5 mm); trước đợt hai của lần soát thứ tám nó cách chân vỏ 0.28 mm suốt 1.7 mm."
   },
   {
    "net": "+3V3",
@@ -455,8 +459,8 @@
    "path": [
     "C3.1",
     [
-     21.33,
-     9.94
+     21.58,
+     9.69
     ],
     [
      20.17,

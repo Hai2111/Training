@@ -9,7 +9,7 @@ con số DRC của KiCad (pairs.json), quy ước nối đất (refkit/ground.py
 pad GND không đi dây, via cạnh pad + zone; đồng đổ cách một track rộng w không dưới w và phủ kín mọi via GND; board.kicad_dru khớp các bề rộng track;
 thứ tự dòng nguồn (refkit/flow.py: problems): nguồn cấp -> (TVS) -> pad tụ -> pad tải, không tụ hay TVS nào treo trên nhánh rẽ;
 và chỗ trống quanh track (refkit/room.py: problems; ngưỡng ở refkit/limits.json mục room_house): ngoài vùng thoát quanh pad của nó, không track nào đứng cách đồng khác net
-dưới 0.5 mm trong khi phía bên kia còn chỗ; cặp vi sai tính như một dây.
+dưới 0.5 mm trong khi phía bên kia còn chỗ; trong vùng thoát, chỉ đồng của chính linh kiện track đang rời mới được đứng gần hơn 0.5 mm; cặp vi sai tính như một dây.
 
 Mỗi thư mục refdesigns/Txx_<tên>/ gồm:
   plan.json          bản layout viết tay: vị trí, tuyến, lý do (nguồn sự thật)
@@ -120,8 +120,10 @@ def notes(topology, folder, plan, report):
         pair = spare.get("pair") or {}
         coupled = ("" if not pair.get("coupled_mm") else f"; cặp vi sai đang đi cặp: {pair['near_mm']} / {pair['coupled_mm']} mm có đồng khác net cách phía ngoài của cặp dưới {house['gap_mm']} mm "
                                                          f"(đứng giữa hành lang), {pair['squeezed_mm']} mm bị dồn về một phía")
+        near = ("" if "near_judged_mm" not in spare else f"; trong vùng thoát: {spare['near_mm']} / {spare['near_judged_mm']} mm track đứng cách đồng không thuộc linh kiện nó đang rời "
+                                                       f"dưới {house['gap_mm']} mm, {spare['near_runs']} đoạn")
         lines.append(f"| Chỗ trống quanh track (`refkit/room.py`) | {spare['squeezed_mm']} / {spare['judged_mm']} mm track (ngoài vùng thoát {house['escape_mm']} mm quanh pad của nó) "
-                     f"đứng cách đồng khác net dưới {house['gap_mm']} mm trong khi phía bên kia còn chỗ; {spare['runs']} đoạn{coupled}"
+                     f"đứng cách đồng khác net dưới {house['gap_mm']} mm trong khi phía bên kia còn chỗ; {spare['runs']} đoạn{near}{coupled}"
                      + ("" if not spare["problems"] else "; SAI: " + " / ".join(spare["problems"])) + " |")
     entries = metrics.get("pad_entry")
     if entries and entries.get("crossings"):
@@ -318,7 +320,7 @@ def flow_problems(reports):
 
 
 def room_problems(reports):
-    """Quy ước của bộ tham chiếu: còn chỗ thì giãn ra (room.problems rỗng ở mọi thiết kế)."""
+    """Quy ước của bộ tham chiếu: còn chỗ thì giãn ra (room.problems rỗng ở mọi thiết kế: không đoạn nào bị ép ngoài vùng thoát, không đoạn nào bị chèn trong vùng thoát)."""
     _, topologies = scoring.load_dataset()
     house = room.house()
     out = []

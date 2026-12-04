@@ -16,7 +16,7 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Track / via | 7 đoạn, 29.7 mm / 0 via ({}) |
 | Giao cắt ratsnest / HPWL | 0 / 36.3 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: không có |
-| Chỗ trống quanh track (`refkit/room.py`) | 0 / 5.4 mm track (ngoài vùng thoát 1.5 mm quanh pad của nó) đứng cách đồng khác net dưới 0.5 mm trong khi phía bên kia còn chỗ; 0 đoạn |
+| Chỗ trống quanh track (`refkit/room.py`) | 0.0 / 5.4 mm track (ngoài vùng thoát 1.5 mm quanh pad của nó) đứng cách đồng khác net dưới 0.5 mm trong khi phía bên kia còn chỗ; 0 đoạn; trong vùng thoát: 0.0 / 14.93 mm track đứng cách đồng không thuộc linh kiện nó đang rời dưới 0.5 mm, 0 đoạn |
 | Track vào pad | 6 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
 | DRC thuộc đúng file này | có (SHA256 `a2f569e8fa87f3da…`, chạy 2026-12-03T08:04:26Z; kèm luật riêng `board.kicad_dru` SHA256 `560780e3fc70776a…`) |

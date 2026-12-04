@@ -232,16 +232,27 @@ def room_evidence(fetched):
     near = sum(item["pair"]["near_mm"] for item in boards.values())
     pair_squeezed = sum(item["pair"]["squeezed_mm"] for item in boards.values())
     shares = sorted(item["squeezed_pct"] for item in boards.values() if item["squeezed_pct"] is not None)
+    near_judged = sum(item["near_judged_mm"] for item in boards.values())
+    crowded = sum(item["near_mm"] for item in boards.values())
+    near_shares = sorted(round(100.0 * item["near_mm"] / item["near_judged_mm"], 1) for item in boards.values() if item["near_judged_mm"])
+    for item in boards.values():
+        item["near_pct"] = round(100.0 * item["near_mm"] / item["near_judged_mm"], 1) if item["near_judged_mm"] else None
     total = {"boards": len(boards), "judged_mm": round(judged, 1), "squeezed_mm": round(squeezed, 1), "squeezed_pct": round(100.0 * squeezed / judged, 1) if judged else None,
              "squeezed_pct_min": shares[0] if shares else None, "squeezed_pct_max": shares[-1] if shares else None,
              "boards_under_5_pct": sum(1 for value in shares if value < 5.0), "runs": sum(item["runs"] for item in boards.values()),
              "pair_runs": sum(item["pair_runs"] for item in boards.values()), "boards_with_coupled_pairs": sum(1 for item in boards.values() if item["pair"]["coupled_mm"]),
              "pair_coupled_mm": round(coupled, 1), "pair_near_mm": round(near, 1), "pair_near_pct": round(100.0 * near / coupled, 1) if coupled else None,
-             "pair_squeezed_mm": round(pair_squeezed, 1), "pair_squeezed_pct": round(100.0 * pair_squeezed / coupled, 1) if coupled else None}
+             "pair_squeezed_mm": round(pair_squeezed, 1), "pair_squeezed_pct": round(100.0 * pair_squeezed / coupled, 1) if coupled else None,
+             "near_judged_mm": round(near_judged, 1), "near_mm": round(crowded, 1), "near_pct": round(100.0 * crowded / near_judged, 1) if near_judged else None,
+             "near_pct_min": near_shares[0] if near_shares else None, "near_pct_max": near_shares[-1] if near_shares else None,
+             "near_runs": sum(item["near_runs"] for item in boards.values()), "boards_without_near_runs": sum(1 for item in boards.values() if not item["near_runs"])}
     return {"_note": ("Chỗ trống quanh track trên board bên ngoài, đo bằng refkit/room.py (survey) với đúng thông số room_house của refkit/limits.json: dọc từng track, ngoài vùng thoát "
                       "escape_mm quanh pad cùng net, một mẫu 'bị ép' khi đồng khác net (pad, track, via cùng lớp, mép board) ở một bên cách dưới gap_mm trong khi track không đứng giữa "
                       "hành lang (lệch quá centre_tolerance_mm); đoạn ngắn hơn min_run_mm không tính. 'pair': riêng phần hai net của một cặp vi sai đang đi cặp, bao nhiêu mm track "
                       "có đồng khác net cách phía ngoài của cặp dưới gap_mm (near) và bao nhiêu trong đó bị dồn về một phía (squeezed). "
+                      "Trong vùng thoát (near_judged_mm: track cách pad cùng net dưới escape_mm, không tính phần nằm trong pad đó): một mẫu 'bị chèn' khi đồng không thuộc linh kiện "
+                      "track đang rời (pad của linh kiện khác, track của net không có pad trên linh kiện đó, via cách pad cùng net của nó quá pad_via_mm, mép board) đứng cách dưới gap_mm "
+                      "ở bất kỳ bên nào; 'near_mm', 'near_runs' là tổng các đoạn như vậy dài từ min_run_mm. "
                       "Dùng để biết quy ước 'còn chỗ thì giãn ra' của bộ thiết kế tham chiếu chặt hơn thông lệ bao nhiêu; KHÔNG dùng để đặt ngưỡng chấm điểm."),
             "tool": "refkit/room.py", "limits": {key: value for key, value in limits.items() if key != "evidence"}, "total": total, "boards": boards}
 
@@ -383,7 +394,8 @@ def main():
             handle.write(json.dumps(spare, indent=1, ensure_ascii=False) + "\n")
     total = spare["total"]
     print(f"{'ok  ' if same_room else 'KHÁC'} room.json: {total['squeezed_mm']} / {total['judged_mm']} mm track bị ép ({total['squeezed_pct']} %; từng board {total['squeezed_pct_min']}-{total['squeezed_pct_max']} %) "
-          f"trên {total['boards']} board; cặp vi sai đang đi cặp: {total['pair_near_mm']} / {total['pair_coupled_mm']} mm có đồng khác net trong tầm ({total['pair_near_pct']} %)")
+          f"trên {total['boards']} board; cặp vi sai đang đi cặp: {total['pair_near_mm']} / {total['pair_coupled_mm']} mm có đồng khác net trong tầm ({total['pair_near_pct']} %); "
+          f"trong vùng thoát: {total['near_mm']} / {total['near_judged_mm']} mm bị chèn ({total['near_pct']} %; từng board {total['near_pct_min']}-{total['near_pct_max']} %), {total['near_runs']} đoạn")
     if not same_room:
         failed.append("room.json")
     sys.exit(1 if failed else 0)

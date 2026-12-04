@@ -24,19 +24,19 @@
   },
   "R1": {
    "at": [
-    8.25,
-    10.975
+    8.4,
+    11.005
    ],
    "rot": -90,
-   "why": "CC1: thẳng dưới pad A5, thấp hơn CC2 0.525 mm: cặp D+/D- chéo sang W xong (ở y = 9.65) rồi mới đi ngang qua pad của R1 (mép trên 9.75), cách pad 0.5 mm. Courtyard cách courtyard CH340C 0.045 mm. (Trước lần soát thứ tám: R1 ở y = 10.675, cặp đi cách pad của nó 0.3 mm trong khi phía R2 còn 1.0 mm.)"
+   "why": "CC1: lệch 0.15 mm về E so với pad A5 và thấp hơn CC2 0.555 mm: đoạn chéo của cặp D+/D- đi qua góc pad 1 ở khe 0.515 mm, rồi cặp đi dọc pad ở khe 0.65 mm. Courtyard cách courtyard CH340C 0.015 mm. (Trước lần soát thứ tám: R1 ở y = 10.675, cặp đi cách pad của nó 0.3 mm trong khi phía R2 còn 1.0 mm; sau đợt một: thẳng dưới pad A5, đoạn chéo của cặp cách góc pad 0.39 mm.)"
   },
   "C1": {
    "at": [
-    10.7,
-    9.92
+    10.85,
+    10.02
    ],
    "rot": 0,
-   "why": "Tụ bulk nằm ngang ngay dưới pad VBUS phải: pad 1 nằm trên đường +5V đi xuống, lệch 0.3 mm về E so với pad VBUS (courtyard cách courtyard điện trở CC1 0.02 mm), pad GND quay ra E."
+   "why": "Tụ bulk nằm ngang ngay dưới pad VBUS phải: pad 1 nằm trên đường +5V đi xuống, lệch 0.45 mm về E so với pad VBUS (courtyard cách courtyard điện trở CC1 0.02 mm), pad GND quay ra E. Thấp hơn bản trước 0.1 mm để khe tới pad VBUS (0.875 mm) đủ cho đoạn chéo 0.45 mm."
   },
   "U2": {
    "at": [
@@ -57,7 +57,7 @@
   "C2": {
    "at": [
     11.7,
-    12.425
+    12.525
    ],
    "rot": -90,
    "why": "Tụ vào nằm trên đường nguồn, pad 1 cùng tung độ chân VIN; khe 1.03 mm (tham chiếu 0.98): vừa chỗ cho via GND chung của chân GND và tụ vào."
@@ -65,7 +65,7 @@
   "U1": {
    "at": [
     15.0,
-    12.6
+    12.7
    ],
    "rot": 0,
    "why": "VIN/GND/EN quay về phía nguồn vào, VOUT quay về tụ ra."
@@ -73,7 +73,7 @@
   "C3": {
    "at": [
     18.1,
-    10.875
+    10.975
    ],
    "rot": 90,
    "why": "Tụ ra của LDO: pad 1 cùng tung độ chân VOUT, pad GND quay LÊN để đường +3V3 đi tiếp xuống phía dưới không bị chắn; khe 0.83 mm."
@@ -209,9 +209,9 @@
    "width": 0.25,
    "path": [
     "J1.A5",
-    "R1.1"
+    "z:R1.1"
    ],
-   "why": "Thẳng."
+   "why": "Thẳng ra khỏi pad, một đoạn chéo 0.15 mm giữa khe, rồi thẳng vào pad điện trở theo trục pad."
   },
   {
    "net": "+5V",
@@ -243,7 +243,7 @@
     "U1.1",
     "x=14.725",
     "se 0.275",
-    "y=13.275",
+    "y=13.375",
     "sw 0.275",
     "U1.3"
    ],
@@ -292,12 +292,12 @@
     "J1.A4",
     "z:C1.1",
     "w=0.5",
-    "y=11.35",
+    "y=11.45",
     "se 0.3",
     "C2.1",
     "U1.1"
    ],
-   "why": "Pad VBUS phải thẳng xuống, một đoạn chéo 0.3 mm giữa khe 0.78 mm, vào pad tụ bulk từ phía trên đúng trục và đi XUYÊN qua pad (ra mép dưới); rồi vát 45° sang E, vào pad tụ vào của LDO từ phía W đúng trục, tiếp tới chân VIN: pad VBUS -> tụ bulk -> tụ vào -> chân VIN, không nhánh rẽ. (Bản trước tụ bulk treo ở pad VBUS trái, LDO lấy nguồn từ pad VBUS phải: dòng tới LDO không qua tụ bulk.)"
+   "why": "Pad VBUS phải thẳng xuống, một đoạn chéo 0.45 mm giữa khe 0.875 mm, vào pad tụ bulk từ phía trên đúng trục và đi XUYÊN qua pad (ra mép dưới); rồi vát 45° sang E, vào pad tụ vào của LDO từ phía W đúng trục, tiếp tới chân VIN: pad VBUS -> tụ bulk -> tụ vào -> chân VIN, không nhánh rẽ. (Bản trước tụ bulk treo ở pad VBUS trái, LDO lấy nguồn từ pad VBUS phải: dòng tới LDO không qua tụ bulk.)"
   },
   {
    "net": "GND",
@@ -356,9 +356,12 @@
    "net": "GND",
    "via_at": [
     "R1.2",
-    "s 0.9"
+    [
+     8.15,
+     12.7
+    ]
    ],
-   "why": "Via GND của CC1: ngắn hơn via của CC2 0.075 mm để cách pad chân 8 của CH340C 0.26 mm."
+   "why": "Via GND của CC1 ở phía dưới pad, lệch 0.25 mm về W: cách pad chân 8 của CH340C 0.35 mm, cách track D- 0.575 mm."
   }
  ],
  "unverified": [

@@ -28,7 +28,8 @@ Sản phẩm của một bài làm là file `plan.json`. Board `.kicad_pcb` đư
 12. Soát nối đất           python -m refkit.ground board.kicad_pcb --pads --pour --house -> pad GND nào còn track, pad nào xa via, đồng đổ có đứng gần track hơn bề rộng của nó không,
                            via GND nào bị hở khỏi đồng đổ
 13. Soát thứ tự dòng nguồn python -m refkit.flow --topo Txx --pcb board.kicad_pcb --house --png flow.png -> tụ, TVS nào không nằm trên đường nguồn cấp -> tải (vạch đỏ trên flow.png)
-14. Soát chỗ trống         python -m refkit.room board.kicad_pcb --topo Txx --house --png room.png -> đoạn track nào đứng cách đồng khác net dưới 0.5 mm trong khi phía bên kia còn chỗ (chấm đỏ trên room.png)
+14. Soát chỗ trống         python -m refkit.room board.kicad_pcb --topo Txx --house --png room.png -> đoạn track nào đứng cách đồng khác net dưới 0.5 mm trong khi phía bên kia còn chỗ (chấm đỏ trên room.png),
+                           và đoạn nào vừa rời pad đã đứng sát đồng của một linh kiện khác (chấm tím)
 15. Đọc findings, sửa plan.json, quay lại bước 7
 ```
 
@@ -55,7 +56,7 @@ Làm theo thứ tự này; mỗi bước chỉ được dùng tự do mà bướ
 |---|---|---|---|
 | Nguồn đi **qua pad tụ** rồi mới vào chân IC | mọi tụ decoupling, tụ LDO | T10: `J1.1 → C1.1 → U1.1` là một đoạn thẳng | đường đồng tụ–chân 2.16 mm |
 | **Một đường nguồn có thứ tự**: pad nguồn → TVS → tụ bulk → tải | mọi net nguồn | T13: pad VBUS → pad cathode TVS → pad tụ bulk → pad tụ vào → chân VIN, một trunk thẳng dọc cạnh W | 95 tụ, 10 TVS trên net nguồn của 43 thiết kế đều nằm trên đường (`refkit.flow`) |
-| **Còn chỗ thì giãn ra**: làn song song cách nhau 0.5 mm, track cách pad khác net và mép board 0.5 mm, hoặc đứng giữa hành lang | mọi track ngoài vùng thoát 1.5 mm quanh pad của nó | T24: cặp USB đúng giữa kênh dưới thân CH340C (1.125 mm mỗi bên), hai làn UART cạnh W cách nhau, cách tụ V3 và cách mép board 0.5 mm | 0 đoạn bị ép trên 1660.5 mm track của 50 thiết kế (`refkit.room`); trước: 391.0 mm, 170 đoạn |
+| **Còn chỗ thì giãn ra**: làn song song cách nhau 0.5 mm, track cách pad khác net và mép board 0.5 mm, hoặc đứng giữa hành lang | mọi track: ngoài vùng thoát 1.5 mm quanh pad của nó với mọi đồng khác net; trong vùng thoát với đồng của linh kiện khác | T24: cặp USB đúng giữa kênh dưới thân CH340C (1.125 mm mỗi bên), hai làn UART cạnh W cách nhau, cách tụ V3 và cách mép board 0.5 mm | 0 đoạn bị ép trên 1668.5 mm track ngoài vùng thoát và 0 đoạn bị chèn trên 1399.5 mm trong vùng thoát của 50 thiết kế (`refkit.room`); trước: 392.7 mm, 161 đoạn và 82.1 mm, 71 đoạn |
 | Hai pad VBUS của USB-C **gặp nhau trước mọi linh kiện** | connector có hai pad nguồn | mọi thiết kế USB: tuyến nối phía bắc hàng pad, 0.4 mm, thắt 0.25 mm ở hai chỗ lách qua lỗ định vị; chỉ một pad có đường đi tiếp | 10.3 mΩ; hai cổ thắt 0.79 mm, tổng 1.6 mm (luật bề rộng cho 2 mm) |
 | Tụ ra của LDO SOT-223 đứng **phía tab** | tải lấy nguồn từ tab | T12: chân VOUT → tab → pad tụ ra → R → LED | khe tab–tụ 0.53 mm; tụ dưới tab (T22, T27, T50): 1.98 mm |
 | Net của **chính IC** đi giữa hai hàng chân của nó | chân cần nối nằm ở cột quay lưng lại nơi nhận | T38: `+3V3` và `DE` dưới SOIC-8; T18: `NRST` dưới TSSOP-20; T10: `EN` nối `VIN` dưới SOT-23-5 | khe giữa hai hàng pad: SOIC 3.0 mm, TSSOP-20 4.25 mm, SOT-23-5 0.95 mm; ghi nhận ở `under_own`, không chặn |
@@ -94,7 +95,7 @@ Quy tắc hình học:
   xuyên lỗ GND nằm sát nó. Xem mục "Nối đất" bên dưới.
 - **Không track nào đi qua bụng một linh kiện khác net**: không luồn giữa hai pad của điện trở, tụ, diode; không đi dưới thân SOT-23 hay IC của net khác. Thiếu chỗ thì xếp lại linh kiện. Xem mục "Bụng linh kiện" bên dưới.
 - **Dòng nguồn có thứ tự.** Trên mỗi net nguồn: pad nguồn → pad TVS → pad tụ bulk → tải; tụ decoupling đứng giữa nhánh của nó và chân IC. Track đi xuyên pad của từng linh kiện đó; không nhánh nào rẽ vào một tụ hay một TVS rồi quay ra, và không tải nào lấy nguồn ở phía trước tụ bulk. Xem mục "Thứ tự dòng nguồn" bên dưới.
-- **Còn chỗ thì giãn ra.** Ngoài vùng thoát 1.5 mm quanh pad của nó, track cách đồng khác net (pad, track, via, mép board) ít nhất 0.5 mm, hoặc đứng giữa hành lang khi hành lang hẹp hơn thế; cặp vi sai tính như một dây. Khe 0.2 mm của DRC là mức tối thiểu để thoát pad, không phải bước xếp làn. Xem mục "Chỗ trống quanh track" bên dưới.
+- **Còn chỗ thì giãn ra.** Ngoài vùng thoát 1.5 mm quanh pad của nó, track cách đồng khác net (pad, track, via, mép board) ít nhất 0.5 mm, hoặc đứng giữa hành lang khi hành lang hẹp hơn thế; trong vùng thoát, chỉ đồng của chính linh kiện track đang rời mới được đứng gần hơn 0.5 mm; cặp vi sai tính như một dây. Khe 0.2 mm của DRC là mức tối thiểu để thoát pad, không phải bước xếp làn. Xem mục "Chỗ trống quanh track" bên dưới.
 - B.Cu để trống cho mặt GND. Chỉ đổi lớp khi đã thử hết các cách xếp linh kiện ở bảng trên và chỉ ra được vì sao mạch không vẽ phẳng được; ghi lý do và cái giá vào `why` và `accepted`.
 - Bề rộng: tín hiệu 0.25 mm; nguồn ≥ 0.4 mm, chỉ thắt cổ ≤ 2 mm khi vào pad nhỏ; đường mang dòng tải 0.8 mm.
 - Đồng dưới thân một linh kiện là hợp lệ về DRC nhưng **phải ghi vào `unverified`** nếu chưa đối chiếu bản vẽ của linh kiện đó (connector, module có anten).
@@ -364,7 +365,7 @@ Ba điều rút ra khi sửa 24 chỗ sai ở 14 thiết kế:
   Tuyến vòng nối hai pad ở phía nam, hay tụ bulk đặt ở pad này còn tải lấy ở pad kia, đều cho dòng của một pad tới tải mà không qua tụ.
 - **Chia nhánh sau tụ bulk, không trước.** Trunk rời pad tụ bulk rồi mới tách: mỗi IC một nhánh, tụ decoupling của IC nằm trên nhánh của nó (T26, T37: trunk ngang, chữ T xuống tụ 100n của CH340C, trunk đi tiếp cho MCU và LED).
 - **Tải ở phía bên kia một hàng rào tín hiệu** (cặp USB, hai đường UART): đi vòng mép board nếu có lối (T25, T26: 36 và 49 mm sau tụ bulk, không via); nếu mọi phía đều kín thì một cặp via trên chính nhánh nguồn đó, đoạn B.Cu ngắn nhất,
-  không cắt dưới cặp vi sai (T37: 4.65 mm dưới hai đường UART). Không lấy nguồn ở pad nguồn "cho gần".
+  không cắt dưới cặp vi sai (T37: 5.2 mm dưới hai đường UART). Không lấy nguồn ở pad nguồn "cho gần".
 
 Đây **không phải** thói quen chung và **không phải** luật trừ điểm. Board ngoài không có topology nên không biết nguồn; `flow.pin_cuts` đo điều yếu hơn mà không cần biết nguồn: bỏ pad tụ, chân IC còn nối với linh kiện nào khác không.
 Trên 10 board ngoài có tụ decoupling ghép được với chân nguồn IC: 75 cặp, 47 cặp đi bằng track, trong đó **13 cặp (27.7 %)** có pad tụ chặn mọi đường tới chân; 10 cặp pad tụ nằm trên đường nhưng còn đường song song;
@@ -383,22 +384,24 @@ Một board có thể sạch DRC mà hai track tín hiệu chạy cách nhau đ�
 ```
 python -m refkit.room board.kicad_pcb --topo T37 --house --png room.png
 XẾP SÁT KHI CÒN CHỖ: UART_TX (F.Cu) đi sát track UART_RX 3.15 mm, từ (4.13, 26.83) tới (7.06, 26.9): khe 0.2 mm (quy ước 0.5 mm hoặc đứng giữa hành lang), phía bên kia còn 0.52 mm
-XẾP SÁT KHI CÒN CHỖ: UART_RX (F.Cu) đi sát pad J3.1 2.36 mm, từ (1.4, 21.13) tới (1.4, 23.29): khe 0.225 mm (quy ước 0.5 mm hoặc đứng giữa hành lang), phía bên kia còn 1.02 mm
 XẾP SÁT KHI CÒN CHỖ: cặp vi sai USB_DP (F.Cu) đi sát pad U1.2 1.39 mm, từ (7.15, 13.96) tới (7.15, 15.15): khe 0.375 mm (quy ước 0.5 mm hoặc đứng giữa hành lang), phía bên kia còn 1.88 mm
+XẾP SÁT KHI CÒN CHỖ: UART_RX (F.Cu) vừa rời pad đã đi sát pad R3.2 1.42 mm, …: khe 0.25 mm (trong vùng thoát chỉ đồng của chính linh kiện đang rời mới được đứng gần hơn 0.5 mm)
 …
-{"judged_mm": 137.76, "squeezed_mm": 49.02, "squeezed_pct": 35.6, "runs": 21, "pair_runs": 7, …}
+{"judged_mm": 137.76, "squeezed_mm": 49.02, "squeezed_pct": 35.6, "runs": 21, "pair_runs": 7, …, "near_judged_mm": 82.85, "near_mm": 10.93, "near_runs": 8, …}
 ```
 
-(Trên là T37 ở commit `c36b7e3`; bản hiện tại in `"squeezed_mm": 0, "runs": 0` và thoát mã 0.)
+(Trên là T37 ở commit `c36b7e3`; bản hiện tại in `"squeezed_mm": 0.0, "runs": 0, … "near_mm": 0.0, "near_runs": 0` và thoát mã 0.)
 
 Phép đo: cứ 0.2 mm dọc track lấy một mẫu; ở mỗi mẫu tìm đồng **khác net** gần nhất ở bên trái và bên phải (pad, track, via cùng lớp; mép board lùi vào 0.25 mm; không tính vùng đổ đồng). Chỉ vật nằm trong hình quạt 45° quanh
-pháp tuyến mới là "ở bên cạnh"; pad đích ở phía trước không tính. Một mẫu bị ép khi
+pháp tuyến mới là "ở bên cạnh"; pad đích ở phía trước không tính. Mỗi mẫu thuộc một trong ba vùng:
 
-- khe ở bên chật nhỏ hơn 0.5 mm, **và**
-- track không đứng giữa hành lang: khe bên chật nhỏ hơn trung bình hai khe quá 0.1 mm.
+- **Ngoài vùng thoát** (cách pad cùng net của nó từ 1.5 mm). Mẫu bị ép khi khe ở bên chật nhỏ hơn 0.5 mm **và** track không đứng giữa hành lang (khe bên chật nhỏ hơn trung bình hai khe quá 0.1 mm).
+  Tức là: hoặc cách mọi đồng khác net ít nhất 0.5 mm, hoặc, khi hành lang hẹp hơn 1.0 mm cộng bề rộng track, đứng đúng giữa.
+- **Trong vùng thoát** (cách pad cùng net dưới 1.5 mm). Ở đây hàng xóm thường là pad bên cạnh của chính linh kiện: bước chân quyết định khe, không phải người vẽ. Nhưng chỉ đồng của **chính linh kiện track đang rời** mới được miễn:
+  pad của nó, track của những net có pad trên nó, via cách một pad cùng net của nó không quá 1.0 mm. Đồng của linh kiện khác đứng cách dưới 0.5 mm ở bất kỳ bên nào thì mẫu bị chèn, kể cả khi track đứng giữa hai thứ đó.
+- **Trong pad của chính nó**: không xét.
 
-Tức là: hoặc cách mọi đồng khác net ít nhất 0.5 mm, hoặc, khi hành lang hẹp hơn 1.0 mm cộng bề rộng track, đứng đúng giữa. Không xét mẫu cách pad **cùng net** của nó dưới 1.5 mm (ở đó bước chân quyết định khe),
-và không tính đoạn ngắn hơn 0.5 mm. Cặp vi sai (net lớp `diff` của topology) được coi là **một dây**: hai phía của nó là phía ngoài của hai track.
+Đoạn ngắn hơn 0.5 mm không tính. Cặp vi sai (net lớp `diff` của topology) được coi là **một dây**: hai phía của nó là phía ngoài của hai track.
 
 | Tình huống | Phải thế nào | Viết trong plan |
 |---|---|---|
@@ -406,22 +409,32 @@ và không tính đoạn ngắn hơn 0.5 mm. Cặp vi sai (net lớp `diff` củ
 | Làn chạy dọc mép board | mép track cách mép board 0.75 mm (0.5 mm tính từ dải 0.25 mm sát mép) và cách hàng pad bên trong 0.5 mm | tính kích thước board từ làn đó: `width = x_làn + nửa_bề_rộng + 0.75`. Không còn chỗ thì nới board, đừng ép làn vào mép |
 | Cặp vi sai đi dưới một IC hai hàng chân | đúng giữa kênh | đặt tâm IC trên trục của cặp (`chip_x = cx - 0.5` trong `usb_ch340_r0`), đừng đặt IC rồi bẻ cặp cho vừa |
 | Các đường rời những chân kề nhau của IC bước 0.65 mm | song song ở bước chân chỉ trong vùng thoát 1.5 mm; xa hơn thì toả ra | ngay ngoài hàng pad, mỗi đường nhích sang phía còn trống bằng một đoạn 45° (`"x=14.2", "ne 0.4"`), hoặc đường ngắn rẽ đi sớm, các chỗ gập so le ≥ 0.42 mm |
-| Track đi giữa hai pad của hai linh kiện khác nhau (ngón nguồn giữa hai nút, cặp USB giữa hai điện trở CC) | đúng giữa khe | đi giữa khe trước, qua khỏi hai pad rồi mới chéo sang cột của pad đích (`[xg, bus], "y=…", "nw 0.15", "R4.1"`) |
-| Một đoạn chéo đi ngang góc pad của linh kiện khác | chéo xong **trước** khi tới mép pad, rồi mới đi thẳng dọc pad | dời linh kiện vài phần mười mm dọc theo track (T28: R của CC1 hạ 0.3 mm), đừng thu ngắn đoạn chéo |
-| Via của một net nằm cạnh track khác | via cũng là đồng: 0.5 mm, hoặc ra khỏi lối đi | T27: via của nhánh V3–VCC ra khỏi kênh dưới chip; T43: via GND của tụ 100n lên phía trên pad để CLK quay về sớm hơn |
+| Hai, ba track vào các chân kề nhau của một IC từ cùng một phía | xoè ra thành các đoạn chéo song song cách nhau 0.5 mm | so le điểm gập cuối: với bước chân 0.65 mm, mỗi track gập sớm hơn track bên cạnh 0.42 mm (`stm8_west(pull="sw")`: 0.3 / 0.72 / 1.14 mm trước mép pad) |
+| Điện trở kéo, tụ lọc, via GND của linh kiện khác đứng trước chân mà track phải vào | không đứng trong 0.5 mm quanh đường thoát của track khác | dời **linh kiện đó** (T37, T26: R kéo NRST sang phía W cột tụ; T48: tụ lọc ADC dời 0.32 mm; T31: via GND của R kéo sang phía bên kia pad), đừng lách track qua khe |
+| Track đi giữa hai pad của hai linh kiện khác nhau (ngón nguồn giữa hai nút, cặp USB giữa hai điện trở CC) | cách mỗi pad 0.5 mm; ngoài vùng thoát thì ít nhất đứng đúng giữa | chọn bước linh kiện từ track: T46 bước nút 9.6 mm để khe 1.6 mm trùng cột pad pull-up, ngón là một đường thẳng `[xf, bus], "R4.1"`; `usb_ch340_r0`: điện trở CC lệch 0.3 mm ra xa cặp |
+| Một đoạn chéo đi ngang góc pad của linh kiện khác | chéo xong **trước** khi tới mép pad, hoặc cách góc pad 0.5 mm | dời linh kiện vài phần mười mm (T28: R của CC1; T06: diode hạ 0.3 mm; T30, T32, T33: hàng MOSFET lùi 0.4 mm), đừng thu ngắn đoạn chéo |
+| Via của một net nằm cạnh track khác | via cũng là đồng: 0.5 mm, hoặc ra khỏi lối đi | T27: via của nhánh V3–VCC ra khỏi kênh dưới chip, via của nhánh DTR dời 0.2 mm xuôi theo track; T43: via GND của tụ 100n lên phía trên pad để CLK quay về sớm hơn |
+| Linh kiện treo trên một đường bus bước 2.54 mm (pull-up I2C) | pad kia của nó không nằm trong 0.5 mm quanh đường bên cạnh | treo ra phía ngoài bus (T41: pull-up SCL phía dưới đường SCL), đừng bẻ đường bus |
 
-Bốn điều rút ra khi sửa 170 đoạn ở 20 thiết kế:
+Bảy điều rút ra khi sửa 161 đoạn ngoài vùng thoát ở 20 thiết kế và 46 đoạn trong vùng thoát ở 20 thiết kế:
 
-- **Xếp làn theo chỗ có, không theo mức tối thiểu của DRC.** Hầu hết 391 mm bị ép đến từ thói quen viết `làn sau = làn trước + bề rộng + 0.2`. Viết làn từ hai mép của hành lang vào: mép này cách vật bên này 0.5 mm, mép kia cách vật bên kia 0.5 mm, rồi chia đều phần giữa.
+- **Xếp làn theo chỗ có, không theo mức tối thiểu của DRC.** Hầu hết 393 mm bị ép đến từ thói quen viết `làn sau = làn trước + bề rộng + 0.2`. Viết làn từ hai mép của hành lang vào: mép này cách vật bên này 0.5 mm, mép kia cách vật bên kia 0.5 mm, rồi chia đều phần giữa.
 - **Mép board cũng là hàng xóm.** 8 thiết kế có thanh cái hoặc làn nguồn chạy cách mép 0.4–0.6 mm vì "phía ngoài không có gì". 6 board phải nới 0.25–0.5 mm; 2 dời được linh kiện.
 - **Không đủ chỗ thì dời linh kiện trước khi nới board, và nới board trước khi chấp nhận ép.** T33 xoay một diode, T43 dời một via và hai điện trở, T28 hạ một điện trở: không nới. T27 hết cách: rộng thêm 1.35 mm.
-- **"Đứng giữa hành lang" chỉ là lối thoát cho hành lang do footprint quyết định** (khe giữa hai chân header, giữa hai nút, giữa hai điện trở CC). Hành lang do chính mình xếp linh kiện mà ra thì nới nó ra (T44: khối thẻ lùi 0.65 mm).
+- **"Đứng giữa hành lang" chỉ là lối thoát cho hành lang do footprint quyết định** (khe giữa hai chân header). Hành lang do chính mình xếp linh kiện mà ra thì nới nó ra (T44: khối thẻ lùi 0.65 mm; T46: bước nút 9.6 mm; T49: hàng tụ thứ hai lên 0.32 mm).
+- **Vùng thoát không phải vùng miễn kiểm.** Đợt một của lần soát này miễn cả 1.5 mm quanh mọi pad, tức 57 % chiều dài track, và bỏ sót đúng chỗ chủ repo đã chỉ: hai đường UART chụm lại 0.2 mm trước chân STM8 vì một điện trở kéo đứng chắn.
+  Khi đặt một linh kiện nhỏ cạnh chân IC, hỏi: track nào phải đi ngang qua đây để vào các chân bên cạnh?
+- **Ngưỡng tính bằng mm thì bước đo phải nhỏ hơn ngưỡng nhiều lần.** Phép đo lấy mẫu cách nhau 0.2 mm nên chiều dài một đoạn chỉ chính xác tới cỡ 0.2 mm, mà ngưỡng "đoạn từ 0.5 mm" nằm ngay trong tầm đó: 9 thiết kế có một đoạn dài thật 0.55 mm ở khe 0.475 mm bị ghi là 0.39 mm và bỏ qua. Đo lại với `--step 0.05` trước khi nói "0 đoạn"; `selftest` nay làm việc đó cho cả 50 thiết kế.
+- **Soi lại ảnh của chính mình trước khi báo xong, và đừng tin dòng tóm tắt khi chưa biết nó đọc file nào.** Chỗ sót ở trên thấy được khi nhìn ảnh "sau". Ở đợt hai bộ chấm chết giữa chừng và để lại `score.json` cũ: dòng tóm tắt báo T28 đạt trong khi DRC báo courtyard chồng nhau.
 
-Đây **không phải** thói quen chung và **không phải** luật trừ điểm. Cùng phép đo trên 12 board ngoài: 2369.0 trong 8135.4 mm track bị ép (**29.1 %**), từng board 0.0–43.7 %; chỉ ba board dưới 5 %.
+Đây **không phải** thói quen chung và **không phải** luật trừ điểm. Cùng phép đo trên 12 board ngoài: 2388.3 trong 8135.4 mm track ngoài vùng thoát bị ép (**29.4 %**), từng board 0.0–44.0 %, chỉ ba board dưới 5 %;
+trong vùng thoát 439.9 trong 2759.8 mm bị chèn (**15.9 %**), từng board 0.0–45.5 %, chỉ một board không có đoạn nào.
 Trên phần cặp vi sai đang đi cặp của 5 board, 58.9 % chiều dài có đồng khác net cách phía ngoài của cặp dưới 0.5 mm (`evidence/external/room.json`). `score.json` ghi `metrics.room` (số mm, số đoạn và từng đoạn) nhưng không trừ điểm;
-`python -m refkit.reference check` thì từ chối thiết kế tham chiếu còn đoạn bị ép. Phép đo là hình học thuần: nó không tính nhiễu xuyên âm và không biết tín hiệu nào nhanh; 57 % chiều dài track của bộ nằm trong vùng thoát và không được xét.
+`python -m refkit.reference check` thì từ chối thiết kế tham chiếu còn đoạn bị ép hay bị chèn. Phép đo là hình học thuần: nó không tính nhiễu xuyên âm, không biết tín hiệu nào nhanh, và không xét khoảng cách pad với pad.
 
 ![T37: vùng chủ repo đã cắt, trước và sau](img/gian-ra-truoc-sau-T37.png)
+
+![T37: trước chân 2/3 của STM8, sau đợt một và sau đợt hai](img/gian-ra-dot-hai-T37.png)
 
 ![T24: cặp USB dưới thân CH340C và hai làn UART](img/gian-ra-truoc-sau-T24.png)
 
@@ -447,6 +460,7 @@ Trên phần cặp vi sai đang đi cặp của 5 board, 58.9 % chiều dài có
 | `… đi sát mép board …` | làn hoặc thanh cái chạy cách mép dưới 0.75 mm trong khi phía trong còn chỗ | dời làn vào; nếu phía trong là hàng pad cách chưa tới 0.5 mm thì dời hàng linh kiện, hoặc nới board |
 | `… cặp vi sai NET … đi sát pad U1.2 …` | cặp ôm một hàng chân trong khi kênh còn rộng | đặt IC (hoặc đoạn chéo đưa cặp vào) sao cho trục cặp nằm giữa hai vật hai bên |
 | `… phía bên kia còn 0.6 mm` với khe 0.3–0.45 mm | hành lang hẹp hơn 1.0 mm cộng bề rộng track và track không đứng giữa | cho track đứng đúng giữa hành lang (lệch dưới 0.1 mm là đạt), hoặc nới hành lang |
+| `Chỗ trống quanh track: Txx: NET (F.Cu) vừa rời pad đã đi sát pad R3.2 … mm …: khe 0.25 mm (trong vùng thoát chỉ đồng của chính linh kiện đang rời mới được đứng gần hơn 0.5 mm)` | một linh kiện khác (điện trở kéo, tụ lọc, via GND của linh kiện bên cạnh) đứng trong 1.5 mm đầu của đường track rời pad; hai track vừa rời hai chân kề nhau đã phải chụm lại để lách qua | dời **linh kiện chắn** ra khỏi đường thoát (đồng của nó cách track ít nhất 0.5 mm), hoặc cho track rời pad theo hướng khác; các track vào những chân kề nhau thì xoè so le ngay từ mép pad. Ở đây "đứng giữa khe" không được tính là đạt. `--png` tô tím đoạn đó kèm khe |
 | `G_DRC_STALE` | sửa board sau khi chạy DRC | chạy lại `refkit.drc` |
 | `off_angle` / `R_OFF_ANGLE` | hai pad định nối thẳng lại lệch nhau vài chục µm | dời một linh kiện để hai tâm pad thẳng hàng; hoặc ghi rõ đoạn chéo bằng `s:` / `d:` |
 | `sliver` | `d:` / `s:` tới một đích không nằm trên đường 45° của điểm trước nó, để lại mẩu 0.02–0.08 mm | đổi điểm gập ngay trước đó đúng bằng chiều dài mẩu |

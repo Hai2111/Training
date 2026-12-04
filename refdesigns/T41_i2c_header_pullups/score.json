@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.5",
+ "tool": "refkit.score 1.6",
  "topology": "T41",
  "name": "i2c_header_pullups",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "0be36ef6aed1cb59a60cb4b8097c5c9009ff60d315e01001d3862ad248b14e38",
+ "pcb_sha256": "7176fdadb9891047c1033080712a7a9d947e7a3e54e15c2f29ac42d7e65856d0",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -11,10 +11,10 @@
   "L2_routing": true
  },
  "score": {
-  "total": 98.5,
+  "total": 98.6,
   "placement": 100.0,
-  "routing": 97.2,
-  "before_hard_cap": 98.5
+  "routing": 97.4,
+  "before_hard_cap": 98.6
  },
  "hard_count": 0,
  "gates": [],
@@ -32,30 +32,30 @@
    "check": "R_DETOUR",
    "severity": "SOFT",
    "group": "routing",
-   "lost": 0.5,
-   "msg": "net +3V3: track 22.0 mm so với cây ngắn nhất 15.8 mm (x1.39)",
+   "lost": 0.3,
+   "msg": "net +3V3: track 25.3 mm so với cây ngắn nhất 18.7 mm (x1.35)",
    "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
    "net": "+3V3",
-   "value": 1.39
+   "value": 1.35
   }
  ],
  "metrics": {
   "overlaps": 0,
   "satellites": {},
-  "ratsnest_crossings": 1,
-  "hpwl_mm": 47.2,
+  "ratsnest_crossings": 2,
+  "hpwl_mm": 50.5,
   "board_mm": [
    14.0,
-   11.9
+   12.5
   ],
-  "area_mm2": 166.6,
+  "area_mm2": 175.0,
   "courtyard_area_mm2": 112.4,
-  "area_ratio": 1.48,
+  "area_ratio": 1.56,
   "suggested_area_mm2": 225,
-  "area_vs_suggested": 0.74,
+  "area_vs_suggested": 0.78,
   "tracks": 15,
   "vias": 2,
-  "track_len_mm": 41.8,
+  "track_len_mm": 45.1,
   "routed": true,
   "thin_tracks": 0,
   "unrouted_nets": 0,
@@ -79,22 +79,26 @@
    "problems": []
   },
   "room": {
-   "judged_mm": 10.73,
-   "squeezed_mm": 0,
+   "judged_mm": 13.82,
+   "squeezed_mm": 0.0,
    "squeezed_pct": 0.0,
    "runs": 0,
    "pair_runs": 0,
    "worst": [],
+   "near_judged_mm": 22.14,
+   "near_mm": 0.0,
+   "near_runs": 0,
+   "near_worst": [],
    "pair": {
-    "coupled_mm": 0,
-    "near_mm": 0,
+    "coupled_mm": 0.0,
+    "near_mm": 0.0,
     "near_pct": null,
-    "squeezed_mm": 0
+    "squeezed_mm": 0.0
    },
    "problems": []
   },
   "detour_ratio": {
-   "+3V3": 1.39,
+   "+3V3": 1.35,
    "I2C_SDA": 1.0,
    "I2C_SCL": 1.02
   },

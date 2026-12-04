@@ -24,7 +24,8 @@ Ba tầng:
                       đứng đúng trên đường nguồn cấp -> (TVS) -> pad tụ -> pad tải, và từng chỗ sai ("problems"). Quy ước của bộ
                       tham chiếu, chỉ để đọc, không trừ điểm.
                       metrics["room"] ghi chỗ trống quanh track (refkit/room.py): bao nhiêu mm track, ngoài vùng thoát quanh pad của nó,
-                      đứng sát đồng khác net (dưới 0.5 mm) trong khi phía bên kia còn chỗ, và từng đoạn như vậy ("problems").
+                      đứng sát đồng khác net (dưới 0.5 mm) trong khi phía bên kia còn chỗ; bao nhiêu mm track, TRONG vùng thoát, đứng sát đồng
+                      không thuộc linh kiện nó đang rời ("near_mm", "near_runs"); và từng đoạn như vậy ("problems").
                       Quy ước "còn chỗ thì giãn ra" của bộ tham chiếu (room_house), chỉ để đọc, không trừ điểm.
 
 Ngưỡng nằm trong refkit/limits.json, mỗi ngưỡng ghi căn cứ đo từ thiết kế tham chiếu bên ngoài.
@@ -45,7 +46,7 @@ from refkit import board as model
 from refkit import diffpair, flow, geometry, ground, room
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "refkit.score 1.5"
+VERSION = "refkit.score 1.6"
 LDO_PARTS = ("AMS1117", "AP2112")
 
 
@@ -370,7 +371,8 @@ class Scorer:
         self.metrics["supply_flow"] = dict(flow.summary(ordered), problems=flow.problems(ordered))
 
         # --- chỗ trống quanh track (refkit/room.py): track có đứng sát đồng khác net trong khi phía bên kia còn chỗ không. Quy ước của bộ thiết kế tham chiếu;
-        #     chỉ ghi nhận, không trừ điểm: trên board ngoài 29.1 % chiều dài track bị ép theo cùng phép đo (evidence/external/room.json).
+        #     chỉ ghi nhận, không trừ điểm: trên board ngoài 29.4 % chiều dài track ngoài vùng thoát bị ép và 15.9 % chiều dài trong vùng thoát bị chèn theo cùng phép đo
+        #     (evidence/external/room.json).
         partners = {pcb_name[first]: pcb_name[second] for first, second in room.pairs_of(self.topo).items() if first in pcb_name and second in pcb_name}
         spare = room.survey(board, partners, lim["room_house"])
         self.metrics["room"] = dict(room.summary(spare), pair=room.pair_share(spare), problems=room.problems(spare))

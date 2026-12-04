@@ -2,8 +2,8 @@
  "topology": "T41",
  "board": {
   "w": 14.0,
-  "h": 11.9,
-  "why": "167 mm2 (gợi ý 225)."
+  "h": 12.5,
+  "why": "175 mm2 (gợi ý 225). Cao hơn bản trước 0.6 mm: pull-up SCL treo PHÍA DƯỚI đường SCL thay vì đứng trong hành lang 2.54 mm giữa SDA và SCL, nơi pad +3V3 của nó chỉ cách đường SDA 0.37 mm."
  },
  "placement": {
   "J1": {
@@ -24,19 +24,19 @@
   },
   "R1": {
    "at": [
-    5.4,
+    5.65,
     6.455
    ],
    "rot": -90,
-   "why": "Pull-up SDA: pad 1 treo dưới trunk +3V3, pad 2 nằm trên đường SDA."
+   "why": "Pull-up SDA: pad 1 treo dưới trunk +3V3, pad 2 nằm trên đường SDA. Lệch 0.25 mm về E so với bản trước: nhánh +3V3 xuống pad 1 cách pad GND của tụ 100n 0.525 mm (trước 0.275 mm)."
   },
   "R2": {
    "at": [
     6.95,
-    8.995
+    10.645
    ],
-   "rot": -90,
-   "why": "Pull-up SCL nằm trong hành lang giữa đường SDA và đường SCL: pad 2 nằm trên đường SCL, pad 1 cách đường SDA 0.37 mm. Không linh kiện nào vắt ngang một track."
+   "rot": 90,
+   "why": "Pull-up SCL treo phía dưới đường SCL: pad 2 nằm trên đường SCL, pad 1 (+3V3) quay xuống mép S (cách mép 0.63 mm). Hành lang giữa SDA và SCL để trống: đứng trong hành lang đó thì pad 1 chỉ cách đường SDA 0.37 mm (bước chân header 2.54 mm, R 0603 dài 2.45 mm tính cả pad). Không linh kiện nào vắt ngang một track."
   },
   "J2": {
    "at": [
@@ -78,12 +78,12 @@
    "width": 0.4,
    "path": [
     [
-     5.4,
+     5.65,
      2.2
     ],
     "R1.1"
    ],
-   "why": "Nhánh xuống pull-up SDA."
+   "why": "Nhánh xuống pull-up SDA, cách pad GND của tụ 100n 0.525 mm và via của nó 0.7 mm."
   },
   {
    "net": "+3V3",
@@ -103,7 +103,7 @@
     ],
     "J2.1"
    ],
-   "why": "Pull-up SCL nằm phía nam đường SDA còn +3V3 ở phía bắc: đường SDA nối hai chân số 3 chia board làm đôi, nên trên một lớp chỉ có cách cho track luồn giữa hai pad của một điện trở. Thay vào đó +3V3 của pull-up này đi 7.3 mm trên B.Cu: một via cạnh pad 1 (khe 0.25 mm, ngoài courtyard của JST), lên phía bắc, vát 45° rồi vào chân xuyên lỗ +3V3 của JST (chân xuyên lỗ là chỗ đổi lớp, không cần via thứ hai)."
+   "why": "Pull-up SCL nằm phía nam hai đường I2C còn +3V3 ở phía bắc: đường SDA và SCL nối hai connector chia board làm ba dải, nên trên một lớp chỉ có cách cho track luồn giữa hai pad của một điện trở. Thay vào đó +3V3 của pull-up này đi 10.6 mm trên B.Cu, cắt vuông góc dưới SCL và SDA: một via cạnh pad 1 (khe 0.25 mm, ngoài courtyard của JST), lên phía bắc, vát 45° rồi vào chân xuyên lỗ +3V3 của JST (chân xuyên lỗ là chỗ đổi lớp, không cần via thứ hai). Dài hơn bản trước 3.3 mm vì pull-up đã dời xuống dưới đường SCL."
   },
   {
    "net": "I2C_SDA",

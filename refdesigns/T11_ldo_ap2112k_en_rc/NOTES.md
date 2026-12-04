@@ -13,7 +13,7 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
 | Board | 12.5 x 7.5 mm = 93.8 mm² (dataset gợi ý 225 mm²; tổng courtyard 51.2 mm²) |
-| Track / via | 10 đoạn, 15.2 mm / 4 via ({'gnd': 4}) |
+| Track / via | 10 đoạn, 15.1 mm / 4 via ({'gnd': 4}) |
 | Giao cắt ratsnest / HPWL | 0 / 26.2 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: không có |
 | Nối đất (`refkit/ground.py`) | 4 pad GND dán, 4 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 4 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.3 mm, xa nhất 0.3 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
@@ -21,7 +21,7 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Thứ tự dòng nguồn (`refkit/flow.py`) | 2/2 tụ đứng đúng trên đường nguồn cấp → (TVS) → pad tụ → pad tải; 1/1 cặp (linh kiện, pad phía sau) mà mọi đường đồng từ nguồn đều qua pad linh kiện |
 | Track vào pad | 11 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `6dcf91336d887fca…`, chạy 2026-12-03T08:03:32Z; kèm luật riêng `board.kicad_dru` SHA256 `59f94116bc82336e…`) |
+| DRC thuộc đúng file này | có (SHA256 `7115d71842b8c3d9…`, chạy 2026-12-03T15:35:40Z; kèm luật riêng `board.kicad_dru` SHA256 `59f94116bc82336e…`) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
@@ -56,7 +56,7 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | +3V3 | F.Cu | 0.5 | `U1.5 → C2.1` | VOUT thẳng vào tụ ra. |
 | GND | via, không track | — | `C2.2 → s 1.05` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
 | +5V | F.Cu | 0.5 | `J1.1 → C1.1 → U1.1` | Header -> pad tụ -> VIN. |
-| +5V | F.Cu | 0.4 | `[3.4, 2.55] → y=6.15 → se 0.25 → R1.1` | Nhánh xuống R nạp EN, đi ngoài tụ vào và via của nó, vát 45° rồi vào pad từ phía W theo trục pad (0.33 mm thẳng trước mép pad). |
+| +5V | F.Cu | 0.4 | `[3.5, 2.55] → y=6.15 → se 0.25 → R1.1` | Nhánh xuống R nạp EN, đi giữa chân GND của header (khe 0.55 mm) và tụ vào (khe 0.525 mm; via GND của tụ 0.7 mm), vát 45° rồi vào pad từ phía W theo trục pad (0.23 mm thẳng trước mép pad). Trước đợt hai của lần soát thứ tám nó đứng lệch về phía header: 0.45 mm tới chân GND, 0.625 mm tới tụ. |
 | EN_LDO | F.Cu | 0.25 | `R1.2 → C3.1` | Nút EN: R và C nối thẳng theo trục hai pad. |
 | EN_LDO | F.Cu | 0.25 | `U1.3 → z:C3.1` | Chân EN xuống pad tụ: thẳng ra khỏi pad chân IC, một đoạn chéo 0.56 mm giữa khe 1.18 mm, thẳng vào pad tụ từ phía trên theo trục pad. Nút EN nằm trong pad tụ, không có chữ T sát mép pad. |
 | GND | via, không track | — | `C3.2 → e 1.05` | Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu. |
@@ -73,7 +73,7 @@ Dòng cho phép theo IPC-2221 (lớp ngoài, đồng 35 µm, tăng 10 °C), ch�
 
 GND không có track: dòng hồi đi qua vùng đổ đồng và via. Một via lỗ 0.3 mm (thành mạ 20 µm) chịu khoảng 1.5 A theo cùng công thức; net GND mang dòng tải lớn hơn thế phải có thêm via ở chân linh kiện công suất.
 
-Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.09, +3V3 ×1.0, EN_LDO ×1.04.
+Tỉ lệ chiều dài track / cây ngắn nhất qua tâm pad: +5V ×1.08, +3V3 ×1.0, EN_LDO ×1.04.
 
 ## Chưa kiểm chứng
 

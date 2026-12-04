@@ -1,9 +1,9 @@
 {
  "topology": "T46",
  "board": {
-  "w": 40.25,
+  "w": 41.15,
   "h": 21.35,
-  "why": "859 mm2 (gợi ý 900). Chiều rộng do bốn nút xếp một hàng ở cạnh S quyết định; các nút cách nhau 9.3 mm để ngón +5V đi lên giữa chúng. Lần soát thứ tám: board 39.8 x 20.9 -> 40.25 x 21.35 mm để thanh cái +5V cạnh S và đoạn +5V cạnh E cách pad của nút và cách mép board 0.5 mm (trước: 0.3 mm tới pad, 0.25 mm tới mép, suốt 46 mm)."
+  "why": "879 mm2 (gợi ý 900). Chiều rộng do bốn nút xếp một hàng ở cạnh S quyết định; các nút cách nhau 9.6 mm để ngón +5V đi lên giữa chúng. Lần soát thứ tám: board 39.8 x 20.9 -> 40.25 x 21.35 mm để thanh cái +5V cạnh S và đoạn +5V cạnh E cách pad của nút và cách mép board 0.5 mm (trước: 0.3 mm tới pad, 0.25 mm tới mép, suốt 46 mm). Đợt hai: bước nút 9.3 -> 9.6 mm (board 40.25 -> 41.15 mm): ngón +5V cách pad nút 0.6 mm mỗi bên và đi thẳng một mạch vào pad 1 của pull-up (trước: 0.45 mm mỗi bên rồi lệch 0.15 mm sang cột pull-up, cách góc pad nút 0.42 mm)."
  },
  "placement": {
   "U1": {
@@ -32,11 +32,11 @@
   },
   "R1": {
    "at": [
-    4.25,
+    4.29,
     3.7
    ],
    "rot": 0,
-   "why": "R kéo NRST nằm ngang phía trên cột tụ: pad 2 quay về chân 4 (khe 1.33 mm)."
+   "why": "R kéo NRST nằm ngang phía trên cột tụ: pad 2 quay về chân 4 (khe 1.29 mm). Lệch 0.04 mm về E so với bản trước: nhánh +5V lên pad 1 của nó đi cách chân GND tròn của header nguồn 0.515 mm (trước 0.475 mm suốt 0.55 mm). Không hạ R xuống được: courtyard của nó đã sát courtyard header (0.005 mm)."
   },
   "J1": {
    "at": [
@@ -48,7 +48,7 @@
   },
   "J2": {
    "at": [
-    37.7,
+    38.6,
     10.4
    ],
    "rot": 180,
@@ -84,7 +84,7 @@
     17.3
    ],
    "rot": 0,
-   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) quay ra mép. Khe 1.3 mm tới pad của nút bên cạnh là làn của ngón +5V."
+   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) quay ra mép. Khe 1.6 mm tới pad của nút bên cạnh là làn của ngón +5V."
   },
   "C4": {
    "at": [
@@ -104,7 +104,7 @@
   },
   "R4": {
    "at": [
-    12.025,
+    12.325,
     13.55
    ],
    "rot": 0,
@@ -112,11 +112,11 @@
   },
   "SW2": {
    "at": [
-    16.0,
+    16.3,
     17.3
    ],
    "rot": 0,
-   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) quay ra mép. Khe 1.3 mm tới pad của nút bên cạnh là làn của ngón +5V."
+   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) quay ra mép. Khe 1.6 mm tới pad của nút bên cạnh là làn của ngón +5V."
   },
   "C5": {
    "at": [
@@ -136,7 +136,7 @@
   },
   "R6": {
    "at": [
-    21.325,
+    21.925,
     13.55
    ],
    "rot": 0,
@@ -144,11 +144,11 @@
   },
   "SW3": {
    "at": [
-    25.3,
+    25.9,
     17.3
    ],
    "rot": 0,
-   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) quay ra mép. Khe 1.3 mm tới pad của nút bên cạnh là làn của ngón +5V."
+   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) quay ra mép. Khe 1.6 mm tới pad của nút bên cạnh là làn của ngón +5V."
   },
   "C6": {
    "at": [
@@ -168,7 +168,7 @@
   },
   "R8": {
    "at": [
-    30.625,
+    31.525,
     13.55
    ],
    "rot": 0,
@@ -176,11 +176,11 @@
   },
   "SW4": {
    "at": [
-    34.6,
+    35.5,
     17.3
    ],
    "rot": 0,
-   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) quay ra mép. Khe 1.3 mm tới pad của nút bên cạnh là làn của ngón +5V."
+   "why": "Cạnh S; cặp pad 1 (tín hiệu) quay lên, cặp pad 2 (GND) quay ra mép. Khe 1.6 mm tới pad của nút bên cạnh là làn của ngón +5V."
   }
  },
  "zones": [
@@ -221,12 +221,12 @@
    "width": 0.4,
    "path": [
     [
-     3.425,
+     3.465,
      8.775
     ],
     "R1.1"
    ],
-   "why": "Nhánh lên R kéo NRST, đi ngoài hai tụ, thẳng trục pad 1 của R."
+   "why": "Nhánh lên R kéo NRST, đi ngoài hai tụ, thẳng trục pad 1 của R; cách chân GND tròn của header nguồn 0.515 mm và cách pad của hai tụ 0.96 mm."
   },
   {
    "net": "VCAP",
@@ -277,7 +277,7 @@
     "ne 0.3",
     "y=2.1",
     "ne 0.3",
-    "x=32.93",
+    "x=33.83",
     "se 3.52",
     "J2.3"
    ],
@@ -289,7 +289,7 @@
    "width": 0.25,
    "path": [
     "U1.18",
-    "x=32.665",
+    "x=33.565",
     "se 3.785",
     "J2.2"
    ],
@@ -383,14 +383,12 @@
    "width": 0.4,
    "path": [
     [
-     11.35,
+     11.5,
      20.4
     ],
-    "y=14.7",
-    "nw 0.15",
     "R4.1"
    ],
-   "why": "Ngón +5V: tách khỏi thanh cái cạnh S, đi lên ĐÚNG GIỮA khe 1.3 mm giữa pad của hai nút kề nhau (0.45 mm mỗi bên; trước lần soát thứ tám: 0.3 mm bên này, 0.6 mm bên kia), qua khỏi hàng pad thì chéo 0.15 mm sang cột pad 1 của pull-up rồi thẳng vào pad."
+   "why": "Ngón +5V: tách khỏi thanh cái cạnh S và đi MỘT ĐƯỜNG THẲNG lên pad 1 của pull-up, đúng giữa khe 1.6 mm giữa pad của hai nút kề nhau (0.6 mm mỗi bên). Trước lần soát thứ tám: 0.3 mm bên này, 0.6 mm bên kia; sau đợt một: 0.45 mm mỗi bên rồi lệch 0.15 mm sang cột pull-up."
   },
   {
    "net": "GND",
@@ -421,12 +419,14 @@
    "width": 0.25,
    "path": [
     "R7.1",
-    "y=11.775",
-    "se 1.15",
+    "y=12.05",
+    "se 0.4",
+    "x=22.35",
+    "se 0.4",
     "R6.2",
     "SW3.1#1"
    ],
-   "why": "Nút 3 gần như ngay dưới cột của nó: một đoạn chéo 1.15 mm rồi thẳng xuống qua pad 2 của pull-up tới pad nút."
+   "why": "Nút 3 lệch 1.75 mm về E so với cột của nó (bước nút 9.6 mm): như nút 4, rời R nối tiếp thẳng xuống, chạy ngang 0.95 mm ở làn trên (phía trên pad 1 của pull-up, khe 0.5 mm), vát 45° rồi thẳng xuống qua pad 2 của pull-up tới pad nút. (Với bước 9.3 mm độ lệch là 1.15 mm, vừa một đoạn chéo.)"
   },
   {
    "net": "BTN3",
@@ -444,14 +444,12 @@
    "width": 0.4,
    "path": [
     [
-     20.65,
+     21.1,
      20.4
     ],
-    "y=14.7",
-    "nw 0.15",
     "R6.1"
    ],
-   "why": "Ngón +5V: tách khỏi thanh cái cạnh S, đi lên ĐÚNG GIỮA khe 1.3 mm giữa pad của hai nút kề nhau (0.45 mm mỗi bên; trước lần soát thứ tám: 0.3 mm bên này, 0.6 mm bên kia), qua khỏi hàng pad thì chéo 0.15 mm sang cột pad 1 của pull-up rồi thẳng vào pad."
+   "why": "Ngón +5V: tách khỏi thanh cái cạnh S và đi MỘT ĐƯỜNG THẲNG lên pad 1 của pull-up, đúng giữa khe 1.6 mm giữa pad của hai nút kề nhau (0.6 mm mỗi bên). Trước lần soát thứ tám: 0.3 mm bên này, 0.6 mm bên kia; sau đợt một: 0.45 mm mỗi bên rồi lệch 0.15 mm sang cột pull-up."
   },
   {
    "net": "GND",
@@ -484,7 +482,7 @@
     "R9.1",
     "y=12.05",
     "se 0.4",
-    "x=31.05",
+    "x=31.95",
     "se 0.4",
     "R8.2",
     "SW4.1#1"
@@ -507,14 +505,12 @@
    "width": 0.4,
    "path": [
     [
-     29.95,
+     30.7,
      20.4
     ],
-    "y=14.7",
-    "nw 0.15",
     "R8.1"
    ],
-   "why": "Ngón +5V: tách khỏi thanh cái cạnh S, đi lên ĐÚNG GIỮA khe 1.3 mm giữa pad của hai nút kề nhau (0.45 mm mỗi bên; trước lần soát thứ tám: 0.3 mm bên này, 0.6 mm bên kia), qua khỏi hàng pad thì chéo 0.15 mm sang cột pad 1 của pull-up rồi thẳng vào pad."
+   "why": "Ngón +5V: tách khỏi thanh cái cạnh S và đi MỘT ĐƯỜNG THẲNG lên pad 1 của pull-up, đúng giữa khe 1.6 mm giữa pad của hai nút kề nhau (0.6 mm mỗi bên). Trước lần soát thứ tám: 0.3 mm bên này, 0.6 mm bên kia; sau đợt một: 0.45 mm mỗi bên rồi lệch 0.15 mm sang cột pull-up."
   },
   {
    "net": "GND",
@@ -533,7 +529,7 @@
     "R2.1",
     "y=20.0",
     "se 0.4",
-    "x=38.9",
+    "x=39.8",
     "ne 0.4",
     "y=10.8",
     "nw 0.4",
@@ -608,7 +604,7 @@
  ],
  "accepted": [
   "Tụ và R nối tiếp của nút 2–4 cách chân MCU 3.6–9.7 mm: bốn chân PC3–PC6 cách nhau 0.65 mm, mỗi cột R cần 3.0 mm; chỉ cột đầu tiên ở sát chân.",
-  "NRST và SWIM dài 30 mm: header SWIM nằm sát cạnh E của board rộng 40.25 mm.",
-  "Board rộng hơn 1.3 mm và cao hơn 1.4 mm so với bản có R nối tiếp vắt ngang đường +5V: ba khe giữa các nút mở từ 0.5 lên 1.3 mm cho ngón +5V, và hàng pull-up cùng thanh cái cạnh S cần thêm chiều cao. Đổi lại không track nào đi giữa hai pad của một linh kiện và không cần via."
+  "NRST và SWIM dài 31 mm: header SWIM nằm sát cạnh E của board rộng 41.15 mm.",
+  "Board rộng hơn 2.2 mm và cao hơn 1.4 mm so với bản có R nối tiếp vắt ngang đường +5V: ba khe giữa các nút mở từ 0.5 lên 1.6 mm cho ngón +5V, và hàng pull-up cùng thanh cái cạnh S cần thêm chiều cao. Đổi lại không track nào đi giữa hai pad của một linh kiện và không cần via."
  ]
 }

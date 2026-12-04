@@ -1,9 +1,9 @@
 {
  "topology": "T35",
  "board": {
-  "w": 27.3,
+  "w": 27.75,
   "h": 11.95,
-  "why": "326 mm2 (gợi ý 400). Bốn hàng R+LED nằm trong túi giữa SWIM (bắc), NRST (nam, đông) và chip (tây). Lần soát thứ tám: bốn hàng lùi xuống 0.175 mm để hàng trên cùng cách đường SWIM 0.5 mm (trước 0.325 mm, phía bắc SWIM trống), đoạn NRST phía nam cách hàng dưới cùng và cách mép board 0.5 mm; board cao thêm 0.25 mm (11.7 -> 11.95)."
+  "why": "332 mm2 (gợi ý 400). Bốn hàng R+LED nằm trong túi giữa SWIM (bắc), NRST (nam, đông) và chip (tây). Lần soát thứ tám: bốn hàng lùi xuống 0.175 mm để hàng trên cùng cách đường SWIM 0.5 mm (trước 0.325 mm, phía bắc SWIM trống), đoạn NRST phía nam cách hàng dưới cùng và cách mép board 0.5 mm; board cao thêm 0.25 mm (11.7 -> 11.95). Đợt hai: header SWIM dời 0.44 mm về E và board rộng thêm 0.45 mm (27.3 -> 27.75) để làn NRST đi lên giữa bốn via GND của LED và hàng chân header cách mỗi bên 0.5 mm (trước: 0.29 mm tới via, 0.33 mm tới pad header)."
  },
  "placement": {
   "U1": {
@@ -32,11 +32,11 @@
   },
   "R1": {
    "at": [
-    4.25,
+    4.29,
     4.0
    ],
    "rot": 0,
-   "why": "R kéo NRST nằm ngang phía trên cột tụ: pad 2 quay về chân 4 (khe 1.33 mm)."
+   "why": "R kéo NRST nằm ngang phía trên cột tụ: pad 2 quay về chân 4 (khe 1.29 mm). Lệch 0.04 mm về E so với bản trước: nhánh +5V lên pad 1 của nó đi cách chân GND tròn của header nguồn 0.515 mm (trước 0.475 mm suốt 0.55 mm). Không hạ R xuống được: courtyard của nó đã sát courtyard header (0.005 mm)."
   },
   "J1": {
    "at": [
@@ -48,8 +48,8 @@
   },
   "J2": {
    "at": [
-    25.4,
-    1.835
+    25.84,
+    1.735
    ],
    "rot": 0,
    "why": "Cạnh E: chân 2 (SWIM) ngang chân 18; nguồn ở trên cùng, NRST và GND ở dưới."
@@ -157,12 +157,12 @@
    "width": 0.4,
    "path": [
     [
-     3.425,
+     3.465,
      9.075
     ],
     "R1.1"
    ],
-   "why": "Nhánh lên R kéo NRST, đi ngoài hai tụ, thẳng trục pad 1 của R."
+   "why": "Nhánh lên R kéo NRST, đi ngoài hai tụ, thẳng trục pad 1 của R; cách chân GND tròn của header nguồn 0.515 mm và cách pad của hai tụ 0.96 mm."
   },
   {
    "net": "VCAP",
@@ -211,21 +211,11 @@
     "R1.1",
     "y=1.5999999999999999",
     "ne 0.3",
-    "x=23.565",
-    "se 0.535",
+    "x=24.105",
+    "se 0.435",
     "J2.1"
    ],
    "why": "Nguồn sang header SWIM đi vòng phía bắc chip, nối tiếp từ nhánh của R kéo NRST: phía nam và phía đông chip để trống cho tín hiệu. Cuối tuyến chéo xuống hàng chân rồi 0.45 mm thẳng vào chân vuông của header theo trục pad."
-  },
-  {
-   "net": "SWIM",
-   "layer": "F.Cu",
-   "width": 0.25,
-   "path": [
-    "U1.18",
-    "J2.2"
-   ],
-   "why": "Thẳng."
   },
   {
    "net": "NRST",
@@ -237,12 +227,24 @@
     "se 0.3",
     "y=10.775",
     "se 0.3",
-    "x=23.8",
+    "x=24.04",
     "ne 0.3",
-    "y=8.214999999999996",
+    "y=8.315000000000001",
     "d:J2.3"
    ],
    "why": "NRST chui dưới thân TSSOP, ra ở đầu dưới chip, vòng phía nam rồi lên chân 3 của header. Không via."
+  },
+  {
+   "net": "SWIM",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.18",
+    "x=14.15",
+    "ne 0.1",
+    "J2.2"
+   ],
+   "why": "SWIM (chân 18) nằm ngay trên LED4 (chân 17, bước 0.65 mm): ra khỏi pad 0.15 mm thì nhích lên 0.1 mm rồi đi thẳng tới chân 2 của header (header cao hơn 0.1 mm). Hai đường cách nhau 0.5 mm thay cho 0.4 mm suốt 1.4 mm; phía bắc SWIM còn 1.1 mm trống."
   },
   {
    "net": "LED4",

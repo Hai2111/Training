@@ -373,10 +373,65 @@ def crowd_track(tree, net, gap=0.2, _source=None, **_):
     raise SystemExit(f"net {net} không có đoạn thẳng nào dài từ 2 mm, hai đầu là điểm gập thường, có đồng khác net ở bên cạnh để đẩy vào")
 
 
+def crowd_entry(tree, net, gap=0.3, size=0.6, drill=0.3, ground="GND", _source=None, **_):
+    """Đặt thêm một via GND (via khâu nối hai mặt đồng đổ) cạnh đoạn track của `net` vừa rời pad của nó, mép via cách mép track `gap` mm: khe hở đủ cho DRC,
+    board vẫn nối đủ, hình học từng net không đổi. Nhưng đoạn track ngay sau pad giờ đứng sát đồng của một thứ không thuộc linh kiện nó đang rời.
+    Phép đo ngoài vùng thoát của refkit.room không thấy (vùng thoát được miễn); phép đo trong vùng thoát (near_runs) phải thấy."""
+    from refkit import board as model
+    from refkit import room
+    board = model.Board(_source)
+    limits = room.house()
+    escape, tie = limits["escape_mm"], limits.get("pad_via_mm", 1.0)
+    own_pads = [pad for pad in board.pads() if pad.net == net]
+    template = next((node for node in tree if isinstance(node, list) and node and node[0] == "via" and _net_name(node) == ground), None)
+    if template is None:
+        raise SystemExit(f"board không có via {ground} nào để lấy mã net")
+    left, top, right, bottom = board.outline
+
+    def clear(at, refs):
+        """Chỗ đặt via có hợp lệ không: trong board, cách đồng khác net đủ cho DRC và cho dải lùi của đồng đổ, không nằm cạnh pad GND của linh kiện track đang rời."""
+        if not (left + 0.8 <= at[0] <= right - 0.8 and top + 0.8 <= at[1] <= bottom - 0.8):
+            return False
+        for pad in board.pads():
+            distance = room._spot_on_pad(pad, at)[1] - size / 2
+            if pad.net != ground and distance < 0.3:
+                return False
+            if pad.net == ground and (distance < 0.15 or (pad.ref in refs and distance < tie + 0.1)):
+                return False
+        for other in board.segments:
+            if other["net"] != ground and model.point_segment_distance(at, other["a"], other["b"]) - other["w"] / 2 - size / 2 < max(gap, other["w"]) - 1e-6:
+                return False
+        return all(math.dist(at, via["at"]) - size / 2 - via["size"] / 2 >= 0.3 for via in board.vias)
+
+    tracks = [segment for segment in board.segments if segment["net"] == net and segment["layer"] == "F.Cu" and segment["kind"] == "segment"]
+    for segment in sorted(tracks, key=lambda item: -math.dist(item["a"], item["b"])):
+        length = math.dist(segment["a"], segment["b"])
+        if length < 1.2:
+            break
+        unit = ((segment["b"][0] - segment["a"][0]) / length, (segment["b"][1] - segment["a"][1]) / length)
+        normal = (-unit[1], unit[0])
+        for step in range(1, 20):
+            along = length * step / 20.0
+            if not 0.6 <= along <= length - 0.6:            # via chèn khoảng 1.1 mm track: cả đoạn đó phải nằm trên đoạn thẳng này
+                continue
+            point = _step(segment["a"], (unit, along))
+            away = [(room._spot_on_pad(pad, point)[1], pad.ref) for pad in own_pads if pad.through or pad.on_layer("F.Cu")]
+            refs = {ref for distance, ref in away if distance < escape - 0.6}
+            if not refs or min(distance for distance, ref in away) < 0.6:
+                continue                                    # ngoài vùng thoát, hoặc sát pad tới mức một phần đoạn bị chèn nằm trong pad
+            for side in (1, -1):
+                at = _step(point, (normal, side * (segment["w"] / 2 + gap + size / 2)))
+                if clear(at, refs):
+                    tree.append(["via", ["at", _number(at[0]), _number(at[1])], ["size", _number(size)], ["drill", _number(drill)],
+                                 ["layers", sexpr.Str("F.Cu"), sexpr.Str("B.Cu")], copy.deepcopy(sexpr.child(template, "net")), ["uuid", sexpr.Str(str(uuid.uuid4()))]])
+                    return
+    raise SystemExit(f"net {net} không có đoạn thẳng nào (F.Cu, từ 1.2 mm) trong vùng thoát của pad cùng net mà bên cạnh còn chỗ cho một via {ground}")
+
+
 KINDS = {function.__name__: function for function in
          (far_satellite, flipped_satellite, overlap, drop_net_tracks, thin_track, swap_pad_nets, remove_part, remove_zones, skew_vertex,
           diagonal_entry, off_axis_entry, bend_at_pad, via_at_pad, drop_ground_via, ground_track, track_under_part, widen_track, ground_via_beside_track,
-          bypass_track, crowd_track)}
+          bypass_track, crowd_track, crowd_entry)}
 
 
 def mutate(source, destination, kind, **arguments):
