@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.6",
+ "tool": "refkit.score 1.7",
  "topology": "T21",
  "name": "esp32s3_min",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "ebf73e449a89881c8400c4dacb9ba19810a65187984cbbe01770fdf6ebd9bd90",
+ "pcb_sha256": "0ec05cdbadff237b54ffa1a54e7ebc5261d3ebfd7d1a228997ffbc202d53062e",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -77,7 +77,7 @@
   "suggested_area_mm2": 225,
   "area_vs_suggested": 3.24,
   "tracks": 12,
-  "vias": 6,
+  "vias": 19,
   "track_len_mm": 24.6,
   "routed": true,
   "thin_tracks": 0,
@@ -125,13 +125,46 @@
    },
    "problems": []
   },
+  "stitch": {
+   "ties": 32,
+   "vias": 19,
+   "through": 13,
+   "vias_by_kind": {
+    "pad": 6,
+    "fence": 0,
+    "stitch": 13
+   },
+   "per_cm2": 4.39,
+   "nearest_mm": 0.99,
+   "pads": 8,
+   "pads_by_vias": {
+    "0": 1,
+    "1": 7
+   },
+   "pads_over": 0,
+   "close_pairs": 0,
+   "able_mm2": 170.0,
+   "bare_mm2": 0.0,
+   "bare_regions": 0,
+   "far_mm": 3.25,
+   "whole_q90_mm": 5.82,
+   "whole_max_mm": 10.88,
+   "whole_beyond_pct": 30.8,
+   "fence_nets": 1,
+   "fence_sides_mm": 22.4,
+   "fence_able_mm": 0.0,
+   "fence_kept_mm": 12.8,
+   "fence_open_mm": 0.0,
+   "fence_open_runs": 0,
+   "problems": []
+  },
   "detour_ratio": {
    "+3V3": 1.13,
    "EN": 1.02,
    "IO0": 1.0
   },
   "vias_by_class": {
-   "gnd": 6
+   "gnd": 19
   },
   "sharp_corners": 0,
   "geometry": {
@@ -166,7 +199,7 @@
    "pour_only": 8,
    "track_segments": 0,
    "track_mm": 0,
-   "vias": 6,
+   "vias": 19,
    "tie_mm": {
     "p50": 0.15,
     "p90": 0.275,
@@ -218,7 +251,7 @@
    "area_mm2": 1.0,
    "hpwl_mm": 1.0,
    "track_len_mm": 1.0,
-   "vias": "6 / 6"
+   "vias": "19 / 19"
   }
  }
 }

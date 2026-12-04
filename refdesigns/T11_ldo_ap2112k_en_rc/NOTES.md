@@ -13,15 +13,16 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 100.0 · bố trí 100.0 · đi dây 100.0 |
 | Board | 12.5 x 7.5 mm = 93.8 mm² (dataset gợi ý 225 mm²; tổng courtyard 51.2 mm²) |
-| Track / via | 10 đoạn, 15.1 mm / 4 via ({'gnd': 4}) |
+| Track / via | 10 đoạn, 15.1 mm / 6 via ({'gnd': 6}) |
 | Giao cắt ratsnest / HPWL | 0 / 26.2 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: không có |
-| Nối đất (`refkit/ground.py`) | 4 pad GND dán, 4 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 4 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.3 mm, xa nhất 0.3 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
+| Nối đất (`refkit/ground.py`) | 4 pad GND dán, 4 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 6 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.3 mm, xa nhất 0.3 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
 | Khe đồng đổ quanh track (`board.kicad_dru`) | track 0.25 mm: khe nhỏ nhất 0.25 mm; track 0.4 mm: khe nhỏ nhất 0.4 mm; track 0.5 mm: khe nhỏ nhất 0.5 mm (quy ước: khe = 1 × bề rộng track, tối thiểu 0.25 mm); 0 via GND bị hở khỏi đồng đổ |
 | Thứ tự dòng nguồn (`refkit/flow.py`) | 2/2 tụ đứng đúng trên đường nguồn cấp → (TVS) → pad tụ → pad tải; 1/1 cặp (linh kiện, pad phía sau) mà mọi đường đồng từ nguồn đều qua pad linh kiện |
+| Via khâu và hàng via chắn (`refkit/stitch.py`) | 6 via GND (4 cạnh pad GND, 1 via chắn, 1 via khâu) và 1 chân xuyên lỗ GND (7.47 chỗ nối hai lớp trên mỗi cm²); pad GND dán theo số via trong 1.0 mm quanh nó: 3 pad có 1 via, 1 pad có 2 via (quy ước: không quá 2); 0 cặp via GND không cùng một pad đứng cách nhau dưới 1.6 mm; rải đều: 0.0 / 5.2 mm² chỗ đặt được via khâu còn xa mọi chỗ nối đất hơn 3.6 mm (xa nhất 2.64 mm); tính cả chỗ không đặt được via (dưới thân linh kiện, sát đồng khác net), 4.3 % diện tích board xa mọi chỗ nối đất hơn 3.6 mm; hàng chắn: dọc hai bên 23.0 mm track nguồn và cặp vi sai, 0.2 mm đặt được via chắn, 0.0 mm trong đó chưa có chỗ nối đất nào cùng bên trong 2.5 mm; tính cả chỗ không đặt được, 20.7 mm có một chỗ nối đất cùng bên trong tầm đó |
 | Track vào pad | 11 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 0 cảnh báo  |
-| DRC thuộc đúng file này | có (SHA256 `7115d71842b8c3d9…`, chạy 2026-12-03T15:35:40Z; kèm luật riêng `board.kicad_dru` SHA256 `59f94116bc82336e…`) |
+| DRC thuộc đúng file này | có (SHA256 `7ab8c4cec0ddaf97…`, chạy 2026-12-04T03:11:32Z; kèm luật riêng `board.kicad_dru` SHA256 `59f94116bc82336e…`) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 

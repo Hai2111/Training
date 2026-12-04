@@ -428,10 +428,102 @@ def crowd_entry(tree, net, gap=0.3, size=0.6, drill=0.3, ground="GND", _source=N
     raise SystemExit(f"net {net} không có đoạn thẳng nào (F.Cu, từ 1.2 mm) trong vùng thoát của pad cùng net mà bên cạnh còn chỗ cho một via {ground}")
 
 
+def _loose_vias(source):
+    """(board, field, các via GND không đứng trong tầm tie_max_mm của pad GND dán nào): đó là các via khâu và via chắn."""
+    from refkit import board as model
+    from refkit import room, stitch
+    board = model.Board(source)
+    field = stitch.Field(board)
+    pads = [pad for pad in board.pads() if pad.net in field.nets and not pad.drill]
+    loose = [via for via in board.vias if via["net"] in field.nets
+             and not any(room._spot_on_pad(pad, via["at"])[1] - via["size"] / 2 <= field.tie + 1e-9 for pad in pads)]
+    return board, field, sorted(loose, key=lambda via: (round(via["at"][0], 4), round(via["at"][1], 4)))
+
+
+def _add_ground_via(tree, at, net, size=0.6, drill=0.3):
+    template = next((node for node in sexpr.children(tree, "via") if _net_name(node) == net), None)
+    if template is None:
+        raise SystemExit(f"board không có via {net} nào để lấy mã net")
+    tree.append(["via", ["at", _number(at[0]), _number(at[1])], ["size", _number(size)], ["drill", _number(drill)],
+                 ["layers", sexpr.Str("F.Cu"), sexpr.Str("B.Cu")], copy.deepcopy(sexpr.child(template, "net")), ["uuid", sexpr.Str(str(uuid.uuid4()))]])
+
+
+def drop_stitch_via(tree, net=None, _source=None, **_):
+    """Xoá một via khâu (via GND không đứng cạnh pad GND nào): chọn via mà khi mất nó, phần board đặt được via khâu nhưng xa mọi chỗ nối đất là lớn nhất.
+    Có `net`: xoá một via chắn, chọn via mà khi mất nó, đoạn dọc track của net đó không còn chỗ nối đất nào đi kèm là dài nhất. Board vẫn nối đủ và DRC vẫn sạch,
+    nhưng via GND không còn rải đều (python -m refkit.stitch)."""
+    from refkit import stitch
+    board, field, loose = _loose_vias(_source)
+    if not loose:
+        raise SystemExit("board không có via khâu nào")
+    spots = [tie["at"] for tie in stitch.ties(board, field.nets)]
+    lost = {}
+    if net:                                                  # chỗ đứng của via chắn sẽ hở nếu nó chỉ có đúng một chỗ nối đất đi kèm (cùng bên track, trong tầm)
+        for item in field.fence_candidates({net}):
+            beside = stitch.escorts(item, spots, field.limits["fence_reach_mm"]) if item["ok"] else []
+            if len(beside) == 1:
+                lost[beside[0]] = lost.get(beside[0], 0) + 1
+    else:                                                    # ô này sẽ hở nếu mất chỗ nối đất gần nó nhất và chỗ gần nhì ở ngoài tầm
+        reach = field.limits["reach_mm"]
+        for point in field.cells():
+            ordered = sorted((math.dist(point, spot), spot) for spot in spots)
+            if ordered and ordered[0][0] <= reach + 1e-9 and (len(ordered) < 2 or ordered[1][0] > reach + 1e-9):
+                lost[ordered[0][1]] = lost.get(ordered[0][1], 0) + 1
+    best = max(loose, key=lambda via: (lost.get(via["at"], 0), -via["at"][0], -via["at"][1]))
+    if not lost.get(best["at"]):
+        raise SystemExit("không via khâu nào mà mất đi thì để lại chỗ hở" + (f" dọc net {net}" if net else ""))
+    for node in sexpr.children(tree, "via"):
+        if _net_name(node) == best["net"] and math.dist(sexpr.numbers(node, "at")[:2], best["at"]) < 1e-4:
+            tree.remove(node)
+            return
+    raise SystemExit(f"không tìm thấy nút via tại {best['at']}")
+
+
+def crowd_pad_vias(tree, ref, size=0.6, drill=0.3, _source=None, **_):
+    """Đặt thêm via GND quanh pad GND của linh kiện `ref` cho tới khi pad có ba via trong tầm 1.0 mm. Mỗi via đều đủ khe hở, board vẫn nối đủ,
+    nhưng gần một pad GND chỉ cần một, hai via (python -m refkit.stitch)."""
+    from refkit import ground, room
+    board, pad, _ = _ground_pad(_source, ref)
+    tie = ground.house_limit()
+    have = [via["at"] for via in board.vias if via["net"] == pad.net and room._spot_on_pad(pad, via["at"])[1] - via["size"] / 2 <= tie + 1e-9]
+    added = []
+    for wanted in (0.15, 0.3, 0.5):
+        for ux, uy in ((0, -1), (0, 1), (1, 0), (-1, 0), (0.7071, -0.7071), (-0.7071, -0.7071), (0.7071, 0.7071), (-0.7071, 0.7071)):
+            if len(have) + len(added) >= 3:
+                break
+            low, high = 0.0, 8.0                             # tìm cự ly để mép via cách mép pad đúng `wanted`
+            for _ in range(40):
+                middle = (low + high) / 2
+                if room._spot_on_pad(pad, (pad.at[0] + ux * middle, pad.at[1] + uy * middle))[1] - size / 2 < wanted:
+                    low = middle
+                else:
+                    high = middle
+            at = (round(pad.at[0] + ux * high, 3), round(pad.at[1] + uy * high, 3))
+            if ground.via_room(board, at, pad.net, own=pad, size=size, drill=drill)[0] >= 0 and all(math.dist(at, other) >= size + 0.3 for other in have + added):
+                added.append(at)
+    if len(have) + len(added) < 3:
+        raise SystemExit(f"quanh pad {pad.name} không đủ chỗ để có ba via")
+    for at in added:
+        _add_ground_via(tree, at, pad.net, size, drill)
+
+
+def tight_via_pair(tree, gap=1.0, size=0.6, drill=0.3, _source=None, **_):
+    """Đặt thêm một via GND cách một via khâu sẵn có `gap` mm (tâm - tâm), ở chỗ vẫn đặt được via: khe hở đều đủ, nhưng hai via GND không cùng một pad
+    đứng sát nhau thành cụm (python -m refkit.stitch)."""
+    board, field, loose = _loose_vias(_source)
+    for via in loose:
+        for ux, uy in ((1, 0), (-1, 0), (0, 1), (0, -1), (0.7071, 0.7071), (-0.7071, 0.7071), (0.7071, -0.7071), (-0.7071, -0.7071)):
+            at = (round(via["at"][0] + ux * gap, 3), round(via["at"][1] + uy * gap, 3))
+            if field.blocked(at) is None and all(math.dist(at, other["at"]) >= gap - 1e-3 for other in board.vias):
+                _add_ground_via(tree, at, via["net"], size, drill)
+                return
+    raise SystemExit("không via khâu nào còn chỗ bên cạnh cho một via nữa")
+
+
 KINDS = {function.__name__: function for function in
          (far_satellite, flipped_satellite, overlap, drop_net_tracks, thin_track, swap_pad_nets, remove_part, remove_zones, skew_vertex,
           diagonal_entry, off_axis_entry, bend_at_pad, via_at_pad, drop_ground_via, ground_track, track_under_part, widen_track, ground_via_beside_track,
-          bypass_track, crowd_track, crowd_entry)}
+          bypass_track, crowd_track, crowd_entry, drop_stitch_via, crowd_pad_vias, tight_via_pair)}
 
 
 def mutate(source, destination, kind, **arguments):

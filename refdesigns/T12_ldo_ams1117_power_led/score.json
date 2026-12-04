@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.6",
+ "tool": "refkit.score 1.7",
  "topology": "T12",
  "name": "ldo_ams1117_power_led",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "0f58fc42cb794d7076deda1a9e4c3bcfe47e903323fa47916db1b5c67a0ad9a6",
+ "pcb_sha256": "2b70a0c34f04b040afeaa2ae4842e557f0f4144ed024b82c61cf4d9dadae83bc",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -45,7 +45,7 @@
   "suggested_area_mm2": 225,
   "area_vs_suggested": 1.01,
   "tracks": 6,
-  "vias": 4,
+  "vias": 11,
   "track_len_mm": 17.2,
   "routed": true,
   "thin_tracks": 0,
@@ -92,13 +92,45 @@
    },
    "problems": []
   },
+  "stitch": {
+   "ties": 12,
+   "vias": 11,
+   "through": 1,
+   "vias_by_kind": {
+    "pad": 4,
+    "fence": 2,
+    "stitch": 5
+   },
+   "per_cm2": 5.28,
+   "nearest_mm": 2.589,
+   "pads": 4,
+   "pads_by_vias": {
+    "1": 4
+   },
+   "pads_over": 0,
+   "close_pairs": 0,
+   "able_mm2": 54.2,
+   "bare_mm2": 0.0,
+   "bare_regions": 0,
+   "far_mm": 3.11,
+   "whole_q90_mm": 3.44,
+   "whole_max_mm": 5.08,
+   "whole_beyond_pct": 8.7,
+   "fence_nets": 2,
+   "fence_sides_mm": 31.7,
+   "fence_able_mm": 2.1,
+   "fence_kept_mm": 19.6,
+   "fence_open_mm": 0.0,
+   "fence_open_runs": 0,
+   "problems": []
+  },
   "detour_ratio": {
    "+5V": 1.0,
    "+3V3": 1.0,
    "PWR_LED": 1.0
   },
   "vias_by_class": {
-   "gnd": 4
+   "gnd": 11
   },
   "sharp_corners": 0,
   "geometry": {
@@ -133,7 +165,7 @@
    "pour_only": 4,
    "track_segments": 0,
    "track_mm": 0,
-   "vias": 4,
+   "vias": 11,
    "tie_mm": {
     "p50": 0.275,
     "p90": 0.312,
@@ -183,7 +215,7 @@
    "area_mm2": 1.0,
    "hpwl_mm": 1.0,
    "track_len_mm": 1.0,
-   "vias": "4 / 4"
+   "vias": "11 / 11"
   }
  }
 }

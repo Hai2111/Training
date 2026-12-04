@@ -19,7 +19,7 @@ import types
 
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from refkit import board as board_model, diffpair, flow, geometry, ground, mutate, plan as planning, room, route_lang, score as scoring, sexpr
+from refkit import board as board_model, diffpair, flow, geometry, ground, mutate, plan as planning, room, route_lang, score as scoring, sexpr, stitch
 
 ROOT = scoring.ROOT
 DESIGN = os.path.join(ROOT, "refdesigns", "T10_ldo_ap2112k")
@@ -264,10 +264,15 @@ def main():
         expect("via_room biết dải lùi của đồng đổ: via đúng trục pad chân GND (mép cách track VIN 0.5 mm đúng 0.4 mm) bị từ chối, lệch 0.2 mm thì được; không xét đồng đổ thì chỗ đúng trục cũng đủ khe hở",
                refused[0] < 0 and "dải lùi 0.5 mm" in refused[1] and allowed[0] > 0 and ground.via_room(bare_board, on_axis, "GND", pour=False)[0] > 0,
                f"{round(refused[0], 3)} ({refused[1]}) / {round(allowed[0], 3)} ({allowed[1]})")
-        mutate.mutate(bare, bare + ".2", "drop_ground_via", ref="U1")
-        report = scoring.score_file("T10", bare + ".2", None)
-        expect("xoá tiếp via gần nhất còn lại -> R_GND_TIE", "R_GND_TIE" in checks_of(report) and report["metrics"]["ground"]["tie_mm"]["max"] > scoring.load_limits()["ground_tie_mm"]["good"],
-               str(report["metrics"]["ground"]["tie_mm"]))
+        good, further, dropped = scoring.load_limits()["ground_tie_mm"]["good"], bare, 0
+        while dropped < 6:                                                        # từ khi có via khâu, quanh chân này còn vài via nữa: xoá dần từ gần tới xa
+            mutate.mutate(further, bare + f".{dropped + 2}", "drop_ground_via", ref="U1")
+            further, dropped = bare + f".{dropped + 2}", dropped + 1
+            report = scoring.score_file("T10", further, None)
+            if report["metrics"]["ground"]["tie_mm"]["max"] > good:
+                break
+        expect("xoá tiếp các via gần nhất còn lại cho tới khi chân GND của LDO xa mọi via hơn ngưỡng của bộ chấm -> R_GND_TIE",
+               "R_GND_TIE" in checks_of(report) and report["metrics"]["ground"]["tie_mm"]["max"] > good, f"sau khi xoá thêm {dropped} via: {report['metrics']['ground']['tie_mm']}")
         wired = os.path.join(work, "wired.kicad_pcb")
         mutate.mutate(board, wired, "ground_track", ref="C1")
         tied = ground.survey(board_model.Board(wired))
@@ -549,6 +554,136 @@ def main():
            not fine_offenders, str(fine_offenders[:6]))
     print(f"  ghi nhận: đã xét {judged:.1f} mm track ngoài vùng thoát quanh pad ({shorts} chỗ ngắn hơn 0.5 mm không tính) và {near_judged:.1f} mm trong vùng thoát "
           f"({near_shorts} chỗ ngắn không tính) (python -m refkit.room board --topo Txx)")
+
+    print("stitch: via khâu rải đều, hàng via chắn dọc track nguồn và cặp vi sai, mỗi pad GND một - hai via")
+    stitch_house = scoring.load_limits()["stitch_house"]
+    expect("thông số của quy ước lấy từ limits.json (stitch_house): lưới 5 mm, tầm phủ 3.6 mm (không nhỏ hơn nửa đường chéo ô lưới), hàng chắn 2.5 mm, khe 0.5 mm như room_house, "
+           "cách mép 0.5 mm, hai via GND cách nhau từ 1.6 mm, mỗi pad không quá 2 via, via 0.6 / 0.3 mm",
+           {key: value for key, value in stitch.house().items() if key != "evidence"}
+           == {"grid_mm": 5.0, "reach_mm": 3.6, "fence_reach_mm": 2.5, "fence_classes": ["power", "diff"], "gap_mm": 0.5, "edge_mm": 0.5, "spacing_mm": 1.6, "pad_vias_max": 2, "via_mm": [0.6, 0.3]}
+           and stitch_house == stitch.house() and stitch_house["reach_mm"] >= stitch_house["grid_mm"] / math.sqrt(2) and stitch_house["gap_mm"] == room_house["gap_mm"],
+           str(stitch_house)[:160])
+
+    def land(name, net, x, y, width=0.9, height=0.95, drill=0.0):
+        ref, number = name.split(".")
+        return types.SimpleNamespace(name=name, ref=ref, number=number, net=net, at=(x, y), size=(width, height), shape="rect", angle=0.0, drill=drill, through=bool(drill),
+                                     on_layer=lambda layer: bool(drill) or layer == "F.Cu")
+
+    def sheet(pads=(), segments=(), vias=(), courtyards=(), width=20.0, height=10.0):
+        """Board giả: zone GND hai lớp phủ kín board 20 x 10 mm; `segments` = (net, (x0, y0), (x1, y1), bề rộng); `vias` = (net, (x, y)); `courtyards` = hình chữ nhật (x0, y0, x1, y1)."""
+        corners = [(0.0, 0.0), (width, 0.0), (width, height), (0.0, height)]
+        parts = {f"X{index}": types.SimpleNamespace(ref=f"X{index}", courtyard_polygons=[[(a, b), (c, b), (c, e), (a, e)]]) for index, (a, b, c, e) in enumerate(courtyards)}
+        return types.SimpleNamespace(outline=(0.0, 0.0, width, height), keepouts=[], footprints=parts, pads=lambda: list(pads),
+                                     zones=[{"net": "GND", "layers": ["F.Cu", "B.Cu"], "outline": corners, "keepout": False}],
+                                     segments=[{"a": a, "b": b, "w": w, "layer": "F.Cu", "net": net, "kind": "segment"} for net, a, b, w in segments],
+                                     vias=[{"at": at, "size": 0.6, "drill": 0.3, "net": net} for net, at in vias])
+
+    def sewn(board, names=()):
+        """Đặt các via mà place() đề ra vào board giả rồi đo lại."""
+        planned = stitch.place(board, set(names), stitch_house)
+        board.vias += [{"at": item["at"], "size": 0.6, "drill": 0.3, "net": "GND"} for item in planned]
+        return planned, stitch.survey(board, set(names), stitch_house)
+
+    anchor = [land("C1.2", "GND", 10.0, 5.0)]
+    empty = sheet(pads=anchor, vias=[("GND", (10.0, 6.1))])
+    found = stitch.survey(empty, set(), stitch_house)
+    expect("board 20 x 10 mm chỉ có một pad GND và via của nó: phần lớn chỗ đặt được via khâu còn xa mọi chỗ nối đất -> báo từng vùng",
+           found["cover"]["bare_mm2"] > 50 and stitch.problems(found) and "đặt được via khâu nhưng chỗ nối đất gần nhất cách" in stitch.problems(found)[0], str(stitch.summary(found)))
+    whole = found["whole"]
+    expect("số đo cả board (whole) trên board đó: điểm xa via nhất là tâm ô ở góc (11.37 mm), và phần board nằm ngoài vòng tròn bán kính 3.6 mm quanh via chiếm 1 - π·3.6² / 200 = 79.6 %; "
+           "board không có chỗ nối đất nào -> 100 %",
+           whole["max_mm"] == round(math.hypot(9.75, 5.85), 2) and abs(whole["beyond_pct"] - 100.0 * (1 - math.pi * 3.6 ** 2 / 200.0)) <= 0.5
+           and stitch.whole_board(empty, [], 3.6)["beyond_pct"] == 100.0 and stitch.summary(found)["whole_beyond_pct"] == whole["beyond_pct"], str(whole))
+    planned, found = sewn(empty)
+    spots = [item["at"] for item in planned]
+    expect("place() rải via: sau đó không còn vùng nào hở; có nút lưới 5 mm; không via nào đứng trong 1.0 mm quanh pad GND hay cách mép board dưới 0.5 mm; các via cách nhau từ 2.5 mm",
+           not stitch.problems(found) and any(item["kind"] == "grid" for item in planned)
+           and all(room._spot_on_pad(anchor[0], spot)[1] - 0.3 > 1.0 for spot in spots)
+           and all(min(spot[0], 20.0 - spot[0], spot[1], 10.0 - spot[1]) - 0.3 >= 0.5 - 1e-9 for spot in spots)
+           and min(math.dist(a, b) for index, a in enumerate(spots) for b in spots[index + 1:]) >= 2.5 - 1e-9,
+           f"{len(planned)} via, {stitch.summary(found)}")
+    rail = sheet(pads=anchor, vias=[("GND", (10.0, 6.1))], segments=[("+5V", (2.0, 2.5), (18.0, 2.5), 0.4)])
+    planned, found = sewn(rail, {"+5V"})
+    fence = sorted(item["at"] for item in planned if item["kind"] == "fence")
+    expect("thêm một track nguồn 0.4 mm dài 16 mm: via chắn đứng ở hai bên track, tâm cách trục track 1.01 mm (nửa bề rộng + khe 0.5 + bán kính via), cùng một bên thì cách nhau từ 2.5 mm; "
+           "không còn chỗ nào dọc track đặt được via mà thiếu",
+           len(fence) >= 10 and {round(abs(spot[1] - 2.5), 2) for spot in fence} == {1.01} and {spot[1] < 2.5 for spot in fence} == {True, False}
+           and min(math.dist(a, b) for a in fence for b in fence if a != b and (a[1] < 2.5) == (b[1] < 2.5)) >= 2.5 - 1e-9 and not found["fence"]["runs"] and not stitch.problems(found),
+           f"{len(fence)} via chắn, {found['fence']['able_mm']} mm đặt được")
+    wide = sheet(pads=anchor, vias=[("GND", (10.0, 6.1))], segments=[("+5V", (2.0, 2.5), (18.0, 2.5), 0.8)])
+    planned, _ = sewn(wide, {"+5V"})
+    expect("track rộng 0.8 mm: via chắn lùi ra 1.51 mm (đồng đổ lùi khỏi track rộng w đúng w, via đứng trong dải đó sẽ hở khỏi đồng đổ)",
+           {round(abs(item["at"][1] - 2.5), 2) for item in planned if item["kind"] == "fence"} == {1.51}, str(sorted(item["at"] for item in planned if item["kind"] == "fence")[:3]))
+    boxed = sheet(pads=anchor, vias=[("GND", (10.0, 6.1))], courtyards=[(13.0, 0.0, 20.0, 10.0)])
+    planned, found = sewn(boxed)
+    expect("courtyard của một linh kiện phủ phần phía E: không via khâu nào nằm dưới thân linh kiện, và vùng đó không bị tính là thiếu via",
+           planned and all(item["at"][0] + 0.3 <= 13.0 + 1e-9 for item in planned) and not stitch.problems(found), str(sorted(item["at"] for item in planned)[-3:]))
+    crowded = sheet(pads=anchor, vias=[("GND", (10.0, 6.1)), ("GND", (10.0, 3.9)), ("GND", (11.2, 5.0))])
+    wrong = stitch.problems(stitch.survey(crowded, set(), stitch_house))
+    expect("ba via GND trong 1.0 mm quanh một pad GND -> báo pad đó (quy ước: một, hai via là đủ); hai via thì không",
+           any(text.startswith("pad GND C1.2 có 3 via GND") for text in wrong)
+           and not any("pad GND" in text for text in stitch.problems(stitch.survey(sheet(pads=anchor, vias=[("GND", (10.0, 6.1)), ("GND", (10.0, 3.9))]), set(), stitch_house))),
+           str(wrong[:1]))
+    paired = [text for text in stitch.problems(stitch.survey(sheet(pads=anchor, vias=[("GND", (10.0, 6.1)), ("GND", (4.0, 5.0)), ("GND", (5.0, 5.0))]), set(), stitch_house)) if "hai via GND" in text]
+    twins = [text for text in stitch.problems(stitch.survey(sheet(pads=anchor, vias=[("GND", (9.5, 6.1)), ("GND", (10.5, 6.1))]), set(), stitch_house)) if "hai via GND" in text]
+    expect("hai via GND cách nhau 1.0 mm ở giữa board -> báo (quy ước: từ 1.6 mm); cũng cách nhau 1.0 mm nhưng cùng đứng cạnh một pad GND -> không báo",
+           len(paired) == 1 and "cách nhau 1 mm" in paired[0] and not twins, str(paired + twins))
+    rail = sheet(pads=anchor, vias=[("GND", (10.0, 6.1))], segments=[("+5V", (2.0, 2.5), (9.0, 2.5), 0.4), ("+5V", (9.0, 2.5), (18.0, 2.5), 0.4), ("+3V3", (3.0, 8.0), (17.0, 8.0), 0.5)])
+    first = sorted(item["at"] for item in stitch.place(rail, {"+5V", "+3V3"}, stitch_house))
+    rail.segments.reverse()
+    for segment in rail.segments[::2]:
+        segment["a"], segment["b"] = segment["b"], segment["a"]
+    expect("place() cho cùng một bộ via khi danh sách track bị đảo thứ tự và ghi ngược chiều (KiCad ghi track theo UUID)",
+           first == sorted(item["at"] for item in stitch.place(rail, {"+5V", "+3V3"}, stitch_house)) and len(first) > 10, f"{len(first)} via")
+    base = board_model.Board(os.path.join(DESIGN, "board.kicad_pcb"))
+    found = stitch.survey(base, topology=topologies["T10"])
+    expect("T10: đạt cả bốn điều; có via khâu ngoài các via cạnh pad", not stitch.problems(found) and found["vias"] > sum(1 for kind in stitch.classify(found, stitch.Field(base)) if kind == "pad"),
+           str(stitch.summary(found)))
+    stripped = board_model.Board(os.path.join(DESIGN, "board.kicad_pcb"))
+    kinds = stitch.classify(found, stitch.Field(base))
+    loose = {tie["at"] for tie, kind in zip(found["points"]["ties"], kinds) if kind in ("fence", "stitch")}
+    stripped.vias = [via for via in stripped.vias if via["at"] not in loose]
+    again = {item["at"] for item in stitch.place(stripped, stitch.fence_nets(stripped, topologies["T10"]), stitch_house)}
+    expect("T10 bỏ hết via khâu rồi cho place() tính lại: ra đúng các via đang nằm trong file board (trình biên dịch và phép kiểm dùng chung một đoạn mã)",
+           loose and {tuple(round(value, 4) for value in at) for at in again} == {tuple(round(value, 4) for value in at) for at in loose}, f"{len(loose)} via trong file, {len(again)} via tính lại")
+    work = tempfile.mkdtemp(prefix="refkit-selftest-")
+    try:
+        cases = [("T10 mất một via khâu", DESIGN, "T10", "drop_stitch_via", {}, "đặt được via khâu nhưng chỗ nối đất gần nhất cách"),
+                 ("T43 mất một via chắn cạnh track +3V3", SOCKET, "T43", "drop_stitch_via", {"net": "+3V3"}, "đặt được via chắn nhưng bên đó không có chỗ nối đất nào"),
+                 ("T10 có ba via quanh pad GND của tụ vào", DESIGN, "T10", "crowd_pad_vias", {"ref": "C1"}, "pad GND C1.2 có 3 via GND"),
+                 ("T10 thêm một via GND cách một via khâu 1 mm", DESIGN, "T10", "tight_via_pair", {}, "cách nhau 1 mm")]
+        for name, folder, topology_id, kind, options, words in cases:
+            broken = os.path.join(work, kind + "-" + topology_id + ".kicad_pcb")
+            mutate.mutate(os.path.join(folder, "board.kicad_pcb"), broken, kind, **options)
+            mutated = board_model.Board(broken)
+            wrong = stitch.problems(stitch.survey(mutated, topology=topologies[topology_id]))
+            shapes = geometry.audit(mutated)
+            report = scoring.score_file(topology_id, broken, None)
+            expect(f"{name} -> stitch báo đúng chuyện đó; hình học vẫn sạch; score.py ghi vào metrics.stitch mà không trừ điểm",
+                   any(words in text for text in wrong) and not any(shapes[check] for check in geometry.BLOCKING)
+                   and report["metrics"]["stitch"]["problems"] == wrong and not any("STITCH" in item["check"] for item in report["findings"] + report["gates"]), str(wrong[:2]))
+        try:
+            import PIL  # noqa: F401  (chỉ ảnh soi mới cần Pillow)
+            shot, zoom = stitch.render(base, found, scale=40), 40
+            spot = next(tie["at"] for tie, kind in zip(found["points"]["ties"], kinds) if kind in ("fence", "stitch"))
+            pixel = shot.getpixel((int((spot[0] + 1.0 + 0.22) * zoom), int((spot[1] + 1.0) * zoom)))
+            expect("ảnh soi via khâu của T10: một via khâu được tô lục (via chắn: lam nhạt)",
+                   any(all(abs(got - want) <= 14 for got, want in zip(pixel, stitch.RENDER_COLOURS[name])) for name in ("stitch_via", "fence_via")), str(pixel))
+        except ImportError:
+            print("  bỏ qua ảnh soi via khâu (refkit.stitch --png): chưa cài Pillow")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    offenders, sewn_vias, able = [], 0, 0.0
+    for folder in sorted(glob.glob(os.path.join(ROOT, "refdesigns", "T[0-9][0-9]_*"))):
+        if not os.path.exists(os.path.join(folder, "board.kicad_pcb")):
+            continue
+        found = stitch.survey(board_model.Board(os.path.join(folder, "board.kicad_pcb")), topology=topologies[os.path.basename(folder)[:3]])
+        offenders += [f"{os.path.basename(folder)[:3]} {text}" for text in stitch.problems(found)]
+        sewn_vias += found["vias"]
+        able += found["cover"]["able_mm2"]
+    expect("mọi thiết kế tham chiếu: mỗi pad GND không quá hai via, không cặp via GND nào dồn cụm, mọi chỗ đặt được via khâu đều có chỗ nối đất trong tầm, "
+           "và dọc track nguồn, cặp vi sai chỗ nào đặt được via chắn thì có", not offenders and sewn_vias > 300, str(offenders[:6]))
+    print(f"  ghi nhận: {sewn_vias} via GND trên các thiết kế tham chiếu; {able:.1f} mm² là chỗ đặt được via khâu (python -m refkit.stitch board --topo Txx)")
 
     print("score: thiết kế tham chiếu")
     drc = os.path.join(DESIGN, "drc.json")

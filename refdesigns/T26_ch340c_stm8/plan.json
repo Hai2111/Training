@@ -519,6 +519,23 @@
    "why": "Hai làn dưới thân chip đã dùng cho UART và phía nam dùng cho +5V: NRST xuống B.Cu bằng một via dưới thân chip và đi thẳng tới chân xuyên lỗ của header (không cần via thứ hai)."
   }
  ],
+ "stitch": {
+  "net": "GND",
+  "grid_mm": 5.0,
+  "reach_mm": 3.6,
+  "fence_reach_mm": 2.5,
+  "fence_classes": [
+   "power",
+   "diff"
+  ],
+  "gap_mm": 0.5,
+  "edge_mm": 0.5,
+  "via_mm": [
+   0.6,
+   0.3
+  ],
+  "why": "Via khâu nối hai mặt đồng đổ GND, do trình biên dịch đặt theo luật chứ không ghi từng toạ độ: hàng via chắn dọc hai bên track nguồn và cặp vi sai ở những chỗ đặt được (các via cách nhau cỡ 2.5 mm), rồi lưới 5 mm ở phần board còn trống, rồi lấp cho tới khi mọi chỗ đặt được via đều có một chỗ nối đất trong 3.6 mm. Mép via cách đồng khác net 0.5 mm (cách track rộng w ít nhất w), cách pad GND dán hơn 1.0 mm (pad đó đã có via của nó), và đứng ngoài courtyard của mọi linh kiện."
+ },
  "accepted": [
   "Một via tín hiệu trên NRST.",
   "R_DETOUR trên +5V: nguồn của STM8 đi vòng cạnh E và phía nam chip (khoảng 46 mm) thay vì làn thẳng dọc cạnh W từ pad VBUS trái. Làn cũ lấy nguồn trước TVS và không qua tụ bulk; đường mới giữ đúng thứ tự pad VBUS -> TVS -> tụ bulk -> tải mà không thêm via nào."

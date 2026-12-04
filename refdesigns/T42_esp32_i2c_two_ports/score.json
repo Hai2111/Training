@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.6",
+ "tool": "refkit.score 1.7",
  "topology": "T42",
  "name": "esp32_i2c_two_ports",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "1fc3b50dbe5174a660a74b56cc68aa5f5c35a5848d5fe685bfd8381f989d5066",
+ "pcb_sha256": "80edc42e47ebe7c4355a34cbdfc6178f3c92f17c6dce93d8174bb199ea00df1b",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -87,7 +87,7 @@
   "suggested_area_mm2": 400,
   "area_vs_suggested": 2.22,
   "tracks": 44,
-  "vias": 6,
+  "vias": 21,
   "track_len_mm": 127.0,
   "routed": true,
   "thin_tracks": 0,
@@ -135,6 +135,39 @@
    },
    "problems": []
   },
+  "stitch": {
+   "ties": 36,
+   "vias": 21,
+   "through": 15,
+   "vias_by_kind": {
+    "pad": 6,
+    "fence": 1,
+    "stitch": 14
+   },
+   "per_cm2": 4.05,
+   "nearest_mm": 0.99,
+   "pads": 8,
+   "pads_by_vias": {
+    "0": 1,
+    "1": 7
+   },
+   "pads_over": 0,
+   "close_pairs": 0,
+   "able_mm2": 176.5,
+   "bare_mm2": 0.0,
+   "bare_regions": 0,
+   "far_mm": 3.25,
+   "whole_q90_mm": 5.55,
+   "whole_max_mm": 8.43,
+   "whole_beyond_pct": 31.6,
+   "fence_nets": 1,
+   "fence_sides_mm": 121.8,
+   "fence_able_mm": 0.4,
+   "fence_kept_mm": 42.4,
+   "fence_open_mm": 0.0,
+   "fence_open_runs": 0,
+   "problems": []
+  },
   "detour_ratio": {
    "+3V3": 1.31,
    "EN": 1.02,
@@ -143,7 +176,7 @@
    "I2C_SCL": 1.19
   },
   "vias_by_class": {
-   "gnd": 6
+   "gnd": 21
   },
   "sharp_corners": 0,
   "geometry": {
@@ -178,7 +211,7 @@
    "pour_only": 8,
    "track_segments": 0,
    "track_mm": 0,
-   "vias": 6,
+   "vias": 21,
    "tie_mm": {
     "p50": 0.15,
     "p90": 0.275,
@@ -230,7 +263,7 @@
    "area_mm2": 1.0,
    "hpwl_mm": 1.0,
    "track_len_mm": 1.0,
-   "vias": "6 / 6"
+   "vias": "21 / 21"
   }
  }
 }

@@ -30,7 +30,9 @@ Sản phẩm của một bài làm là file `plan.json`. Board `.kicad_pcb` đư
 13. Soát thứ tự dòng nguồn python -m refkit.flow --topo Txx --pcb board.kicad_pcb --house --png flow.png -> tụ, TVS nào không nằm trên đường nguồn cấp -> tải (vạch đỏ trên flow.png)
 14. Soát chỗ trống         python -m refkit.room board.kicad_pcb --topo Txx --house --png room.png -> đoạn track nào đứng cách đồng khác net dưới 0.5 mm trong khi phía bên kia còn chỗ (chấm đỏ trên room.png),
                            và đoạn nào vừa rời pad đã đứng sát đồng của một linh kiện khác (chấm tím)
-15. Đọc findings, sửa plan.json, quay lại bước 7
+15. Soát via khâu          python -m refkit.stitch board.kicad_pcb --topo Txx --house --png stitch.png -> pad GND nào có quá hai via, hai via GND nào dồn cụm, vùng nào đặt được via khâu
+                           mà còn xa mọi chỗ nối đất (nền đỏ sẫm trên stitch.png), đoạn track nguồn nào đặt được via chắn mà thiếu (chấm đỏ). Via khâu do bước 7 đặt theo luật "stitch" của plan
+16. Đọc findings, sửa plan.json, quay lại bước 7
 ```
 
 Bước 11 không thay được bằng bước 8 và 10. DRC sạch và điểm cao vẫn để lọt một đoạn xiên 1.6°, một mẩu track 0.05 mm, một track vẽ đè lên chính nó,
@@ -67,7 +69,8 @@ Làm theo thứ tự này; mỗi bước chỉ được dùng tự do mà bướ
 | **Cặp vi sai viết bằng một đường tâm** | hai net lớp `diff` có chỗ để đi cạnh nhau | T24: D+/D− rời hai pad kề nhau B6/A7 và đi cặp 10.3 mm xuống dưới thân CH340C; T25: sau IC ESD hai đường chụm lại rồi mới đi cặp | hai track 0.25 mm, khe 0.25 mm; T24 đi cặp 62.9 % chiều dài (trước lần soát thứ ba là 5.7 %) |
 | Vào pad từ **đầu trong** | thứ tự cặp tín hiệu ngược với thứ tự chân | T24: D+/D− vào chân 5/6 của CH340C từ dưới thân | thay cho một cặp via đổi chỗ |
 | **Chân xuyên lỗ làm via** | pad GND dán nằm cạnh chân vỏ/chân header | T01: pad GND của USB-C cách chân vỏ 0.27 mm trên vùng đổ đồng | 0 via thêm, 0 track |
-| Via GND **ngay cạnh pad, không track** | mọi pad GND dán | mọi thiết kế: 297 via cho 388 pad GND dán | mép via cách mép pad 0.13–0.93 mm, trung vị 0.27 mm |
+| Via GND **ngay cạnh pad, không track** | mọi pad GND dán | mọi thiết kế: 295 via cho 388 pad GND dán | mép via cách mép pad 0.13–0.93 mm, trung vị 0.27 mm; mỗi pad không quá hai via |
+| **Via chắn và via khâu đặt theo luật**, không ghi từng toạ độ | mọi thiết kế có zone GND hai lớp | T37: 28 via chắn dọc hai bên trunk +5V, 15 via khâu theo lưới 5 mm ở phần board còn trống | 233 via chắn + 243 via khâu ở 50 thiết kế; mọi chỗ đặt được via khâu có chỗ nối đất trong 3.6 mm (`refkit.stitch`) |
 | **Một via cho hai pad GND kề nhau** | hai pad GND cách nhau 0.9–1.3 mm | T10: via giữa chân GND của LDO và tụ vào; T18: via giữa chân VSS và tụ VCAP; T01: via giữa hai điện trở CC | mỗi pad cách via 0.2–0.45 mm |
 | Via trong **hốc giữa bốn pad** | pad GND bị vây kín mọi phía | T21: via chung của tụ 10u và tụ 100n của module | 0.13 mm tới hai pad GND, 0.24 mm tới pad +3V3; không dời linh kiện nào |
 
@@ -108,6 +111,7 @@ Quy tắc hình học:
  "board": {"w": 12.5, "h": 7.2, "why": "…"},
  "placement": {"U1": {"at": [8.0, 3.5], "rot": 0, "why": "…"}},
  "zones": [{"net": "GND", "layers": ["F.Cu", "B.Cu"], "solid": true, "why": "…"}],
+ "stitch": {"net": "GND", "grid_mm": 5.0, "reach_mm": 3.6, "fence_reach_mm": 2.5, "fence_classes": ["power", "diff"], "gap_mm": 0.5, "edge_mm": 0.5, "via_mm": [0.6, 0.3], "why": "…"},
  "routes": [{"net": "+5V", "layer": "F.Cu", "width": 0.5, "path": ["J1.1", "C1.1", "U1.1"], "why": "…"},
             {"net": "GND", "via_at": ["C1.2", "s 1.05"], "why": "…"}],
  "accepted": ["điểm bị trừ nào được chấp nhận và vì sao"],
@@ -142,6 +146,7 @@ Token của `path` (đọc từ trái sang phải, token đầu là điểm xu�
 Một route có `via_at` thay cho `path` **chỉ đặt một via, không vẽ track**: `via_at` là lời chỉ chỗ gồm điểm đầu (pad mà via phục vụ) rồi các bước đi như một tuyến, và via nằm ở điểm cuối
 (`["C1.2", "s 1.05"]`: 1.05 mm phía nam tâm pad C1.2; `["U1.7", [6.2, 6.9]]`: tại toạ độ đó). Nó không nhận `via`, `w=` hay `layer=`. Trong Python: `d.gv("C1.2", "s 1.05", why="…")`.
 Zone nhận thêm `"clearance"` (khe giữa đồng đổ và đồng khác net, mặc định 0.25 mm) và `"rect"` (chỉ đổ trong một hình chữ nhật, như phía MCU của T47).
+`"stitch"` là luật đặt via khâu và hàng via chắn, không phải danh sách via: `refkit.plan` tính chỗ đứng của từng via từ luật đó sau khi vẽ xong mọi route, rồi mới fill zone (mục "Via khâu và hàng via chắn").
 
 Một cặp vi sai là **một** mục trong `routes`, viết bằng đường tâm của cặp:
 
@@ -231,7 +236,7 @@ lệch thật giữa hai đường tín hiệu còn tuỳ chiều cắm đầu U
 
 Quy ước của bộ tham chiếu, theo yêu cầu của chủ repo: **không vẽ track nào cho net GND; đặt via gần pad và đổ zone**. Zone GND đổ cả hai lớp. Mỗi pad GND dán nối qua
 vùng đổ đồng F.Cu tới một via nằm ngay cạnh nó, via đưa nó xuống mặt B.Cu. Chân xuyên lỗ GND (chân header, chân vỏ connector) tự nó nối hai lớp nên pad nằm sát nó
-không cần via riêng. 50 thiết kế hiện có 0 đoạn track GND (trước là 486 đoạn, 577.7 mm), 297 via GND cho 388 pad GND dán.
+không cần via riêng. 50 thiết kế hiện có 0 đoạn track GND (trước là 486 đoạn, 577.7 mm), 295 via GND đứng cạnh pad cho 388 pad GND dán (cộng 476 via chắn và via khâu do trình biên dịch đặt, xem mục "Via khâu và hàng via chắn").
 
 Cách này chỉ chạy được khi năm điều sau cùng đúng; `refkit/plan.py` đặt ba điều đầu, `python -m refkit.reference check` kiểm cả năm:
 
@@ -438,6 +443,67 @@ Trên phần cặp vi sai đang đi cặp của 5 board, 58.9 % chiều dài có
 
 ![T24: cặp USB dưới thân CH340C và hai làn UART](img/gian-ra-truoc-sau-T24.png)
 
+## Via khâu và hàng via chắn
+
+Yêu cầu của chủ repo: *"hàng chắn thì giữ nhưng mà giãn khoảng cách ra, tương tự line nguồn cũng nên bọc via nếu có thể, và dải via đều trên toàn board, gần mỗi pad gnd chỉ cần 1 - 2 via là đủ"*.
+Khi mỗi pad GND đã có via của nó (mục "Nối đất"), phần còn lại của board vẫn có thể là hai mặt đồng đổ chỉ nối với nhau ở vài chỗ: ở T21 trước lần soát thứ chín, có chỗ đặt được via mà cách via GND gần nhất 19.5 mm.
+
+Người viết plan **không ghi toạ độ** của via khâu và via chắn. Plan ghi luật, trình biên dịch đặt via. Đây là ngoại lệ duy nhất của nguyên tắc "mỗi toạ độ một lý do":
+
+```json
+"stitch": {"net": "GND", "grid_mm": 5.0, "reach_mm": 3.6, "fence_reach_mm": 2.5, "fence_classes": ["power", "diff"],
+           "gap_mm": 0.5, "edge_mm": 0.5, "via_mm": [0.6, 0.3], "why": "…"}
+```
+
+Trong Python, `d.zone()` tự thêm mục đó khi zone phủ cả hai lớp (số lấy từ `stitch_house` của `refkit/limits.json`); `d.zone(stitch=False)` thì không. Sau khi vẽ xong track và via của người viết,
+`refkit.plan` lưu board, đọc lại bằng bộ đọc thuần Python rồi đặt theo thứ tự:
+
+1. **Hàng chắn.** Đi dọc từng track của net lớp nguồn và lớp cặp vi sai, mỗi bên một lượt. Tâm via cách mép track đúng bằng khe quy định cộng bán kính via: cạnh track 0.4 mm tâm via cách trục track 1.01 mm, cạnh track 0.8 mm là 1.51 mm.
+   Đặt một via ở chỗ đặt được đầu tiên mà **cùng bên đó** chưa có chỗ nối đất nào trong 2.5 mm; các via ở một bên vì thế cách nhau cỡ 2.5–5 mm, không đứng sát thành hàng rào.
+2. **Lưới.** Các nút của một lưới vuông 5 mm canh giữa board: nút nào đặt được và cách mọi chỗ nối đất từ 2.5 mm thì đặt.
+3. **Lấp.** Chừng nào còn chỗ đặt được mà xa mọi chỗ nối đất hơn 3.6 mm, đặt thêm một via ở chỗ phủ được nhiều chỗ hở nhất.
+
+Một chỗ **đặt được** khi: mép via cách mép board từ 0.5 mm; cả via nằm trong zone GND của cả hai lớp; mép via cách đồng khác net ở mọi lớp từ 0.5 mm và cách mép một track rộng w ít nhất w
+(via đứng trong dải mà đồng đổ lùi khỏi track sẽ hở khỏi đồng đổ); cách mép mọi pad GND dán hơn 1.0 mm (pad đó đã có via của nó: via khâu không được thành via thứ ba của pad);
+ngoài courtyard của mọi linh kiện và ngoài vùng cấm via hay cấm đổ đồng. "Chân xuyên lỗ GND" cũng là một chỗ nối đất.
+
+```
+python -m refkit.stitch board.kicad_pcb --topo T37 --house --png stitch.png
+VIA KHÂU: vùng 82.75 mm² quanh (3.79, 40.4) đặt được via khâu nhưng chỗ nối đất gần nhất cách 10.81 mm (quy ước: không quá 3.6 mm)
+VIA KHÂU: +5V (F.Cu): 11.44 mm dọc một bên track, từ (16.61, 13.58) tới (16.61, 24.9), đặt được via chắn nhưng bên đó không có chỗ nối đất nào trong 2.5 mm
+…
+{"ties": 24, "vias": 18, "through": 6, …, "able_mm2": 367.8, "bare_mm2": 267.0, "bare_regions": 8, "far_mm": 11.03, …, "whole_beyond_pct": 53.8, …, "fence_able_mm": 67.0, "fence_open_mm": 63.5, "fence_open_runs": 16}
+```
+
+(Trên là T37 ở commit `d1a9382`; bản hiện tại in `"vias": 61, … "bare_mm2": 0.0, … "whole_beyond_pct": 8.7, … "fence_open_mm": 0.0` và thoát mã 0.)
+`--plan` in những via mà trình biên dịch sẽ đặt thêm trên một board, không ghi gì: dùng để xem trước.
+
+Việc của người viết plan vì thế nằm ở **trước** bước đặt via:
+
+| Tình huống | Phải thế nào | Viết trong plan |
+|---|---|---|
+| Hai, ba pad GND đứng gần nhau (cathode của một hàng LED, pad GND của hai tụ kề nhau) | mỗi pad một – hai via trong 1.0 mm; không pad nào có ba | cho các pad kề nhau **dùng chung** một via đứng giữa chúng (T35: bốn cathode, hai via: `d.gv("D4.1", "e 0.9", "s 0.75")`), miễn là đảo đồng của chúng vẫn còn ít nhất hai chỗ nối xuống mặt GND |
+| Hai via GND của hai pad khác nhau đứng cách nhau dưới 1.6 mm | cách nhau từ 1.6 mm, hoặc gộp thành một via chung | dời một via sang phía kia của pad (T43: via của tụ 10u lên phía trên pad, cách via của tụ 100n 3.9 mm thay cho 1.02 mm) |
+| Track nguồn chạy dọc mép board | muốn có via chắn ở phía mép thì mép track phải cách mép board ít nhất khe + đường kính via + 0.5 mm (track 0.5 mm: 1.6 mm) | thường không đáng nới board vì việc đó: phía mép để trống, phía trong có hàng chắn. Phép kiểm không đòi chỗ không đặt được |
+| Track nguồn đi sát một hàng pad | không đặt được via chắn ở phía đó | giữ nguyên; đừng lách via vào khe dưới 0.5 mm |
+| Muốn có via khâu trong một vùng trống nhỏ giữa các track | vùng đó phải rộng ít nhất đường kính via cộng hai lần 0.5 mm (1.6 mm) giữa hai track 0.25 mm | xếp làn theo mục "Chỗ trống quanh track": hai track cách nhau 0.5 mm thì không có via giữa chúng, và phép kiểm không đòi |
+| Zone GND không phủ hết board (phía cách ly của opto ở T47) | via khâu chỉ đứng trong đường bao zone của cả hai lớp, sâu ít nhất 0.1 mm | không làm gì thêm: luật tự loại vùng ngoài zone |
+
+Bốn điều rút ra:
+
+- **Đặt via bằng luật thì phép kiểm phải dùng đúng đoạn mã đặt via.** `stitch.place` vừa là thứ trình biên dịch gọi, vừa là thứ phép kiểm so lại: bỏ hết via khâu của một board rồi tính lại phải ra đúng các via trong file. Hai đoạn mã riêng sẽ lệch nhau ở chính các chỗ sát biên (0.5 mm tròn).
+- **"Có via trong tầm" chưa phải là "được chắn".** Bản đầu của luật hàng chắn nhận mọi chỗ nối đất trong 2.5 mm; via đặt ở một bên track cách bên kia 2.02 mm nên bên kia được coi là xong, và hàng chắn chỉ mọc một bên. Via ở bên này không chắn cho bên kia: luật phải hỏi *cùng bên*.
+- **Kiểm luật trên một board giả có đáp án tính tay được** (một track thẳng 16 mm trên board trống: phải có via ở cả hai bên, cách trục 1.01 mm, cách nhau từ 2.5 mm). Lỗi một bên ở trên chỉ lộ ra ở phép thử đó; trên 50 board thật nó trông như "chỗ kia không đặt được".
+- **Via khâu không thay được via cạnh pad.** Via khâu đứng cách pad GND hơn 1.0 mm; dòng hồi của một tụ decoupling vẫn đi qua via của chính nó.
+
+Đây **không phải** thói quen chung và **không phải** luật trừ điểm. Cùng phép đo trên 12 board ngoài (`evidence/external/stitch.json`): từng board 0.33–11.7 via GND/cm², giữa 1.69 (bộ này: trước 1.39, nay 3.41);
+phần board xa mọi chỗ nối đất hơn 3.6 mm ở board đứng giữa là 44.95 % (bộ này: trước 46.1 %, nay 12.35 %); dọc track nguồn và cặp vi sai 29.4 % chiều dài có chỗ nối đất cùng bên trong 2.5 mm (bộ này: trước 33.7 %, nay 57.7 %);
+9 trong 338 pad GND dán có từ ba via, 60 cặp via GND đứng cách nhau dưới 1.6 mm. `score.json` ghi `metrics.stitch` nhưng không trừ điểm; `python -m refkit.reference check` thì từ chối thiết kế tham chiếu trái một trong bốn điều.
+Giới hạn: không đặt via dưới thân linh kiện (chỉ 16.5 % diện tích board là chỗ đặt được); cặp USB của bộ này không có via chắn nào vì không có chỗ; phép đo là hình học thuần, không tính trở kháng hay điện cảm đường hồi,
+và các con số 5 / 3.6 / 2.5 / 1.6 mm là cách nhánh này đọc câu của chủ repo, không lấy từ chuẩn nào.
+
+![T37: via GND trước và sau lần soát thứ chín](img/via-khau-truoc-sau-T37.png)
+
 ## Khi DRC hoặc bộ chấm báo lỗi
 
 | Báo | Thường do | Sửa trong plan |
@@ -461,6 +527,10 @@ Trên phần cặp vi sai đang đi cặp của 5 board, 58.9 % chiều dài có
 | `… cặp vi sai NET … đi sát pad U1.2 …` | cặp ôm một hàng chân trong khi kênh còn rộng | đặt IC (hoặc đoạn chéo đưa cặp vào) sao cho trục cặp nằm giữa hai vật hai bên |
 | `… phía bên kia còn 0.6 mm` với khe 0.3–0.45 mm | hành lang hẹp hơn 1.0 mm cộng bề rộng track và track không đứng giữa | cho track đứng đúng giữa hành lang (lệch dưới 0.1 mm là đạt), hoặc nới hành lang |
 | `Chỗ trống quanh track: Txx: NET (F.Cu) vừa rời pad đã đi sát pad R3.2 … mm …: khe 0.25 mm (trong vùng thoát chỉ đồng của chính linh kiện đang rời mới được đứng gần hơn 0.5 mm)` | một linh kiện khác (điện trở kéo, tụ lọc, via GND của linh kiện bên cạnh) đứng trong 1.5 mm đầu của đường track rời pad; hai track vừa rời hai chân kề nhau đã phải chụm lại để lách qua | dời **linh kiện chắn** ra khỏi đường thoát (đồng của nó cách track ít nhất 0.5 mm), hoặc cho track rời pad theo hướng khác; các track vào những chân kề nhau thì xoè so le ngay từ mép pad. Ở đây "đứng giữa khe" không được tính là đạt. `--png` tô tím đoạn đó kèm khe |
+| `Via khâu: Txx: pad GND D2.1 có 3 via GND trong 1 mm quanh nó` (`refkit.reference check`, `refkit.stitch --house`) | mỗi pad một via riêng trong khi các pad đứng cách nhau chưa tới 2 mm | cho hai pad kề nhau dùng chung một via đứng giữa chúng |
+| `Via khâu: Txx: hai via GND tại … và … cách nhau 1.02 mm` | via của hai pad khác nhau đặt về cùng một phía | dời một via sang phía kia của pad, hoặc gộp thành một via chung nếu đảo đồng vẫn còn hai chỗ nối |
+| `Via khâu: Txx: vùng … mm² quanh (x, y) đặt được via khâu nhưng chỗ nối đất gần nhất cách … mm` | board được sửa tay sau khi biên dịch (dời track, xoá via), hoặc plan không có mục `"stitch"` | dựng lại bằng `refkit.plan`: via khâu được tính lại theo track mới. `python -m refkit.stitch board --topo Txx --plan` in các via sẽ được đặt |
+| `Via khâu: Txx: NET (F.Cu): … mm dọc một bên track, …, đặt được via chắn nhưng bên đó không có chỗ nối đất nào trong 2.5 mm` | như trên; hoặc via chắn chỉ có ở phía bên kia track | dựng lại; via ở bên kia track không tính cho bên này |
 | `G_DRC_STALE` | sửa board sau khi chạy DRC | chạy lại `refkit.drc` |
 | `off_angle` / `R_OFF_ANGLE` | hai pad định nối thẳng lại lệch nhau vài chục µm | dời một linh kiện để hai tâm pad thẳng hàng; hoặc ghi rõ đoạn chéo bằng `s:` / `d:` |
 | `sliver` | `d:` / `s:` tới một đích không nằm trên đường 45° của điểm trước nó, để lại mẩu 0.02–0.08 mm | đổi điểm gập ngay trước đó đúng bằng chiều dài mẩu |

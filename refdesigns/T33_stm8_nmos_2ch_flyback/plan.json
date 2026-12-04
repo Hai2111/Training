@@ -432,6 +432,23 @@
    "why": "Cathode D2 về +5V: LOAD1 và LOAD2 chắn giữa nó và chân 1 nên đường này rời pad cathode thẳng xuống ở phía E của connector, đi vòng phía nam hàng chân connector (cách pad 0.5 mm; trước lần soát thứ tám 0.43 mm) rồi lên chân 1 từ phía dưới. Vòng dập kênh 2 (chân 3 -> D2 -> chân 1) khép kín quanh connector, không via."
   }
  ],
+ "stitch": {
+  "net": "GND",
+  "grid_mm": 5.0,
+  "reach_mm": 3.6,
+  "fence_reach_mm": 2.5,
+  "fence_classes": [
+   "power",
+   "diff"
+  ],
+  "gap_mm": 0.5,
+  "edge_mm": 0.5,
+  "via_mm": [
+   0.6,
+   0.3
+  ],
+  "why": "Via khâu nối hai mặt đồng đổ GND, do trình biên dịch đặt theo luật chứ không ghi từng toạ độ: hàng via chắn dọc hai bên track nguồn và cặp vi sai ở những chỗ đặt được (các via cách nhau cỡ 2.5 mm), rồi lưới 5 mm ở phần board còn trống, rồi lấp cho tới khi mọi chỗ đặt được via đều có một chỗ nối đất trong 3.6 mm. Mép via cách đồng khác net 0.5 mm (cách track rộng w ít nhất w), cách pad GND dán hơn 1.0 mm (pad đó đã có via của nó), và đứng ngoài courtyard của mọi linh kiện."
+ },
  "accepted": [
   "Một via trên NRST: mọi hướng cùng lớp quanh chip đã dùng cho nguồn (bắc), SWIM (đông) và PWM (nam).",
   "Đường +5V của D2 dài 20 mm (trước lần soát thứ tám 12 mm), một phần nằm dưới thân nhựa của connector JST (lớp F.Cu, có solder mask): đổi lại không track nào đi giữa hai pad của diode và không cần via."

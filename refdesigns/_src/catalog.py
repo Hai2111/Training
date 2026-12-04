@@ -37,7 +37,7 @@ TECHNIQUE = {
     "T31": "Chip xoay -90° để thứ tự ba chân PWM (PA3, PD3, PD4) khớp thứ tự ba kênh: không đường PWM nào bắt chéo, không via PWM",
     "T32": "Bốn kênh lặp lại cách nhau 3.6 mm; không hướng xoay nào của chip khớp cả bốn kênh nên PWM3 nhảy 8.7 mm qua B.Cu",
     "T33": "D1 và D2 nằm ngang cùng một hàng, anode thẳng dưới chân D của Q1 và Q2: hai đường tải đi xuyên pad anode; +5V của D2 vòng phía nam hàng chân connector",
-    "T35": "Bốn hàng R+LED nằm trong túi giữa SWIM (bắc), NRST (nam, đông) và chip (tây): hàng trên cùng cách đường SWIM 0.5 mm, đoạn NRST phía nam cách hàng dưới cùng và cách mép board 0.5 mm; bốn đường LED lồng nhau, chéo 45° cách nhau 0.5 mm; làn NRST đi lên giữa bốn via GND của LED và hàng chân header SWIM",
+    "T35": "Bốn hàng R+LED nằm trong túi giữa SWIM (bắc), NRST (nam, đông) và chip (tây): hàng trên cùng cách đường SWIM 0.5 mm, đoạn NRST phía nam cách hàng dưới cùng và cách mép board 0.5 mm; bốn đường LED lồng nhau, chéo 45° cách nhau 0.5 mm; làn NRST đi lên giữa hai via GND của LED và hàng chân header SWIM; bốn cathode dùng chung hai via",
     "T36": "Chuỗi thẳng W→E theo chiều dòng: header, R base, NPN, R kéo gate, P-MOS, connector tải; chân D quay về tải",
     "T37": "UART đi F.Cu vào chân 2/3 từ phía ngoài: hai làn cách nhau 0.5 mm ở phía W header UART, mỗi đường đi xuyên chân của nó; sau tụ bulk trunk +5V chia ba chữ T (CH340C, MCU, LED): dòng LED đi cạnh E, nhánh MCU nhảy 5.2 mm qua B.Cu dưới hai đường UART; R kéo NRST đứng phía W cột tụ để hai đường UART và NRST xoè so le vào chân 2/3/4; PWMR nhảy B.Cu",
     "T38": "DE đi giữa hai hàng chân của chính SOIC-8; A/B đối xứng",
@@ -123,7 +123,7 @@ def main():
             "technique": TECHNIQUE.get(topology["id"]) or fallback(plan["board"].get("why", "")),
             "accepted": len(plan.get("accepted", [])), "unverified": len(plan.get("unverified", [])),
             "geometry": metrics.get("geometry", {}), "pad_entry": metrics.get("pad_entry", {}), "pairs": metrics.get("diff_pairs", []),
-            "ground": metrics.get("ground", {}), "flow": metrics.get("supply_flow", {}), "room": metrics.get("room", {}),
+            "ground": metrics.get("ground", {}), "flow": metrics.get("supply_flow", {}), "room": metrics.get("room", {}), "stitch": metrics.get("stitch", {}),
         }
     scores = [row["score"]["total"] for row in rows.values()]
     passed = sum(1 for row in rows.values() if row["status"] == "PASS")
@@ -159,6 +159,14 @@ def main():
     near_judged, near_crowded, near_runs = (sum(row["room"].get(key, 0) for row in rows.values()) for key in ("near_judged_mm", "near_mm", "near_runs"))
     with open(os.path.join(ROOT, "refkit", "limits.json"), encoding="utf-8") as handle:
         room_house = json.load(handle)["room_house"]
+    sewn = [row["stitch"] for row in rows.values() if row["stitch"].get("ties")]   # via khâu và hàng via chắn (refkit/stitch.py)
+    sewn_kinds = {kind: sum(item["vias_by_kind"][kind] for item in sewn) for kind in ("pad", "fence", "stitch")}
+    sewn_able, sewn_bare = sum(item["able_mm2"] for item in sewn), sum(item["bare_mm2"] for item in sewn)
+    fence_sides, fence_able, fence_open = (sum(item[key] for item in sewn) for key in ("fence_sides_mm", "fence_able_mm", "fence_open_mm"))
+    sewn_over, sewn_close = sum(item["pads_over"] for item in sewn), sum(item["close_pairs"] for item in sewn)
+    beyond = sorted(item["whole_beyond_pct"] for item in sewn)
+    with open(os.path.join(ROOT, "refkit", "limits.json"), encoding="utf-8") as handle:
+        stitch_house = json.load(handle)["stitch_house"]
     lines = ["# Danh sách thiết kế tham chiếu", "",
              "Sinh bởi `python refdesigns/_src/catalog.py` từ `score.json` và `plan.json` của từng thiết kế.", "",
              f"**{passed} / {len(rows)} thiết kế PASS** (DRC native KiCad: 0 lỗi, 0 chưa nối). Điểm thấp nhất {min(scores)}, cao nhất {max(scores)}, "
@@ -177,10 +185,17 @@ def main():
              f"(pad, track, via, mép board) dưới {room_house['gap_mm']} mm trong khi phía bên kia còn chỗ; chỗ hành lang hẹp hơn thế thì track đứng giữa hành lang, cặp vi sai tính như một dây. "
              f"Trong vùng thoát ({near_judged:.1f} mm track, không tính phần nằm trong pad của chính nó), {near_crowded:.1f} mm ({near_runs} đoạn) đứng cách đồng không thuộc linh kiện nó đang rời "
              f"dưới {room_house['gap_mm']} mm: ở đó chỉ pad kề bên của chính linh kiện, cùng track và via của các pad đó, mới được đứng gần hơn "
-             f"(`python -m refkit.room <board> --topo Txx --house`).", "",
+             f"(`python -m refkit.room <board> --topo Txx --house`). "
+             f"**Via khâu rải đều, hàng via chắn dọc track nguồn**: {sum(sewn_kinds.values())} via GND = {sewn_kinds['pad']} đứng cạnh pad GND + {sewn_kinds['fence']} via chắn + {sewn_kinds['stitch']} via khâu. "
+             f"Trên {sewn_able:.1f} mm² chỗ đặt được một via khâu, {sewn_bare:.1f} mm² còn xa mọi chỗ nối hai lớp GND hơn {stitch_house['reach_mm']} mm; dọc hai bên {fence_sides:.1f} mm track nguồn và cặp vi sai, "
+             f"{fence_able:.1f} mm đặt được một via chắn và {fence_open:.1f} mm trong đó không có chỗ nối đất cùng bên trong {stitch_house['fence_reach_mm']} mm; {sewn_over} pad GND có quá {stitch_house['pad_vias_max']} via, "
+             f"{sewn_close} cặp via GND không cùng một pad đứng cách nhau dưới {stitch_house['spacing_mm']} mm. Tính cả chỗ không đặt được via (dưới thân linh kiện, sát đồng khác net), phần diện tích board xa mọi chỗ nối đất "
+             f"hơn {stitch_house['reach_mm']} mm là {beyond[0]}-{beyond[-1]} % tuỳ thiết kế, giữa {(beyond[len(beyond) // 2 - 1] + beyond[len(beyond) // 2]) / 2 if len(beyond) % 2 == 0 else beyond[len(beyond) // 2]:g} % "
+             f"(`python -m refkit.stitch <board> --topo Txx --house`).", "",
              "- *Điểm* chấm bằng `refkit/score.py` với chính thiết kế này làm mốc giao cắt ratsnest (`baselines.json`), nên `P_CROSS` không bị trừ. "
              "Điểm cao chỉ nói thiết kế qua mọi phép kiểm hiện có, không nói nó tối ưu.",
-             "- *Via*: số via trên net tín hiệu và nguồn / số via GND. Via GND không phải via đổi lớp của một track: mỗi cái đứng cạnh một pad GND (hoặc giữa hai pad GND kề nhau) và không có track nào nối vào.",
+             "- *Via*: số via trên net tín hiệu và nguồn / số via GND. Via GND không phải via đổi lớp của một track và không có track nào nối vào: nó đứng cạnh một pad GND (hoặc giữa hai pad GND kề nhau), "
+             "hoặc là via chắn dọc một track nguồn, hoặc là via khâu nối hai mặt đồng đổ. Via chắn và via khâu do trình biên dịch đặt theo luật `stitch` của `plan.json`.",
              "- *Giao cắt*: số cặp đường ratsnest cắt nhau ở bố trí này (không tính GND). Mỗi giao cắt đã được giải bằng một kỹ thuật đi dây, không phải bằng cách bỏ qua.",
              "- *Chấp nhận / chưa kiểm*: số mục người viết tự khai trong `plan.json` (xem `NOTES.md` của từng thiết kế).",
              "- Cách giải từng loại bài toán: [PROBLEMS.md](PROBLEMS.md).", ""]

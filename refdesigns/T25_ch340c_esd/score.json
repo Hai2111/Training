@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.6",
+ "tool": "refkit.score 1.7",
  "topology": "T25",
  "name": "ch340c_esd",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "0acfc8165caa7b8f90bfb3458ca57ddd925ba174ba26f137282b22a2c86b1d89",
+ "pcb_sha256": "0491c52475914acb8cae9a16db9ad2bec455ab5fabf86ea9a49b83ad3f151204",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -100,7 +100,7 @@
   "suggested_area_mm2": 400,
   "area_vs_suggested": 1.14,
   "tracks": 72,
-  "vias": 10,
+  "vias": 21,
   "track_len_mm": 110.6,
   "routed": true,
   "thin_tracks": 0,
@@ -155,6 +155,40 @@
    },
    "problems": []
   },
+  "stitch": {
+   "ties": 24,
+   "vias": 19,
+   "through": 5,
+   "vias_by_kind": {
+    "pad": 8,
+    "fence": 10,
+    "stitch": 1
+   },
+   "per_cm2": 5.25,
+   "nearest_mm": 1.889,
+   "pads": 12,
+   "pads_by_vias": {
+    "0": 4,
+    "1": 6,
+    "2": 2
+   },
+   "pads_over": 0,
+   "close_pairs": 0,
+   "able_mm2": 64.5,
+   "bare_mm2": 0.0,
+   "bare_regions": 0,
+   "far_mm": 3.55,
+   "whole_q90_mm": 3.72,
+   "whole_max_mm": 6.75,
+   "whole_beyond_pct": 11.6,
+   "fence_nets": 3,
+   "fence_sides_mm": 173.9,
+   "fence_able_mm": 20.4,
+   "fence_kept_mm": 83.3,
+   "fence_open_mm": 0.0,
+   "fence_open_runs": 0,
+   "problems": []
+  },
   "detour_ratio": {
    "+5V": 2.01,
    "CC1": 1.19,
@@ -166,7 +200,7 @@
    "UART_RX": 1.24
   },
   "vias_by_class": {
-   "gnd": 8,
+   "gnd": 19,
    "power": 2
   },
   "sharp_corners": 0,
@@ -219,7 +253,7 @@
    "pour_only": 12,
    "track_segments": 0,
    "track_mm": 0,
-   "vias": 8,
+   "vias": 19,
    "tie_mm": {
     "p50": 0.27,
     "p90": 0.3,
@@ -271,7 +305,7 @@
    "area_mm2": 1.0,
    "hpwl_mm": 1.0,
    "track_len_mm": 1.0,
-   "vias": "10 / 10"
+   "vias": "21 / 21"
   }
  }
 }

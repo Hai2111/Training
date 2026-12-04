@@ -9,6 +9,7 @@ Số liệu tổng (đọc từ `score.json` của 50 thiết kế):
 - 34/50 không có via nào trên net tín hiệu hay nguồn. 16 thiết kế còn lại dùng tổng cộng 32 via, mỗi via có lý do ghi ở mục `accepted`.
 - 27/50 có giao cắt ratsnest trong bố trí (nhiều nhất 20 ở T50). Tất cả được giải bằng các kỹ thuật ở mục B, không phải bằng cách thả lỏng luật.
 - 29/50 board lớn hơn diện tích gợi ý của dataset (xem A2).
+- **Via khâu rải đều, hàng via chắn dọc track nguồn, mỗi pad GND một – hai via** (mục L): ở mọi chỗ đặt được một via khâu, chỗ nối hai lớp GND gần nhất cách không quá 3.6 mm (lưới 5 mm); dọc hai bên track nguồn và cặp vi sai, chỗ nào đặt được via chắn thì có một chỗ nối đất cùng bên trong 2.5 mm; không pad GND nào có quá hai via trong 1.0 mm; hai via GND không cùng một pad cách nhau từ 1.6 mm (`python -m refkit.stitch`). Trước lần soát thứ chín: 297 via GND, đều là via cạnh pad; 2570.1 mm² trong 3703.8 mm² chỗ đặt được via khâu còn hở, ở cả 50 thiết kế; 456.5 mm trong 517.0 mm chỗ đặt được via chắn còn thiếu, ở 40 thiết kế. Sau: 771 via GND (295 cạnh pad + 233 via chắn + 243 via khâu). Cái giá: số via GND gấp 2.6 lần, mật độ gấp khoảng hai lần mức giữa của 12 board ngoài (3.41 so với 1.69 via/cm²); cặp USB không có via chắn nào vì không có chỗ (229 trong 233 via chắn đứng cạnh track nguồn); via khâu không đứng dưới thân linh kiện, nên ở thiết kế đứng giữa vẫn còn 12.35 % diện tích board xa mọi chỗ nối đất hơn 3.6 mm (trước: 46.1 %; board ngoài: 44.95 %). Không thiết kế nào đổi điểm, kích thước hay track. Các con số 5 / 3.6 / 2.5 / 1.6 mm là cách nhánh này đọc câu của chủ repo và cần được xác nhận; bộ chấm không trừ điểm theo chúng.
 - **Còn chỗ thì giãn ra** (mục K): ngoài vùng thoát 1.5 mm quanh pad của nó, không đoạn track nào (từ 0.5 mm) đứng cách đồng khác net dưới 0.5 mm trong khi phía bên kia còn chỗ; chỗ hành lang hẹp hơn thế thì track đứng giữa hành lang; trong vùng thoát, chỉ đồng của chính linh kiện track đang rời mới được đứng gần hơn 0.5 mm; cặp vi sai tính như một dây (`python -m refkit.room`). Trước lần soát thứ tám: ngoài vùng thoát 392.7 mm trong 1601.7 mm track (24.5 %), 161 đoạn ở 20 thiết kế, trong đó cặp USB của 5 thiết kế đi dọc đầu pad CH340C ở 0.375 mm; trong vùng thoát 82.1 mm, 71 đoạn ở 24 thiết kế. Làm hai đợt; đợt hai có vì đợt một bỏ sót chỗ hai đường UART chụm lại trước chân STM8 trong chính vùng chủ repo đã chỉ. Cái giá: 27 thiết kế vẽ lại, 16 board to ra (tổng diện tích +1.6 %; T27 +1.35 mm, T37 +1.1 mm, T46 +1.35 mm bề rộng), điểm của 10 thiết kế giảm 0.1–0.5, hai thiết kế tăng 0.1, trung bình 97.59 → 97.55. Trên 12 board ngoài cùng hai phép đo cho 29.4 % và 15.9 % nên đây là chuẩn riêng của bộ này, không phải luật chấm.
 - **Dòng nguồn có thứ tự: nguồn cấp → (TVS) → pad tụ → pad tải** (mục J): cả 95 tụ, 10 TVS và 3 chân nguồn IC ESD nằm trên net nguồn của 43 thiết kế đều đứng đúng trên đường; ở 145/145 cặp (linh kiện, pad phía sau) không còn đường đồng nào từ nguồn đi tắt qua pad linh kiện (`python -m refkit.flow`). Trước lần soát thứ bảy: 24 linh kiện đứng sai ở 14 thiết kế (16 tụ, 8 trong 10 TVS), 83/145 cặp. Cái giá: 17 thiết kế vẽ lại, 2 via nguồn thêm (T37), 12 board đổi kích thước (6 nhỏ đi, 6 to ra; tổng diện tích +0.1 %); điểm của 11 thiết kế tăng, 3 giảm (T22, T37, T50), trung bình 97.37 → 97.59.
 - **Vùng đổ đồng cách mỗi track đúng bằng bề rộng của track đó** (mục I): quanh track rộng 0.3 / 0.4 / 0.5 / 0.6 / 0.8 mm khe hở là 0.3 / 0.4 / 0.5 / 0.6 / 0.8 mm, đo trên vùng đổ thật ở cả 720 đoạn
@@ -21,7 +22,7 @@ Số liệu tổng (đọc từ `score.json` của 50 thiết kế):
 - 1262 chỗ trục track cắt mép một pad chữ nhật hoặc ô-van cùng net: cả 1262 vuông góc với mép và đúng trục pad (12 board tham chiếu ngoài: 64.9 % của 2072 chỗ).
   Trước khi bỏ track GND là 1717 chỗ, cũng đạt cả.
 - **Pad GND không đi dây** (mục G): 0 đoạn track GND ở cả 50 thiết kế (trước: 486 đoạn, 577.7 mm). 388 pad GND dán đều nằm trên vùng đổ đồng và có một via hoặc chân xuyên lỗ GND
-  nhìn thẳng tới được, cách mép pad trung vị 0.27 mm, xa nhất 0.93 mm; 297 via GND (trước khi bỏ track: 210), cả 297 được đồng đổ phủ kín vành. Lần soát đó không làm đổi điểm của thiết kế nào.
+  nhìn thẳng tới được, cách mép pad trung vị 0.27 mm, xa nhất 0.93 mm; 297 via GND (trước khi bỏ track: 210), cả 297 được đồng đổ phủ kín vành. Lần soát đó không làm đổi điểm của thiết kế nào. (Từ lần soát thứ chín: 295 via cạnh pad cộng 476 via chắn và via khâu, cả 771 được đồng đổ phủ kín vành; mục L.)
 - Cặp USB ở 6 thiết kế nối tới CH340C đi cặp 28.8–65.6 % chiều dài với khe 0.25 mm, đo bằng phép kiểm cặp vi sai của DRC KiCad (9 cặp USB ở board ngoài: 7.2–86.8 %, trung vị 56.2 %).
   Trước lần soát thứ ba: 5.7–8.9 %, dù cả 50 đã qua hai lần soát trước (mục F).
 
@@ -94,8 +95,8 @@ Không track nào đi giữa các pad của một linh kiện khác net (mục H
 - **Tụ 10u xa chân nguồn.** Ở các bài ESP32 và microSD, tụ 10u cách chân 2.2–2.65 mm (ngưỡng 1.5): chỗ sát chân dành cho tụ 100n. Bị trừ điểm, đã khai ở `accepted`.
 - **Đường dài.** T27: UART0 và IO0 dài 35–50 mm vì vòng quanh module tới hàng chân phía nam.
 - **Đồng của chính linh kiện dưới thân nó** (`under_own`, không chặn): 29 cầu nối hai pad cùng net (chân 2 và tab của AMS1117, EN–VIN của AP2112K, hai pad cùng số của nút nhấn, đường dữ liệu xuyên IC ESD), 51 track của một linh kiện nhiều chân đi giữa các hàng chân của chính nó (cặp USB dưới CH340C ở 6 thiết kế; PWM dưới STM8 ở T30, T32, T33, T37; NRST dưới STM8 ở 11 thiết kế, 5 trong đó chỉ là mẩu 0.6–0.9 mm tới via; DE và +3V3 dưới SP3485 ở 4 thiết kế; bó SPI dưới khe thẻ microSD ở T44, T50), và 68 via cùng net dưới thân linh kiện (60 via GND, 8 via tín hiệu hoặc nguồn dưới STM8 và CH340C; sau lần soát thứ tám via +3V3 dưới CH340C của T27 và mẩu track dẫn tới nó đã ra khỏi gầm chip: trước đó 52 track, 69 via). Muốn bỏ cả loại thứ hai thì cặp USB phải vào CH340C từ phía ngoài hàng chân và chip STM8 phải xoay như ở T31; chưa làm.
-- **Via sát pad và via GND dưới thân linh kiện.** 13 trong 329 via cách pad dán cùng net 0.125–0.127 mm (ngưỡng `via_on_pad`: 0.1 mm): via GND dưới thân IC ESD (T03, T22, T25), via GND trong hốc giữa hai tụ của module ESP32 (9 thiết kế), và từ lần soát thứ bảy thêm via +3V3 của đoạn nối V3–VCC ở T27, đáp ngay ngoài pad tụ V3 để tụ đứng trước chân.
-  60 trong 297 via GND nằm trong bụng của chính linh kiện mà nó phục vụ (giữa các pad dán của linh kiện đó): 24 dưới nút nhấn, 18 dưới module ESP32, 13 trong khe thẻ microSD, 5 dưới IC (USBLC6, CH340C);
+- **Via sát pad và via GND dưới thân linh kiện.** 13 trong 327 via đặt tay (295 via GND cạnh pad và 32 via tín hiệu, nguồn; không tính 476 via chắn và via khâu của lần soát thứ chín, vốn đứng cách pad GND hơn 1.0 mm) cách pad dán cùng net 0.125–0.127 mm (ngưỡng `via_on_pad`: 0.1 mm): via GND dưới thân IC ESD (T03, T22, T25), via GND trong hốc giữa hai tụ của module ESP32 (9 thiết kế), và từ lần soát thứ bảy thêm via +3V3 của đoạn nối V3–VCC ở T27, đáp ngay ngoài pad tụ V3 để tụ đứng trước chân.
+  60 trong 295 via GND cạnh pad nằm trong bụng của chính linh kiện mà nó phục vụ (giữa các pad dán của linh kiện đó): 24 dưới nút nhấn, 18 dưới module ESP32, 13 trong khe thẻ microSD, 5 dưới IC (USBLC6, CH340C);
   chỗ nào chưa đối chiếu bản vẽ của linh kiện thì đã khai ở `unverified`. Tụ 10u của khe thẻ ở T44, T50 cách via 0.93 mm, sát ngưỡng 1.0 mm.
 - **Chưa kiểm** (khai ở `unverified` của từng thiết kế): đồng dưới thân connector USB-C và khe thẻ microSD so với bản vẽ nhà sản xuất; hiệu suất anten;
   nhiệt của AMS1117; dòng tải thực; khoảng cách cách ly ở T47. Không có schematic nên chưa chạy ERC; không datasheet nào được đọc trong quá trình làm.
@@ -729,3 +730,157 @@ chấm tím là mẫu bị chèn trong vùng thoát, số vàng là khe (mm). �
 ![T44 trước và sau](../refkit/img/gian-ra-truoc-sau-T44.png)
 
 ![T46 trước và sau](../refkit/img/gian-ra-truoc-sau-T46.png)
+
+## L. Via khâu rải đều, hàng via chắn dọc track nguồn, mỗi pad GND một – hai via (lần soát thứ chín)
+
+Chủ repo: *"hàng chắn thì giữ nhưng mà giãn khoảng cách ra, tương tự line nguồn cũng nên bọc via nếu có thể, và dải via đều trên toàn board, gần mỗi pad gnd chỉ cần 1 - 2 via là đủ"*.
+
+Bộ thiết kế ở commit `d1a9382`, đo trước khi sửa:
+
+- 297 via GND, cả 297 là via cạnh pad (lần soát thứ tư: mỗi pad GND dán một via trong 1.0 mm). Không có via khâu nào và không có hàng via chắn nào được đặt có chủ ý.
+  Thứ duy nhất trông như một hàng là cột bốn via GND của bốn LED ở T35, bước 1.5 mm, đứng giữa cột LED và làn NRST; hai pad cathode ở giữa cột đó có ba via trong 1.0 mm quanh mình.
+- Nhìn cả board (hình chữ nhật bao board, không xét chỗ nào đặt được via): ở thiết kế đứng giữa, 46.1 % diện tích xa mọi chỗ nối hai lớp GND hơn 3.6 mm (từng thiết kế 9.7–79.9 %).
+- Tám lần soát trước không hỏi câu này: `refkit/ground.py` chỉ hỏi mỗi pad GND có một via trong tầm không, không phép kiểm nào hỏi phần còn lại của board.
+
+Không có căn cứ đo được để nói các board này cần via khâu dày hơn: tín hiệu nhanh nhất đi ngoài module là USB full-speed 12 Mbit/s. Lần soát này áp một **quy ước của chủ repo**, không sửa một lỗi chức năng.
+
+Câu của chủ repo có chỗ nhánh này phải tự đọc ("hàng chắn" nào, "giãn" bao nhiêu, "đều" là bước mấy). Cách đọc dưới đây cần chủ repo xác nhận (mục 6 của `refkit/EVALUATION.md`, điều 12); thông số nằm ở `refkit/limits.json`, mục `stitch_house`:
+
+- **(1) "gần mỗi pad gnd chỉ cần 1 - 2 via"**: mỗi pad GND dán có không quá **2** via GND trong 1.0 mm quanh mép pad. (Có ít nhất một: `refkit/ground.py` đã kiểm từ lần soát thứ tư.)
+- **(2) "giãn khoảng cách ra"**: hai via GND không cùng đứng cạnh một pad thì cách nhau (tâm – tâm) ít nhất **1.6 mm** (bằng bề dày board); via chắn ở cùng một bên track cách nhau cỡ 2.5–5 mm, không đứng sát thành hàng rào.
+- **(3) "dải via đều trên toàn board"**: ở mọi chỗ *đặt được* một via khâu, chỗ nối hai lớp GND gần nhất (via GND hoặc chân xuyên lỗ GND) cách không quá **3.6 mm**, tức nửa đường chéo của ô lưới **5 mm**.
+- **(4) "hàng chắn thì giữ ... line nguồn cũng nên bọc via nếu có thể"**: dọc **hai bên** mỗi track của net lớp nguồn và lớp cặp vi sai, ở mọi chỗ *đặt được* một via chắn, phải có một chỗ nối đất **cùng bên** trong **2.5 mm**.
+  "Nếu có thể": chỗ không đặt được thì không đòi.
+
+*Đặt được* là một phép tính khe hở, dùng chung cho lúc đặt và lúc kiểm: mép via (0.6 / 0.3 mm) cách mép board từ 0.5 mm; cả via nằm trong zone GND của cả hai lớp; mép via cách đồng khác net ở **mọi** lớp từ 0.5 mm
+(bằng quy ước "còn chỗ thì giãn ra" ở mục K) và cách mép một track rộng w ít nhất w (dải mà đồng đổ lùi khỏi track đó, mục I); cách mép mọi pad GND dán hơn 1.0 mm (pad đó đã có via của nó);
+ngoài courtyard của mọi linh kiện và ngoài vùng cấm via hay cấm đổ đồng. Với các điều kiện đó, 3703.8 mm² trong 22 381.6 mm² diện tích board (16.5 %) là chỗ đặt được via khâu,
+và 517.0 mm trong 3876.4 mm chiều dài hai bên track nguồn và cặp vi sai (13.3 %) là chỗ đặt được via chắn.
+
+| | Trước (commit `d1a9382`) | Sau |
+|---|---|---|
+| Via GND | 297 (cả 297 cạnh pad) | **771**: 295 cạnh pad + 233 via chắn + 243 via khâu |
+| Chân xuyên lỗ GND (cũng là chỗ nối hai lớp) | 233 | 233 |
+| Via GND trên diện tích board | 1.33 /cm² (từng thiết kế 0.0–4.27, giữa 1.39) | 3.44 /cm² (từng thiết kế 0.9–6.4, giữa 3.41) |
+| Pad GND dán theo số via trong 1.0 mm quanh nó (388 pad) | 0 via: 59; 1 via: 282; 2 via: 45; 3 via: 2 (T35) | 0 via: 59; 1 via: 286; 2 via: 43; từ 3 via: **0** |
+| Cặp via GND cách nhau dưới 1.6 mm mà không cùng một pad | 1 (T43, 1.02 mm) | **0** |
+| Chỗ đặt được via khâu mà xa mọi chỗ nối đất hơn 3.6 mm | 2570.1 mm² trong 3703.8 mm² (69.4 %), 184 vùng, cả 50 thiết kế; xa nhất 19.5 mm (T21) | **0**; xa nhất 3.6 mm |
+| Chỗ đặt được via chắn mà bên đó không có chỗ nối đất nào trong 2.5 mm | 456.5 mm trong 517.0 mm, 208 đoạn ở 40 thiết kế | **0** |
+| Chiều dài hai bên track nguồn và cặp vi sai có chỗ nối đất cùng bên trong 2.5 mm (kể cả chỗ không đặt được via) | 1307.0 mm trong 3876.4 mm (33.7 %) | 2237.7 mm (57.7 %) |
+| ... riêng track nguồn (48 thiết kế) | 1080.6 trong 3254.8 mm (33.2 %) | 1978.1 mm (60.8 %) |
+| ... riêng cặp vi sai (12 thiết kế; tính cả phía trong của cặp) | 226.2 trong 621.7 mm (36.4 %) | 259.6 mm (41.8 %) |
+| Phần diện tích hình chữ nhật bao board xa mọi chỗ nối đất hơn 3.6 mm (không xét đặt được hay không) | từng thiết kế 9.7–79.9 %, giữa 46.1 % | 4.3–68.5 %, giữa 12.35 % |
+| Via chắn: cách chỗ nối đất gần nhất | | 1.69–6.09 mm, giữa 2.55 mm |
+| Via khâu: cách chỗ nối đất gần nhất | | 2.52–10.0 mm, giữa 4.12 mm |
+| Via trên net tín hiệu và nguồn | 32 ở 16 thiết kế | không đổi |
+| Đảo đồng GND trên F.Cu | 82 | 92 (xem L11) |
+| ... trong đó đảo có pad mà chỉ có một chỗ nối xuống B.Cu | 10 đảo ở 7 thiết kế | 8 đảo ở 6 thiết kế |
+| Thiết kế có board thay đổi | | cả 50 (48 chỉ thêm via; T35, T43 đổi cả via cạnh pad) |
+| Kích thước board, track, bố trí linh kiện | | không đổi |
+| DRC native, lỗi hình học chặn, quy ước nối đất, khe đồng đổ, thứ tự dòng nguồn, chỗ trống quanh track | 0 / 0 / 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 / 0 / 0 |
+| Điểm | trung bình 97.55, thấp nhất 86.5 | không thiết kế nào đổi điểm |
+
+12 board ngoài, cùng phép đo (`evidence/external/stitch.json`): 316 via GND (172 đứng cạnh một pad GND dán, 144 không cạnh pad nào) + 159 chân xuyên lỗ GND trên 197.4 cm² (từng board 0.33–11.7 via/cm², giữa 1.69); 338 pad GND dán: 177 không có via nào trong 1.0 mm, 130 có một, 22 có hai,
+9 có từ ba (ở 4 board); 60 cặp via GND cách nhau dưới 1.6 mm (ở 4 board); phần board xa mọi chỗ nối đất hơn 3.6 mm: 16.4–76.0 %, giữa 44.95 %; dọc track nguồn và cặp vi sai 1361.2 / 4625.6 mm (29.4 %; từng board 7.2–63.7 %)
+có chỗ nối đất cùng bên trong 2.5 mm; ở 7 board có đổ đồng GND cả hai lớp ngoài, 2538.4 / 3187.1 mm² (79.6 %) chỗ đặt được via khâu xa mọi chỗ nối đất hơn 3.6 mm.
+Tức là **trước** lần soát này bộ thiết kế tham chiếu giống board ngoài (46.1 % so với 44.95 %; 33.7 % so với 29.4 %; 1.39 so với 1.69 via/cm²), còn **sau** nó dày via GND gấp khoảng hai lần mức giữa của board ngoài.
+Vì vậy bộ chấm chỉ ghi `metrics.stitch`, không trừ điểm board nào thiếu via khâu.
+
+Từng thiết kế:
+
+| Thiết kế | Via GND trước → sau | Sau: cạnh pad + via chắn + via khâu | Trước: chỗ đặt được via khâu mà hở (mm²) | Trước: thiếu via chắn (mm) | Phần board xa mọi chỗ nối đất hơn 3.6 mm (%) | Chỗ đặt được via khâu (mm²) | Chỗ đặt được via chắn (mm) |
+|---|---|---|---|---|---|---|---|
+| T01 | 2 → 3 | 2 + 0 + 1 | 3.8 | 0 | 13.4 → 9.1 | 7 | 0 |
+| T02 | 3 → 4 | 3 + 0 + 1 | 5 | 0 | 13.6 → 8.9 | 8.5 | 0 |
+| T03 | 5 → 6 | 5 + 0 + 1 | 0.5 | 0 | 9.7 → 8.8 | 16 | 0 |
+| T04 | 1 → 3 | 1 + 1 + 1 | 8.2 | 0.9 | 46.2 → 19.4 | 15 | 0.9 |
+| T05 | 2 → 5 | 2 + 2 + 1 | 0.5 | 1.4 | 26 → 10.6 | 8.8 | 1.4 |
+| T06 | 3 → 7 | 3 + 1 + 3 | 17 | 1 | 31.1 → 10 | 28 | 1 |
+| T07 | 2 → 5 | 2 + 0 + 3 | 4 | 0 | 27.7 → 7.6 | 9.8 | 0 |
+| T08 | 2 → 3 | 2 + 0 + 1 | 2.2 | 0 | 23.8 → 8.7 | 3.2 | 0 |
+| T09 | 3 → 7 | 3 + 2 + 2 | 10.5 | 1.8 | 38.9 → 12.2 | 23.5 | 2.1 |
+| T10 | 3 → 5 | 3 + 1 + 1 | 1.8 | 0.2 | 15.7 → 4.6 | 8.5 | 0.2 |
+| T11 | 4 → 6 | 4 + 1 + 1 | 1.8 | 0.2 | 14.9 → 4.3 | 5.2 | 0.2 |
+| T12 | 4 → 11 | 4 + 2 + 5 | 29.8 | 1.8 | 40.7 → 8.7 | 54.2 | 2.1 |
+| T13 | 6 → 11 | 6 + 2 + 3 | 10.8 | 1.6 | 26.5 → 14.2 | 43.8 | 3.3 |
+| T14 | 5 → 7 | 5 + 1 + 1 | 7.2 | 0.7 | 13.2 → 6.9 | 14.8 | 0.7 |
+| T15 | 9 → 15 | 9 + 3 + 3 | 16.5 | 2.3 | 22 → 9.9 | 56.2 | 4 |
+| T16 | 0 → 2 | 0 + 0 + 2 | 5.5 | 0 | 47.4 → 19.5 | 12.5 | 0 |
+| T17 | 2 → 4 | 2 + 0 + 2 | 5.2 | 0 | 28 → 13.4 | 18.2 | 0 |
+| T18 | 2 → 10 | 2 + 5 + 3 | 15 | 11.2 | 56.7 → 11.1 | 18.8 | 11.2 |
+| T19 | 3 → 11 | 3 + 5 + 3 | 5.5 | 11.2 | 52.1 → 11.1 | 7.8 | 11.2 |
+| T20 | 5 → 19 | 5 + 8 + 6 | 60.8 | 17.6 | 44.6 → 9 | 81.2 | 19 |
+| T21 | 6 → 19 | 6 + 0 + 13 | 157 | 0 | 64 → 30.8 | 170 | 0 |
+| T22 | 14 → 24 | 14 + 1 + 9 | 83.2 | 0.7 | 46 → 26.1 | 128.5 | 1.7 |
+| T23 | 6 → 18 | 6 + 0 + 12 | 142.2 | 0 | 64.4 → 33.1 | 144.5 | 0 |
+| T24 | 6 → 10 | 6 + 0 + 4 | 29 | 0 | 29.8 → 15.2 | 63.8 | 0 |
+| T25 | 8 → 19 | 8 + 10 + 1 | 15.5 | 16.9 | 24.8 → 11.6 | 64.5 | 20.4 |
+| T26 | 9 → 27 | 9 + 10 + 8 | 49.5 | 21.2 | 40.7 → 9.6 | 125.8 | 25.6 |
+| T27 | 12 → 28 | 12 + 6 + 10 | 58 | 11.7 | 55.7 → 28.6 | 106.8 | 12.7 |
+| T28 | 8 → 22 | 8 + 7 + 7 | 87.5 | 16.5 | 38.6 → 7.2 | 151.2 | 16.8 |
+| T29 | 1 → 6 | 1 + 4 + 1 | 2.5 | 7.7 | 66 → 17.9 | 5.2 | 7.7 |
+| T30 | 8 → 22 | 8 + 7 + 7 | 93.2 | 12.3 | 56.4 → 12.5 | 110.5 | 16.5 |
+| T31 | 11 → 24 | 11 + 10 + 3 | 45 | 20.1 | 45.5 → 16.8 | 73.5 | 28.8 |
+| T32 | 14 → 29 | 14 + 9 + 6 | 103.2 | 19.3 | 54.6 → 15.9 | 116.5 | 23.4 |
+| T33 | 8 → 28 | 8 + 16 + 4 | 102.5 | 31.6 | 66.4 → 12.1 | 132.2 | 33 |
+| T34 | 1 → 8 | 1 + 1 + 6 | 25 | 0.7 | 78.9 → 33.3 | 44.8 | 0.7 |
+| T35 | 6 → 11 | 4 + 6 + 1 | 14 | 12.8 | 55.8 → 19 | 20.2 | 12.8 |
+| T36 | 1 → 7 | 1 + 2 + 4 | 34.8 | 3.2 | 49.3 → 12.2 | 45.8 | 4.9 |
+| T37 | 18 → 61 | 18 + 28 + 15 | 267 | 63.5 | 53.8 → 8.7 | 367.8 | 67 |
+| T38 | 3 → 17 | 3 + 10 + 4 | 24.2 | 19.3 | 53.1 → 6.1 | 48 | 23 |
+| T39 | 4 → 19 | 4 + 10 + 5 | 21 | 18.9 | 44.5 → 6.1 | 52.8 | 23.2 |
+| T40 | 10 → 36 | 10 + 8 + 18 | 253 | 14.8 | 59.5 → 24.6 | 314.5 | 17.3 |
+| T41 | 1 → 6 | 1 + 4 + 1 | 5.5 | 7.8 | 49.7 → 18.1 | 7.5 | 7.8 |
+| T42 | 6 → 21 | 6 + 1 + 14 | 163.5 | 0.4 | 61.5 → 31.6 | 176.5 | 0.4 |
+| T43 | 8 → 13 | 8 + 4 + 1 | 11.5 | 6.2 | 46.2 → 30.1 | 13.5 | 6.2 |
+| T44 | 13 → 34 | 13 + 7 + 14 | 159.8 | 15.6 | 59.4 → 28.2 | 186 | 15.6 |
+| T45 | 0 → 3 | 0 + 2 + 1 | 3.8 | 4.9 | 62.3 → 32.4 | 11.2 | 4.9 |
+| T46 | 14 → 31 | 14 + 4 + 13 | 109.8 | 8.5 | 45.7 → 9 | 139.2 | 9.9 |
+| T47 | 1 → 2 | 1 + 1 + 0 | 6.5 | 0.6 | 79.9 → 68.5 | 6.5 | 0.6 |
+| T48 | 4 → 9 | 4 + 4 + 1 | 17.8 | 10.1 | 40.2 → 13.2 | 22.5 | 11.8 |
+| T49 | 6 → 19 | 6 + 9 + 4 | 69.8 | 18.5 | 54.7 → 34.9 | 100 | 20 |
+| T50 | 24 → 54 | 24 + 18 + 12 | 203.2 | 40.8 | 47 → 25.7 | 313 | 47 |
+
+Bài toán gặp khi làm:
+
+| # | Bài toán | Cách giải | Ở đâu |
+|---|---|---|---|
+| L1 | Không công cụ nào hỏi "phần còn lại của board có via GND không". DRC không có luật nào cho việc đó; `ground.py` chỉ nhìn từng pad | `refkit/stitch.py`: bốn điều ở trên, đo trên file board. Lưới dò 0.5 mm cho câu "chỗ này đặt được via không"; dọc track dò mỗi 0.25 mm cho hàng chắn. `--png` tô chỗ đặt được (lục sẫm), chỗ đặt được mà còn hở (đỏ sẫm), chỗ thiếu via chắn (chấm đỏ) | `python -m refkit.stitch board.kicad_pcb --topo T37 --house --png stitch.png` |
+| L2 | Nguyên tắc của bộ này là `plan.json` ghi từng toạ độ kèm lý do. 476 via khâu viết tay thì mỗi lần dời một track phải dời lại cả đám, và lý do của từng via đều giống nhau | Ngoại lệ duy nhất, có kiểm: plan chỉ ghi **luật** (`"stitch": {...}`); `refkit/plan.py` lưu board, đọc lại bằng bộ đọc thuần Python, gọi `stitch.place` (hàng chắn → nút lưới 5 mm canh giữa board → lấp chỗ còn hở), đặt đúng các via đó rồi mới fill zone. Phép kiểm dùng chung đoạn mã ấy: bỏ hết via khâu của một board rồi tính lại thì ra đúng các via trong file (kiểm trên cả 50 thiết kế; `selftest` giữ phép thử trên T10). Kết quả không phụ thuộc thứ tự track trong file | `refkit/plan.py`, `stitch.place`, `Design.zone(stitch=True)` |
+| L3 | Bản đầu của luật hàng chắn chỉ đòi "có một chỗ nối đất trong 2.5 mm". Via chắn hai bên một track 0.4 mm cách nhau 2.02 mm, nên đặt xong một bên thì bên kia bị coi là đã có: hàng chắn chỉ mọc một bên | Chỗ nối đất phải đứng **cùng bên** track (ngoài mép track ở bên đó). Lỗi lộ ra nhờ phép thử trên board giả "một track nguồn dài 16 mm" đòi via ở cả hai bên; khi đó cả 50 thiết kế đã dựng theo luật cũ và phải dựng lại | `stitch.escorts` |
+| L4 | Via đứng cách track rộng 0.8 mm đúng 0.5 mm thì nằm trong dải mà đồng đổ lùi khỏi track đó (0.8 mm, mục I): vành via hở khỏi đồng đổ F.Cu, via không nối gì ở mặt trên | Khe via – track là max(0.5 mm, bề rộng track): cạnh track 0.8 mm tâm via cách trục track 1.51 mm, cạnh track 0.4 mm là 1.01 mm | `Field.track_keep` |
+| L5 | T47: zone GND không phủ phía cách ly của opto. Một via rơi đúng lên đường bao zone: nửa trong nửa ngoài | Cả via phải nằm trong đường bao zone GND của cả hai lớp, sâu ít nhất 0.1 mm. T47 vì thế chỉ có 6.5 mm² đặt được via: thêm 1 via chắn, không via khâu nào | `ZONE_INSET_MM` |
+| L6 | Via khâu đặt cạnh một pad GND sẽ thành via thứ ba của pad đó, trái điều 1 | Via khâu và via chắn đứng cách mép mọi pad GND dán hơn 1.0 mm. Hai pad đã có ba via từ trước là hai cathode giữa của T35: bốn cathode nay dùng chung **hai** via đứng giữa hai hàng LED (cách mép mỗi pad 0.24 mm), cột bốn via bước 1.5 mm thành hai via cách nhau 3.0 mm | `_src/batch_c.py` (T35) |
+| L7 | T43: via của tụ 10u và via của tụ 100n cách nhau 1.02 mm | Via của tụ 10u lên phía trên pad (khe 0.69 mm), giữa đoạn chéo của CLK (F.Cu, 0.53 mm) và của D0 (B.Cu, 0.55 mm): hai via cách nhau 3.9 mm. Đã thử một via chung giữa hai pad: **bỏ**, vì đảo đồng F.Cu của hai tụ khi đó chỉ còn một chỗ nối xuống mặt GND | `_src/batch_f.py` (T43) |
+| L8 | Phép kiểm cũ "xoá via cạnh chân GND của LDO, rồi xoá tiếp via gần nhất → `R_GND_TIE`" hỏng: quanh chân đó nay còn via khâu trong tầm 2 mm | Phép kiểm xoá dần từ gần tới xa cho tới khi chân GND xa mọi via hơn ngưỡng, rồi mới đòi `R_GND_TIE`. Đây cũng là một hệ quả thật: board có via khâu thì mất một via cạnh pad ít bị bộ chấm thấy hơn (quy ước nối đất của `reference check` vẫn bắt) | `refkit/selftest.py` |
+| L9 | Board ngoài: phép "đặt được" đòi zone GND ở cả hai lớp ngoài. 5 trong 12 board không có (đổ đồng GND chỉ ở một lớp ngoài, mặt đất ở lớp trong của board 4 lớp, hoặc không đổ đồng), nên số "còn hở" của chúng bằng 0 một cách vô nghĩa | Thêm số đo `whole`: từ mọi điểm của hình chữ nhật bao board tới chỗ nối đất gần nhất, không xét đặt được hay không. Đây là số dùng để so với board ngoài; số theo phép "đặt được" chỉ báo cho 7 board có đổ đồng cả hai lớp ngoài | `stitch.whole_board`, `refkit/fetch_refs.py` |
+| L10 | File board không ghi via nào đặt để làm gì | `classify()` đoán theo chỗ đứng: trong 1.0 mm quanh một pad GND dán là via cạnh pad; đứng đúng cự ly via chắn cạnh một track cần chắn là via chắn; còn lại là via khâu. Con số 233 / 243 ở bảng trên khớp với số `place()` đã đặt (233 via chắn; 150 nút lưới + 93 via lấp) | `stitch.classify` |
+| L11 | Số đảo đồng GND trên F.Cu tăng từ 82 lên 92 | Không phải đồng bị cắt thêm: đó là những túi đồng F.Cu giữa các track mà trước đây KiCad bỏ đi vì không nối vào đâu (zone đặt "bỏ đảo không nối"); nay có một via khâu hay via chắn đứng trong túi nên túi đồng được giữ lại và nối xuống mặt GND (T26 4 → 6, T27 4 → 8, T43 3 → 4, T46 5 → 6, T50 4 → 6). Hai đảo có pad trước chỉ có một chỗ nối (vỏ khe thẻ ở T44, tụ C6 ở T50) nay có thêm chỗ nối | `python -m refkit.ground` |
+
+Cái giá và giới hạn:
+
+- **Số via GND tăng 2.6 lần** (297 → 771), nhiều nhất ở T37 (18 → 61, tức 5.25 via/cm²). Mỗi via là một lỗ khoan và một chỗ mặt đồng B.Cu bị đục; chưa tính chi phí khoan, chưa có board nào được chế tạo.
+- **Cặp vi sai gần như không có hàng chắn.** Trong 233 via chắn, 229 đứng cạnh track nguồn và chỉ 4 đứng cạnh cặp RS-485 (T38, T39, T40, T50); cặp USB ở 8 thiết kế không có via chắn nào.
+  Dọc cặp vi sai chỉ 7.0 mm trong 621.7 mm (1.1 %) đặt được via: cặp USB dài 8–18 mm, đi giữa hai điện trở CC rồi (ở sáu thiết kế có CH340C) dưới thân chip, nơi kênh giữa hai hàng pad chỉ còn 1.125 mm mỗi bên cặp
+  (T28: 0.78 / 1.48 mm); via 0.6 mm với khe 0.5 mm mỗi phía cần 1.6 mm. Muốn có via chắn ở đó phải nhận khe via – track 0.2–0.25 mm và cho via đứng dưới thân chip; nhánh này không làm, chủ repo quyết.
+- **"Rải đều" chỉ xét chỗ đặt được**, tức 16.5 % diện tích board. Dưới thân linh kiện không có via khâu: ở thiết kế đứng giữa, 12.35 % diện tích board vẫn xa mọi chỗ nối đất hơn 3.6 mm;
+  nhiều nhất là T47 (68.5 %, phía cách ly của opto không có GND), rồi T49, T34, T23, T45, T42, T21, T43 (30–35 %: module ESP32, còi, khe thẻ).
+- **86.7 % chiều dài hai bên track nguồn không đặt được via chắn** và không bị tính là thiếu. Vật cản đầu tiên tìm thấy, theo chiều dài: sát pad khác net 45.7 %, trong 1.0 mm quanh pad GND 11.8 %, sát mép board 11.8 %,
+  dưới thân linh kiện 8.8 %, sát track khác net 6.2 %. 10 thiết kế (T01, T02, T03, T07, T08, T16, T17, T21, T23, T24) không có via chắn nào.
+- Các con số 5 mm, 3.6 mm, 2.5 mm, 1.6 mm là cách nhánh này diễn giải, không lấy từ chuẩn nào. Lưới 5 mm ứng với λ/20 ở khoảng 1.4 GHz trên FR-4 (εr ≈ 4.3, giả định): dư xa so với tín hiệu trên các board này, nên đây là quy ước trình bày, không phải yêu cầu điện đã tính.
+- Phép đo là hình học thuần: không tính trở kháng hay điện cảm đường hồi, không mô phỏng, coi pad vuông bo góc là hình chữ nhật, coi mép board là hình chữ nhật bao của Edge.Cuts.
+- Chiều dài "hai bên" của cặp vi sai tính cả phía trong của cặp (giữa hai track), nơi không bao giờ đặt được via; nên tỉ lệ "đặt được" của cặp vi sai bị kéo thấp xuống.
+- Via khâu chiếm chỗ trên B.Cu: lần tới cần luồn một track qua B.Cu ở vùng đã khâu thì phải dựng lại (via được tính lại theo track mới, nên không phải dời tay).
+- Mất một via cạnh pad nay ít bị bộ chấm thấy hơn (L8).
+- Không board nào được chế tạo hay đo.
+
+Các ảnh dưới do `refkit.stitch.render` vẽ từ file board (chữ và khung thêm sau), trái là commit `d1a9382`, phải là hiện tại: nền lục sẫm là chỗ đặt được một via khâu, nền đỏ sẫm là chỗ đặt được mà còn xa mọi chỗ nối đất,
+nền đen là chỗ không đặt được; track cam là net nguồn và cặp vi sai; via trắng đứng cạnh pad GND, via lam nhạt là via chắn, via lục là via khâu, vòng vàng sẫm là chân xuyên lỗ GND; chấm đỏ là chỗ đặt được via chắn mà thiếu.
+
+![T37 trước và sau](../refkit/img/via-khau-truoc-sau-T37.png)
+
+![T50 trước và sau](../refkit/img/via-khau-truoc-sau-T50.png)
+
+![T21 trước và sau](../refkit/img/via-khau-truoc-sau-T21.png)
+
+![T46 trước và sau](../refkit/img/via-khau-truoc-sau-T46.png)

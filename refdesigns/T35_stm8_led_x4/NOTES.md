@@ -13,20 +13,21 @@ Sinh tự động bởi `python -m refkit.reference rebuild` từ `plan.json`, `
 | Trạng thái | **PASS** |
 | Điểm | tổng 98.3 · bố trí 96.4 · đi dây 99.8 |
 | Board | 27.75 x 11.95 mm = 331.6 mm² (dataset gợi ý 400 mm²; tổng courtyard 161.8 mm²) |
-| Track / via | 41 đoạn, 108.1 mm / 6 via ({'gnd': 6}) |
+| Track / via | 41 đoạn, 108.1 mm / 11 via ({'gnd': 11}) |
 | Giao cắt ratsnest / HPWL | 4 / 129.9 mm |
 | Hình học từng net (`refkit/geometry.py`) | 0 lỗi chặn (off_angle 0, sliver 0, retrace 0, acute_bend 0, off_centre 0, loose_end 0, via_on_pad 0, pad_entry 0, under_body 0); mục chỉ để xem xét: under_own 1 |
-| Nối đất (`refkit/ground.py`) | 7 pad GND dán, 7 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 6 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.162 mm, xa nhất 0.383 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
+| Nối đất (`refkit/ground.py`) | 7 pad GND dán, 7 pad chỉ nối bằng vùng đổ đồng, 0 đoạn track GND; 11 via GND; via hoặc chân xuyên lỗ GND gần nhất cách mép pad: trung vị 0.238 mm, xa nhất 0.383 mm (quy ước của bộ tham chiếu: ≤ 1.0 mm, nhìn thẳng tới được trên đồng) |
 | Khe đồng đổ quanh track (`board.kicad_dru`) | track 0.25 mm: khe nhỏ nhất 0.25 mm; track 0.4 mm: khe nhỏ nhất 0.4 mm; track 0.5 mm: khe nhỏ nhất 0.5 mm (quy ước: khe = 1 × bề rộng track, tối thiểu 0.25 mm); 0 via GND bị hở khỏi đồng đổ |
 | Thứ tự dòng nguồn (`refkit/flow.py`) | 1/1 tụ đứng đúng trên đường nguồn cấp → (TVS) → pad tụ → pad tải; 1/1 cặp (linh kiện, pad phía sau) mà mọi đường đồng từ nguồn đều qua pad linh kiện |
 | Chỗ trống quanh track (`refkit/room.py`) | 0.0 / 52.93 mm track (ngoài vùng thoát 1.5 mm quanh pad của nó) đứng cách đồng khác net dưới 0.5 mm trong khi phía bên kia còn chỗ; 0 đoạn; trong vùng thoát: 0.0 / 37.95 mm track đứng cách đồng không thuộc linh kiện nó đang rời dưới 0.5 mm, 0 đoạn |
+| Via khâu và hàng via chắn (`refkit/stitch.py`) | 11 via GND (4 cạnh pad GND, 6 via chắn, 1 via khâu) và 2 chân xuyên lỗ GND (3.92 chỗ nối hai lớp trên mỗi cm²); pad GND dán theo số via trong 1.0 mm quanh nó: 7 pad có 1 via (quy ước: không quá 2); 0 cặp via GND không cùng một pad đứng cách nhau dưới 1.6 mm; rải đều: 0.0 / 20.2 mm² chỗ đặt được via khâu còn xa mọi chỗ nối đất hơn 3.6 mm (xa nhất 3.52 mm); tính cả chỗ không đặt được via (dưới thân linh kiện, sát đồng khác net), 19.0 % diện tích board xa mọi chỗ nối đất hơn 3.6 mm; hàng chắn: dọc hai bên 72.2 mm track nguồn và cặp vi sai, 12.8 mm đặt được via chắn, 0.0 mm trong đó chưa có chỗ nối đất nào cùng bên trong 2.5 mm; tính cả chỗ không đặt được, 41.8 mm có một chỗ nối đất cùng bên trong tầm đó |
 | Track vào pad | 29 chỗ trục track cắt mép pad cùng net: 100.0 % vuông góc và đúng trục (0 chéo, 0 lệch trục, 0 chỗ đồng của đoạn gập lấn vào pad) |
 | DRC native | KiCad 10.0.4: 0 lỗi, 0 chưa nối, 12 cảnh báo {'warning:silk_overlap': 12} |
-| DRC thuộc đúng file này | có (SHA256 `a6436f0f165ba0fb…`, chạy 2026-12-04T02:06:29Z; kèm luật riêng `board.kicad_dru` SHA256 `59f94116bc82336e…`) |
+| DRC thuộc đúng file này | có (SHA256 `15cb8b7a1719c999…`, chạy 2026-12-04T03:13:51Z; kèm luật riêng `board.kicad_dru` SHA256 `59f94116bc82336e…`) |
 
 ## Bố trí (do người viết quyết định, công cụ chỉ đặt)
 
-Board: 332 mm2 (gợi ý 400). Bốn hàng R+LED nằm trong túi giữa SWIM (bắc), NRST (nam, đông) và chip (tây). Lần soát thứ tám: bốn hàng lùi xuống 0.175 mm để hàng trên cùng cách đường SWIM 0.5 mm (trước 0.325 mm, phía bắc SWIM trống), đoạn NRST phía nam cách hàng dưới cùng và cách mép board 0.5 mm; board cao thêm 0.25 mm (11.7 -> 11.95). Đợt hai: header SWIM dời 0.44 mm về E và board rộng thêm 0.45 mm (27.3 -> 27.75) để làn NRST đi lên giữa bốn via GND của LED và hàng chân header cách mỗi bên 0.5 mm (trước: 0.29 mm tới via, 0.33 mm tới pad header).
+Board: 332 mm2 (gợi ý 400). Bốn hàng R+LED nằm trong túi giữa SWIM (bắc), NRST (nam, đông) và chip (tây). Lần soát thứ tám: bốn hàng lùi xuống 0.175 mm để hàng trên cùng cách đường SWIM 0.5 mm (trước 0.325 mm, phía bắc SWIM trống), đoạn NRST phía nam cách hàng dưới cùng và cách mép board 0.5 mm; board cao thêm 0.25 mm (11.7 -> 11.95). Đợt hai: header SWIM dời 0.44 mm về E và board rộng thêm 0.45 mm (27.3 -> 27.75) để làn NRST đi lên giữa các via GND của LED và hàng chân header cách mỗi bên 0.5 mm (trước: 0.29 mm tới via, 0.33 mm tới pad header). Lần soát thứ chín: bốn cathode dùng chung hai via thay cho bốn.
 
 | Ref | Linh kiện | x, y (mm) | Góc | Vì sao |
 |---|---|---|---|---|
@@ -75,16 +76,14 @@ Căn cứ của từng ngưỡng: `refkit/limits.json` và `evidence/external/RE
 | SWIM | F.Cu | 0.25 | `U1.18 → x=14.15 → ne 0.1 → J2.2` | SWIM (chân 18) nằm ngay trên LED4 (chân 17, bước 0.65 mm): ra khỏi pad 0.15 mm thì nhích lên 0.1 mm rồi đi thẳng tới chân 2 của header (header cao hơn 0.1 mm). Hai đường cách nhau 0.5 mm thay cho 0.4 mm suốt 1.4 mm; phía bắc SWIM còn 1.1 mm trống. |
 | LED4 | F.Cu | 0.25 | `U1.17 → x=15.46 → d:R5.1` | Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó, ít nhất 0.18 mm thẳng trước mép pad R; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt; bốn đoạn chéo cách nhau 0.5 mm. |
 | LED4_A | F.Cu | 0.25 | `R5.2 → D4.2` | Thẳng. |
-| GND | via, không track | — | `D4.1 → e 0.9` | Via GND của cathode. |
 | LED3 | F.Cu | 0.25 | `U1.16 → x=15.04 → d:R4.1` | Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó, ít nhất 0.18 mm thẳng trước mép pad R; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt; bốn đoạn chéo cách nhau 0.5 mm. |
 | LED3_A | F.Cu | 0.25 | `R4.2 → D3.2` | Thẳng. |
-| GND | via, không track | — | `D3.1 → e 0.9` | Via GND của cathode. |
 | LED2 | F.Cu | 0.25 | `U1.15 → x=14.620000000000001 → d:R3.1` | Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó, ít nhất 0.18 mm thẳng trước mép pad R; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt; bốn đoạn chéo cách nhau 0.5 mm. |
 | LED2_A | F.Cu | 0.25 | `R3.2 → D2.2` | Thẳng. |
-| GND | via, không track | — | `D2.1 → e 0.9` | Via GND của cathode. |
 | LED1 | F.Cu | 0.25 | `U1.14 → x=14.2 → d:R2.1` | Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó, ít nhất 0.18 mm thẳng trước mép pad R; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt; bốn đoạn chéo cách nhau 0.5 mm. |
 | LED1_A | F.Cu | 0.25 | `R2.2 → D1.2` | Thẳng. |
-| GND | via, không track | — | `D1.1 → e 0.9` | Via GND của cathode. |
+| GND | via, không track | — | `D4.1 → e 0.9 → s 0.75` | Một via GND chung cho cathode của D4 và D3, đứng giữa hai hàng, cách mép mỗi pad 0.24 mm. Trước lần soát thứ chín mỗi LED một via: bốn via thành một cột bước 1.5 mm, và pad của hai LED ở giữa có ba via trong 1.0 mm quanh nó. Mỗi pad GND chỉ cần một, hai via; hai via GND không cùng một pad thì đứng cách nhau từ 1.6 mm. |
+| GND | via, không track | — | `D2.1 → e 0.9 → s 0.75` | Một via GND chung cho cathode của D2 và D1, đứng giữa hai hàng, cách mép mỗi pad 0.24 mm. Trước lần soát thứ chín mỗi LED một via: bốn via thành một cột bước 1.5 mm, và pad của hai LED ở giữa có ba via trong 1.0 mm quanh nó. Mỗi pad GND chỉ cần một, hai via; hai via GND không cùng một pad thì đứng cách nhau từ 1.6 mm. |
 | GND | zone F.Cu, B.Cu | — | toàn board | GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó. |
 
 ## Kiểm tra vật lý

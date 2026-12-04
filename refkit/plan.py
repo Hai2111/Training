@@ -25,8 +25,13 @@ plan.json:
    "routes": [{"net": "CC1", "layer": "F.Cu", "width": 0.25, "path": ["J1.A5", "s 1.0", "d:R1.1"], "why": "..."},
               {"pair": ["USB_DP", "USB_DN"], "from": ["J1.B6", "J1.A7"], "path": ["y=18.0"], "tails": [["sw 0.3", "U1.5"], ["y=19.3", "sw 0.3", "U1.6"]],
                "width": 0.25, "gap": 0.25, "why": "..."},               cặp vi sai: một đường tâm, hai track song song (route_lang.expand_pair)
-              {"net": "GND", "via_at": ["C1.2", "s 1.05"], "why": "..."}]}    via không track: chỉ đặt một via ở điểm cuối của lời chỉ chỗ.
+              {"net": "GND", "via_at": ["C1.2", "s 1.05"], "why": "..."}],     via không track: chỉ đặt một via ở điểm cuối của lời chỉ chỗ.
                                                                          Pad GND không đi dây: pad nối với via này qua zone (refkit/ground.py đo lại)
+   "stitch": {"net": "GND", "grid_mm": 5.0, "reach_mm": 3.6, "fence_reach_mm": 2.5, "fence_classes": ["power", "diff"], "gap_mm": 0.5, "edge_mm": 0.5,
+              "via_mm": [0.6, 0.3], "why": "..."}}
+                                                    tuỳ chọn: via khâu và hàng via chắn. Đây là chỗ DUY NHẤT plan ghi luật chứ không ghi toạ độ: sau khi đặt xong
+                                                    track và via của người viết, refkit/stitch.py tính chỗ đứng của từng via (hàng chắn dọc track nguồn và cặp vi sai,
+                                                    lưới, rồi lấp chỗ còn hở), công cụ đặt đúng các via đó rồi mới fill zone. Kết quả xác định; refkit.stitch kiểm lại.
 """
 import argparse
 import json
@@ -35,7 +40,8 @@ import sys
 
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from refkit import diffpair, route_lang
+from refkit import board as model
+from refkit import diffpair, route_lang, stitch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_RULES = {
@@ -260,6 +266,27 @@ def build(topology, components, plan, out_path, stage="route", fp_dir=None, show
     with open(os.path.splitext(out_path)[0] + ".kicad_dru", "w", encoding="utf-8", newline="\n") as handle:
         handle.write(pour_rules(widths))
     pcbnew.SaveBoard(out_path, board, True)
+    if stage == "route" and plan.get("stitch") and counts["zones"]:
+        # Via khâu: đọc lại board vừa lưu (chưa fill) bằng bộ đọc thuần Python, để chỗ đứng của từng via được tính bằng đúng đoạn mã mà `refkit.stitch --house` dùng khi kiểm.
+        rule = plan["stitch"]
+        settings = {**stitch.house(), **{key: value for key, value in rule.items() if key not in ("net", "why")}}
+        saved = model.Board(out_path)
+        size, drill = settings["via_mm"]
+        for item in stitch.place(saved, stitch.fence_nets(saved, topology, tuple(settings["fence_classes"])), settings):
+            via = pcbnew.PCB_VIA(board)
+            via.SetPosition(at(*item["at"]))
+            via.SetViaType(pcbnew.VIATYPE_THROUGH)
+            via.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
+            try:
+                via.SetWidth(pcbnew.F_Cu, mm(size))
+            except TypeError:
+                via.SetWidth(mm(size))
+            via.SetDrill(mm(drill))
+            via.SetNet(nets[rule.get("net", "GND")])
+            board.Add(via)
+            counts["vias"] += 1
+            counts["stitch_" + item["kind"]] = counts.get("stitch_" + item["kind"], 0) + 1
+        pcbnew.SaveBoard(out_path, board, True)
     if counts["zones"]:
         board = pcbnew.LoadBoard(out_path)               # nạp lại để zone fill dùng luật trong .kicad_pro và luật riêng trong .kicad_dru
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())

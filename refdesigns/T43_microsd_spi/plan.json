@@ -272,9 +272,9 @@
    "net": "GND",
    "via_at": [
     "C1.2",
-    "s 1.175"
+    "n 1.715"
    ],
-   "why": "Via hồi của tụ 10u ngay dưới pad GND (khe 0.15 mm), giữa pad GND của hai tụ."
+   "why": "Via hồi của tụ 10u phía TRÊN pad GND (khe 0.69 mm), trong khe giữa đoạn chéo của CLK (F.Cu, cách 0.53 mm) và đoạn chéo của D0 (B.Cu, cách 0.55 mm). Trước lần soát thứ chín nó nằm ngay dưới pad, cách via của tụ 100n 1.02 mm tâm - tâm: hai via GND không cùng một pad thì đứng cách nhau từ 1.6 mm. Đã cân một via chung đứng giữa hai pad (0.7 mm tới mỗi pad): bỏ, vì đảo đồng F.Cu của hai tụ khi đó chỉ còn một chỗ nối xuống mặt GND."
   },
   {
    "net": "GND",
@@ -282,7 +282,7 @@
     "C2.2",
     "n 1.075"
    ],
-   "why": "Via hồi của tụ 100n ngay phía trên pad GND (khe 0.3 mm), giữa pad GND của hai tụ, cách via của tụ 10u 0.42 mm. (Trước lần soát thứ tám nó nằm dưới pad: đoạn CLK quay về E phải lách giữa via và hàng pad thẻ, cách via 0.2 mm.)"
+   "why": "Via hồi của tụ 100n ngay phía trên pad GND (khe 0.3 mm), giữa pad GND của hai tụ, cách via của tụ 10u 3.9 mm. (Trước lần soát thứ tám nó nằm dưới pad: đoạn CLK quay về E phải lách giữa via và hàng pad thẻ, cách via 0.2 mm.)"
   },
   {
    "net": "GND",
@@ -333,6 +333,23 @@
    "why": "Pad vỏ ở góc SE: via ngay phía trên pad (khe 0.25 mm). Phía W của pad là vùng cấm đồng của footprint."
   }
  ],
+ "stitch": {
+  "net": "GND",
+  "grid_mm": 5.0,
+  "reach_mm": 3.6,
+  "fence_reach_mm": 2.5,
+  "fence_classes": [
+   "power",
+   "diff"
+  ],
+  "gap_mm": 0.5,
+  "edge_mm": 0.5,
+  "via_mm": [
+   0.6,
+   0.3
+  ],
+  "why": "Via khâu nối hai mặt đồng đổ GND, do trình biên dịch đặt theo luật chứ không ghi từng toạ độ: hàng via chắn dọc hai bên track nguồn và cặp vi sai ở những chỗ đặt được (các via cách nhau cỡ 2.5 mm), rồi lưới 5 mm ở phần board còn trống, rồi lấp cho tới khi mọi chỗ đặt được via đều có một chỗ nối đất trong 3.6 mm. Mép via cách đồng khác net 0.5 mm (cách track rộng w ít nhất w), cách pad GND dán hơn 1.0 mm (pad đó đã có via của nó), và đứng ngoài courtyard của mọi linh kiện."
+ },
  "accepted": [
   "Một via trên SD_D0 (R_VIA): D0 vượt CMD, cột VDD và CLK trên B.Cu thay vì vòng quanh header và luồn giữa hai pad của một pull-up.",
   "Tụ 10u cách pad VDD 4.5 mm (ngưỡng 1.5): chỗ sát pad dành cho tụ 100n và pull-up CMD.",

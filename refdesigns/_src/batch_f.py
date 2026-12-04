@@ -150,8 +150,11 @@ def T43():
     d.r("SD_D0", "J1.5", "layer=B.Cu", "y=3.7", "sw 0.3", "x=8.3", "sw 4.0", [X(-4.6), round(top - 1.3, 4)], w=0.25,
         why="Thứ tự chân header (CLK, CMD, D0, CS) không khớp thứ tự pad thẻ (D0, CLK, VDD, CMD, DAT3): D0 phải cắt CMD, cột VDD và CLK. Trước đây nó vòng 33 mm quanh đầu W của header rồi luồn giữa hai pad "
             "của một pull-up. Nay D0 đi 12 mm trên B.Cu: rời chân xuyên lỗ của header (chỗ đổi lớp sẵn có), sang W ngay dưới hàng chân, chéo 45° rồi xuống via cạnh pull-up của nó.")
-    d.gv("C1.2", "s 1.175", why="Via hồi của tụ 10u ngay dưới pad GND (khe 0.15 mm), giữa pad GND của hai tụ.")
-    d.gv("C2.2", "n 1.075", why="Via hồi của tụ 100n ngay phía trên pad GND (khe 0.3 mm), giữa pad GND của hai tụ, cách via của tụ 10u 0.42 mm. "
+    d.gv("C1.2", "n 1.715",
+         why="Via hồi của tụ 10u phía TRÊN pad GND (khe 0.69 mm), trong khe giữa đoạn chéo của CLK (F.Cu, cách 0.53 mm) và đoạn chéo của D0 (B.Cu, cách 0.55 mm). "
+             "Trước lần soát thứ chín nó nằm ngay dưới pad, cách via của tụ 100n 1.02 mm tâm - tâm: hai via GND không cùng một pad thì đứng cách nhau từ 1.6 mm. "
+             "Đã cân một via chung đứng giữa hai pad (0.7 mm tới mỗi pad): bỏ, vì đảo đồng F.Cu của hai tụ khi đó chỉ còn một chỗ nối xuống mặt GND.")
+    d.gv("C2.2", "n 1.075", why="Via hồi của tụ 100n ngay phía trên pad GND (khe 0.3 mm), giữa pad GND của hai tụ, cách via của tụ 10u 3.9 mm. "
                                 "(Trước lần soát thứ tám nó nằm dưới pad: đoạn CLK quay về E phải lách giữa via và hàng pad thẻ, cách via 0.2 mm.)")
     d.gv("J2.6", "s 1.15", why="Pad VSS của thẻ nằm dưới đoạn CLK quay về E nên via của nó ở phía nam pad, dưới thân khe thẻ (khe 0.25 mm), như via của các pad vỏ.")
     d.gv("J2.SH#1", "e 1.2", why="Pad vỏ phía W của khe thẻ: via riêng ngay cạnh pad về phía trong khe thẻ (khe 0.4 mm), không track.")

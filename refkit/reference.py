@@ -4,12 +4,14 @@
     python -m refkit.reference rebuild   chấm lại mọi thiết kế, ghi score.json, baselines.json, NOTES.md, README.md
     python -m refkit.reference check     chấm lại và so với file đã commit; khác là lỗi (dùng trong CI)
 
-`check` còn bắt buộc năm chuẩn riêng của bộ tham chiếu (không phải luật chấm điểm): 0 lỗi hình học chặn (refkit/geometry.py), cặp vi sai khớp
+`check` còn bắt buộc sáu chuẩn riêng của bộ tham chiếu (không phải luật chấm điểm): 0 lỗi hình học chặn (refkit/geometry.py), cặp vi sai khớp
 con số DRC của KiCad (pairs.json), quy ước nối đất (refkit/ground.py: house_problems; ngưỡng ở refkit/limits.json mục ground_house):
 pad GND không đi dây, via cạnh pad + zone; đồng đổ cách một track rộng w không dưới w và phủ kín mọi via GND; board.kicad_dru khớp các bề rộng track;
 thứ tự dòng nguồn (refkit/flow.py: problems): nguồn cấp -> (TVS) -> pad tụ -> pad tải, không tụ hay TVS nào treo trên nhánh rẽ;
-và chỗ trống quanh track (refkit/room.py: problems; ngưỡng ở refkit/limits.json mục room_house): ngoài vùng thoát quanh pad của nó, không track nào đứng cách đồng khác net
-dưới 0.5 mm trong khi phía bên kia còn chỗ; trong vùng thoát, chỉ đồng của chính linh kiện track đang rời mới được đứng gần hơn 0.5 mm; cặp vi sai tính như một dây.
+chỗ trống quanh track (refkit/room.py: problems; ngưỡng ở refkit/limits.json mục room_house): ngoài vùng thoát quanh pad của nó, không track nào đứng cách đồng khác net
+dưới 0.5 mm trong khi phía bên kia còn chỗ; trong vùng thoát, chỉ đồng của chính linh kiện track đang rời mới được đứng gần hơn 0.5 mm; cặp vi sai tính như một dây;
+và via khâu, hàng via chắn (refkit/stitch.py: problems; ngưỡng ở refkit/limits.json mục stitch_house): mỗi pad GND dán có không quá hai via quanh nó, hai via GND không
+cùng một pad không đứng sát nhau, mọi chỗ đặt được via khâu đều có một chỗ nối đất trong tầm, và dọc hai bên track nguồn, cặp vi sai, chỗ nào đặt được via chắn thì có.
 
 Mỗi thư mục refdesigns/Txx_<tên>/ gồm:
   plan.json          bản layout viết tay: vị trí, tuyến, lý do (nguồn sự thật)
@@ -19,7 +21,7 @@ Mỗi thư mục refdesigns/Txx_<tên>/ gồm:
   drc.json           DRC native của KiCad;  drc.meta.json: SHA256 của board và của board.kicad_dru lúc chạy DRC
   score.json         kết quả refkit/score.py (metrics.geometry: kiểm hình học từng net; metrics.pad_entry: cách track vào pad; đều từ refkit/geometry.py;
                      metrics.ground: pad GND nối đất thế nào, từ refkit/ground.py; metrics.supply_flow: thứ tự dòng nguồn, từ refkit/flow.py;
-                     metrics.room: chỗ trống quanh track, từ refkit/room.py)
+                     metrics.room: chỗ trống quanh track, từ refkit/room.py; metrics.stitch: via khâu và hàng via chắn, từ refkit/stitch.py)
   pairs.json         chỉ ở thiết kế có cặp vi sai KiCad nhận ra theo tên net: số đo cặp của refkit/diffpair.py kèm con số DRC của chính KiCad
                      (python -m refkit.diffpair board.kicad_pcb --kicad --json pairs.json); `check` kiểm rằng hai bên khớp nhau trên đúng file board này
   board.png          ảnh hai lớp đồng
@@ -34,7 +36,7 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from refkit import board as model
-from refkit import diffpair, flow, geometry, ground, room
+from refkit import diffpair, flow, geometry, ground, room, stitch
 from refkit import plan as planning
 from refkit import score as scoring
 
@@ -125,6 +127,24 @@ def notes(topology, folder, plan, report):
         lines.append(f"| Chỗ trống quanh track (`refkit/room.py`) | {spare['squeezed_mm']} / {spare['judged_mm']} mm track (ngoài vùng thoát {house['escape_mm']} mm quanh pad của nó) "
                      f"đứng cách đồng khác net dưới {house['gap_mm']} mm trong khi phía bên kia còn chỗ; {spare['runs']} đoạn{near}{coupled}"
                      + ("" if not spare["problems"] else "; SAI: " + " / ".join(spare["problems"])) + " |")
+    sewn = metrics.get("stitch")
+    if sewn and sewn.get("ties"):
+        house = scoring.load_limits()["stitch_house"]
+        tie = scoring.load_limits()["ground_house"]["tie_max_mm"]
+        by_vias = ", ".join(f"{count} pad có {vias} via" for vias, count in sorted(sewn["pads_by_vias"].items()))
+        kinds = sewn.get("vias_by_kind") or {}
+        split = f" ({kinds.get('pad', 0)} cạnh pad GND, {kinds.get('fence', 0)} via chắn, {kinds.get('stitch', 0)} via khâu)" if kinds else ""
+        lines.append(f"| Via khâu và hàng via chắn (`refkit/stitch.py`) | {sewn['vias']} via GND{split} và {sewn['through']} chân xuyên lỗ GND ({sewn['per_cm2']} chỗ nối hai lớp trên mỗi cm²); "
+                     f"pad GND dán theo số via trong {tie} mm quanh nó: {by_vias or 'không có pad GND dán'} (quy ước: không quá {house['pad_vias_max']}); "
+                     f"{sewn['close_pairs']} cặp via GND không cùng một pad đứng cách nhau dưới {house['spacing_mm']} mm; "
+                     f"rải đều: {sewn['bare_mm2']} / {sewn['able_mm2']} mm² chỗ đặt được via khâu còn xa mọi chỗ nối đất hơn {house['reach_mm']} mm"
+                     + (f" (xa nhất {sewn['far_mm']} mm)" if sewn.get("far_mm") is not None else "")
+                     + (f"; tính cả chỗ không đặt được via (dưới thân linh kiện, sát đồng khác net), {sewn['whole_beyond_pct']} % diện tích board xa mọi chỗ nối đất hơn {house['reach_mm']} mm"
+                        if sewn.get("whole_beyond_pct") is not None else "")
+                     + f"; hàng chắn: dọc hai bên {sewn['fence_sides_mm']} mm track nguồn và cặp vi sai, {sewn['fence_able_mm']} mm đặt được via chắn, "
+                     f"{sewn['fence_open_mm']} mm trong đó chưa có chỗ nối đất nào cùng bên trong {house['fence_reach_mm']} mm; tính cả chỗ không đặt được, "
+                     f"{sewn['fence_kept_mm']} mm có một chỗ nối đất cùng bên trong tầm đó"
+                     + ("" if not sewn["problems"] else "; SAI: " + " / ".join(sewn["problems"])) + " |")
     entries = metrics.get("pad_entry")
     if entries and entries.get("crossings"):
         lines.append(f"| Track vào pad | {entries['crossings']} chỗ trục track cắt mép pad cùng net: {entries['clean_pct']} % vuông góc và đúng trục "
@@ -330,6 +350,17 @@ def room_problems(reports):
     return out
 
 
+def stitch_problems(reports):
+    """Quy ước của bộ tham chiếu: via khâu rải đều, hàng via chắn dọc track nguồn và cặp vi sai, mỗi pad GND không quá hai via (stitch.problems rỗng ở mọi thiết kế)."""
+    _, topologies = scoring.load_dataset()
+    house = stitch.house()
+    out = []
+    for topology_id, (folder, _) in reports.items():
+        board = model.Board(os.path.join(folder, "board.kicad_pcb"))
+        out += [f"{topology_id}: {text}" for text in stitch.problems(stitch.survey(board, limits=house, topology=topologies[topology_id]))]
+    return out
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "check"
     files, reports = build()
@@ -350,6 +381,7 @@ def main():
     ungrounded = ground_problems(reports)
     unordered = flow_problems(reports)
     crowded = room_problems(reports)
+    unsewn = stitch_problems(reports)
     if stale:
         print("KHÔNG KHỚP với file đã commit:", stale)
     if bad:
@@ -364,7 +396,9 @@ def main():
         print("Thứ tự dòng nguồn:", text)
     for text in crowded:
         print("Chỗ trống quanh track:", text)
-    sys.exit(1 if stale or bad or rough or unpaired or ungrounded or unordered or crowded else 0)
+    for text in unsewn:
+        print("Via khâu:", text)
+    sys.exit(1 if stale or bad or rough or unpaired or ungrounded or unordered or crowded or unsewn else 0)
 
 
 if __name__ == "__main__":

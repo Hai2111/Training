@@ -3,7 +3,7 @@
  "board": {
   "w": 27.75,
   "h": 11.95,
-  "why": "332 mm2 (gợi ý 400). Bốn hàng R+LED nằm trong túi giữa SWIM (bắc), NRST (nam, đông) và chip (tây). Lần soát thứ tám: bốn hàng lùi xuống 0.175 mm để hàng trên cùng cách đường SWIM 0.5 mm (trước 0.325 mm, phía bắc SWIM trống), đoạn NRST phía nam cách hàng dưới cùng và cách mép board 0.5 mm; board cao thêm 0.25 mm (11.7 -> 11.95). Đợt hai: header SWIM dời 0.44 mm về E và board rộng thêm 0.45 mm (27.3 -> 27.75) để làn NRST đi lên giữa bốn via GND của LED và hàng chân header cách mỗi bên 0.5 mm (trước: 0.29 mm tới via, 0.33 mm tới pad header)."
+  "why": "332 mm2 (gợi ý 400). Bốn hàng R+LED nằm trong túi giữa SWIM (bắc), NRST (nam, đông) và chip (tây). Lần soát thứ tám: bốn hàng lùi xuống 0.175 mm để hàng trên cùng cách đường SWIM 0.5 mm (trước 0.325 mm, phía bắc SWIM trống), đoạn NRST phía nam cách hàng dưới cùng và cách mép board 0.5 mm; board cao thêm 0.25 mm (11.7 -> 11.95). Đợt hai: header SWIM dời 0.44 mm về E và board rộng thêm 0.45 mm (27.3 -> 27.75) để làn NRST đi lên giữa các via GND của LED và hàng chân header cách mỗi bên 0.5 mm (trước: 0.29 mm tới via, 0.33 mm tới pad header). Lần soát thứ chín: bốn cathode dùng chung hai via thay cho bốn."
  },
  "placement": {
   "U1": {
@@ -268,14 +268,6 @@
    "why": "Thẳng."
   },
   {
-   "net": "GND",
-   "via_at": [
-    "D4.1",
-    "e 0.9"
-   ],
-   "why": "Via GND của cathode."
-  },
-  {
    "net": "LED3",
    "layer": "F.Cu",
    "width": 0.25,
@@ -297,14 +289,6 @@
    "why": "Thẳng."
   },
   {
-   "net": "GND",
-   "via_at": [
-    "D3.1",
-    "e 0.9"
-   ],
-   "why": "Via GND của cathode."
-  },
-  {
    "net": "LED2",
    "layer": "F.Cu",
    "width": 0.25,
@@ -324,14 +308,6 @@
     "D2.2"
    ],
    "why": "Thẳng."
-  },
-  {
-   "net": "GND",
-   "via_at": [
-    "D2.1",
-    "e 0.9"
-   ],
-   "why": "Via GND của cathode."
   },
   {
    "net": "LED1",
@@ -357,12 +333,39 @@
   {
    "net": "GND",
    "via_at": [
-    "D1.1",
-    "e 0.9"
+    "D4.1",
+    "e 0.9",
+    "s 0.75"
    ],
-   "why": "Via GND của cathode."
+   "why": "Một via GND chung cho cathode của D4 và D3, đứng giữa hai hàng, cách mép mỗi pad 0.24 mm. Trước lần soát thứ chín mỗi LED một via: bốn via thành một cột bước 1.5 mm, và pad của hai LED ở giữa có ba via trong 1.0 mm quanh nó. Mỗi pad GND chỉ cần một, hai via; hai via GND không cùng một pad thì đứng cách nhau từ 1.6 mm."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "D2.1",
+    "e 0.9",
+    "s 0.75"
+   ],
+   "why": "Một via GND chung cho cathode của D2 và D1, đứng giữa hai hàng, cách mép mỗi pad 0.24 mm. Trước lần soát thứ chín mỗi LED một via: bốn via thành một cột bước 1.5 mm, và pad của hai LED ở giữa có ba via trong 1.0 mm quanh nó. Mỗi pad GND chỉ cần một, hai via; hai via GND không cùng một pad thì đứng cách nhau từ 1.6 mm."
   }
  ],
+ "stitch": {
+  "net": "GND",
+  "grid_mm": 5.0,
+  "reach_mm": 3.6,
+  "fence_reach_mm": 2.5,
+  "fence_classes": [
+   "power",
+   "diff"
+  ],
+  "gap_mm": 0.5,
+  "edge_mm": 0.5,
+  "via_mm": [
+   0.6,
+   0.3
+  ],
+  "why": "Via khâu nối hai mặt đồng đổ GND, do trình biên dịch đặt theo luật chứ không ghi từng toạ độ: hàng via chắn dọc hai bên track nguồn và cặp vi sai ở những chỗ đặt được (các via cách nhau cỡ 2.5 mm), rồi lưới 5 mm ở phần board còn trống, rồi lấp cho tới khi mọi chỗ đặt được via đều có một chỗ nối đất trong 3.6 mm. Mép via cách đồng khác net 0.5 mm (cách track rộng w ít nhất w), cách pad GND dán hơn 1.0 mm (pad đó đã có via của nó), và đứng ngoài courtyard của mọi linh kiện."
+ },
  "accepted": [
   "R của LED cách chân MCU 2.2–4.0 mm: bốn chân cách nhau 0.65 mm phải tách ra bốn hàng cách nhau 1.5 mm."
  ]

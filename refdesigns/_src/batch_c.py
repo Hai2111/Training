@@ -56,8 +56,8 @@ def T35():
     d = Design("T35", 27.75, 11.95, "332 mm2 (gợi ý 400). Bốn hàng R+LED nằm trong túi giữa SWIM (bắc), NRST (nam, đông) và chip (tây). "
                                     "Lần soát thứ tám: bốn hàng lùi xuống 0.175 mm để hàng trên cùng cách đường SWIM 0.5 mm (trước 0.325 mm, phía bắc SWIM trống), "
                                     "đoạn NRST phía nam cách hàng dưới cùng và cách mép board 0.5 mm; board cao thêm 0.25 mm (11.7 -> 11.95). "
-                                    "Đợt hai: header SWIM dời 0.44 mm về E và board rộng thêm 0.45 mm (27.3 -> 27.75) để làn NRST đi lên giữa bốn via GND của LED và hàng chân header "
-                                    "cách mỗi bên 0.5 mm (trước: 0.29 mm tới via, 0.33 mm tới pad header).")
+                                    "Đợt hai: header SWIM dời 0.44 mm về E và board rộng thêm 0.45 mm (27.3 -> 27.75) để làn NRST đi lên giữa các via GND của LED và hàng chân header "
+                                    "cách mỗi bên 0.5 mm (trước: 0.29 mm tới via, 0.33 mm tới pad header). Lần soát thứ chín: bốn cathode dùng chung hai via thay cho bốn.")
     stm8_west(d, ux, uy)
     stm8_east_n(d, ux, uy, xj=ux + 15.44, loop_x=ux + 13.94, south=5.075, drop=-0.1)
     d.routes = [route for route in d.routes if route.get("net") != "SWIM"]
@@ -74,7 +74,10 @@ def T35():
         d.r(net, f"U1.{pin}", f"x={ux + turn}", f"d:{res}.1",
             why="Ra khỏi hàng pad rồi chéo 45° xuống hàng của nó, ít nhất 0.18 mm thẳng trước mép pad R; chân thấp hơn gập trước nên bốn đường lồng nhau, không cắt; bốn đoạn chéo cách nhau 0.5 mm.")
         d.r(net + "_A", f"{res}.2", f"{led}.2", why="Thẳng.")
-        d.gv(f"{led}.1", "e 0.9", why="Via GND của cathode.")
+    for led, other in (("D4", "D3"), ("D2", "D1")):
+        d.gv(f"{led}.1", "e 0.9", "s 0.75",
+             why=f"Một via GND chung cho cathode của {led} và {other}, đứng giữa hai hàng, cách mép mỗi pad 0.24 mm. Trước lần soát thứ chín mỗi LED một via: bốn via thành một cột "
+                 "bước 1.5 mm, và pad của hai LED ở giữa có ba via trong 1.0 mm quanh nó. Mỗi pad GND chỉ cần một, hai via; hai via GND không cùng một pad thì đứng cách nhau từ 1.6 mm.")
     d.zone()
     d.accept("R của LED cách chân MCU 2.2–4.0 mm: bốn chân cách nhau 0.65 mm phải tách ra bốn hàng cách nhau 1.5 mm.")
     return d

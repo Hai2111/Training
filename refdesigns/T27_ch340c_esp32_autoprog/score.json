@@ -1,9 +1,9 @@
 {
- "tool": "refkit.score 1.6",
+ "tool": "refkit.score 1.7",
  "topology": "T27",
  "name": "ch340c_esp32_autoprog",
  "pcb": "board.kicad_pcb",
- "pcb_sha256": "613b524680b79464e603f992d9ad22fe21da7d02e4e2794335b9b6eb1fa569dd",
+ "pcb_sha256": "7ed6053eb312ccdfe9260da1b602ad8b881f11983b68fb013d181a6680ee3423",
  "status": "PASS",
  "levels": {
   "L0_capture": true,
@@ -227,7 +227,7 @@
   "suggested_area_mm2": 900,
   "area_vs_suggested": 1.29,
   "tracks": 103,
-  "vias": 18,
+  "vias": 34,
   "track_len_mm": 297.6,
   "routed": true,
   "thin_tracks": 0,
@@ -288,6 +288,40 @@
    },
    "problems": []
   },
+  "stitch": {
+   "ties": 44,
+   "vias": 28,
+   "through": 16,
+   "vias_by_kind": {
+    "pad": 12,
+    "fence": 6,
+    "stitch": 10
+   },
+   "per_cm2": 3.8,
+   "nearest_mm": 0.99,
+   "pads": 20,
+   "pads_by_vias": {
+    "0": 5,
+    "1": 13,
+    "2": 2
+   },
+   "pads_over": 0,
+   "close_pairs": 0,
+   "able_mm2": 106.8,
+   "bare_mm2": 0.0,
+   "bare_regions": 0,
+   "far_mm": 3.54,
+   "whole_q90_mm": 5.0,
+   "whole_max_mm": 9.27,
+   "whole_beyond_pct": 28.6,
+   "fence_nets": 4,
+   "fence_sides_mm": 224.9,
+   "fence_able_mm": 12.7,
+   "fence_kept_mm": 96.7,
+   "fence_open_mm": 0.0,
+   "fence_open_runs": 0,
+   "problems": []
+  },
   "detour_ratio": {
    "+5V": 1.21,
    "CC1": 1.05,
@@ -305,9 +339,9 @@
    "IO0": 1.67
   },
   "vias_by_class": {
-   "gnd": 12,
-   "signal": 4,
-   "power": 2
+   "gnd": 28,
+   "power": 2,
+   "signal": 4
   },
   "sharp_corners": 0,
   "geometry": {
@@ -359,7 +393,7 @@
    "pour_only": 20,
    "track_segments": 0,
    "track_mm": 0,
-   "vias": 12,
+   "vias": 28,
    "tie_mm": {
     "p50": 0.27,
     "p90": 0.305,
@@ -372,7 +406,7 @@
    "pour_gap": {
     "by_width": {
      "0.25": [
-      56,
+      67,
       0.25,
       0.25
      ],
@@ -382,7 +416,7 @@
       0.3
      ],
      "0.4": [
-      26,
+      27,
       0.4,
       0.4
      ],
@@ -426,7 +460,7 @@
    "area_mm2": 1.0,
    "hpwl_mm": 1.0,
    "track_len_mm": 1.0,
-   "vias": "18 / 18"
+   "vias": "34 / 34"
   }
  }
 }

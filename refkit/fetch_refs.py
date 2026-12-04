@@ -4,8 +4,8 @@
     python -m refkit.fetch_refs [--dir ext] [--check]
 
 Đọc evidence/external/sources.json. Với mỗi nguồn: lấy đúng commit, chỉ checkout file .kicad_pcb
-đã ghi, kiểm SHA256, chạy refkit/measure_ref.py, refkit/geometry.py, refkit/diffpair.py, refkit/ground.py, refkit/flow.py (pin_cuts) và refkit/room.py. --check so kết quả đo với các file
-*.measure.json, geometry.json, pairs.json, ground.json, flow.json và room.json đã commit. CAD của bên ngoài KHÔNG được chép vào repo này: chỉ lưu số đo,
+đã ghi, kiểm SHA256, chạy refkit/measure_ref.py, refkit/geometry.py, refkit/diffpair.py, refkit/ground.py, refkit/flow.py (pin_cuts), refkit/room.py và refkit/stitch.py. --check so kết quả
+đo với các file *.measure.json, geometry.json, pairs.json, ground.json, flow.json, room.json và stitch.json đã commit. CAD của bên ngoài KHÔNG được chép vào repo này: chỉ lưu số đo,
 URL, commit và giấy phép.
 
     python -m refkit.fetch_refs --kicad-cli "C:\\Program Files\\KiCad\\10.0\\bin\\kicad-cli.exe"
@@ -22,7 +22,7 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from refkit import board as model
-from refkit import diffpair, flow, geometry, ground, measure_ref, room
+from refkit import diffpair, flow, geometry, ground, measure_ref, room, stitch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVIDENCE = os.path.join(ROOT, "evidence", "external")
@@ -257,6 +257,68 @@ def room_evidence(fetched):
             "tool": "refkit/room.py", "limits": {key: value for key, value in limits.items() if key != "evidence"}, "total": total, "boards": boards}
 
 
+def stitch_evidence(fetched):
+    """fetched -> nội dung evidence/external/stitch.json: via GND trên từng board, đo bằng refkit/stitch.py với thông số stitch_house của limits.json.
+    Net cần hàng chắn: net nguồn theo tên và cặp vi sai theo hậu tố tên net (stitch.fence_nets), cộng các cặp khai trong sources.json mục 'pairs' (RS-485 A/B)."""
+    limits = stitch.house()
+    boards = {}
+    for source, pcb in fetched:
+        board = model.Board(pcb)
+        names = stitch.fence_nets(board, None, tuple(limits["fence_classes"]))
+        for pair in source.get("pairs") or []:
+            names.update(pair)
+        found = stitch.survey(board, names, limits)
+        brief = stitch.summary(found)
+        kinds = brief.pop("vias_by_kind")                    # trên board ngoài chỉ tách được "đứng cạnh một pad GND dán" với "không cạnh pad nào": ý đồ của người vẽ thì không biết
+        brief["vias_beside_pad"], brief["vias_elsewhere"] = kinds["pad"], kinds["fence"] + kinds["stitch"]
+        left, top, right, bottom = board.outline or (0.0, 0.0, 0.0, 0.0)
+        area = (right - left) * (bottom - top) / 100.0
+        name = source["repo"].rsplit("github.com/", 1)[1].replace("/", "__")
+        boards[name] = {"repo": source["repo"], "commit": source["commit"], "pcb": source["pcb"], "pcb_sha256": source["pcb_sha256"], "area_cm2": round(area, 2),
+                        **brief, "vias_per_cm2": round(brief["vias"] / area, 2) if area else None,
+                        "bare_pct": round(100.0 * brief["bare_mm2"] / brief["able_mm2"], 1) if brief["able_mm2"] else None,
+                        "fence_kept_pct": round(100.0 * brief["fence_kept_mm"] / brief["fence_sides_mm"], 1) if brief["fence_sides_mm"] else None,
+                        "fence_nets_named": sorted(names)}
+    items = list(boards.values())
+
+    def span(key):
+        values = sorted(item[key] for item in items if item[key] is not None)
+        return {"min": values[0], "median": values[len(values) // 2] if len(values) % 2 else round((values[len(values) // 2 - 1] + values[len(values) // 2]) / 2, 2),
+                "max": values[-1]} if values else None
+
+    by_vias = {}
+    for item in items:
+        for count, pads in item["pads_by_vias"].items():
+            label = count if int(count) <= limits["pad_vias_max"] else f"{limits['pad_vias_max'] + 1}+"
+            by_vias[label] = by_vias.get(label, 0) + pads
+    area = sum(item["area_cm2"] for item in items)
+    sides, kept = sum(item["fence_sides_mm"] for item in items), sum(item["fence_kept_mm"] for item in items)
+    able, bare = sum(item["able_mm2"] for item in items), sum(item["bare_mm2"] for item in items)
+    total = {"boards": len(items), "area_cm2": round(area, 1), "vias": sum(item["vias"] for item in items), "through": sum(item["through"] for item in items),
+             "ties": sum(item["ties"] for item in items), "vias_beside_pad": sum(item["vias_beside_pad"] for item in items), "vias_elsewhere": sum(item["vias_elsewhere"] for item in items),
+             "vias_per_cm2_all": round(sum(item["vias"] for item in items) / area, 2) if area else None,
+             "vias_per_cm2": span("vias_per_cm2"), "ties_per_cm2": span("per_cm2"),
+             "pads": sum(item["pads"] for item in items), "pads_by_vias": dict(sorted(by_vias.items())), "pads_over": sum(item["pads_over"] for item in items),
+             "boards_with_pads_over": sum(1 for item in items if item["pads_over"]),
+             "close_pairs": sum(item["close_pairs"] for item in items), "boards_with_close_pairs": sum(1 for item in items if item["close_pairs"]),
+             "whole_beyond_pct": span("whole_beyond_pct"), "whole_max_mm": span("whole_max_mm"),
+             "fence_sides_mm": round(sides, 1), "fence_kept_mm": round(kept, 1), "fence_kept_pct": round(100.0 * kept / sides, 1) if sides else None, "fence_kept_pct_boards": span("fence_kept_pct"),
+             "fence_able_mm": round(sum(item["fence_able_mm"] for item in items), 1), "fence_open_mm": round(sum(item["fence_open_mm"] for item in items), 1),
+             "fence_open_runs": sum(item["fence_open_runs"] for item in items),
+             "boards_with_able": sum(1 for item in items if item["able_mm2"]), "able_mm2": round(able, 1), "bare_mm2": round(bare, 1), "bare_pct": round(100.0 * bare / able, 1) if able else None}
+    return {"_note": ("Via GND trên board bên ngoài, đo bằng refkit/stitch.py (survey) với đúng thông số stitch_house của refkit/limits.json. 'vias': via trên net GND; 'through': chân xuyên lỗ GND; "
+                      "'ties' = cả hai (mọi chỗ nối hai lớp đất); 'per_cm2' là ties trên diện tích hình chữ nhật bao board. 'vias_beside_pad': via GND đứng trong ground_house.tie_max_mm quanh mép một pad GND dán; "
+                      "'vias_elsewhere': via GND không đứng cạnh pad GND dán nào (via khâu, via chắn, via tản nhiệt, via đổi lớp của một track GND: file board không ghi ý đồ). 'pads_by_vias': mỗi pad GND dán có mấy via GND trong "
+                      "ground_house.tie_max_mm quanh mép pad ('3' / '3+' là từ ba trở lên). 'close_pairs': cặp via GND cách nhau dưới spacing_mm mà không cùng đứng cạnh một pad. "
+                      "'whole_*': từ mọi điểm của hình chữ nhật bao board tới chỗ nối đất gần nhất, không xét chỗ đó có đặt được via hay không; 'whole_beyond_pct' là phần diện tích "
+                      "xa hơn reach_mm. 'fence_*': dọc hai bên mọi track của net nguồn (theo tên) và cặp vi sai, bao nhiêu mm có một chỗ nối đất cùng bên trong fence_reach_mm (kept), "
+                      "bao nhiêu mm đặt được một via chắn theo phép tính khe hở của nhánh này (able) và trong đó bao nhiêu mm không có (open). 'able_mm2', 'bare_mm2': chỗ đặt được via khâu "
+                      "theo phép tính của nhánh này và phần trong đó xa mọi chỗ nối đất hơn reach_mm; phép tính đòi zone GND ở CẢ hai lớp ngoài, nên bằng 0 trên board 4 lớp có mặt đất ở "
+                      "lớp trong hoặc board không đổ đồng ('boards_with_able' là số board đo được). "
+                      "Dùng để biết quy ước via khâu của bộ thiết kế tham chiếu dày hơn thông lệ bao nhiêu; KHÔNG dùng để đặt ngưỡng chấm điểm."),
+            "tool": "refkit/stitch.py", "limits": {key: value for key, value in limits.items() if key != "evidence"}, "total": total, "boards": boards}
+
+
 def pair_evidence(fetched, saved=None, cli=None):
     """fetched -> nội dung evidence/external/pairs.json: mọi cặp vi sai của từng board, đo bằng refkit/diffpair.py.
 
@@ -398,6 +460,23 @@ def main():
           f"trong vùng thoát: {total['near_mm']} / {total['near_judged_mm']} mm bị chèn ({total['near_pct']} %; từng board {total['near_pct_min']}-{total['near_pct_max']} %), {total['near_runs']} đoạn")
     if not same_room:
         failed.append("room.json")
+    sewn = stitch_evidence(fetched)
+    target = os.path.join(EVIDENCE, "stitch.json")
+    if args.check:
+        with open(target, encoding="utf-8") as handle:
+            same_stitch = json.load(handle) == json.loads(json.dumps(sewn))
+    else:
+        same_stitch = True
+        with open(target, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(json.dumps(sewn, indent=1, ensure_ascii=False) + "\n")
+    total = sewn["total"]
+    print(f"{'ok  ' if same_stitch else 'KHÁC'} stitch.json: {total['vias']} via GND ({total['vias_beside_pad']} cạnh pad GND dán, {total['vias_elsewhere']} không cạnh pad nào) + {total['through']} chân xuyên lỗ GND trên {total['boards']} board "
+          f"({total['vias_per_cm2']['min']}-{total['vias_per_cm2']['max']} via/cm², giữa {total['vias_per_cm2']['median']}); pad GND dán theo số via cạnh nó: {total['pads_by_vias']}; "
+          f"{total['close_pairs']} cặp via GND dồn cụm trên {total['boards_with_close_pairs']} board; phần board xa mọi chỗ nối đất hơn {sewn['limits']['reach_mm']} mm: "
+          f"{total['whole_beyond_pct']['min']}-{total['whole_beyond_pct']['max']} % (giữa {total['whole_beyond_pct']['median']} %); dọc track nguồn và cặp vi sai: "
+          f"{total['fence_kept_mm']} / {total['fence_sides_mm']} mm có chỗ nối đất cùng bên trong {sewn['limits']['fence_reach_mm']} mm ({total['fence_kept_pct']} %)")
+    if not same_stitch:
+        failed.append("stitch.json")
     sys.exit(1 if failed else 0)
 
 

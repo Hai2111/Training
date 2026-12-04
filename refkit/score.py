@@ -27,6 +27,11 @@ Ba tầng:
                       đứng sát đồng khác net (dưới 0.5 mm) trong khi phía bên kia còn chỗ; bao nhiêu mm track, TRONG vùng thoát, đứng sát đồng
                       không thuộc linh kiện nó đang rời ("near_mm", "near_runs"); và từng đoạn như vậy ("problems").
                       Quy ước "còn chỗ thì giãn ra" của bộ tham chiếu (room_house), chỉ để đọc, không trừ điểm.
+                      metrics["stitch"] ghi via khâu và hàng via chắn (refkit/stitch.py): số chỗ nối hai lớp GND, via GND theo loại đoán được
+                      ("vias_by_kind": cạnh pad, via chắn, via khâu), mỗi pad GND dán có mấy via quanh nó, bao nhiêu mm² đặt được via khâu mà còn xa
+                      mọi chỗ nối đất ("bare_mm2"), phần diện tích board xa mọi chỗ nối đất không xét đặt được hay không ("whole_beyond_pct"),
+                      bao nhiêu mm dọc hai bên track nguồn và cặp vi sai đặt được via chắn mà chưa có ("fence_open_mm"), và từng chỗ như vậy
+                      ("problems"). Quy ước của bộ tham chiếu (stitch_house), chỉ để đọc, không trừ điểm.
 
 Ngưỡng nằm trong refkit/limits.json, mỗi ngưỡng ghi căn cứ đo từ thiết kế tham chiếu bên ngoài.
 Trạng thái: FAIL | PLACED | ROUTED_UNVERIFIED | PASS. PASS chỉ khi có DRC native sạch VÀ
@@ -43,10 +48,10 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from refkit import board as model
-from refkit import diffpair, flow, geometry, ground, room
+from refkit import diffpair, flow, geometry, ground, room, stitch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "refkit.score 1.6"
+VERSION = "refkit.score 1.7"
 LDO_PARTS = ("AMS1117", "AP2112")
 
 
@@ -376,6 +381,12 @@ class Scorer:
         partners = {pcb_name[first]: pcb_name[second] for first, second in room.pairs_of(self.topo).items() if first in pcb_name and second in pcb_name}
         spare = room.survey(board, partners, lim["room_house"])
         self.metrics["room"] = dict(room.summary(spare), pair=room.pair_share(spare), problems=room.problems(spare))
+
+        # --- via khâu và hàng via chắn (refkit/stitch.py): via GND có rải đều không, track nguồn và cặp vi sai có via GND đi kèm không, mỗi pad GND có mấy via.
+        #     Quy ước của bộ thiết kế tham chiếu; chỉ ghi nhận, không trừ điểm: board ngoài không theo quy ước này (evidence/external/stitch.json).
+        fenced = {pcb_name[net["name"]] for net in self.topo["nets"] if net["class"] in lim["stitch_house"]["fence_classes"] and net["name"] in pcb_name}
+        sewn = stitch.survey(board, fenced, lim["stitch_house"])
+        self.metrics["stitch"] = dict(stitch.summary(sewn), problems=stitch.problems(sewn))
 
         # --- đường vòng
         signal_like = [n for n in self.topo["nets"] if n["class"] != "gnd" and n["name"] in pcb_name]
