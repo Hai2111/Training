@@ -126,3 +126,8 @@ hai board thật ngày 09/12 tìm ra). Từ `464e26d` trọng tài gỡ dây cũ
 kết luận placement hợp lệ hay chưa; từ `7aba338` bộ đặt giữ trống vùng cấm mà footprint của module có anten mang theo.
 Hai commit đó không đổi số liệu của bộ đo này: trọng tài mới cho lại đúng số via, mm dây và từng lượt thử của đêm 08/12
 trên 8 board, bộ đặt mới cho lại đúng điểm, số giao cắt và ratsnest ở seed 0–2 của 14 bài (có đủ 9 bài mang module ESP32).
+
+Commit `39fd4b8` (lượt hai trên board gốc của SyringePump, cùng ngày): trọng tài nối chân GND của QFN vào pad lộ thay vì đặt
+via chắn lối ra của chân bên cạnh, không tính lỗi DRC nằm trong một footprint, và bộ đặt giữ khối quanh hub đã khóa. Bộ đo
+không có bài nào mang linh kiện khóa hay chân GND quay vào pad lộ, và số liệu vẫn y nguyên (trọng tài: 8 board; bộ đặt:
+seed 0–2 của 8 bài). Chi tiết và số liệu hai board thật: `RETEST_real_boards_2026-12-09.md`.

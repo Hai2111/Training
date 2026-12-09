@@ -3,6 +3,8 @@
 Trả lời cho `TEST_pcb_agent_kit_v3_2026-12-09.md` (báo cáo thử đó chưa vào git: nó nằm trong bản làm việc của chủ repo,
 `SyringePump/reviews/`, nhánh `syringepump/2026-11-18-review`). Hai board của báo cáo đó được chạy lại, cùng SHA256.
 Bản trả lời này nằm trong repo Training: `kitbench/RETEST_real_boards_2026-12-09.md`, nhánh `vector/refkit-2026-12-01`.
+Mục 1–7 là lượt một (kit `7aba338`). Mục 8 là lượt hai cùng ngày, trên board gốc của SyringePump, với kit `39fd4b8`:
+số liệu SyringePump ở mục 8 thay cho số liệu ở mục 4.
 
 ## 1. Kết luận
 
@@ -95,7 +97,7 @@ Dây cũ đã gỡ: 1.006 track, 368 via. Không nối nào bị bỏ vì hết 
 
 | Repo | Nhánh | Trước | Sau | Nội dung |
 |---|---|---|---|---|
-| `Hai2111/pcb-agent-kit` | `vector/kit-v3-judge` | `45cfec6` | `7aba338` | `464e26d` trọng tài, kết luận, thời gian; `7aba338` vùng cấm của footprint |
+| `Hai2111/pcb-agent-kit` | `vector/kit-v3-judge` | `45cfec6` | `39fd4b8` | `464e26d` trọng tài, kết luận, thời gian; `7aba338` vùng cấm của footprint; `39fd4b8` lượt hai (mục 8) |
 | `Hai2111/Training` | `vector/refkit-2026-12-01` | `e7f1de6` | `9e9c1df` | `kitbench/README.md` ghi commit kit phải dùng; một dòng nhật ký (bản trả lời này vào repo ở commit kế sau đó) |
 
 Số liệu của bộ đo đêm 08/12 không đổi với kit mới: trọng tài `7aba338` cho lại đúng số via, mm dây và từng lượt thử trên 8
@@ -116,4 +118,86 @@ python -I -B -X utf8 <kit>\pipeline\run_pipeline.py singleRgbCtrl\singleRgbCtrl.
 
 Đọc `report.md` (dòng đầu là kết luận), `verdict.json`, `trial_routing.json`.
 
-**Trạng thái:** `FIXED_RETESTED` trên hai board của báo cáo thử; việc trộn hai nhánh vào `main` chờ chủ repo quyết định.
+## 8. Lượt hai: board gốc của SyringePump (kit `39fd4b8`)
+
+Board đưa vào: `SyringePump/upstream/dual_syringe_pump.kicad_pcb` (bản gốc của tác giả, commit `55d4725`, SHA256
+`E47072BA…2033`; không nằm trong git vì là thiết kế của bên thứ ba). 125 footprint, 215 nối cần đi.
+Board của mục 4 (`v7_replace`) là đúng placement này cộng ba linh kiện các agent thêm vào (D7, R26, R27): không linh kiện
+nào trong 125 linh kiện chung bị dời.
+
+### Ba chỗ lượt một chưa làm được
+
+| Thấy gì trên board này | Đã sửa trong `39fd4b8` |
+|---|---|
+| Trọng tài bỏ hở 15 nối ngay trên placement của người thiết kế, 14 trong đó ở hai driver TMC2209 (VQFN-28, bước chân 0,5 mm). Nó đặt một via GND cạnh từng chân GND; các via đó đứng chắn lối ra của chân tín hiệu bên cạnh | Pad lộ của linh kiện có chân GND quay vào nó nhận via ngay trong pad; các chân GND đó nối thẳng vào pad lộ bằng một đoạn track rộng bằng chân, như bản đi dây của người thiết kế. Cùng placement: 208/215 nối (trước: 200/215) |
+| Bốn lỗi `hole_clearance` nằm sẵn trong footprint USB-C (pad sát lỗ của chính nó) bị tính là lỗi của bản đi dây thử, nên seed nào cũng bị ghi "đi dây có lỗi DRC" | Lỗi giữa hai phần tử của cùng một footprint không còn được tính (`kicadErrorsInFootprints`) |
+| Khóa connector theo vỏ hộp thì khối của connector đó mất: linh kiện đi kèm bị xếp như linh kiện rời. Header đã khóa mà không phải hub thì không kéo khối nào về phía nó: driver đứng cách connector động cơ 20–60 mm | Hub đã khóa giữ nguyên chỗ và vẫn được xếp linh kiện đi kèm quanh nó. Linh kiện khóa không phải hub kéo các khối có net (hoặc `links` của file logic) nối tới nó |
+
+Không bài nào trong 50 bài của bộ đo có linh kiện khóa hay có chân GND quay vào pad lộ, nên số liệu bộ đo không đổi: trọng
+tài `39fd4b8` cho lại đúng số via, mm dây và từng lượt thử trên 8 board; bộ đặt cho lại đúng điểm, số giao cắt và ratsnest
+ở seed 0–2 của 8 bài.
+
+### Số liệu (trọng tài `39fd4b8`)
+
+Via và mm dây chỉ tính trên các nối đã đi được, nên chỉ so được giữa hai dòng có số nối hở gần nhau.
+
+| Placement | Lượt thử | Nối được / 215 | Hở | Via | mm dây | mm ở B.Cu |
+|---|---:|---:|---:|---:|---:|---:|
+| Người thiết kế (board gốc) | 5 | 208 | 7 | 86 | 1.814,4 | 99,3 |
+| Kit, không khóa gì, không file logic: seed 0 (tốt nhất trong 3 theo trọng tài cũ, chấm lại) | 3 | 200 | 15 | 105 | 1.763,7 | 151,8 |
+| Kit, khóa 13 linh kiện cơ khí, không file logic: seed 2 | 5 | 211 | 4 | 138 | 2.222,4 | 243,3 |
+| cùng cách, seed 1 | 5 | 205 | 10 | 101 | 1.863,8 | 148,3 |
+| cùng cách, seed 0 | 4 | 195 | 20 | 94 | 1.671,5 | 157,1 |
+| Kit, khóa cơ khí + 11 `links` cho đường dòng lớn: seed 1 | 4 | 201 | 14 | 92 | 1.776,2 | 142,5 |
+| cùng cách, seed 2 | 4 | 199 | 16 | 99 | 1.871,5 | 140,0 |
+| cùng cách, seed 0 | 4 | 198 | 17 | 105 | 1.812,5 | 171,4 |
+
+Mọi placement của kit ở bảng này đều hợp lệ về hình học (đặt đủ 125 linh kiện, KiCad DRC không có lỗi do vị trí), và bản
+đi dây thử của chúng không có lỗi DRC được tính. Trọng tài cũ trên placement của người thiết kế: 200/215, 62 via, 1.467,2 mm.
+
+Khoảng cách driver tới connector động cơ của nó (U4–Steper_1 và U5–Steper_2, tâm tới tâm): board gốc 11 mm; kit có khóa
+mà không có `links` 22–64 mm; có `links` 9–19 mm.
+
+Đọc bảng này thế nào:
+
+- Kit đã ở cùng vùng với placement của người thiết kế, chưa bằng: với cách dùng đúng (khóa cơ khí, ghi đường dòng lớn) nó
+  để hở 14–17 nối, người thiết kế 7.
+- Số nối hở dao động mạnh giữa các seed và giữa các lượt của cùng một placement (4 tới 20; một placement đi từ 10 xuống 4
+  qua bốn lượt): chênh vài nối chưa nói được gì. Seed hở ít nhất (4) lại là seed đặt driver xa connector và tốn dây nhất,
+  nên "ít nối hở nhất" một mình nó không chọn ra placement đáng dùng trên board này.
+- Phần hở, ở mọi dòng, vẫn chủ yếu là chân của hai driver: net đi trước lấy đường ngắn nhất sát dãy chân và chặn chân bên
+  cạnh; trọng tài không gỡ ra đi lại. Đó là giới hạn của thước đo, có cả với placement đã đi dây được ngoài đời.
+
+### Chạy lại
+
+Khóa linh kiện cơ khí trên một bản sao của board gốc (bốn lỗ H1–H4 đã khóa sẵn), bằng Python của KiCad:
+
+```python
+import pcbnew
+board = pcbnew.LoadBoard("upstream/dual_syringe_pump.kicad_pcb")
+for footprint in board.GetFootprints():
+    if footprint.GetReference() in {"J1", "J2", "J3", "J4", "J5", "J6", "Steper_1", "Steper_2", "screen1", "BAT1",
+                                    "SW1", "SW2", "U1"}:
+        footprint.SetLocked(True)
+pcbnew.SaveBoard("<thư mục làm việc>/dual_syringe_pump.kicad_pcb", board)       # chép cả dual_syringe_pump.kicad_pro sang
+```
+
+File logic (chỉ có đường dòng lớn; mọi thứ khác tool tự suy ra):
+
+```json
+{"links": [["U4", "U4.21", "Steper_1", "Steper_1.1", 6], ["U4", "U4.24", "Steper_1", "Steper_1.2", 6],
+           ["U4", "U4.26", "Steper_1", "Steper_1.3", 6], ["U4", "U4.1", "Steper_1", "Steper_1.4", 6],
+           ["U5", "U5.21", "Steper_2", "Steper_2.1", 6], ["U5", "U5.24", "Steper_2", "Steper_2.2", 6],
+           ["U5", "U5.26", "Steper_2", "Steper_2.3", 6], ["U5", "U5.1", "Steper_2", "Steper_2.4", 6],
+           ["U7", "U7.9", "BAT1", "BAT1.1", 3], ["U7", "U7.1", "J4", "J4.1", 3], ["U6", "U6.5", "J5", "J5.1", 3]]}
+```
+
+```powershell
+python -I -B -X utf8 <kit>\pipeline\run_pipeline.py <thư mục làm việc>\dual_syringe_pump.kicad_pcb <thư mục mới> `
+  --logic <file logic> --seeds 3 --judge                                         # khoảng 25 phút
+```
+
+Placement của người thiết kế được chấm bằng `trial_route.py` trên chính board gốc (`--budget 600`).
+
+**Trạng thái:** `FIXED_RETESTED`. Trên board gốc của SyringePump kit cho placement hợp lệ, cùng vùng với placement tay và
+chưa bằng nó; giới hạn còn lại nằm ở chân bước nhỏ của trọng tài. Việc trộn hai nhánh vào `main` chờ chủ repo quyết định.
