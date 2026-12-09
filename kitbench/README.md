@@ -115,6 +115,7 @@ Một placement **hợp lệ** khi `kit.unplaced`, `kit.overlaps`, `kit.offBoard
 | `inputs\<bài>\facts.json` | số đo của bản tham chiếu đã đi dây tay (via, mm dây), kích thước board |
 | `inputs\T50h_logic.json` | logic viết tay cho T50 (bài `T50h`), để so với logic sinh máy |
 | `results\2026-12-08\` | kết quả lần đo trên |
+| `RETEST_real_boards_2026-12-09.md` | kit trên hai board thật đã đi dây sẵn (singleRgbCtrl, SyringePump): lỗi tìm ra, đã sửa gì, số liệu chạy lại, giới hạn còn lại |
 
 Lần đo 2026-12-08 dùng bộ đặt của pcb-agent-kit commit `162e865`; trọng tài lúc đó là một tệp riêng, nay nằm trong kit từ
 commit `45cfec6` (đã chạy lại 7 board bằng bản trong kit: cùng số via, cùng từng lượt thử).
