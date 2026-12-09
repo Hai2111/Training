@@ -40,7 +40,7 @@ Báo cáo đầy đủ: [results/2026-12-08/REPORT.md](results/2026-12-08/REPORT
 ## Cần gì
 
 - Windows, KiCad 10 (mặc định ở `C:\Program Files\KiCad\10.0\bin`; chỗ khác thì `--kicad-bin`), Python 3.12 trên PATH.
-- Một bản checkout của pcb-agent-kit có `pipeline\trial_route.py` (nhánh `vector/kit-v3-judge` hoặc mới hơn).
+- Một bản checkout của pcb-agent-kit có `pipeline\trial_route.py` (nhánh `vector/kit-v3-judge` từ commit `7aba338`).
   Chỉ chỗ bằng `--kit`, hoặc biến môi trường `PCB_AGENT_KIT`, hoặc đặt nó cạnh repo này với tên `pcb-agent-kit`.
 
 Mọi lệnh dưới đây chạy từ thư mục gốc của repo. Không cần chuẩn bị gì trước: lần chạy đầu tự tạo board đầu vào trong
@@ -118,3 +118,10 @@ Một placement **hợp lệ** khi `kit.unplaced`, `kit.overlaps`, `kit.offBoard
 
 Lần đo 2026-12-08 dùng bộ đặt của pcb-agent-kit commit `162e865`; trọng tài lúc đó là một tệp riêng, nay nằm trong kit từ
 commit `45cfec6` (đã chạy lại 7 board bằng bản trong kit: cùng số via, cùng từng lượt thử).
+
+Đừng dùng commit `45cfec6` cho board đã đi dây sẵn: nó dừng với lỗi `'Job' object has no attribute 'hole_room'` trên mọi
+board còn via của lần đi dây cũ, và coi dây cũ là vật cản (board của bộ đo đã bỏ dây nên không lộ ra; một phép thử trên
+hai board thật ngày 09/12 tìm ra). Từ `464e26d` trọng tài gỡ dây cũ trước khi chấm và `report.md` của kit mở đầu bằng
+kết luận placement hợp lệ hay chưa; từ `7aba338` bộ đặt giữ trống vùng cấm mà footprint của module có anten mang theo.
+Hai commit đó không đổi số liệu của bộ đo này: trọng tài mới cho lại đúng số via, mm dây và từng lượt thử của đêm 08/12
+trên 8 board, bộ đặt mới cho lại đúng điểm, số giao cắt và ratsnest ở seed 0–2 của 14 bài (có đủ 9 bài mang module ESP32).
