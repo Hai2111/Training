@@ -65,7 +65,7 @@ Công cụ làm đúng ba việc, và người đọc tự làm lại được b
 2. **Dựng khối quanh từng IC, transistor, đầu nối có vai** (I2C, UART, SPI, bus RS-485): khối gồm tâm và những linh kiện nối trực tiếp với nó qua một net không phải GND,
    hoặc qua đúng một linh kiện hai chân nối tiếp. Qua net nguồn chỉ tính linh kiện của đường nguồn (đầu nối, ổn áp, diode, ferrite, TVS), vì net nguồn nối với mọi thứ.
 3. **So khối với 50 topology**: một topology được đề nghị khi nó có linh kiện cùng loại với tâm khối và ít nhất 60 % linh kiện chính của nó có mặt trong khối.
-   Dòng "board không có: …" nói board thiếu gì so với thiết kế đó. Linh kiện không thuộc loại nào trong 50 bài được in riêng dưới dòng **KHÔNG có thiết kế tham chiếu**.
+   Dòng "board không có: …" nói board thiếu gì so với thiết kế đó. Linh kiện không thuộc họ nào trong 50 bài được in riêng dưới dòng **KHÔNG có thiết kế tham chiếu**.
 
 Phép chọn này chỉ nhìn loại linh kiện và cách chúng nối nhau. Nó không biết dòng điện, không biết khối nào cần cách ly hay nằm sát anten. Đề nghị là chỗ bắt đầu đọc, không phải lời giải.
 Tự kiểm: mỗi board trong 50 board tham chiếu, xét cả board, khớp trọn topology của chính nó và không topology nào khớp nhiều hơn (`python -m refkit.pick --selftest`, chạy trong `refkit.selftest`).
@@ -102,8 +102,8 @@ Bảng đầy đủ kèm ảnh, kích thước và kỹ thuật chính của t�
 
 ### Khối không có tham chiếu
 
-50 thiết kế không có: ổn áp xung, Ethernet, thạch anh rời, IC lái động cơ, CAN, mạch sạc pin, MCU nhiều chân ngoài STM8S003 và module ESP32-S3. `refkit.pick` in các linh kiện đó dưới dòng
-"KHÔNG có thiết kế tham chiếu" cùng một câu gợi ý. Câu gợi ý là quy tắc chung lấy từ tài liệu của hãng; **repo này chưa có board nào đo cho nó**. Với những khối này:
+Bộ tham chiếu chỉ phủ các họ linh kiện có trong 50 topology (bảng tra ở trên). Mọi linh kiện từ ba pad trở lên nằm ngoài các họ đó được `refkit.pick` in dưới dòng
+"KHÔNG có thiết kế tham chiếu", kèm số pad và bước chân. Công cụ không đoán loại của chúng và không có lời khuyên riêng cho từng loại. Với những khối này:
 
 1. Đọc mục layout trong datasheet của chính IC đó trước mọi thứ khác.
 2. Áp các quy ước không phụ thuộc loại mạch của tài liệu này: thứ tự dòng nguồn, pad GND không đi dây, bụng linh kiện, khe giữa hai pad, còn chỗ thì giãn ra.
@@ -763,11 +763,12 @@ Với khe đồng–đồng g giữa hai pad khác net và track rộng w đứn
 
 | Mỗi bên còn | Mức | Xử lý |
 |---|---|---|
-| dưới 0.3 mm | `block` | chặn: dời linh kiện hoặc đi lối khác |
-| 0.3 – 0.5 mm | `tight` | xem lại: chỉ giữ khi track đang rời chính hai linh kiện đó (`own_parts`) hoặc không còn lối nào khác |
-| từ 0.5 mm | `ok` | đạt mức "còn chỗ thì giãn ra" |
+| dưới m (mặc định 0.3 mm, `--block`) | `block` | chặn: dời linh kiện hoặc đi lối khác |
+| từ m tới s (mặc định 0.5 mm, `--good`) | `tight` | xem lại: chỉ giữ khi track đang rời chính hai linh kiện đó (`own_parts`) hoặc không còn lối nào khác |
+| từ s | `ok` | đạt mức "còn chỗ thì giãn ra" |
 
-Số track rộng w đi lọt một khe g, mỗi track cách pad và cách nhau 0.5 mm: n = ⌊(g − 0.5) / (w + 0.5)⌋. Khe tối thiểu:
+Số track rộng w đi lọt một khe g, mỗi track cách pad và cách nhau s: n = ⌊(g − s) / (w + s)⌋; khe hẹp hơn w + 2m là khe đóng. Hai mức m và s là tham số: board có lớp gia công hay bề rộng track khác thì đổi chúng, công thức giữ nguyên.
+Với m = 0.3 mm và s = 0.5 mm, khe tối thiểu là:
 
 | Track | Khe tối thiểu (0.3 mm mỗi bên) | 1 track thoải mái | 2 track | 3 track |
 |---|---|---|---|---|

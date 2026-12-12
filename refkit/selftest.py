@@ -705,6 +705,8 @@ def main():
     widened = [item for item in pad_gaps.passes(squeezed) if item["net"] == "EN" and item["gap_mm"] == 0.85]
     expect("nới track EN lên 0.4 mm ở khe 0.85 mm -> 0.225 mm mỗi bên -> block", len(widened) == 1 and widened[0]["level"] == "block" and widened[0]["side_mm"] == 0.225, str(widened))
     squeezed = board_model.Board(os.path.join(SQUEEZED, "board.kicad_pcb"))
+    stricter = [item for item in pad_gaps.passes(squeezed, block=0.35) if item["net"] == "EN" and item["gap_mm"] == 0.85]
+    expect("mức chặn là tham số: cùng khe đó với --block 0.35 -> block", len(stricter) == 1 and stricter[0]["level"] == "block", str(stricter))
     for width, state in ((0.25, "tight"), (0.4, "closed")):
         row = [item for item in pad_gaps.lanes(squeezed, width=width) if item["parts"] == ["C8", "R3"]]
         expect(f"lanes: khe C8-R3 0.85 mm với track {width} mm -> {state}", len(row) == 1 and row[0]["state"] == state and row[0]["tracks"] == 0, str(row))
@@ -721,8 +723,8 @@ def main():
 
     print("pick: board này nên theo thiết kế tham chiếu nào")
     for ref, value, footprint, kind in (("U1", "AP2112K-3.3", "Package_TO_SOT_SMD:SOT-23-5", "ldo_sot23"), ("FB1", "600R@100MHz", "Inductor_SMD:L_0603_1608Metric", "ferrite"),
-                                        ("Q1", "IRLML6402", "Package_TO_SOT_SMD:SOT-23", "pmos"), ("Q2", "AO3400A", "Package_TO_SOT_SMD:SOT-23", "nmos"),
-                                        ("U3", "TLV62569DBV", "Package_TO_SOT_SMD:SOT-23-5", "buck"), ("R7", "10k", "Resistor_SMD:R_0603_1608Metric", "passive"),
+                                        ("Q1", "AO3401A", "Package_TO_SOT_SMD:SOT-23", "pmos"), ("Q2", "AO3400A", "Package_TO_SOT_SMD:SOT-23", "nmos"),
+                                        ("R7", "10k", "Resistor_SMD:R_0603_1608Metric", "passive"),
                                         ("U9", "XYZ123", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "unknown")):
         expect(f"{ref} {value} -> {kind}", picker.classify(ref, value, footprint) == kind, picker.classify(ref, value, footprint))
     unrecognised = picker.selftest()
@@ -731,7 +733,12 @@ def main():
     hubs = {hub: [offer["id"] for offer in item["offers"]] for item in logger["blocks"] for hub in item["hubs"]}
     expect("T50: khối SP3485 được đề nghị một thiết kế RS-485 (T38-T40, T50), khối khe thẻ được đề nghị T43, T44 hoặc T50",
            bool(set(hubs.get("U3", [])) & {"T38", "T39", "T40", "T50"}) and bool(set(hubs.get("J3", [])) & {"T43", "T44", "T50"}), str(hubs))
-    expect("T50: không linh kiện nào bị xếp vào nhóm không có tham chiếu", not logger["outside"] and not logger["unknown"], str(logger["outside"]) + str(logger["unknown"]))
+    expect("T50: không linh kiện nào bị xếp vào nhóm không có tham chiếu", not logger["unmatched"], str(logger["unmatched"]))
+    stranger = picker.netlist_of_board(board_model.Board(os.path.join(ROOT, "refdesigns", "T50_esp32_rs485_sd_logger", "board.kicad_pcb")))
+    stranger["parts"]["U3"]["kind"] = "unknown"
+    listed = picker.pick(stranger, picker.load_topologies())["unmatched"]
+    expect("một IC không thuộc họ linh kiện nào của 50 topology được liệt kê kèm số pad và bước chân, không kèm lời khuyên riêng",
+           [(item["ref"], item["pads"], item["pitch_mm"]) for item in listed] == [("U3", 8, 1.27)] and set(listed[0]) == {"ref", "value", "pads", "pitch_mm"}, str(listed))
 
     print("score: thiết kế tham chiếu")
     drc = os.path.join(DESIGN, "drc.json")

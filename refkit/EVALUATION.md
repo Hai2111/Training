@@ -123,7 +123,7 @@ Mục 6 ghi đầy đủ từng quy ước và cái giá đã trả. Mục này 
 - 50 / 50 thiết kế tham chiếu qua DRC của KiCad và qua mọi phép kiểm của nhánh; CI của nhánh chạy tự kiểm, chấm lại, kiểm hình học, kiểm khe và báo cáo kitbench.
 - Chưa board nào được gia công hay đo điện. 60 mục còn nằm trong `unverified` của các `plan.json`: đồng dưới thân connector USB-C chưa đối chiếu bản vẽ của hãng (14 thiết kế), anten của module chưa đo (9), nhiệt của AMS1117 chưa tính (6), dòng tải, vùng cấm đồng của khe thẻ.
 - Các ngưỡng 0.5 mm, 0.3 mm, 1.0 mm, 1.6 mm, 3.6 mm là quy ước đo trên chính 50 board này. Bộ tham chiếu đạt chúng vì nó được vẽ lại cho tới khi đạt; điều đó không chứng minh các ngưỡng là đúng.
-- Bộ tham chiếu chỉ có board hai lớp, nhiều nhất 24 linh kiện. Trên hai board thật đã thử, những khối không có tham chiếu là ổn áp xung (cả hai board), IC lái động cơ, Ethernet và thạch anh.
+- Bộ tham chiếu chỉ có board hai lớp, nhiều nhất 24 linh kiện, và chỉ phủ các họ linh kiện có trong 50 topology của dataset.
 
 ### Chín câu hỏi
 
@@ -133,8 +133,8 @@ Mục 6 ghi đầy đủ từng quy ước và cái giá đã trả. Mục này 
 | 2 | Giấy phép nào, hay chuyển repo về riêng tư? | công khai, không giấy phép | người ngoài không có quyền dùng lại; ý định của chủ repo không rõ |
 | 3 | Có duyệt phần sửa dataset không (map chân `BTN_6x6`, vỏ `MICROSD`), và kích thước board tính theo cách nào? | hai chỗ sửa đã nằm trên nhánh, chờ duyệt; kích thước board chưa quyết (mục 6, điều 1) | 50 thiết kế dựng trên map chân đã sửa; bỏ phần sửa thì phải dựng lại các thiết kế có nút và khe thẻ |
 | 4 | Pad GND nối đặc vào vùng đổ đồng, hay nan nhiệt? | cả 100 zone GND nối đặc (mục 6, điều 8) | tốt về điện; rủi ro linh kiện nhỏ dựng đứng khi hàn lò và khó sửa tay chưa được đánh giá |
-| 5 | Có duyệt ba luật nới cho chân bước nhỏ không? | đề xuất trong [RULES.md](RULES.md) mục 3, chưa có trong công cụ | board có LQFP hay QFN dùng cả hàng chân không thể đạt `refkit.room --house` và luật "pad GND không đi dây" |
+| 5 | Có viết luật cho những chỗ [RULES.md](RULES.md) mục 7 ghi "chưa có luật" không (bó nhiều làn rời hàng chân bước nhỏ, pad GND mà đồng đổ không tới, via trong pad tản nhiệt, board nhiều lớp)? | chưa có luật, chưa có thiết kế tham chiếu nào làm bằng chứng | luật hiện có im lặng ở những chỗ đó; mỗi agent tự xử một kiểu |
 | 6 | Giữ mức chặn khe 0.3 mm mỗi bên, hay nâng lên 0.5 mm? | 0.3 mm, lấy từ chỗ hẹp nhất đang có (T27); 37 chỗ ở mức 0.3–0.5 mm chưa soát | mức chặn mang tính tiền lệ, không mang tính tiêu chuẩn |
 | 7 | Các quy ước `--house` (pad GND không đi dây, khe đồng đổ bằng bề rộng track, thứ tự dòng nguồn, còn chỗ thì giãn ra, via khâu) có thành luật trừ điểm cho bài làm của agent không? | chỉ bắt buộc với `refdesigns/` (mục 6, điều 8–12) | agent có thể đạt điểm cao mà không theo quy ước nào trong số đó; số đo ở 12 board ngoài nói không nên trừ điểm |
-| 8 | Thêm thiết kế tham chiếu nào trước cho các khối còn thiếu? | chưa có: ổn áp xung, MCU nhiều chân kèm thạch anh, Ethernet, IC lái động cơ | `refkit.pick` chỉ in được một câu gợi ý chung cho các khối đó |
+| 8 | Có mở rộng dataset sang những họ linh kiện mới không, và họ nào trước? | 50 topology, không đổi từ khi lập | linh kiện ngoài các họ hiện có chỉ được `refkit.pick` liệt kê là không có tham chiếu |
 | 9 | Ai kiểm các mục `unverified` với datasheet, và có làm một board thật để đo không? | 60 mục, chưa mục nào được kiểm (mục 6, điều 2 và 5) | bộ tham chiếu vẫn là "đạt mọi phép kiểm hình học", chưa phải "đã chứng minh chạy được" |

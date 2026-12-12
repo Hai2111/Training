@@ -14,13 +14,13 @@ Cách đo. Với mỗi cặp pad thuộc HAI LINH KIỆN KHÁC NHAU trên cùng 
 "đi giữa" hai pad khi trục của nó cắt đoạn thẳng ngắn nhất nối hai pad và cả hai pad đều khác net với nó. Chỗ còn lại mỗi bên, nếu track
 đứng đúng giữa khe, là side = (g - w) / 2.
 
-  block   side < 0.3 mm   lỗi chặn: dời linh kiện hoặc đi lối khác
-  tight   side < 0.5 mm   để xem xét: đạt mức chặn nhưng chưa đạt mức "còn chỗ thì giãn ra" của refkit.room
+  block   side < m        lỗi chặn: dời linh kiện hoặc đi lối khác          (m: --block, mặc định 0.3 mm)
+  tight   side < s        để xem xét: đạt mức chặn nhưng chưa đạt khoảng giãn (s: --good, mặc định 0.5 mm, mức "còn chỗ thì giãn ra" của refkit.room)
   ok      còn lại
 
 Chế độ --lanes không cần track: với mỗi cặp linh kiện đứng gần nhau, lấy khe hẹp nhất giữa pad của chúng và tính số track rộng --width
-đi lọt khi mỗi track cách pad và cách nhau 0.5 mm:  n = floor((g - 0.5) / (w + 0.5)).  n = 0 mà g >= w + 0.6 là "tight" (lọt một track,
-mỗi bên 0.3–0.5 mm); g < w + 0.6 là "closed": khi đi dây phải coi khe đó như một bức tường.
+đi lọt khi mỗi track cách pad và cách nhau s:  n = floor((g - s) / (w + s)).  n = 0 mà g >= w + 2m là "tight" (lọt một track,
+mỗi bên từ m tới s); g < w + 2m là "closed": khi đi dây phải coi khe đó như một bức tường.
 
 Những gì module này KHÔNG xét:
   - hai pad của cùng một linh kiện: đó là bụng linh kiện, việc của `python -m refkit.geometry` (under_body);
@@ -40,6 +40,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from refkit import board as model
 
+# Hai mức dưới đây là giá trị mặc định, không phải hằng số của luật: --block và --good đổi chúng cho một board có lớp gia công hay bề rộng track khác.
 SIDE_BLOCK_MM = 0.3      # mỗi bên track còn dưới chừng này (khi đứng giữa khe): lỗi chặn
 SIDE_GOOD_MM = 0.5       # mức "còn chỗ thì giãn ra" của refkit.room; dưới mức này là chật
 WIDEST_MM = 2.5          # chỉ xét khe hẹp hơn chừng này; rộng hơn thì không còn là "đi giữa hai pad"
@@ -143,13 +144,13 @@ def pad_pairs(board, layer, widest=WIDEST_MM):
     return pairs
 
 
-def _level(side):
-    if side < SIDE_BLOCK_MM - ROUNDING_MM:
+def _level(side, block=SIDE_BLOCK_MM, good=SIDE_GOOD_MM):
+    if side < block - ROUNDING_MM:
         return "block"
-    return "tight" if side < SIDE_GOOD_MM - ROUNDING_MM else "ok"
+    return "tight" if side < good - ROUNDING_MM else "ok"
 
 
-def passes(board, widest=WIDEST_MM):
+def passes(board, widest=WIDEST_MM, block=SIDE_BLOCK_MM, good=SIDE_GOOD_MM):
     """Mọi chỗ một track đi giữa hai pad khác net của hai linh kiện khác nhau. Mỗi (net, cặp pad, lớp) một mục, xếp từ hẹp tới rộng."""
     found = {}
     for layer in ("F.Cu", "B.Cu"):
@@ -179,12 +180,12 @@ def passes(board, widest=WIDEST_MM):
                             continue
                         leaving = sorted({pad.ref for pad in own[segment["net"]] if pad.ref in (first.ref, second.ref)})
                         found[key] = {"net": segment["net"], "layer": layer, "pads": [first.name, second.name], "gap_mm": round(gap, 3), "width_mm": segment["w"],
-                                      "side_mm": round(side, 3), "level": _level(side), "at": [round(where[0], 3), round(where[1], 3)],
+                                      "side_mm": round(side, 3), "level": _level(side, block, good), "at": [round(where[0], 3), round(where[1], 3)],
                                       "own_parts": leaving}        # linh kiện trong cặp có pad thuộc net của track: track đang rời hoặc tới chính nó
     return sorted(found.values(), key=lambda item: (item["side_mm"], item["net"], item["pads"]))
 
 
-def lanes(board, width=TRACK_MM, widest=WIDEST_MM):
+def lanes(board, width=TRACK_MM, widest=WIDEST_MM, block=SIDE_BLOCK_MM, good=SIDE_GOOD_MM):
     """Khe hẹp nhất giữa từng cặp linh kiện đứng gần nhau và số track rộng `width` đi lọt. Không cần track: dùng ngay sau khi bố trí."""
     best = {}
     for layer in ("F.Cu", "B.Cu"):
@@ -194,8 +195,8 @@ def lanes(board, width=TRACK_MM, widest=WIDEST_MM):
                 best[key] = (first, second, gap, point_a, point_b)
     rows = []
     for (parts, layer), (first, second, gap, point_a, point_b) in best.items():
-        count = int(math.floor((gap - SIDE_GOOD_MM + ROUNDING_MM) / (width + SIDE_GOOD_MM)))
-        if gap < width + 2 * SIDE_BLOCK_MM - ROUNDING_MM:
+        count = int(math.floor((gap - good + ROUNDING_MM) / (width + good)))
+        if gap < width + 2 * block - ROUNDING_MM:
             state = "closed"
         elif count < 1:
             state = "tight"
@@ -259,6 +260,8 @@ def main():
     parser.add_argument("pcb", nargs="+", help="một hay nhiều file .kicad_pcb (nhận cả mẫu như refdesigns/*/board.kicad_pcb)")
     parser.add_argument("--lanes", action="store_true", help="không xét track: liệt kê khe giữa từng cặp linh kiện và số track đi lọt")
     parser.add_argument("--width", type=float, default=TRACK_MM, help="bề rộng track dùng cho --lanes (mm)")
+    parser.add_argument("--block", type=float, default=SIDE_BLOCK_MM, help="mỗi bên track còn dưới chừng này (mm) là lỗi chặn; mặc định 0.3")
+    parser.add_argument("--good", type=float, default=SIDE_GOOD_MM, help="khoảng giãn mong muốn mỗi bên (mm); mặc định 0.5")
     parser.add_argument("--all", action="store_true", help="in cả những chỗ đạt (mặc định chỉ in chỗ chặn và chỗ chật; --lanes: chỉ in khe đóng và khe chật)")
     parser.add_argument("--png", help="ghi ảnh board (chỉ dùng với một board)")
     parser.add_argument("--scale", type=float, default=40, help="điểm ảnh trên mỗi mm của ảnh --png")
@@ -271,7 +274,7 @@ def main():
         dirty = 0
         narrowest = None
         for path in paths:
-            summary = stats(passes(model.Board(path)))
+            summary = stats(passes(model.Board(path), block=args.block, good=args.good))
             total.update({name: summary[name] for name in ("passes", "block", "tight")})
             dirty += 1 if summary["block"] else 0
             if summary["narrowest_gap_mm"] is not None:
@@ -281,17 +284,17 @@ def main():
         return 1 if dirty else 0
     board = model.Board(paths[0])
     if args.lanes:
-        rows = lanes(board, width=args.width)
+        rows = lanes(board, width=args.width, block=args.block, good=args.good)
         if args.png:
             render(board, rows=rows, scale=args.scale).save(args.png)
         shown = rows if args.all else [row for row in rows if row["state"] != "open"]
-        print(json.dumps({"track_mm": args.width, "summary": lane_stats(rows), "gaps": shown}, ensure_ascii=False, indent=1))
+        print(json.dumps({"track_mm": args.width, "block_mm": args.block, "good_mm": args.good, "summary": lane_stats(rows), "gaps": shown}, ensure_ascii=False, indent=1))
         return 0
-    found = passes(board)
+    found = passes(board, block=args.block, good=args.good)
     if args.png:
         render(board, found=found, scale=args.scale).save(args.png)
     shown = found if args.all else [item for item in found if item["level"] != "ok"]
-    print(json.dumps({"summary": stats(found), "blocking": stats(found)["block"], "findings": shown}, ensure_ascii=False, indent=1))
+    print(json.dumps({"block_mm": args.block, "good_mm": args.good, "summary": stats(found), "blocking": stats(found)["block"], "findings": shown}, ensure_ascii=False, indent=1))
     return 1 if stats(found)["block"] else 0
 
 

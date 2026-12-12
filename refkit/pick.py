@@ -16,8 +16,8 @@ Cách chọn, để người đọc tự kiểm lại được:
  3. Mỗi topology trong dataset/topologies.json được tóm thành "các loại linh kiện chính và số lượng". Một topology được đề nghị cho một khối
     khi nó có linh kiện cùng loại với tâm khối và ít nhất 60 % linh kiện chính của nó có mặt trong khối. Xếp theo số linh kiện khớp, rồi theo tỉ lệ.
     Đầu nối tính nhẹ (0.25 trong một khối, 0.5 khi so cả board): thiết kế tham chiếu nhỏ thường có một header đứng thay cho MCU.
- 4. Linh kiện không thuộc loại nào trong 50 thiết kế (ổn áp xung, PHY Ethernet, thạch anh, MCU khác...) được liệt kê riêng: KHÔNG có tham chiếu.
-    Dòng gợi ý đi kèm là quy tắc chung, repo này chưa có board nào đo cho nó.
+ 4. Linh kiện từ ba pad trở lên mà không thuộc họ linh kiện nào của 50 topology được liệt kê riêng, kèm số pad và bước chân: KHÔNG có tham chiếu.
+    Công cụ không đoán loại của chúng và không đưa lời khuyên riêng cho từng loại: bảng KINDS chỉ chứa các họ linh kiện mà 50 topology có.
 
 Giới hạn: phép chọn dựa trên loại linh kiện và cách chúng nối với nhau, không dựa trên hình dạng board hay vị trí. Hai mạch cùng loại linh kiện
 nhưng khác yêu cầu (dòng lớn, cách ly, RF) vẫn nhận cùng một đề nghị. Đề nghị là điểm bắt đầu để đọc NOTES.md và plan.json của thiết kế đó.
@@ -25,6 +25,7 @@ nhưng khác yêu cầu (dòng lớn, cách ly, RF) vẫn nhận cùng một đ�
 import argparse
 import collections
 import json
+import math
 import os
 import re
 import sys
@@ -42,26 +43,19 @@ KINDS = (
     ("mounting", "lỗ bắt vít", r"MountingHole|Fiducial|TestPoint|^(H|MH|FID|TP)\d+ \|"),
     ("usb_c", "đầu nối USB-C", r"USB[_ -]?C|TYPE-?C"),
     ("microsd", "khe microSD", r"MICRO ?SD|TF[_ -]?CARD|DM3AT"),
-    ("rj45", "đầu nối RJ45", r"RJ45|HR91\d+|MAGJACK"),
-    ("ethernet", "PHY hoặc MAC Ethernet", r"W5[15]00|LAN87\d\d|ENC28J60|DP838\d\d|RTL8201|KSZ80\d\d|IP101"),
     ("esp32", "module ESP32", r"ESP32|ESP-?12|ESP8266|WROOM|WROVER"),
     ("stm8", "MCU STM8", r"STM8"),
-    ("mcu_other", "MCU khác", r"STM32|ATMEGA|ATTINY|RP2040|RP2350|NRF5\d|SAMD\d|GD32|CH32|PIC\d\d|MSP430|ATSAM"),
     ("ch340", "cầu USB-UART", r"CH340|CH343|CH9102|CP210\d|FT23[012]"),
-    ("can", "IC CAN", r"TJA10\d\d|MCP25[56]\d|SN65HVD23\d"),
     ("rs485", "IC RS-485", r"SP3485|MAX3?48\d|MAX1348\d|SN65HVD|THVD|ADM3?48\d|ST3485|SN75176"),
     ("esd_array", "IC chống ESD nhiều kênh", r"USBLC6|SRV05|TPD[24]E|PRTR5V|ESDA6V|SP0503"),
-    ("stepper", "IC lái động cơ", r"A4988|DRV8\d+|TMC\d+|L298|TB67"),
-    ("buck", "ổn áp xung", r"TLV62\d+|TPS5\d+|TPS6\d+|MP1584|MP2\d{3}|LM2596|AP3\d{3}|SY8\d+|MT3608|XL\d{4}|RT8\d+|AOZ\d+|LMR\d+|JW5\d+"),
     ("ldo_sot223", "LDO SOT-223", r"1117"),
     ("ldo_sot23", "LDO SOT-23-5", r"AP2112|ME6211|XC62\d\d|RT9013|MIC5219|TLV7\d\d|LP5907|AP7333|SPX3819|HT73\d\d|MCP170\d"),
     ("opto", "opto cách ly", r"PC8\d\d|EL817|EL357|LTV-?8\d\d|TLP\d+"),
-    ("pmos", "MOSFET kênh P", r"AO3401|AO3407|SI2301|DMG2305|DMP\d|IRLML(64|52|93)\d\d|PMOS"),
-    ("nmos", "MOSFET kênh N", r"AO340[02]|2N7002|BSS138|SI2302|IRLML|DMN\d|NMOS"),
+    ("pmos", "MOSFET kênh P", r"AO3401|AO3407|SI2301|DMG2305|DMP\d|PMOS"),
+    ("nmos", "MOSFET kênh N", r"AO340[02]|2N7002|BSS138|SI2302|DMN\d|NMOS"),
     ("npn", "transistor NPN", r"MMBT3904|MMBT2222|S?S8050|BC8[14]7|2N3904"),
     ("buzzer", "còi", r"BUZZER|MLT-\d|CMT-\d"),
     ("ferrite", "ferrite", r"FERRITE|@ ?100 ?MHZ|BLM\d|FB_\d|^FB\d+ \|"),
-    ("crystal", "thạch anh", r"CRYSTAL|XTAL|\dMHZ|32\.768|^(Y|X)\d+ \|"),
     ("ntc", "NTC", r"NTC|THERMISTOR|B3950"),
     ("tvs", "TVS", r"TVS|SM712|SMAJ|SMBJ|SMF\d|PESD|LESD|ESD\d"),
     ("schottky", "diode Schottky", r"SS[1-5]\d\b|B5819|1N58\d\d|MBR\d|BAT54|SCHOTTKY|B0520"),
@@ -80,29 +74,17 @@ ROLES = (
 ROLE_PATTERN = tuple((kind, re.compile(pattern, re.IGNORECASE)) for kind, _, pattern in ROLES)
 LABEL = {kind: label for kind, label, _ in KINDS + ROLES}
 PATTERN = tuple((kind, re.compile(pattern, re.IGNORECASE)) for kind, _, pattern in KINDS)
-SATELLITE = {"passive", "ferrite", "tvs", "schottky", "led", "button", "ntc", "conn", "crystal", "mounting"}      # không làm tâm khối
+SATELLITE = {"passive", "ferrite", "tvs", "schottky", "led", "button", "ntc", "conn", "mounting"}      # không làm tâm khối
 SERIES = {"passive", "ferrite", "schottky", "led"}                                                                 # hai chân, đi xuyên qua được khi dựng khối
-POWER_PATH = {"usb_c", "conn", "conn_i2c", "conn_spi", "conn_rs485", "conn_debug", "conn_uart", "ldo_sot223", "ldo_sot23", "buck", "schottky", "pmos", "ferrite", "tvs"}            # qua net nguồn chỉ tính các loại này
+POWER_PATH = {"usb_c", "conn", "conn_i2c", "conn_spi", "conn_rs485", "conn_debug", "conn_uart", "ldo_sot223", "ldo_sot23", "schottky", "pmos", "ferrite", "tvs"}            # qua net nguồn chỉ tính các loại này
 CONNECTORS = {"conn", "conn_i2c", "conn_spi", "conn_rs485", "conn_debug", "conn_uart"}
 CONNECTOR_WEIGHT_BOARD = 0.5     # so cả board: một đầu nối tính nửa linh kiện chính
 CONNECTOR_WEIGHT_BLOCK = 0.25    # so một khối: thiết kế tham chiếu nhỏ thường có thêm một header đứng thay cho MCU, board thật không có header đó
 GROUND = re.compile(r"GND|VSS|EARTH|SHIELD|PGND|AGND", re.IGNORECASE)
 POWER = re.compile(r"^/?(\+?\d+(\.\d+)?V\d*\w*|\+?\dV\d\w*|VCC\w*|VDD\w*|VBUS\w*|VIN\w*|VBAT\w*|VSYS\w*|VOUT\w*|PWR\w*)$", re.IGNORECASE)
-# Loại không có trong 50 thiết kế: gợi ý chung, KHÔNG phải số đo của repo này.
-OUTSIDE = {
-    "buck": "ổn áp xung: không có tham chiếu (repo chỉ có LDO). Giữ thứ tự nguồn → tụ vào → IC → cuộn cảm → tụ ra → tải của mục 'Thứ tự dòng nguồn'; "
-            "tụ vào sát chân VIN–GND, nút SW ngắn, đường FB lấy từ pad tụ ra và tránh xa SW",
-    "ethernet": "Ethernet: không có tham chiếu. Hai cặp TX/RX đi theo mục 'Cặp vi sai' (T24, T38); điện trở đầu cuối đứng sát chân PHY",
-    "rj45": "RJ45: không có tham chiếu. Đặt như một đầu nối sát mép board, PHY quay hàng chân TX/RX về phía nó",
-    "crystal": "thạch anh: không có tham chiếu. Thạch anh và hai tụ tải sát chân XI/XO, không track khác net đi dưới thân nó",
-    "mcu_other": "MCU khác STM8/ESP32: không có tham chiếu đúng loại. Cách đặt tụ decoupling, reset và header nạp lấy từ T18–T20 (MCU có chân) hoặc T21–T23 (module)",
-    "stepper": "IC lái động cơ: không có tham chiếu. Phần tải và diode dập gần nhất là T33",
-    "can": "IC CAN: không có tham chiếu đúng loại. Bố trí gần nhất là khối RS-485 T38–T40 (đầu cuối 120 Ω, TVS sát đầu nối, cặp đi đối xứng)",
-}
-
 
 def classify(ref, value, footprint):
-    """Loại của một linh kiện. Điện trở, tụ, cuộn cảm thường: 'passive'. Không nhận ra: 'unknown'."""
+    """Loại của một linh kiện. Điện trở, tụ, cuộn cảm thường: 'passive'. Không thuộc họ linh kiện nào của 50 topology: 'unknown'."""
     text = f"{ref} | {value} | {footprint.split(':')[-1]}"
     for kind, pattern in PATTERN:
         if pattern.search(text):
@@ -136,12 +118,20 @@ def _assign_roles(parts, nets):
         part["kind"] = next((kind for kind, pattern in ROLE_PATTERN if pattern.search(text)), "conn")
 
 
+def _pitch(footprint):
+    """Bước chân nhỏ nhất (mm) giữa hai pad dán của một linh kiện; None khi có dưới hai pad dán."""
+    pads = [pad for pad in footprint.pads if not pad.through]
+    distances = [math.dist(first.at, second.at) for index, first in enumerate(pads) for second in pads[index + 1:]]
+    distances = [distance for distance in distances if distance > 0.05]
+    return round(min(distances), 2) if distances else None
+
+
 def netlist_of_board(board):
     """{'parts': {ref: {'kind','value','pads'}}, 'nets': {tên: {'class','refs'}}} đọc từ một refkit.board.Board."""
     parts, members = {}, collections.defaultdict(set)
     for footprint in board.footprints.values():
         parts[footprint.ref] = {"kind": classify(footprint.ref, str(footprint.value or ""), str(footprint.lib_id or "")), "value": str(footprint.value or ""),
-                                "pads": len({pad.number for pad in footprint.pads})}
+                                "pads": len({pad.number for pad in footprint.pads}), "pitch": _pitch(footprint)}
         for pad in footprint.pads:
             if pad.net:
                 members[pad.net].add(footprint.ref)
@@ -245,22 +235,19 @@ def load_techniques(root=ROOT):
 
 
 def pick(netlist, topologies, shown=SHOWN):
-    """Đề nghị cho từng khối của một netlist. Trả về {'blocks': [...], 'outside': [...], 'unknown': [...], 'references': [ID,...]}."""
+    """Đề nghị cho từng khối của một netlist. Trả về {'board': [...], 'blocks': [...], 'unmatched': [...], 'references': [ID,...]}."""
     signatures = {topology["id"]: signature(netlist_of_topology(topology)) for topology in topologies}
     names = {topology["id"]: topology["name"] for topology in topologies}
     known = set().union(*signatures.values())
     parts = netlist["parts"]
-    blocks, outside, unknown = [], [], []
+    blocks, unmatched = [], []
     for ref in sorted(parts, key=lambda item: (-parts[item]["pads"], item)):
         kind = parts[ref]["kind"]
-        if kind == "unknown":
+        if kind == "unknown" or (kind not in known and kind not in SATELLITE):
             if parts[ref]["pads"] >= 3:
-                unknown.append({"ref": ref, "value": parts[ref]["value"], "pads": parts[ref]["pads"]})
+                unmatched.append({"ref": ref, "value": parts[ref]["value"], "pads": parts[ref]["pads"], "pitch_mm": parts[ref].get("pitch")})
             continue
-        if kind in OUTSIDE:
-            outside.append({"ref": ref, "value": parts[ref]["value"], "kind": kind, "label": LABEL[kind], "hint": OUTSIDE[kind]})
-            continue
-        if kind in SATELLITE or kind not in known:
+        if kind in SATELLITE:
             continue
         members = cluster(netlist, ref)
         kinds = collections.Counter(parts[member]["kind"] for member in members)
@@ -296,7 +283,7 @@ def pick(netlist, topologies, shown=SHOWN):
                             "missing": [f"{count} × {LABEL[name]}" for name, count in sorted(missing.items())]})
     overall.sort(key=lambda offer: (-offer["matched"], -offer["coverage"], offer["extra_parts"], offer["id"]))
     references = sorted({offer["id"] for block in merged for offer in block["offers"][:1]} | {offer["id"] for offer in overall[:1]})
-    return {"board": overall[:shown], "blocks": merged, "outside": outside, "unknown": unknown, "references": references}
+    return {"board": overall[:shown], "blocks": merged, "unmatched": unmatched, "references": references}
 
 
 def report(result, techniques):
@@ -318,12 +305,12 @@ def report(result, techniques):
             lines.append(f"    {offer['id']} {offer['name']}  phủ {int(round(offer['coverage'] * 100))} %{missing}  {folder}")
             if note.get("technique"):
                 lines.append(f"        {note['technique']}")
-    if result["outside"]:
-        lines.append("KHÔNG có thiết kế tham chiếu (gợi ý dưới đây là quy tắc chung, chưa có số đo ở repo này):")
-        for item in result["outside"]:
-            lines.append(f"    {item['ref']}  {item['value']}: {item['hint']}")
-    if result["unknown"]:
-        lines.append("Không nhận ra loại (thêm mẫu vào KINDS của refkit/pick.py nếu cần): " + ", ".join(f"{item['ref']} {item['value']}" for item in result["unknown"]))
+    if result["unmatched"]:
+        lines.append("KHÔNG có thiết kế tham chiếu (không thuộc họ linh kiện nào của 50 topology):")
+        for item in result["unmatched"]:
+            pitch = f", bước chân {item['pitch_mm']} mm" if item.get("pitch_mm") else ""
+            lines.append(f"    {item['ref']}  {item['value']}  ({item['pads']} pad{pitch})")
+        lines.append("    Với các linh kiện này: đọc mục layout trong datasheet của chính nó; các luật không phụ thuộc loại mạch của refkit/RULES.md vẫn áp dụng.")
     lines.append("Đọc trước: " + (", ".join(result["references"]) or "không có") + "  (NOTES.md và plan.json của từng thiết kế; bảng đầy đủ ở refdesigns/CATALOG.md)")
     return "\n".join(lines)
 
