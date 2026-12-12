@@ -13,11 +13,14 @@ Sản phẩm của một bài làm là file `plan.json`. Board `.kicad_pcb` đư
 ## Vòng làm việc
 
 ```
+0. Chọn tham chiếu         python -m refkit.pick board.kicad_pcb   (board thật, không phải bài T01–T50: khối nào theo thiết kế nào, khối nào không có tham chiếu)
 1. Đọc topology            dataset/topologies.json  (linh kiện, net, pad đích, cạnh connector)
 2. Đọc bằng chứng          evidence/external/README.md + refkit/limits.json  (khe hở, bề rộng, via thật đo từ CAD)
 3. Viết placement          plan.json: "board", "placement"
 4. Biên dịch + in pad      python.exe -m refkit.plan --topo Txx --plan … --out … --stage place --pads
 5. Chấm bố trí             python -m refkit.score --topo Txx --pcb …        -> PLACED, sửa đến khi hết HARD
+5a. Xem khe giữa linh kiện python -m refkit.gaps board.kicad_pcb --lanes --png lanes.png -> vạch đỏ là khe đóng (coi như tường), cam là khe chật, xanh kèm số track đi lọt;
+                           đường nào phải băng qua một hàng linh kiện thì hàng đó phải có khe xanh, không thì nới linh kiện ngay ở bước 3
 6. Viết routes + zones     plan.json: "routes", "zones"   (toạ độ lấy từ bảng pad ở bước 4)
 7. Biên dịch               python.exe -m refkit.plan --topo Txx --plan … --out …   (ghi board.kicad_pcb, .kicad_pro và .kicad_dru: luật "khe đồng đổ = bề rộng track", rồi fill zone theo luật đó)
 8. DRC native              python -m refkit.drc board.kicad_pcb             -> drc.json + drc.meta.json
@@ -25,6 +28,8 @@ Sản phẩm của một bài làm là file `plan.json`. Board `.kicad_pcb` đư
 10. Chấm                   python -m refkit.score --topo Txx --pcb … --drc drc.json --out score.json
 11. Tô sáng từng net       python -m refkit.geometry board.kicad_pcb --sheet nets.png --bellies under.png   -> "blocking" phải bằng 0; nhìn từng ô của nets.png;
                            under.png: không bụng linh kiện nào tô đỏ (track luồn giữa các pad)
+11a. Soát khe hẹp          python -m refkit.gaps board.kicad_pcb --png gaps.png -> "blocking" phải bằng 0: không track nào chui qua khe giữa hai pad của hai linh kiện
+                           mà mỗi bên còn dưới 0.3 mm (khoanh đỏ); chỗ khoanh cam (0.3–0.5 mm) xem lại từng chỗ
 12. Soát nối đất           python -m refkit.ground board.kicad_pcb --pads --pour --house -> pad GND nào còn track, pad nào xa via, đồng đổ có đứng gần track hơn bề rộng của nó không,
                            via GND nào bị hở khỏi đồng đổ
 13. Soát thứ tự dòng nguồn python -m refkit.flow --topo Txx --pcb board.kicad_pcb --house --png flow.png -> tụ, TVS nào không nằm trên đường nguồn cấp -> tải (vạch đỏ trên flow.png)
@@ -35,11 +40,93 @@ Sản phẩm của một bài làm là file `plan.json`. Board `.kicad_pcb` đư
 16. Đọc findings, sửa plan.json, quay lại bước 7
 ```
 
+Bước 0 chỉ dùng cho board thật (mục "Chọn thiết kế tham chiếu cho một board thật"); bước 5a và 11a là hai nửa của cùng một phép kiểm (mục "Khe giữa hai pad của hai linh kiện").
+
 Bước 11 không thay được bằng bước 8 và 10. DRC sạch và điểm cao vẫn để lọt một đoạn xiên 1.6°, một mẩu track 0.05 mm, một track vẽ đè lên chính nó,
 một track đâm chéo vào góc pad: 50 thiết kế tham chiếu ở nhánh này từng PASS 50/50 mà vẫn có 131 lỗi kiểu đầu, và sau khi sửa hết số đó vẫn còn
 356 chỗ track vào pad chéo, lệch trục hoặc sượt pad, và sau khi sửa hết cả số đó vẫn còn 45 chỗ track luồn giữa hai pad của một linh kiện (xem "Soát hình học" bên dưới).
 
 `python.exe` ở bước 4 và 7 là Python đi kèm KiCad (`C:\Program Files\KiCad\10.0\bin\python.exe`) vì cần `pcbnew`. Các bước còn lại chạy bằng Python 3 bất kỳ.
+
+## Chọn thiết kế tham chiếu cho một board thật
+
+Một board thật không phải là một bài T01–T50; nó là vài bài ghép lại, cộng những khối mà 50 bài không có. Trước khi đặt linh kiện đầu tiên, tách board thành khối
+và tìm thiết kế tham chiếu cho từng khối:
+
+```
+python -m refkit.pick board.kicad_pcb          # board chỉ cần có footprint và net; chưa bố trí cũng được
+```
+
+Công cụ làm đúng ba việc, và người đọc tự làm lại được bằng tay:
+
+1. **Xếp loại từng linh kiện** theo giá trị và footprint (bảng `KINDS` trong `refkit/pick.py`): đầu nối USB-C, LDO SOT-223, IC RS-485, MOSFET kênh N... Điện trở và tụ không có loại riêng.
+2. **Dựng khối quanh từng IC, transistor, đầu nối có vai** (I2C, UART, SPI, bus RS-485): khối gồm tâm và những linh kiện nối trực tiếp với nó qua một net không phải GND,
+   hoặc qua đúng một linh kiện hai chân nối tiếp. Qua net nguồn chỉ tính linh kiện của đường nguồn (đầu nối, ổn áp, diode, ferrite, TVS), vì net nguồn nối với mọi thứ.
+3. **So khối với 50 topology**: một topology được đề nghị khi nó có linh kiện cùng loại với tâm khối và ít nhất 60 % linh kiện chính của nó có mặt trong khối.
+   Dòng "board không có: …" nói board thiếu gì so với thiết kế đó. Linh kiện không thuộc loại nào trong 50 bài được in riêng dưới dòng **KHÔNG có thiết kế tham chiếu**.
+
+Phép chọn này chỉ nhìn loại linh kiện và cách chúng nối nhau. Nó không biết dòng điện, không biết khối nào cần cách ly hay nằm sát anten. Đề nghị là chỗ bắt đầu đọc, không phải lời giải.
+Tự kiểm: mỗi board trong 50 board tham chiếu, xét cả board, khớp trọn topology của chính nó và không topology nào khớp nhiều hơn (`python -m refkit.pick --selftest`, chạy trong `refkit.selftest`).
+
+### Bảng tra: khối trên board → thiết kế đọc trước
+
+| Khối trên board | Đọc trước | Lấy gì từ đó |
+|---|---|---|
+| USB-C chỉ lấy nguồn | T01, T02 (có TVS) | hai pad VBUS gặp nhau phía bắc hàng pad; VBUS đi xuyên pad cathode của TVS rồi vào pad tụ bulk, không nhánh rẽ |
+| USB-C có D+/D- | T03 (IC ESD), T22 (vào ESP32-S3), T24, T25, T28 (vào CH340C) | IC ESD đặt xuyên dòng; cặp đi cặp ngay từ hai pad kề nhau của connector (mục "Cặp vi sai") |
+| Nguồn vào: chống ngược, OR hai nguồn, lọc | T04 (Schottky), T05 (P-MOS), T06 (OR), T07 (C-FB-C), T08 (header 3V3) | một hàng thẳng theo chiều dòng; nút OR nằm ngay trên pad tụ ra |
+| LDO | T09, T12 (SOT-223), T10, T11 (SOT-23-5), T13, T14 (ngay sau USB-C), T15 (hai rail) | một hàng theo chiều dòng: tụ vào, LDO, tụ ra đứng phía tab; trunk +5V đi xuyên pad tụ vào rồi mới tới chân VIN |
+| Đường tín hiệu ra ngoài board | T16 (R nối tiếp), T17 (TVS + R) | linh kiện bảo vệ đứng giữa đầu nối và phần còn lại, theo đúng thứ tự tín hiệu đi |
+| Lõi MCU có chân (STM8) | T18, T19 (thêm LED), T20 (thêm nút), T48 (NTC) | NRST đi giữa hai hàng chân của chính chip, nguồn vòng phía nam; tụ nằm trên đường nguồn vào chân |
+| Module ESP32-S3 | T21, T22 (USB native), T23 (UART0), T49 (ADC) | anten nhô khỏi mép board; cột 100n và tụ EN sát chân, cột 10u và R kéo ở ngoài; xoay module theo cổng bận nhất (T22: -90°) |
+| USB-UART (CH340C) | T24, T25 (ESD + TVS), T26 (nối STM8), T27 (tự nạp ESP32), T28 (chạy 3V3) | cặp USB xuống đúng giữa kênh dưới thân SOIC-16; UART vào chân MCU từ phía ngoài để hai đường lồng nhau, không bắt chéo |
+| Kênh MOSFET low-side | T29 (1 kênh), T30 (2), T31 (3, RGB), T32 (4), T33 (tải cảm + diode dập) | xoay MCU cho thứ tự chân PWM khớp thứ tự kênh; các kênh lặp lại cùng một bước; chỗ không hướng xoay nào khớp thì đổi lớp một lần (T32) |
+| Transistor lái tải, công tắc high-side | T34 (NPN + còi), T36 (P-MOS lái bằng NPN) | chuỗi thẳng theo chiều dòng, chân D quay về tải |
+| Dãy LED, dãy nút | T35 (4 LED), T46 (4 nút), T20 (1 nút) | các hàng lồng nhau cách 0.5 mm; bước nút chọn sao cho đường đi lên rơi đúng giữa khe hai nút kề nhau (T46: 9.6 mm) |
+| RS-485 | T38, T39 (TVS), T40 (với ESP32) | A và B là ảnh gương qua điện trở đầu cuối; TVS đứng ngay sau connector; DE đi giữa hai hàng chân của chính SOIC-8 |
+| I2C | T41 (header + pull-up), T42 (hai cổng với ESP32) | pull-up treo dưới trunk +3V3; hành lang giữa SDA và SCL để trống |
+| microSD, SPI | T43 (khe thẻ + header), T44 (với ESP32), T45 (R nối tiếp gần nguồn phát) | bó tín hiệu ngược thứ tự thì vòng qua đầu hàng pad, không bắt chéo trong bó; mỗi đường một làn riêng, cách nhau 0.5 mm |
+| Ngõ vào cách ly | T47 (PC817) | phía vào một bên, phía MCU một bên, opto ở giữa làm hàng rào |
+| Cách các khối ghép với nhau | T37 (USB-C, CH340C, STM8, 3 MOSFET), T50 (USB-C, LDO, ESP32-S3, RS-485, microSD), T22, T27 | nguồn chạy dọc một cạnh; mỗi khối giao tiếp quay mặt ra connector của nó; lõi MCU đặt sau cùng trong các khối lớn |
+
+Bảng đầy đủ kèm ảnh, kích thước và kỹ thuật chính của từng thiết kế ở [refdesigns/CATALOG.md](../refdesigns/CATALOG.md).
+
+### Lấy gì, không lấy gì
+
+- **Lấy thứ tự và hướng**: linh kiện nào đứng trước linh kiện nào trên đường tín hiệu và đường nguồn, IC quay hàng chân nào về phía nào. Đây là thứ quyết định có bắt chéo hay không.
+- **Lấy con số đã đo**: khe pad–pad của vệ tinh, khoảng cách giữa các làn (0.5 mm), khe cặp vi sai, bề rộng track nguồn. Chúng nằm trong `plan.json` (mục `rules`) và `NOTES.md` của thiết kế.
+- **Không chép toạ độ.** Board thật có kích thước và connector khác. Chép toạ độ từ một board 13 × 16 mm sang một board 60 × 60 mm cho ra một cụm dồn ở góc và những đường dài vô cớ.
+- **Không ép một khối vào thiết kế chỉ phủ 60 %.** Đọc dòng "board không có": thiếu một TVS thì bố trí vẫn dùng được; thiếu chính linh kiện làm nên bài đó (T27 mà không có hai NPN) thì thiết kế đó không còn nói gì về khối này.
+
+### Khối không có tham chiếu
+
+50 thiết kế không có: ổn áp xung, Ethernet, thạch anh rời, IC lái động cơ, CAN, mạch sạc pin, MCU nhiều chân ngoài STM8S003 và module ESP32-S3. `refkit.pick` in các linh kiện đó dưới dòng
+"KHÔNG có thiết kế tham chiếu" cùng một câu gợi ý. Câu gợi ý là quy tắc chung lấy từ tài liệu của hãng; **repo này chưa có board nào đo cho nó**. Với những khối này:
+
+1. Đọc mục layout trong datasheet của chính IC đó trước mọi thứ khác.
+2. Áp các quy ước không phụ thuộc loại mạch của tài liệu này: thứ tự dòng nguồn, pad GND không đi dây, bụng linh kiện, khe giữa hai pad, còn chỗ thì giãn ra.
+3. Ghi vào `unverified` của `plan.json` rằng khối đó không có tham chiếu.
+
+### Thứ tự đặt các khối trên một board nhiều khối
+
+1. **Đầu nối và linh kiện cơ khí** (vị trí do vỏ hộp quyết định). Mọi khối khác xếp theo chúng.
+2. **Chuỗi nguồn**, từ đầu nối nguồn đi vào: bảo vệ → tụ bulk → ổn áp → tụ ra. Đặt dọc một cạnh board để trunk nguồn không cắt ngang vùng tín hiệu (T13, T15, T37).
+3. **Khối giao tiếp nào có đầu nối riêng** (RS-485, USB, thẻ nhớ): đặt sát đầu nối của nó, quay hàng chân phía bus ra đầu nối, hàng chân phía logic vào trong board.
+4. **Lõi MCU**: xoay để mỗi nhóm chân nhìn về khối nó phục vụ. Viết ra thứ tự chân ở cả bốn hướng xoay rồi chọn hướng ít bắt chéo nhất (mục "Bụng linh kiện", bước 2).
+5. **Kênh lặp lại** (MOSFET, LED, nút): đặt một kênh, kiểm nó, rồi lặp lại với cùng một bước.
+6. **Vệ tinh** của từng IC (mục "Thứ tự quyết định khi bố trí" ngay dưới đây).
+7. Chạy `python -m refkit.gaps board.kicad_pcb --lanes --png lanes.png` trước khi vẽ track đầu tiên.
+
+### Mỗi loại net đi theo hình nào
+
+| Loại net | Hình đi | Mục |
+|---|---|---|
+| Nguồn | một chuỗi có thứ tự: nguồn cấp → (TVS) → pad tụ bulk → chia nhánh → pad tụ decoupling → chân tải; track đi **xuyên qua pad**, không đi thẳng rồi rẽ một nhánh vào tụ | "Thứ tự dòng nguồn" |
+| GND | không có track: mỗi pad GND một – hai via đứng cạnh, nối qua vùng đổ đồng | "Nối đất" |
+| Cặp vi sai | hai đường đi cặp bằng một đường tâm, khe không đổi, tách ra đối xứng ở hai đầu | "Cặp vi sai" |
+| Bó tín hiệu song song (SPI, SD, UART, PWM nhiều kênh) | các làn lồng nhau theo đúng thứ tự pad ở hai đầu, cách nhau 0.5 mm; bó bị ngược thứ tự thì cả bó vòng qua đầu hàng pad | "Kỹ thuật đi dây", T44, T26, T35 |
+| Kênh lặp lại (MOSFET, LED, nút) | mỗi kênh cùng một hình và cùng một bước; kênh nào không khớp được thì chỉ kênh đó đổi lớp | T32, T35, T46 |
+| Tín hiệu đơn | đường ngắn nhất theo phương ngang, dọc, 45° mà không đi qua bụng linh kiện nào và không chui khe hẹp | "Bụng linh kiện", "Khe giữa hai pad của hai linh kiện" |
 
 ## Thứ tự quyết định khi bố trí
 
@@ -659,6 +746,63 @@ Bộ chấm không trừ điểm `under_body`: một nửa số board ngoài cũ
 ![T27: mạch tự nạp, trước và sau](img/bung-linh-kien-truoc-sau-T27.png)
 
 ![T31: lõi STM8 và ba kênh MOSFET, trước và sau](img/bung-linh-kien-truoc-sau-T31.png)
+
+### Khe giữa hai pad của hai linh kiện
+
+Bụng linh kiện là khe giữa các pad của **một** linh kiện. Còn một chỗ nữa track hay chui vào: khe giữa pad của **hai** linh kiện đứng sát nhau.
+Khe 0.65 mm giữa hai điện trở 0603 đủ luật DRC cho một track 0.25 mm (0.2 mm mỗi bên), nên DRC không báo; `refkit.room` cũng cho qua vì track đứng đúng giữa một hành lang hẹp.
+
+```
+python -m refkit.gaps board.kicad_pcb --lanes --png lanes.png   # SAU KHI BỐ TRÍ, trước khi đi dây: khe nào đi qua được
+python -m refkit.gaps board.kicad_pcb --png gaps.png            # SAU KHI ĐI DÂY: track nào đã chui khe hẹp; mã thoát 1 nếu có chỗ chặn
+```
+
+Với khe đồng–đồng g giữa hai pad khác net và track rộng w đứng giữa khe, chỗ còn lại mỗi bên là (g − w) / 2.
+
+| Mỗi bên còn | Mức | Xử lý |
+|---|---|---|
+| dưới 0.3 mm | `block` | chặn: dời linh kiện hoặc đi lối khác |
+| 0.3 – 0.5 mm | `tight` | xem lại: chỉ giữ khi track đang rời chính hai linh kiện đó (`own_parts`) hoặc không còn lối nào khác |
+| từ 0.5 mm | `ok` | đạt mức "còn chỗ thì giãn ra" |
+
+Số track rộng w đi lọt một khe g, mỗi track cách pad và cách nhau 0.5 mm: n = ⌊(g − 0.5) / (w + 0.5)⌋. Khe tối thiểu:
+
+| Track | Khe tối thiểu (0.3 mm mỗi bên) | 1 track thoải mái | 2 track | 3 track |
+|---|---|---|---|---|
+| 0.25 mm | 0.85 mm | 1.25 mm | 2.00 mm | 2.75 mm |
+| 0.40 mm | 1.00 mm | 1.40 mm | 2.30 mm | 3.20 mm |
+| 0.50 mm | 1.10 mm | 1.50 mm | 2.50 mm | 3.50 mm |
+
+Đổi ra bước đặt linh kiện: pad của R 0603 rộng 0.95 mm theo chiều ngang thân, nên hai điện trở 0603 đứng song song muốn có một track 0.25 mm đi giữa phải cách tâm nhau
+ít nhất 0.95 + 0.85 = 1.80 mm, thoải mái là 0.95 + 1.25 = 2.20 mm, hai track là 2.95 mm. Xếp hai điện trở sát nhau ở bước 1.6 mm (khe 0.65 mm) là đóng luôn lối đó.
+
+**Cách dùng khi bố trí.** Chạy `--lanes` ngay sau khi đặt linh kiện. Vạch đỏ là khe đóng: khi đi dây coi nó như một bức tường. Với mỗi hàng linh kiện mà đường ratsnest phải băng qua,
+đếm số net cần băng qua và tìm khe xanh có đủ số track; không có thì nới linh kiện ngay lúc đó, khi chưa có track nào phải vẽ lại. Một hàng tụ decoupling xếp khít là một bức tường
+dài bằng cả hàng: nếu có đường phải qua, chừa một cửa (bỏ trống một bước) ở đúng chỗ đường đó đi tới.
+
+![T27: khe giữa các linh kiện quanh mạch tự nạp. Đỏ: khe đóng; cam: lọt một track 0.25 mm với 0.3 mm mỗi bên; xanh: số track đi lọt](img/khe-giua-hai-pad-T27.png)
+
+**Vì sao là 0.3 mm.** Đó là chỗ hẹp nhất đang có trong 50 thiết kế tham chiếu: net EN của T27 đi qua khe 0.85 mm giữa pad của C8 và R3, hai linh kiện mà chính nó nối tới.
+Ngưỡng được đặt để giữ nguyên hiện trạng của bộ tham chiếu, không suy ra từ một tiêu chuẩn nào. Mục tiêu khi còn chỗ vẫn là 0.5 mm.
+
+| | Chỗ track đi giữa hai pad của hai linh kiện (khe ≤ 2.5 mm) | `block` | `tight` | Khe hẹp nhất có track đi qua |
+|---|---|---|---|---|
+| 12 board ngoài | 1359 | 57, ở 6/12 board | 109 | 0.47 mm |
+| 50 thiết kế ở đây | 548 | 0 | 37 | 0.85 mm |
+
+Phép kiểm chỉ xét pad của hai linh kiện khác nhau; via, track khác và mép board là việc của DRC và `refkit.room`. Pad ô-van tính theo hình chữ nhật bao, nên khe đo được hẹp hơn thật một chút.
+`python -m refkit.gaps "refdesigns/*/board.kicad_pcb"` chạy trong CI.
+
+### Ba câu hỏi trước khi vẽ một track
+
+Hai phép kiểm trên bắt lỗi sau khi đã vẽ. Để khỏi vẽ ra lỗi, mỗi track trả lời ba câu này trước khi có toạ độ đầu tiên:
+
+1. **Đường thẳng nối hai pad có cắt bụng linh kiện nào, hay khe đỏ nào không?** Có thì chưa vẽ. Quay lại bố trí và làm theo thứ tự năm bước của mục "Bụng linh kiện":
+   chỗ bắt chéo có thật không → xoay IC → dời linh kiện về một phía hoặc nới khe → đi vòng theo mép board → chứng minh không phẳng rồi mới đổi lớp.
+2. **Hành lang sẽ đi rộng bao nhiêu, và bao nhiêu net cùng đi qua đó?** Lấy số từ bảng trên. Thiếu chỗ thì nới linh kiện, không thu nhỏ khoảng cách.
+3. **Track ra khỏi pad theo hướng nào?** Vuông góc với mép pad, đúng trục pad, và hướng ra phía có hành lang đã chọn ở câu 2 (mục "Track vào pad").
+
+Việc sửa luôn nằm ở bố trí. Nắn lại một track vài phần mười milimét không làm khe rộng ra và không đưa nó ra khỏi bụng linh kiện.
 
 ### Ba ví dụ của lần soát đầu
 

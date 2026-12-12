@@ -15,6 +15,7 @@ Số liệu tổng (đọc từ `score.json` của 50 thiết kế):
 - **Vùng đổ đồng cách mỗi track đúng bằng bề rộng của track đó** (mục I): quanh track rộng 0.3 / 0.4 / 0.5 / 0.6 / 0.8 mm khe hở là 0.3 / 0.4 / 0.5 / 0.6 / 0.8 mm, đo trên vùng đổ thật ở cả 720 đoạn
   track rộng hơn 0.25 mm của 48 thiết kế (715 đoạn có đồng đổ bên cạnh). Trước lần soát thứ sáu vùng đổ đứng cách mọi track 0.25 mm (634 đoạn có đồng đổ gần hơn bề rộng của chúng). Cái giá: vùng đổ F.Cu nhỏ đi 3.7 %,
   14 via GND thêm, 11 thiết kế phải dời via hoặc dời một trunk; không thiết kế nào đổi kích thước hay đổi điểm tổng.
+- **Không track nào chui khe hẹp giữa hai linh kiện** (mục M): trên 548 chỗ một track đi giữa hai pad khác net của hai linh kiện khác nhau (khe tới 2.5 mm), 0 chỗ mỗi bên còn dưới 0.3 mm, 37 chỗ còn 0.3–0.5 mm; khe hẹp nhất có track đi qua là 0.85 mm (12 board tham chiếu ngoài: 57 chỗ dưới 0.3 mm ở 6 board, khe hẹp nhất 0.47 mm). Không thiết kế nào phải sửa.
 - **Không track nào đi qua bụng linh kiện** (mục H): 0 chỗ ở cả 50 thiết kế. Trước lần soát thứ năm: 45 chỗ ở 19 thiết kế, và 42 trong 309 linh kiện hai pad (13.6 %) có track khác net
   đi giữa hai pad, nhiều hơn tỉ lệ ở 12 board tham chiếu ngoài (32 trong 324, 9.9 %). Cái giá: 7 via thêm, 8 board to ra, điểm trung bình của 50 thiết kế từ 97.67 xuống 97.37.
 - 50/50 không còn lỗi hình học chặn khi tô sáng và kiểm từng net (`python -m refkit.geometry`, xem A11, A12 và mục D, E). Trước lần soát đầu: 131 lỗi ở 37/50 board, dù cả 50 đều PASS.
@@ -885,3 +886,17 @@ nền đen là chỗ không có đồng (khe quanh track và pad); phủ lên đ
 ![T21 trước và sau](../refkit/img/via-khau-truoc-sau-T21.png)
 
 ![T46 trước và sau](../refkit/img/via-khau-truoc-sau-T46.png)
+
+## M. Khe giữa hai pad của hai linh kiện (đo ngày 12/12, không thiết kế nào phải sửa)
+
+Chủ repo hỏi: *"làm sao để bạn tránh việc các trace không đi giữa 2 pad hẹp hay luồn dưới bụng linh kiện"*. Nửa sau đã có phép kiểm chặn (`under_body`, mục H). Nửa đầu chưa có phép kiểm nào hỏi thẳng:
+`under_body` chỉ xét pad của một linh kiện, DRC chỉ đòi 0.2 mm, và `refkit.room` cho qua một track đứng đúng giữa một hành lang hẹp.
+
+| | Bài toán | Cách giải |
+|---|---|---|
+| M1 | Không biết 50 thiết kế có track nào chui khe hẹp giữa hai linh kiện hay không | `refkit/gaps.py`: với mỗi cặp pad của hai linh kiện khác nhau có khe đồng–đồng tới 2.5 mm, tìm track khác net có trục cắt đoạn ngắn nhất nối hai pad; chỗ còn lại mỗi bên là (khe − bề rộng track) / 2. Kết quả: 548 chỗ, hẹp nhất 0.3 mm mỗi bên |
+| M2 | Đặt mức chặn ở đâu | 0.3 mm mỗi bên, đúng bằng chỗ hẹp nhất đang có (T27: EN qua khe 0.85 mm giữa C8 và R3, hai linh kiện của chính net đó). Mức này giữ nguyên hiện trạng chứ không suy ra từ tiêu chuẩn; 37 chỗ 0.3–0.5 mm được liệt kê ở mức `tight` để xem lại |
+| M3 | Phép kiểm sau khi đi dây đến quá muộn: muốn sửa phải dời linh kiện và vẽ lại | chế độ `--lanes` chạy trên board mới bố trí: khe hẹp nhất giữa từng cặp linh kiện và số track đi lọt, n = ⌊(g − 0.5) / (w + 0.5)⌋; khe dưới w + 0.6 mm là khe đóng. Bước 5a của vòng làm việc |
+| M4 | Phép kiểm có phân biệt được board tốt và board thường không | 12 board ngoài: 57 chỗ `block` ở 6/12 board, khe hẹp nhất có track đi qua 0.47 mm; 50 thiết kế ở đây: 0 chỗ, 0.85 mm |
+
+Chưa làm: mức `tight` chưa bị chặn và chưa được soát từng chỗ; phép kiểm chưa xét via và track khác như vật chắn của khe.

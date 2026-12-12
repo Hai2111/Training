@@ -7,6 +7,7 @@ Phép thử đột biến: lấy một thiết kế tham chiếu đang PASS, là
 (refkit/mutate.py) và kiểm rằng refkit/score.py bắt được ĐÚNG lỗi đó. Một bộ chấm chỉ biết
 cho điểm cao thiết kế đúng mà không hạ được thiết kế sai thì chưa chứng minh được gì.
 """
+import collections
 import copy
 import glob
 import json
@@ -19,11 +20,12 @@ import types
 
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from refkit import board as board_model, diffpair, flow, geometry, ground, mutate, plan as planning, room, route_lang, score as scoring, sexpr, stitch
+from refkit import board as board_model, diffpair, flow, gaps as pad_gaps, geometry, ground, mutate, pick as picker, plan as planning, room, route_lang, score as scoring, sexpr, stitch
 
 ROOT = scoring.ROOT
 DESIGN = os.path.join(ROOT, "refdesigns", "T10_ldo_ap2112k")
 PAIRED = os.path.join(ROOT, "refdesigns", "T24_ch340c_usb_uart")
+SQUEEZED = os.path.join(ROOT, "refdesigns", "T27_ch340c_esp32_autoprog")
 SOCKET = os.path.join(ROOT, "refdesigns", "T43_microsd_spi")
 GUARDED = os.path.join(ROOT, "refdesigns", "T02_usbc_sink_tvs")
 SHIELDED = os.path.join(ROOT, "refdesigns", "T03_usbc_sink_tvs_esd_data")
@@ -684,6 +686,52 @@ def main():
     expect("mọi thiết kế tham chiếu: mỗi pad GND không quá hai via, không cặp via GND nào dồn cụm, mọi chỗ đặt được via khâu đều có chỗ nối đất trong tầm, "
            "và dọc track nguồn, cặp vi sai chỗ nào đặt được via chắn thì có", not offenders and sewn_vias > 300, str(offenders[:6]))
     print(f"  ghi nhận: {sewn_vias} via GND trên các thiết kế tham chiếu; {able:.1f} mm² là chỗ đặt được via khâu (python -m refkit.stitch board --topo Txx)")
+
+    print("gaps: track không chui qua khe hẹp giữa hai pad của hai linh kiện")
+    disc = board_model.Pad("A", "1", "thru_hole", "circle", (0.0, 0.0), (1.0, 1.0), 0.0, ["*.Cu"], "N1", 0.6)
+    other_disc = board_model.Pad("B", "1", "thru_hole", "circle", (3.0, 0.0), (1.0, 1.0), 0.0, ["*.Cu"], "N2", 0.6)
+    block = board_model.Pad("C", "1", "smd", "rect", (0.0, 3.0), (1.0, 2.0), 0.0, ["F.Cu"], "N3", 0)
+    expect("khe giữa hai pad tròn Ø1 cách tâm 3 mm là 2.0 mm", abs(pad_gaps.closest(disc, other_disc)[0] - 2.0) < 1e-9, str(pad_gaps.closest(disc, other_disc)[0]))
+    expect("khe giữa pad tròn Ø1 và pad chữ nhật 1 x 2 cách tâm 3 mm là 1.5 mm", abs(pad_gaps.closest(disc, block)[0] - 1.5) < 1e-9, str(pad_gaps.closest(disc, block)[0]))
+    squeezed = board_model.Board(os.path.join(SQUEEZED, "board.kicad_pcb"))
+    found = pad_gaps.passes(squeezed)
+    narrow = [item for item in found if item["net"] == "EN" and item["gap_mm"] == 0.85]
+    expect("T27: EN đi qua khe 0.85 mm giữa pad của C8 và R3 với track 0.25 mm: 0.3 mm mỗi bên, chật nhưng không chặn",
+           len(narrow) == 1 and narrow[0]["level"] == "tight" and narrow[0]["side_mm"] == 0.3 and pad_gaps.stats(found)["block"] == 0, str(narrow))
+    expect("T27: track EN ở khe đó đang rời chính C8 và R3 (own_parts)", bool(narrow) and narrow[0]["own_parts"] == ["C8", "R3"], str(narrow))
+    for segment in squeezed.segments:
+        if segment["net"] == "EN":
+            segment["w"] = 0.4
+    widened = [item for item in pad_gaps.passes(squeezed) if item["net"] == "EN" and item["gap_mm"] == 0.85]
+    expect("nới track EN lên 0.4 mm ở khe 0.85 mm -> 0.225 mm mỗi bên -> block", len(widened) == 1 and widened[0]["level"] == "block" and widened[0]["side_mm"] == 0.225, str(widened))
+    squeezed = board_model.Board(os.path.join(SQUEEZED, "board.kicad_pcb"))
+    for width, state in ((0.25, "tight"), (0.4, "closed")):
+        row = [item for item in pad_gaps.lanes(squeezed, width=width) if item["parts"] == ["C8", "R3"]]
+        expect(f"lanes: khe C8-R3 0.85 mm với track {width} mm -> {state}", len(row) == 1 and row[0]["state"] == state and row[0]["tracks"] == 0, str(row))
+    wide = [item for item in pad_gaps.lanes(squeezed) if item["state"] == "open" and item["gap_mm"] >= 2.0]
+    expect("lanes: khe 2.0 mm trở lên chứa được hai track 0.25 mm (mỗi track cách pad và cách nhau 0.5 mm)", bool(wide) and all(item["tracks"] >= 2 for item in wide), str(wide[:2]))
+    dirty, total = [], collections.Counter()
+    for path in sorted(glob.glob(os.path.join(ROOT, "refdesigns", "T*", "board.kicad_pcb"))):
+        summary = pad_gaps.stats(pad_gaps.passes(board_model.Board(path)))
+        total.update({name: summary[name] for name in ("passes", "block", "tight")})
+        if summary["block"]:
+            dirty.append(os.path.basename(os.path.dirname(path))[:3])
+    expect("thiết kế tham chiếu: không track nào đi giữa hai pad của hai linh kiện mà mỗi bên còn dưới 0.3 mm", not dirty, str(dirty))
+    print(f"  ghi nhận: {total['passes']} chỗ track đi giữa hai pad của hai linh kiện (khe tới 2.5 mm), {total['tight']} chỗ mỗi bên còn 0.3-0.5 mm")
+
+    print("pick: board này nên theo thiết kế tham chiếu nào")
+    for ref, value, footprint, kind in (("U1", "AP2112K-3.3", "Package_TO_SOT_SMD:SOT-23-5", "ldo_sot23"), ("FB1", "600R@100MHz", "Inductor_SMD:L_0603_1608Metric", "ferrite"),
+                                        ("Q1", "IRLML6402", "Package_TO_SOT_SMD:SOT-23", "pmos"), ("Q2", "AO3400A", "Package_TO_SOT_SMD:SOT-23", "nmos"),
+                                        ("U3", "TLV62569DBV", "Package_TO_SOT_SMD:SOT-23-5", "buck"), ("R7", "10k", "Resistor_SMD:R_0603_1608Metric", "passive"),
+                                        ("U9", "XYZ123", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "unknown")):
+        expect(f"{ref} {value} -> {kind}", picker.classify(ref, value, footprint) == kind, picker.classify(ref, value, footprint))
+    unrecognised = picker.selftest()
+    expect("mỗi board tham chiếu, xét cả board, khớp trọn topology của chính nó và không topology nào khớp nhiều hơn", not unrecognised, str(unrecognised))
+    logger = picker.pick(picker.netlist_of_board(board_model.Board(os.path.join(ROOT, "refdesigns", "T50_esp32_rs485_sd_logger", "board.kicad_pcb"))), picker.load_topologies())
+    hubs = {hub: [offer["id"] for offer in item["offers"]] for item in logger["blocks"] for hub in item["hubs"]}
+    expect("T50: khối SP3485 được đề nghị một thiết kế RS-485 (T38-T40, T50), khối khe thẻ được đề nghị T43, T44 hoặc T50",
+           bool(set(hubs.get("U3", [])) & {"T38", "T39", "T40", "T50"}) and bool(set(hubs.get("J3", [])) & {"T43", "T44", "T50"}), str(hubs))
+    expect("T50: không linh kiện nào bị xếp vào nhóm không có tham chiếu", not logger["outside"] and not logger["unknown"], str(logger["outside"]) + str(logger["unknown"]))
 
     print("score: thiết kế tham chiếu")
     drc = os.path.join(DESIGN, "drc.json")

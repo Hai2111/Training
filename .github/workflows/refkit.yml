@@ -14,6 +14,8 @@ jobs:
         run: python -m refkit.reference check
       - name: Kiểm hình học từng net của mọi thiết kế tham chiếu
         run: python -m refkit.geometry "refdesigns/*/board.kicad_pcb"
+      - name: Không track nào chui khe hẹp giữa hai linh kiện
+        run: python -m refkit.gaps "refdesigns/*/board.kicad_pcb"
       - run: python -m compileall -q kitbench
       - name: Báo cáo của kitbench khớp số liệu đã commit
         run: |
