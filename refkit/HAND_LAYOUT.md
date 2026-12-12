@@ -1,5 +1,7 @@
 # Layout "bằng tay" cho agent
 
+Bản một trang, chỉ gồm luật, con số và lệnh kiểm: [RULES.md](RULES.md).
+
 "Bằng tay" ở đây nghĩa là: **mọi toạ độ linh kiện, mọi điểm gập của track, mọi via đều do người (hoặc agent) viết ra và ghi lý do**.
 Không có bước nào tự tìm đường. KiCad chỉ được dùng để đặt đúng những gì đã viết, đổ zone, và kiểm DRC.
 Freerouting và mọi autorouter khác bị cấm theo `AGENTS.md`.
@@ -729,7 +731,7 @@ Khi một đường muốn đi qua một linh kiện, làm theo thứ tự:
 1. **Hỏi chỗ bắt chéo có thật không.** T26: hai đường UART từng vào chân 2/3 của STM8 từ đầu trong của pad, đi lối đó thứ tự bị đảo nên phải có một điện trở vắt ngang. Vào từ phía ngoài thì làn ngoài tới đúng chân thấp hơn: không còn gì để đổi chỗ.
 2. **Xoay IC.** Viết ra thứ tự các chân nhìn từ hàng linh kiện nhận, ở cả bốn hướng xoay. Chân ở hàng quay về phía nhận đi thẳng ra; chân ở hàng đối diện đi vòng qua đầu chip gần nó nhất nên nằm ngoài cùng về phía đó; khi hai hàng chân nằm dọc hai bên, chân ở xa phía nhận hơn phải đi làn ngoài hơn chân ở gần.
    STM8S003 với PD4, PD3, PA3 ở chân 1, 20, 10: 0° cho 3-1-2, 180° cho 2-1-3 hoặc 2-3-1, +90° cho 2-1-3, -90° cho 3-2-1. T31 dùng -90°, xếp kênh 3-2-1 và xoay connector tải 180°.
-3. **Dời linh kiện hẳn về một phía của đường đó**, hoặc nới khe giữa hai linh kiện cho đường đi giữa chúng (T33: diode đứng về phía E của đường tải; T46: bước nút từ 8.5 lên 9.3 mm).
+3. **Dời linh kiện hẳn về một phía của đường đó**, hoặc nới khe giữa hai linh kiện cho đường đi giữa chúng (T33: diode đứng về phía E của đường tải; T46: bước nút từ 8.5 lên 9.3 mm ở lần soát đó, nay là 9.6 mm).
 4. **Đi vòng theo mép board**, kể cả dưới thân nhựa của một connector xuyên lỗ (T20, T46, T31, T33).
 5. **Chứng minh là không phẳng rồi mới đổi lớp.** T27: ba linh kiện quanh hai net DTR/RTS phải cùng nối ra module, mà thứ tự chân chỉ cho hai trong ba quay về cùng một phía. T32: không hướng xoay nào khớp bốn kênh.
    Chỗ đổi lớp đặt trên net có trở kháng thấp, ưu tiên bắt đầu hoặc kết thúc ở một chân xuyên lỗ (T41, T43, T49: một via thay cho hai).

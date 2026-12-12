@@ -5,6 +5,7 @@ Nhánh `vector/refkit-2026-12-01`, tách từ `restructure/topology-dataset` (43
 | Đọc gì | Ở đâu |
 |---|---|
 | Đánh giá repo, lỗi của dataset và của `tools/score.py` | [EVALUATION.md](EVALUATION.md) |
+| Luật layout trên một trang: con số, lệnh kiểm, khi nào được nới | [RULES.md](RULES.md) |
 | Cách layout bằng tay và cú pháp `plan.json` | [HAND_LAYOUT.md](HAND_LAYOUT.md) |
 | 50 thiết kế tham chiếu | [../refdesigns/CATALOG.md](../refdesigns/CATALOG.md) |
 | Các bài toán đi dây và cách giải | [../refdesigns/PROBLEMS.md](../refdesigns/PROBLEMS.md) |
