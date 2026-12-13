@@ -1,0 +1,325 @@
+{
+ "file": "FeatherWing_485.kicad_pcb",
+ "sha256": "23d5a9b9f17823d410929387c9a33787e0fa8a8f27716e8645ee7e477ca575fa",
+ "kicad_file_version": "20171130",
+ "board_mm": [
+  50.8,
+  22.86
+ ],
+ "copper_layers": [
+  "B.Cu",
+  "F.Cu"
+ ],
+ "footprints": 18,
+ "tracks": 78,
+ "vias": 11,
+ "ground": {
+  "nets": [
+   "GND"
+  ],
+  "zones": [
+   {
+    "net": "GND",
+    "layers": [
+     "B.Cu"
+    ]
+   },
+   {
+    "net": "GND",
+    "layers": [
+     "F.Cu"
+    ]
+   }
+  ],
+  "vias_on_ground": 7
+ },
+ "via_sizes_mm": [
+  {
+   "diameter": 0.8,
+   "drill": 0.4,
+   "count": 11
+  }
+ ],
+ "widths": {
+  "power": {
+   "total_mm": 50.0,
+   "min_mm": 0.25,
+   "median_by_length_mm": 0.25,
+   "max_mm": 0.25,
+   "by_width_mm": {
+    "0.25": 50.0
+   }
+  },
+  "gnd": {
+   "total_mm": 13.8,
+   "min_mm": 0.25,
+   "median_by_length_mm": 0.25,
+   "max_mm": 0.25,
+   "by_width_mm": {
+    "0.25": 13.8
+   }
+  },
+  "signal": {
+   "total_mm": 133.2,
+   "min_mm": 0.25,
+   "median_by_length_mm": 0.25,
+   "max_mm": 0.25,
+   "by_width_mm": {
+    "0.25": 133.2
+   }
+  }
+ },
+ "pairs": [],
+ "satellite_summary": {
+  "decoupling": {
+   "gap_mm": {
+    "n": 1,
+    "min": 1.48,
+    "median": 1.48,
+    "p75": 1.48,
+    "p90": 1.48,
+    "max": 1.48
+   },
+   "centre_mm": {
+    "n": 1,
+    "min": 2.91,
+    "median": 2.91,
+    "p75": 2.91,
+    "p90": 2.91,
+    "max": 2.91
+   },
+   "copper_path_mm": {
+    "n": 1,
+    "min": 2.97,
+    "median": 2.97,
+    "p75": 2.97,
+    "p90": 2.97,
+    "max": 2.97
+   }
+  },
+  "resistor": {
+   "gap_mm": {
+    "n": 12,
+    "min": 0.89,
+    "median": 3.25,
+    "p75": 4.37,
+    "p90": 6.32,
+    "max": 8.13
+   },
+   "centre_mm": {
+    "n": 12,
+    "min": 1.75,
+    "median": 4.51,
+    "p75": 5.48,
+    "p90": 7.72,
+    "max": 8.89
+   },
+   "copper_path_mm": {
+    "n": 12,
+    "min": 1.88,
+    "median": 5.6,
+    "p75": 9.34,
+    "p90": 10.74,
+    "max": 14.17
+   }
+  }
+ },
+ "links": {},
+ "satellites": [
+  {
+   "part": "C1",
+   "value": "0.01uF",
+   "package": "C_0603_1608Metric",
+   "net": "+3V3",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U1.8",
+   "target_value": "MAX3485",
+   "target_package": "SOIC-8_3.9x4.9mm_P1.27mm",
+   "gap_mm": 1.48,
+   "centre_mm": 2.91,
+   "copper_path_mm": 2.97,
+   "same_side": true
+  },
+  {
+   "part": "R7",
+   "value": "2.2k",
+   "package": "R_0603_1608Metric",
+   "net": "Net-(Q1-Pad3)",
+   "other_net": "GND",
+   "role": "resistor",
+   "target": "Q1.3",
+   "target_value": "BC857",
+   "target_package": "SOT-23",
+   "gap_mm": 1.87,
+   "centre_mm": 2.88,
+   "copper_path_mm": 3.08,
+   "same_side": true
+  },
+  {
+   "part": "R6",
+   "value": "2.2k",
+   "package": "R_0603_1608Metric",
+   "net": "Net-(Q1-Pad2)",
+   "other_net": "Net-(Q1-Pad1)",
+   "role": "resistor",
+   "target": "Q1.2",
+   "target_value": "BC857",
+   "target_package": "SOT-23",
+   "gap_mm": 2.24,
+   "centre_mm": 3.12,
+   "copper_path_mm": 3.68,
+   "same_side": true
+  },
+  {
+   "part": "R6",
+   "value": "2.2k",
+   "package": "R_0603_1608Metric",
+   "net": "Net-(Q1-Pad1)",
+   "other_net": "Net-(Q1-Pad2)",
+   "role": "resistor",
+   "target": "Q1.1",
+   "target_value": "BC857",
+   "target_package": "SOT-23",
+   "gap_mm": 4.2,
+   "centre_mm": 5.25,
+   "copper_path_mm": 5.65,
+   "same_side": true
+  },
+  {
+   "part": "R5",
+   "value": "100",
+   "package": "R_0603_1608Metric",
+   "net": "Net-(Q1-Pad2)",
+   "other_net": "+3V3",
+   "role": "resistor",
+   "target": "Q1.2",
+   "target_value": "BC857",
+   "target_package": "SOT-23",
+   "gap_mm": 4.54,
+   "centre_mm": 5.75,
+   "copper_path_mm": 9.2,
+   "same_side": true
+  },
+  {
+   "part": "R5",
+   "value": "100",
+   "package": "R_0603_1608Metric",
+   "net": "+3V3",
+   "other_net": "Net-(Q1-Pad2)",
+   "role": "resistor",
+   "target": "U1.8",
+   "target_value": "MAX3485",
+   "target_package": "SOIC-8_3.9x4.9mm_P1.27mm",
+   "gap_mm": 8.13,
+   "centre_mm": 8.89,
+   "copper_path_mm": 14.17,
+   "same_side": true
+  },
+  {
+   "part": "R4",
+   "value": "100",
+   "package": "R_0603_1608Metric",
+   "net": "Net-(Q1-Pad1)",
+   "other_net": "/TX",
+   "role": "resistor",
+   "target": "Q1.1",
+   "target_value": "BC857",
+   "target_package": "SOT-23",
+   "gap_mm": 2.71,
+   "centre_mm": 3.82,
+   "copper_path_mm": 4.13,
+   "same_side": true
+  },
+  {
+   "part": "R4",
+   "value": "100",
+   "package": "R_0603_1608Metric",
+   "net": "/TX",
+   "other_net": "Net-(Q1-Pad1)",
+   "role": "resistor",
+   "target": "U1.4",
+   "target_value": "MAX3485",
+   "target_package": "SOIC-8_3.9x4.9mm_P1.27mm",
+   "gap_mm": 4.31,
+   "centre_mm": 5.21,
+   "copper_path_mm": 5.55,
+   "same_side": true
+  },
+  {
+   "part": "R3",
+   "value": "4.7k",
+   "package": "R_0603_1608Metric",
+   "net": "Net-(J3-Pad2)",
+   "other_net": "GND",
+   "role": "resistor",
+   "target": "U1.7",
+   "target_value": "MAX3485",
+   "target_package": "SOIC-8_3.9x4.9mm_P1.27mm",
+   "gap_mm": 2.41,
+   "centre_mm": 3.25,
+   "copper_path_mm": 9.76,
+   "same_side": true
+  },
+  {
+   "part": "R2",
+   "value": "120",
+   "package": "R_0603_1608Metric",
+   "net": "Net-(J3-Pad2)",
+   "other_net": "Net-(J3-Pad3)",
+   "role": "resistor",
+   "target": "U3.4",
+   "target_value": "TVS0500DRV",
+   "target_package": "WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm",
+   "gap_mm": 0.89,
+   "centre_mm": 1.75,
+   "copper_path_mm": 1.88,
+   "same_side": true
+  },
+  {
+   "part": "R2",
+   "value": "120",
+   "package": "R_0603_1608Metric",
+   "net": "Net-(J3-Pad3)",
+   "other_net": "Net-(J3-Pad2)",
+   "role": "resistor",
+   "target": "U2.6",
+   "target_value": "TVS0500DRV",
+   "target_package": "WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm",
+   "gap_mm": 0.94,
+   "centre_mm": 1.82,
+   "copper_path_mm": 1.93,
+   "same_side": true
+  },
+  {
+   "part": "R1",
+   "value": "4.7k",
+   "package": "R_0603_1608Metric",
+   "net": "Net-(J3-Pad3)",
+   "other_net": "+3V3",
+   "role": "resistor",
+   "target": "U1.6",
+   "target_value": "MAX3485",
+   "target_package": "SOIC-8_3.9x4.9mm_P1.27mm",
+   "gap_mm": 3.79,
+   "centre_mm": 5.39,
+   "copper_path_mm": 6.79,
+   "same_side": true
+  },
+  {
+   "part": "R1",
+   "value": "4.7k",
+   "package": "R_0603_1608Metric",
+   "net": "+3V3",
+   "other_net": "Net-(J3-Pad3)",
+   "role": "resistor",
+   "target": "U1.8",
+   "target_value": "MAX3485",
+   "target_package": "SOIC-8_3.9x4.9mm_P1.27mm",
+   "gap_mm": 6.52,
+   "centre_mm": 7.94,
+   "copper_path_mm": 10.85,
+   "same_side": true
+  }
+ ]
+}

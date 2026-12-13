@@ -1,0 +1,13 @@
+(version 1)
+# Sinh bởi refkit/plan.py từ plan.json; không sửa tay. Board Setup > Design Rules > Custom Rules của KiCad hiện đúng nội dung này.
+# Quy ước: đổ đồng quanh một track rộng w thì khe hở = 1 x w. Khe hở gốc của zone là 0.25 mm,
+# nên chỉ track rộng hơn mức đó mới cần luật; track hẹp hơn, pad và via giữ khe hở gốc.
+(rule "pour_gap_track_0.4mm"
+  (condition "A.Type == 'Zone' && B.Type == 'Track' && B.Width >= 0.4mm && B.Width < 0.5mm")
+  (constraint clearance (min 0.4mm)))
+(rule "pour_gap_track_0.5mm"
+  (condition "A.Type == 'Zone' && B.Type == 'Track' && B.Width >= 0.5mm && B.Width < 0.6mm")
+  (constraint clearance (min 0.5mm)))
+(rule "pour_gap_track_0.6mm"
+  (condition "A.Type == 'Zone' && B.Type == 'Track' && B.Width >= 0.6mm")
+  (constraint clearance (min 0.6mm)))

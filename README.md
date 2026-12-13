@@ -1,42 +1,101 @@
-# Training — STM8 RGB USB-C PCB layout training
+# Training — bộ bài test PCB placement/routing cho agent
 
-**Last reviewed:** 2026-11-17 against [LayoutRule commit 6fec72f](https://github.com/Hai2111/LayoutRule/commit/6fec72f5efda069975bf50e7b56559aaa2f92e8c). This repository contains **one STM8 RGB USB-C V2 KiCad 10 project**; **not manufacturing-ready**.
+Repo này là **bài test để agent luyện và tự sửa sai** trên các topology mạch nhỏ, lặp lại nhiều, xây từ các linh kiện hay gặp (USB-C, CH340C, STM8S003, ESP32-S3, AMS1117/AP2112K, AO3400A/AO3401A, SP3485, microSD, TVS/ESD, JST/header…).
 
-## Start here
-- [Current layout review](reviews/REVIEW_2026-11-17-layout.md) — applied copper changes, native ERC/DRC results and remaining violations.
-- [Previous KiCad review](reviews/REVIEW_2026-11-17.md) — width correction baseline.
-- [Previous review](REVIEW.md) — static inspection of the 2026-11-15 board revision.
-- [PLACEMENT V6 PLAN](PLACEMENT_V6_PLAN.md) — group/candidate placement changes with output metrics and acceptance conditions.
-- [ROUTING RULES](ROUTING_RULES.md), [router implementation](routing/README.md), [engine survey](ROUTER_REPO_EVALUATION.md) — scoped route experiments for Claude; needs KiCad10+Freerouting and native DRC.
-- [CLAUDE.md](CLAUDE.md) and [.claude/commands/route.md](.claude/commands/route.md) — project agent runbook and `/route` Claude command.
-- [routing/static_gate.py](routing/static_gate.py) and [GitHub Action](.github/workflows/routing-static.yml) — automatic **static** min-width/GND check on source commits; does **not** run native KiCad DRC. The corrected board passes this gate.
-- [LAYOUT RULES](LAYOUT_RULES.md) — updated design heuristics (especially correct MOSFET gate resistors, USB-C and shunt TVS); old implementation checkmarks remain **unverified** because experiment code is not committed.
-- [KiCad project](stm8_rgb_usb_c_v2/) — `stm8_rgb_usb_c_v2.kicad_pro/.kicad_sch/.kicad_pcb`.
-- [Legacy board A review](reviews/REVIEW_legacy_boardA_2026-11-15.md) — archive only; previous GND/Power naming issues are no longer true for the current file.
+```
+dataset/components.json   thư viện linh kiện chuẩn hoá: footprint KiCad + map tên chân -> pad
+dataset/topologies.json   50 topology (T01–T50): linh kiện, vai trò, pad đích, net, cạnh connector
+tools/build_dataset.py    NGUỒN DUY NHẤT sinh 2 file JSON trên + tự kiểm tính nhất quán
+tools/score.py            chấm board .kicad_pcb theo 1 topology -> report JSON có lỗi + gợi ý sửa
+projects/<tên>/           dự án thật (singleRgbCtrl = board STM8 RGB USB-C cũ, giữ nguyên lịch sử)
+runs/<agent>/<Txx>/       bài làm của agent (mỗi lần thử 1 thư mục) — xem mục 4
+```
 
-## Source provenance
-The 2026-11-15 owner upload differs from the earlier GitHub board in endpoints as well as widths; see [routing/baseline_upload_2026-11-15.json](routing/baseline_upload_2026-11-15.json). This revision starts from the GitHub board and changes only 32 segment widths. It is **not** a replacement with that upload. Verify the actual file SHA before routing.
+Không sửa tay file trong `dataset/`. Sửa `tools/build_dataset.py` rồi chạy `python tools/build_dataset.py`.
 
-## Current board summary
-| Metric | Verified from current PCB source |
+## 1. Dataset
+
+**Linh kiện** (`components.json`): mỗi part có `cls`, `footprint` (thư viện chuẩn KiCad), `pins` (tên logic → danh sách pad). `verify: true` = pinout lấy theo datasheet phổ biến, **phải đối chiếu datasheet đúng MPN trước khi sản xuất**.
+
+**Topology** (`topologies.json`), mỗi mục gồm:
+
+| Trường | Ý nghĩa |
 |---|---|
-| Size and copper | 30×30mm, 2-layer |
-| Footprints | 24 |
-| Routed tracks / vias | **237 / 18** |
-| GND zone | B.Cu `/GND`, **defined but no saved fill data** |
-| Width rule | `min_track_width=0.2mm`; all 237 segments now 0.2mm |
-| Power netclass | `/+5V` correctly assigned; 0.4mm is a routing default, not inherently a hard minimum |
-| Native KiCad ERC / DRC / schematic parity | KiCad 10.0.4: ERC 0; DRC **8 clearance errors and 2 silk warnings**; 0 unconnected and 0 parity issues |
-| Placement V6 | **Proposed only, not applied to PCB** |
+| `id`, `name`, `category`, `difficulty` (1–3), `intent` | định danh và mục đích mạch |
+| `board` | kích thước gợi ý (mm), 2 lớp |
+| `parts[]` | `ref`, `part`, `value`, `tier` (1 cơ khí · 2 MCU · 3 IC/nguồn/driver · 4 vệ tinh), `role` (`anchor`/`core`/`driver`/`bulk`/`satellite`), `target` (pad mà vệ tinh phải bám), `edge` (cạnh N/S/E/W cho connector) |
+| `nets[]` | `name`, `class` (`power`/`gnd`/`signal`/`diff`/`sensitive`), `nodes` dạng `REF.PIN` |
+| `checks[]` | các kiểm tra áp dụng (mục 3) |
 
-## Routing status
-The routing adapter completed scoped KiCad 10.0.4 → Freerouting 2.5.0 → KiCad trials, but the resulting boards failed candidate gates; no automatic route was promoted. Native ERC/DRC was run on the committed board independently. See `routing/README.md`.
+Các khối được tái dùng nhiều lần để agent học được quy luật lặp: USB-C sink (CC 5.1k + bulk), LDO + tụ vào/ra, MCU tối thiểu (STM8/ESP32), CH340C, kênh MOSFET low-side (R nối tiếp + pulldown sát gate), SP3485, microSD, nút có RC, LED.
 
-## Main next engineering steps
-1. Confirm D1 TVS MPN, PCB footprint polarity, USB source and RGB current/short protection.
-2. Keep J1–J4 and local decouplers constrained; evaluate relocating Q3, R5 and R6 as complete MOSFET satellite groups near J2.
-3. Reassess U2 position vs J1 USB-C and U1 UART to reduce congestion; keep CH340C V3/VCC decoupling loop intact.
-4. Repair the 8 remaining clearance errors around R3/U2, inspect the refilled ground zone and return paths, then rerun **native KiCad 10 ERC/DRC + schematic parity** on the candidate.
-5. Promote a candidate to the baseline **only after** comparing current vs candidate DRC, power/return path, current paths, routes and explicit owner changes.
+| Nhóm | Topology |
+|---|---|
+| power_input | T01–T08: USB-C sink, TVS, ESD, Schottky, P-MOS chống ngược, OR nguồn, lọc pi, header 3V3 |
+| regulation | T09–T15: AMS1117, AP2112K (EN, EN RC), LED nguồn, USB-C→LDO, 2 rail |
+| protection | T16–T17: R nối tiếp UART, TVS đường tín hiệu |
+| mcu_core | T18–T23: STM8 tối thiểu/LED/nút, ESP32-S3 tối thiểu/USB native/UART |
+| usb_uart | T24–T28: CH340C cơ bản, ESD, nối STM8, auto-program ESP32, chạy 3V3 |
+| driver | T29–T37: MOSFET 1/2/3/4 kênh, flyback, buzzer NPN, 4 LED, high-side P-MOS, **T37 = singleRgbCtrl** |
+| interface | T38–T45: RS485 (+TVS, +ESP32), I2C 1/2 cổng, microSD (+ESP32), SPI R nối tiếp |
+| input | T46–T49: 4 nút, opto PC817, NTC→ADC, chia áp VIN→ADC |
+| system | T50: logger ESP32 + RS485 + microSD + USB-C |
 
-**Project integrity:** The first 2026-11-17 edit corrected 32 segment widths; the subsequent layout repair moved connected route vertices on five nets and reduced clearance errors from 19 to 8. Schematic, project settings, netlist, connectors and component positions were not changed. This is an intermediate training revision, not a release candidate.
+## 2. Bài test (level)
+
+| Level | Agent làm | Đầu vào | Đạt khi |
+|---|---|---|---|
+| L0 Capture | dựng `.kicad_sch` + `.kicad_pcb` đúng topology (đúng refdes, footprint, net) | topology JSON | `score.py` không còn `REF_*`, `NET_PARITY`; ERC native = 0 |
+| L1 Placement | xếp linh kiện, chưa route | board L0 | 0 `P_OVERLAP`; vệ tinh ≤ 2.5 mm pad đích và đúng phía; connector sát cạnh; ghi `ratsnest_crossings`, `hpwl_mm` |
+| L2 Routing | route toàn bộ | board L1 | 0 `R_WIDTH`, 0 `R_UNROUTED`; DRC native 0 error, 0 unconnected, 0 parity |
+| L3 Compact | thu nhỏ board giữ L2 | board L2 | diện tích nhỏ hơn mức gợi ý mà vẫn qua L2 |
+| L4 Self-correct | nhận board hỏng (cố ý đặt sai) và tự sửa | board hỏng + report | sửa hết lỗi HARD trong ≤ 3 vòng chấm |
+
+Luật bố trí/route lấy từ [Hai2111/LayoutRule](https://github.com/Hai2111/LayoutRule) (pin theo commit cụ thể). Repo này **không** sửa LayoutRule.
+
+## 3. Chấm điểm (`tools/score.py`)
+
+```
+python tools/score.py --topo T31 --pcb runs/<agent>/T31/a1/board.kicad_pcb --drc runs/<agent>/T31/a1/drc.json --out runs/<agent>/T31/a1/score.json
+```
+
+| Check | Loại | Đo gì |
+|---|---|---|
+| `REF_MISSING/REF_EXTRA`, `NET_PARITY` | HARD | refdes và net trên PCB khớp topology |
+| `P_OVERLAP` | HARD | courtyard chồng nhau |
+| `P_EDGE` | SOFT | connector cách cạnh được giao > 1 mm |
+| `P_SAT_DIST` | SOFT | pad cùng net của vệ tinh cách pad đích > 2.5 mm |
+| `P_SAT_ANGLE` | SOFT | vệ tinh quay pad sai phía (pad cùng net không hướng về pad đích) |
+| `P_CROSS`, `P_HPWL` | metric | số giao cắt ratsnest (MST, bỏ GND), tổng nửa chu vi net |
+| `R_WIDTH` | HARD | track nhỏ hơn `--min-width` (mặc định 0.2 mm) |
+| `R_UNROUTED` | HARD (GND: SOFT) | net còn cụm chưa nối bằng track/via |
+| `DRC_NATIVE` | HARD | lỗi `error` trong JSON của `kicad-cli pcb drc --format json --schematic-parity` |
+
+`status`: `FAIL` khi còn lỗi HARD · `PLACEMENT_ONLY` khi chưa route hoặc chưa có DRC native · `PASS` chỉ khi đã route và có DRC native sạch. `score` (0–100) chỉ để so sánh các lần thử, không thay cho `status`. Script đọc thẳng file `.kicad_pcb`; nó **không** thay được DRC của KiCad.
+
+## 4. Quy trình agent (vòng tự sửa)
+
+1. Chọn `Txx`, tạo `runs/<agent>/<Txx>/a1/`. Không sửa `dataset/`, `tools/`, `projects/`.
+2. Làm level, lưu `board.kicad_pcb` (+ `.kicad_sch/.kicad_pro`), chạy DRC native → `drc.json`.
+3. Chạy `score.py --out score.json`. Còn lỗi → đọc `violations[].fix`, sửa, lưu sang `a2/`… Không ghi đè lần thử cũ: lịch sử sai–sửa chính là dữ liệu huấn luyện.
+4. Ghi `runs/<agent>/<Txx>/NOTES.md` ngắn: đã sửa gì, vì sao, lỗi nào lặp lại.
+5. Mỗi agent làm trên nhánh `runs/<agent>-<yyyymmdd>`, mở PR; chỉ merge khi `score.json` khớp với file board trong PR.
+
+## 5. Trạng thái
+
+- Dataset tự kiểm: 50 topology, 33 linh kiện; không net hở, không pin lạ, không chập (`python tools/build_dataset.py --check`).
+- `score.py` đã chạy thử trên board thật `projects/singleRgbCtrl`. Chưa có board mẫu L0 cho từng topology: việc dựng `.kicad_sch/.kicad_pcb` từ JSON là bài L0 của agent (cần KiCad 10 trên máy).
+- Pinout đánh `verify: true` chưa được đối chiếu datasheet trong repo này.
+
+## 6. Nhánh `vector/refkit-2026-12-01`
+
+Bổ sung độc lập. Ngoài file thêm mới, nhánh này sửa đúng ba file có sẵn: `tools/build_dataset.py` và `dataset/components.json` (commit `d3ff126`: map chân của `BTN_6x6` và vỏ `MICROSD`, xem `refdesigns/PROBLEMS.md` mục A1; chủ repo cần duyệt lại), và mục 6 của `README.md` ở gốc. Không sửa `projects/`.
+
+
+- [refkit/README.md](refkit/README.md): công cụ layout viết tay, hệ chấm điểm ba tầng, tự kiểm bằng đột biến.
+- [refkit/RULES.md](refkit/RULES.md): luật layout trên một trang cho agent: 15 luật phát biểu bằng tham số của board (khe DRC, bề rộng track, bước chân) kèm lệnh kiểm, các ngoại lệ, hệ quả cho hàng chân, và những chỗ chưa có luật.
+- [refkit/HAND_LAYOUT.md](refkit/HAND_LAYOUT.md): cách layout bằng tay, cú pháp `plan.json` (kể cả `z:` để track vào pad vuông góc, đúng trục, và route `"pair"` cho cặp vi sai), cách soát hình học bằng tô sáng từng net và soát track luồn qua bụng linh kiện (`python -m refkit.geometry`, `--bellies`), cách đo cặp vi sai bằng phép kiểm của DRC KiCad (`python -m refkit.diffpair`), quy ước nối đất "pad GND không đi dây: via cạnh pad + zone" cùng công cụ đo nó (`python -m refkit.ground`), luật "đổ đồng quanh một track rộng w thì khe hở bằng w" viết thành luật riêng của KiCad (`board.kicad_dru`), quy ước "dòng nguồn có thứ tự: nguồn cấp → (TVS) → pad tụ → pad tải" cùng công cụ kiểm nó trên đồ thị đồng của từng net nguồn (`python -m refkit.flow`), và quy ước "còn chỗ thì giãn ra" (track không đứng sát đồng khác net khi phía bên kia còn trống; cặp vi sai đi giữa kênh; ngay sau khi rời pad, chỉ đồng của chính linh kiện đó mới được đứng gần track hơn 0.5 mm) cùng công cụ đo nó (`python -m refkit.room`), và quy ước via khâu (via GND rải đều theo lưới 5 mm ở mọi chỗ đặt được, hàng via chắn dọc hai bên track nguồn và cặp vi sai ở chỗ đặt được, mỗi pad GND một – hai via; plan chỉ ghi luật `"stitch"`, trình biên dịch đặt via) cùng công cụ đặt và đo nó (`python -m refkit.stitch`).
+- [refkit/EVALUATION.md](refkit/EVALUATION.md): đánh giá repo, lỗi của dataset và của `tools/score.py`.
+- [refdesigns/CATALOG.md](refdesigns/CATALOG.md): 50 thiết kế tham chiếu đã qua DRC native của KiCad 10.0.4, mọi chỗ track vào pad đều vuông góc và đúng trục, không track nào đi giữa các pad của một linh kiện khác net, không track GND nào (mỗi pad GND dán có via hoặc chân xuyên lỗ GND trong 1.0 mm trên vùng đổ đồng), vùng đổ đồng cách mỗi track không dưới bề rộng của chính track đó, dòng nguồn đi theo thứ tự nguồn cấp → (TVS) → pad tụ → pad tải ở mọi tụ và TVS trên net nguồn, không đoạn track nào (ngoài vùng thoát 1.5 mm quanh pad của nó) đứng cách đồng khác net dưới 0.5 mm trong khi phía bên kia còn chỗ, trong vùng thoát không đoạn nào đứng cách đồng không thuộc linh kiện nó đang rời dưới 0.5 mm, via GND rải đều (ở mọi chỗ đặt được một via khâu, chỗ nối hai lớp GND gần nhất cách không quá 3.6 mm; dọc track nguồn chỗ nào đặt được via chắn thì có; không pad GND nào có quá hai via), kèm bảng cặp vi sai của 12 thiết kế; [refdesigns/PROBLEMS.md](refdesigns/PROBLEMS.md): các bài toán đi dây và cách giải; [refdesigns/JOURNAL.md](refdesigns/JOURNAL.md): nhật ký tiến trình (các mốc đã làm, và từng bước của lần soát gần nhất, kể cả lần thử bị bỏ).
+- [evidence/external/README.md](evidence/external/README.md): số đo từ CAD gốc của 12 thiết kế bên ngoài.
+- [kitbench/README.md](kitbench/README.md): đo bộ đặt linh kiện tự động của pcb-agent-kit trên 50 thiết kế tham chiếu. Mỗi placement của tool và placement tay của thiết kế tham chiếu được cùng một bộ đi dây thử chấm (nối hở, via, mm dây ở B.Cu, DRC KiCad); kết quả lần đo 2026-12-08 (3290 placement) và placement tốt nhất của từng bài nằm trong `kitbench/results/2026-12-08/`.

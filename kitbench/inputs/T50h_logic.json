@@ -1,0 +1,269 @@
+{
+ "design": "T50, agent logic v4 for kit v2: module overhang stated, nothing else changed",
+ "blocks": [
+  {
+   "name": "mcu",
+   "hub": "U2",
+   "fixed": "antenna",
+   "side": "right",
+   "along": 0.708,
+   "why": "module on the east edge, antenna end 6.3 mm over the edge (designer's choice)",
+   "members": [
+    [
+     "C5",
+     "U2.2 U2.1",
+     10,
+     2.0
+    ],
+    [
+     "C6",
+     "U2.3",
+     8,
+     2.5
+    ],
+    [
+     "C4",
+     "U2.2 C5.1",
+     6,
+     4.0
+    ],
+    [
+     "R3",
+     "U2.3 C6.1",
+     5,
+     4.0
+    ],
+    [
+     "R12",
+     "U2.31",
+     4,
+     3.0
+    ],
+    [
+     "D4",
+     "R12.2",
+     4,
+     3.0
+    ]
+   ],
+   "overhang_mm": 6.3
+  },
+  {
+   "name": "usb_in",
+   "hub": "J1",
+   "edge": [
+    "top"
+   ],
+   "why": "USB-C on the north edge; TVS at the entry, bulk capacitor after it, CC resistors at their pins",
+   "members": [
+    [
+     "D1",
+     "J1.A4",
+     11,
+     3.0
+    ],
+    [
+     "C1",
+     "D1.1 J1.A4",
+     8,
+     4.0
+    ],
+    [
+     "R1",
+     "J1.A5",
+     6,
+     3.0
+    ],
+    [
+     "R2",
+     "J1.B5",
+     6,
+     3.0
+    ]
+   ]
+  },
+  {
+   "name": "ldo",
+   "hub": "U1",
+   "why": "input capacitor at VIN/GND, output capacitor at VOUT/GND",
+   "members": [
+    [
+     "C2",
+     "U1.3 U1.1",
+     10,
+     2.0
+    ],
+    [
+     "C3",
+     "U1.2 U1.1",
+     10,
+     2.5
+    ]
+   ]
+  },
+  {
+   "name": "rs485",
+   "hub": "U3",
+   "why": "decoupling at VCC/GND, termination and bias on the A/B pins",
+   "members": [
+    [
+     "C7",
+     "U3.8 U3.5",
+     10,
+     2.0
+    ],
+    [
+     "R4",
+     "U3.6 U3.7",
+     8,
+     3.0
+    ],
+    [
+     "R5",
+     "U3.6",
+     5,
+     4.0
+    ],
+    [
+     "R6",
+     "U3.7",
+     5,
+     4.0
+    ]
+   ]
+  },
+  {
+   "name": "rs485_port",
+   "hub": "J2",
+   "edge": [
+    "left"
+   ],
+   "why": "bus connector on the west edge, one TVS per line at the entry",
+   "members": [
+    [
+     "D2",
+     "J2.1",
+     11,
+     3.0
+    ],
+    [
+     "D3",
+     "J2.2",
+     11,
+     3.0
+    ]
+   ]
+  },
+  {
+   "name": "sd",
+   "hub": "J3",
+   "edge": [
+    "bottom"
+   ],
+   "why": "card slot on the south edge; 100n at VDD/VSS, 10u behind it, pull-ups at their pads",
+   "members": [
+    [
+     "C9",
+     "J3.4 J3.6",
+     10,
+     2.0
+    ],
+    [
+     "C8",
+     "J3.4 C9.1",
+     6,
+     4.0
+    ],
+    [
+     "R7",
+     "J3.3",
+     4,
+     4.0
+    ],
+    [
+     "R11",
+     "J3.2",
+     4,
+     4.0
+    ],
+    [
+     "R10",
+     "J3.1",
+     4,
+     4.0
+    ],
+    [
+     "R8",
+     "J3.7",
+     4,
+     4.0
+    ],
+    [
+     "R9",
+     "J3.8",
+     4,
+     4.0
+    ]
+   ]
+  },
+  {
+   "name": "boot",
+   "hub": "SW1",
+   "edge": [
+    "bottom"
+   ],
+   "why": "BOOT button on the south edge",
+   "members": []
+  }
+ ],
+ "links": [
+  [
+   "rs485_port",
+   "D2.1",
+   "rs485",
+   "U3.6",
+   8.0
+  ],
+  [
+   "rs485_port",
+   "D3.1",
+   "rs485",
+   "U3.7",
+   8.0
+  ],
+  [
+   "usb_in",
+   "C1.1",
+   "ldo",
+   "C2.1",
+   6.0
+  ],
+  [
+   "ldo",
+   "C3.1",
+   "mcu",
+   "C4.1",
+   6.0
+  ],
+  [
+   "ldo",
+   "C3.1",
+   "rs485",
+   "C7.1",
+   2.0
+  ],
+  [
+   "ldo",
+   "C3.1",
+   "sd",
+   "C8.1",
+   2.0
+  ]
+ ],
+ "questions": [],
+ "assumptions": [
+  "trial on reference design T50; no schematic file"
+ ],
+ "schematic_confirmed": true,
+ "own_questions_only": true
+}

@@ -1,0 +1,311 @@
+{
+ "tool": "refkit.score 1.7",
+ "topology": "T40",
+ "name": "esp32_rs485",
+ "pcb": "board.kicad_pcb",
+ "pcb_sha256": "7eab4db73048f343f935e46ea8bd558236f2edbb9b608cecd5333f273aa5eda0",
+ "status": "PASS",
+ "levels": {
+  "L0_capture": true,
+  "L1_placement": true,
+  "L2_routing": true
+ },
+ "score": {
+  "total": 96.4,
+  "placement": 96.8,
+  "routing": 96.2,
+  "before_hard_cap": 96.4
+ },
+ "hard_count": 0,
+ "gates": [],
+ "findings": [
+  {
+   "check": "P_SAT_GAP",
+   "severity": "SOFT",
+   "group": "placement",
+   "lost": 3.21,
+   "msg": "C1 (decoupling) cách pad đích U1.2 2.18 mm đồng–đồng (tốt <= 1.5, tối đa 3.0)",
+   "fix": "dời C1 về phía U1.2 tại (21.10, 2.76)",
+   "ref": "C1",
+   "target": "U1.2",
+   "value": 2.18
+  },
+  {
+   "check": "R_DECOUPLE_PATH",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 2.17,
+   "msg": "C1 -> U1.3V3: đường đồng 3.65 mm (tốt <= 3.0, tối đa 5.0)",
+   "fix": "rút ngắn đường đồng từ tụ tới chân nguồn; nguồn nên đi qua pad tụ rồi mới vào chân IC",
+   "ref": "C1",
+   "value": 3.65
+  },
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 1.68,
+   "msg": "net RS485_DE: track 12.3 mm so với cây ngắn nhất 5.8 mm (x2.11)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "RS485_DE",
+   "value": 2.11
+  }
+ ],
+ "metrics": {
+  "overlaps": 0,
+  "satellites": {
+   "C1": {
+    "kind": "decoupling",
+    "gap_mm": 2.18,
+    "target": "U1.2"
+   },
+   "C2": {
+    "kind": "decoupling",
+    "gap_mm": 0.62,
+    "target": "U1.2"
+   },
+   "R1": {
+    "kind": "other",
+    "gap_mm": 2.43,
+    "target": "U1.3"
+   },
+   "C3": {
+    "kind": "cap_signal",
+    "gap_mm": 0.62,
+    "target": "U1.3"
+   },
+   "C4": {
+    "kind": "decoupling",
+    "gap_mm": 0.82,
+    "target": "U2.8"
+   },
+   "D1": {
+    "kind": "esd",
+    "gap_mm": 1.5,
+    "target": "J2.1"
+   },
+   "D2": {
+    "kind": "esd",
+    "gap_mm": 1.5,
+    "target": "J2.2"
+   }
+  },
+  "ratsnest_crossings": 3,
+  "hpwl_mm": 138.3,
+  "board_mm": [
+   39.95,
+   26.6
+  ],
+  "area_mm2": 1062.7,
+  "courtyard_area_mm2": 1602.3,
+  "area_ratio": 0.66,
+  "suggested_area_mm2": 900,
+  "area_vs_suggested": 1.18,
+  "tracks": 45,
+  "vias": 36,
+  "track_len_mm": 89.7,
+  "routed": true,
+  "thin_tracks": 0,
+  "unrouted_nets": 0,
+  "decoupling_path_mm": {
+   "C1": 3.65,
+   "C2": 1.85,
+   "C4": 1.6
+  },
+  "cap_stub_mm": {
+   "C1": 0.0,
+   "C2": 0.0,
+   "C4": 0.0,
+   "C3": 0.0
+  },
+  "supply_flow": {
+   "parts": 3,
+   "ordered": 3,
+   "unordered": [],
+   "unknown": [],
+   "pairs": 3,
+   "pairs_ordered": 3,
+   "kinds": {
+    "cap": {
+     "count": 3,
+     "ordered": 3
+    }
+   },
+   "problems": []
+  },
+  "room": {
+   "judged_mm": 19.9,
+   "squeezed_mm": 0.0,
+   "squeezed_pct": 0.0,
+   "runs": 0,
+   "pair_runs": 0,
+   "worst": [],
+   "near_judged_mm": 43.48,
+   "near_mm": 0.0,
+   "near_runs": 0,
+   "near_worst": [],
+   "pair": {
+    "coupled_mm": 0.0,
+    "near_mm": 0.0,
+    "near_pct": null,
+    "squeezed_mm": 0.0
+   },
+   "problems": []
+  },
+  "stitch": {
+   "ties": 50,
+   "vias": 36,
+   "through": 14,
+   "vias_by_kind": {
+    "pad": 10,
+    "fence": 8,
+    "stitch": 18
+   },
+   "per_cm2": 4.71,
+   "nearest_mm": 0.99,
+   "pads": 13,
+   "pads_by_vias": {
+    "0": 1,
+    "1": 12
+   },
+   "pads_over": 0,
+   "close_pairs": 0,
+   "able_mm2": 314.5,
+   "bare_mm2": 0.0,
+   "bare_regions": 0,
+   "far_mm": 3.54,
+   "whole_q90_mm": 5.27,
+   "whole_max_mm": 10.88,
+   "whole_beyond_pct": 24.6,
+   "fence_nets": 3,
+   "fence_sides_mm": 108.9,
+   "fence_able_mm": 17.3,
+   "fence_kept_mm": 77.6,
+   "fence_open_mm": 0.0,
+   "fence_open_runs": 0,
+   "problems": []
+  },
+  "detour_ratio": {
+   "+3V3": 1.22,
+   "EN": 1.02,
+   "IO0": 1.0,
+   "RS485_A": 1.08,
+   "RS485_B": 1.1,
+   "RS485_DE": 2.11,
+   "RS485_TX": 1.27,
+   "RS485_RX": 1.0
+  },
+  "vias_by_class": {
+   "gnd": 36
+  },
+  "sharp_corners": 0,
+  "geometry": {
+   "off_angle": 0,
+   "sliver": 0,
+   "retrace": 0,
+   "acute_bend": 0,
+   "off_centre": 0,
+   "loose_end": 0,
+   "via_on_pad": 0,
+   "pad_entry": 0,
+   "under_body": 0,
+   "acute_branch": 0,
+   "wider_than_pad": 0,
+   "loop": 0,
+   "under_own": 7
+  },
+  "pad_entry": {
+   "crossings": 41,
+   "diagonal": 0,
+   "off_axis": 0,
+   "grazes": 0,
+   "clean_pct": 100.0
+  },
+  "diff_pairs": [
+   {
+    "nets": [
+     "RS485_A",
+     "RS485_B"
+    ],
+    "len_mm": [
+     10.13,
+     10.13
+    ],
+    "mismatch_mm": 0.0,
+    "tight_mm": 0,
+    "tight_pct": 0.0,
+    "gap_mm": null,
+    "kicad_pair": false
+   }
+  ],
+  "ground": {
+   "nets": [
+    "GND"
+   ],
+   "smd_pads": 13,
+   "on_zone": 13,
+   "traced_pads": 0,
+   "pour_only": 13,
+   "track_segments": 0,
+   "track_mm": 0,
+   "vias": 36,
+   "tie_mm": {
+    "p50": 0.25,
+    "p90": 0.305,
+    "max": 0.475
+   },
+   "detour": [],
+   "untied": [],
+   "unfilled": false,
+   "uncovered_vias": 0,
+   "pour_gap": {
+    "by_width": {
+     "0.25": [
+      17,
+      0.25,
+      0.25
+     ],
+     "0.3": [
+      12,
+      0.3,
+      0.3
+     ],
+     "0.4": [
+      5,
+      0.4,
+      0.4
+     ],
+     "0.5": [
+      10,
+      0.5,
+      0.5
+     ]
+    },
+    "ok_pct": 100.0,
+    "short": 0
+   }
+  },
+  "ground_zone_layers": [
+   "B.Cu",
+   "F.Cu"
+  ],
+  "dangling_ends": 0,
+  "drc": {
+   "errors": 0,
+   "warnings": 2,
+   "unconnected": 0,
+   "parity": 0,
+   "by_kind": {
+    "warning:silk_edge_clearance": 2
+   },
+   "kicad_version": "10.0.4"
+  },
+  "drc_bound_to_this_file": true,
+  "vs_reference": {
+   "area_mm2": 1.0,
+   "hpwl_mm": 1.0,
+   "track_len_mm": 1.0,
+   "vias": "36 / 36"
+  }
+ }
+}

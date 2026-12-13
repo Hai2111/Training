@@ -1,0 +1,342 @@
+{
+ "file": "nrfmicro.kicad_pcb",
+ "sha256": "4e97b60b7a941a044e42f400771658ac670ccfcb0f9e3b199a3cbd54fa22b1c8",
+ "kicad_file_version": "20211014",
+ "board_mm": [
+  18.06,
+  33.29
+ ],
+ "copper_layers": [
+  "B.Cu",
+  "F.Cu"
+ ],
+ "footprints": 25,
+ "tracks": 397,
+ "vias": 25,
+ "ground": {
+  "nets": [
+   "GND"
+  ],
+  "zones": [],
+  "vias_on_ground": 2
+ },
+ "via_sizes_mm": [
+  {
+   "diameter": 0.6,
+   "drill": 0.33,
+   "count": 25
+  }
+ ],
+ "widths": {
+  "power": {
+   "total_mm": 83.9,
+   "min_mm": 0.2,
+   "median_by_length_mm": 0.2,
+   "max_mm": 0.2,
+   "by_width_mm": {
+    "0.2": 83.9
+   }
+  },
+  "gnd": {
+   "total_mm": 114.6,
+   "min_mm": 0.2,
+   "median_by_length_mm": 0.2,
+   "max_mm": 0.2,
+   "by_width_mm": {
+    "0.2": 114.6
+   }
+  },
+  "signal": {
+   "total_mm": 349.6,
+   "min_mm": 0.2,
+   "median_by_length_mm": 0.2,
+   "max_mm": 0.2,
+   "by_width_mm": {
+    "0.2": 349.6
+   }
+  }
+ },
+ "pairs": [
+  {
+   "nets": [
+    "DATA+",
+    "DATA-"
+   ],
+   "a": {
+    "track_mm": 39.16,
+    "widths_mm": [
+     0.2
+    ],
+    "vias": 2,
+    "layers": [
+     "B.Cu",
+     "F.Cu"
+    ]
+   },
+   "b": {
+    "track_mm": 36.71,
+    "widths_mm": [
+     0.2
+    ],
+    "vias": 2,
+    "layers": [
+     "B.Cu",
+     "F.Cu"
+    ]
+   },
+   "mismatch_mm": 2.45
+  }
+ ],
+ "satellite_summary": {
+  "resistor": {
+   "gap_mm": {
+    "n": 9,
+    "min": 0.29,
+    "median": 1.26,
+    "p75": 2.63,
+    "p90": 3.78,
+    "max": 4.74
+   },
+   "centre_mm": {
+    "n": 9,
+    "min": 1.23,
+    "median": 2.11,
+    "p75": 3.86,
+    "p90": 4.93,
+    "max": 5.68
+   },
+   "copper_path_mm": {
+    "n": 9,
+    "min": 1.29,
+    "median": 2.21,
+    "p75": 8.49,
+    "p90": 9.01,
+    "max": 9.75
+   }
+  },
+  "other": {
+   "gap_mm": {
+    "n": 4,
+    "min": 2.25,
+    "median": 3.29,
+    "p75": 8.16,
+    "p90": 15.05,
+    "max": 19.64
+   },
+   "centre_mm": {
+    "n": 4,
+    "min": 3.2,
+    "median": 4.29,
+    "p75": 9.23,
+    "p90": 16.19,
+    "max": 20.82
+   },
+   "copper_path_mm": {
+    "n": 4,
+    "min": 3.45,
+    "median": 11.77,
+    "p75": 21.64,
+    "p90": 24.46,
+    "max": 26.34
+   }
+  }
+ },
+ "links": {},
+ "satellites": [
+  {
+   "part": "D1",
+   "value": "1N5819",
+   "package": "D_SOD-323F",
+   "net": "Net-(D1-Pad1)",
+   "other_net": "VBUS",
+   "role": "other",
+   "target": "U2.1",
+   "target_value": "AP2112K-3.3",
+   "target_package": "SOT-23-5",
+   "gap_mm": 2.25,
+   "centre_mm": 3.2,
+   "copper_path_mm": 3.45,
+   "same_side": true
+  },
+  {
+   "part": "D1",
+   "value": "1N5819",
+   "package": "D_SOD-323F",
+   "net": "VBUS",
+   "other_net": "Net-(D1-Pad1)",
+   "role": "other",
+   "target": "U3.4",
+   "target_value": "TP4054",
+   "target_package": "SOT-23-5",
+   "gap_mm": 2.25,
+   "centre_mm": 3.2,
+   "copper_path_mm": 3.45,
+   "same_side": true
+  },
+  {
+   "part": "R6",
+   "value": "820K",
+   "package": "R_0603_1608Metric",
+   "net": "VBAT",
+   "other_net": "BATTERY_PIN",
+   "role": "resistor",
+   "target": "Q1.3",
+   "target_value": "AO3407",
+   "target_package": "SOT-23",
+   "gap_mm": 4.74,
+   "centre_mm": 5.68,
+   "copper_path_mm": 8.82,
+   "same_side": true
+  },
+  {
+   "part": "R6",
+   "value": "820K",
+   "package": "R_0603_1608Metric",
+   "net": "BATTERY_PIN",
+   "other_net": "VBAT",
+   "role": "resistor",
+   "target": "U1.18",
+   "target_value": "E73-2G4M08S1C",
+   "target_package": "E73-2G4M08S1C-52840",
+   "gap_mm": 3.54,
+   "centre_mm": 4.74,
+   "copper_path_mm": 8.49,
+   "same_side": true
+  },
+  {
+   "part": "R7",
+   "value": "2M",
+   "package": "R_0603_1608Metric",
+   "net": "BATTERY_PIN",
+   "other_net": "GND",
+   "role": "resistor",
+   "target": "U1.18",
+   "target_value": "E73-2G4M08S1C",
+   "target_package": "E73-2G4M08S1C-52840",
+   "gap_mm": 2.63,
+   "centre_mm": 3.86,
+   "copper_path_mm": 9.75,
+   "same_side": true
+  },
+  {
+   "part": "R2",
+   "value": "5.1K",
+   "package": "R_0603_1608Metric",
+   "net": "CC2",
+   "other_net": "GND",
+   "role": "resistor",
+   "target": "J1.B5",
+   "target_value": "USB-C USB 2.0 MC-372",
+   "target_package": "USB-C_C168688",
+   "gap_mm": 1.26,
+   "centre_mm": 2.11,
+   "copper_path_mm": 2.19,
+   "same_side": true
+  },
+  {
+   "part": "R3",
+   "value": "5.1K",
+   "package": "R_0603_1608Metric",
+   "net": "CC1",
+   "other_net": "GND",
+   "role": "resistor",
+   "target": "J1.A5",
+   "target_value": "USB-C USB 2.0 MC-372",
+   "target_package": "USB-C_C168688",
+   "gap_mm": 1.26,
+   "centre_mm": 2.11,
+   "copper_path_mm": 2.21,
+   "same_side": true
+  },
+  {
+   "part": "D2",
+   "value": "BLUE",
+   "package": "LED_0603_1608Metric",
+   "net": "BLUE_LED",
+   "other_net": "Net-(D2-Pad1)",
+   "role": "other",
+   "target": "U1.2",
+   "target_value": "E73-2G4M08S1C",
+   "target_package": "E73-2G4M08S1C-52840",
+   "gap_mm": 19.64,
+   "centre_mm": 20.82,
+   "copper_path_mm": 26.34,
+   "same_side": true
+  },
+  {
+   "part": "R1",
+   "value": "100K",
+   "package": "R_0603_1608Metric",
+   "net": "VBUS",
+   "other_net": "GND",
+   "role": "resistor",
+   "target": "Q1.1",
+   "target_value": "AO3407",
+   "target_package": "SOT-23",
+   "gap_mm": 0.96,
+   "centre_mm": 2.15,
+   "copper_path_mm": 2.26,
+   "same_side": true
+  },
+  {
+   "part": "R5",
+   "value": "10K",
+   "package": "R_0603_1608Metric",
+   "net": "Net-(R5-Pad1)",
+   "other_net": "GND",
+   "role": "resistor",
+   "target": "U3.5",
+   "target_value": "TP4054",
+   "target_package": "SOT-23-5",
+   "gap_mm": 0.34,
+   "centre_mm": 1.44,
+   "copper_path_mm": 1.56,
+   "same_side": true
+  },
+  {
+   "part": "R9",
+   "value": "2M",
+   "package": "R_0603_1608Metric",
+   "net": "POWER_PIN",
+   "other_net": "GND",
+   "role": "resistor",
+   "target": "Q2.1",
+   "target_value": "AO3407",
+   "target_package": "SOT-23",
+   "gap_mm": 0.29,
+   "centre_mm": 1.23,
+   "copper_path_mm": 1.29,
+   "same_side": true
+  },
+  {
+   "part": "R8",
+   "value": "1K",
+   "package": "R_0603_1608Metric",
+   "net": "Net-(R8-Pad2)",
+   "other_net": "Net-(D3-Pad1)",
+   "role": "resistor",
+   "target": "U3.1",
+   "target_value": "TP4054",
+   "target_package": "SOT-23-5",
+   "gap_mm": 0.77,
+   "centre_mm": 1.61,
+   "copper_path_mm": 1.72,
+   "same_side": true
+  },
+  {
+   "part": "D3",
+   "value": "RED",
+   "package": "LED_0603_1608Metric",
+   "net": "VBUS",
+   "other_net": "Net-(D3-Pad1)",
+   "role": "other",
+   "target": "U3.4",
+   "target_value": "TP4054",
+   "target_package": "SOT-23-5",
+   "gap_mm": 4.34,
+   "centre_mm": 5.37,
+   "copper_path_mm": 20.08,
+   "same_side": true
+  }
+ ]
+}

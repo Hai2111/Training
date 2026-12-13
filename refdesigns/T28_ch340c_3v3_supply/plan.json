@@ -1,0 +1,387 @@
+{
+ "topology": "T28",
+ "board": {
+  "w": 19.3,
+  "h": 28.6,
+  "why": "552 mm2 (gợi ý 400: không khả thi, courtyard 276 mm2 = 69%). Khối LDO nằm ngang bên phải connector, dưới tụ bulk; CH340C bên dưới. Rộng hơn bản trước 1.0 mm: tụ bulk chuyển sang cột dưới pad VBUS phải, khối LDO lùi xuống 2.0 mm và sang E 1.2 mm để tụ vào đứng ngoài courtyard của CH340C."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    7.0,
+    3.65
+   ],
+   "rot": 180,
+   "why": "Miệng USB-C ra cạnh N."
+  },
+  "R2": {
+   "at": [
+    5.25,
+    10.45
+   ],
+   "rot": -90,
+   "why": "CC2: thẳng dưới pad B5, khe 0.8 mm."
+  },
+  "R1": {
+   "at": [
+    8.4,
+    11.005
+   ],
+   "rot": -90,
+   "why": "CC1: lệch 0.15 mm về E so với pad A5 và thấp hơn CC2 0.555 mm: đoạn chéo của cặp D+/D- đi qua góc pad 1 ở khe 0.515 mm, rồi cặp đi dọc pad ở khe 0.65 mm. Courtyard cách courtyard CH340C 0.015 mm. (Trước lần soát thứ tám: R1 ở y = 10.675, cặp đi cách pad của nó 0.3 mm trong khi phía R2 còn 1.0 mm; sau đợt một: thẳng dưới pad A5, đoạn chéo của cặp cách góc pad 0.39 mm.)"
+  },
+  "C1": {
+   "at": [
+    10.85,
+    10.02
+   ],
+   "rot": 0,
+   "why": "Tụ bulk nằm ngang ngay dưới pad VBUS phải: pad 1 nằm trên đường +5V đi xuống, lệch 0.45 mm về E so với pad VBUS (courtyard cách courtyard điện trở CC1 0.02 mm), pad GND quay ra E. Thấp hơn bản trước 0.1 mm để khe tới pad VBUS (0.875 mm) đủ cho đoạn chéo 0.45 mm."
+  },
+  "U2": {
+   "at": [
+    7.25,
+    17.7
+   ],
+   "rot": 180,
+   "why": "CH340C xoay 180°: UD+/UD- ở cột E nhận cặp dữ liệu từ dưới thân chip đúng thứ tự (D+ làn W -> chân dưới, D- làn E -> chân trên), không via."
+  },
+  "J2": {
+   "at": [
+    9.3,
+    25.2
+   ],
+   "rot": 0,
+   "why": "Cạnh S; GND, TX, RX từ W sang E, khớp TXD (trong) / RXD (ngoài) đi xuống ở phía E chip."
+  },
+  "C2": {
+   "at": [
+    11.7,
+    12.525
+   ],
+   "rot": -90,
+   "why": "Tụ vào nằm trên đường nguồn, pad 1 cùng tung độ chân VIN; khe 1.03 mm (tham chiếu 0.98): vừa chỗ cho via GND chung của chân GND và tụ vào."
+  },
+  "U1": {
+   "at": [
+    15.0,
+    12.7
+   ],
+   "rot": 0,
+   "why": "VIN/GND/EN quay về phía nguồn vào, VOUT quay về tụ ra."
+  },
+  "C3": {
+   "at": [
+    18.1,
+    10.975
+   ],
+   "rot": 90,
+   "why": "Tụ ra của LDO: pad 1 cùng tung độ chân VOUT, pad GND quay LÊN để đường +3V3 đi tiếp xuống phía dưới không bị chắn; khe 0.83 mm."
+  },
+  "C4": {
+   "at": [
+    2.05,
+    22.145
+   ],
+   "rot": 180,
+   "why": "Tụ 100n của VCC (chân 16, góc dưới W): pad 1 thẳng hàng với chân, khe 0.55 mm."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó."
+  }
+ ],
+ "routes": [
+  {
+   "net": "USB_DN",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.A7",
+    "y=6.7",
+    "ne 0.2",
+    "x=7.55",
+    "se 0.2",
+    "J1.B7"
+   ],
+   "why": "Hai pad D- nối bằng chữ U phía bắc hàng pad, dưới thân connector."
+  },
+  {
+   "net": "USB_DP",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.B6",
+    "y=8.6",
+    "se 0.2",
+    [
+     7.25,
+     8.8
+    ]
+   ],
+   "why": "Pad D+ thứ hai (B6) nối vào đường D+ bằng một nhánh ở phía nam hàng pad, đi dưới pad D- A7 (ngược với T24): chữ U dài nằm bên D-, bù cho D+ là track phía ngoài ở chỗ cặp gập sang E."
+  },
+  {
+   "pair": [
+    "USB_DP",
+    "USB_DN"
+   ],
+   "layer": "F.Cu",
+   "width": 0.25,
+   "gap": 0.25,
+   "from": [
+    "J1.A6",
+    "J1.B7"
+   ],
+   "path": [
+    "y=8.95",
+    "sw 0.6",
+    "y=15.93",
+    "se 0.5",
+    "x=8.165"
+   ],
+   "tails": [
+    [
+     "se 0.385",
+     "U2.5"
+    ],
+    [
+     "ne 0.385",
+     "U2.6"
+    ]
+   ],
+   "why": "Cặp D+/D- đi như một cặp (hai track 0.25 mm, khe 0.25 mm) dưới thân chip, gập 45° sang E tại đường giữa chân 6 và chân 5, rồi tách đối xứng: mỗi track chéo ra 0.385 mm và vào đầu trong của pad theo trục pad (0.2 mm thẳng trước mép pad). D- ở phía trong chỗ gập nên vào chân 6 (trên), D+ vào chân 5."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "U2.1",
+    "x=8.15"
+   ],
+   "why": "Chân GND của CH340C: via dưới thân chip ngay tại đầu trong của pad."
+  },
+  {
+   "net": "UART_TX",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U2.2",
+    "x=11.0",
+    "se 0.3",
+    "J2.2"
+   ],
+   "why": "TXD ra E, gập xuống thẳng chân 2 của connector."
+  },
+  {
+   "net": "UART_RX",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U2.3",
+    "x=11.75",
+    "se 0.3",
+    "y=22.75",
+    "se 1.25",
+    "J2.3"
+   ],
+   "why": "RXD song song phía ngoài TXD, cách 0.5 mm (trước lần soát thứ tám: 0.25 mm suốt 2 mm trong khi phía E còn trống), chéo 1.25 mm sang cột chân 3 rồi thẳng xuống chân."
+  },
+  {
+   "net": "CC2",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.B5",
+    "R2.1"
+   ],
+   "why": "Thẳng."
+  },
+  {
+   "net": "CC1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.A5",
+    "z:R1.1"
+   ],
+   "why": "Thẳng ra khỏi pad, một đoạn chéo 0.15 mm giữa khe, rồi thẳng vào pad điện trở theo trục pad."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.A9",
+    "y=7.17",
+    "w=0.25",
+    "y=6.83",
+    "ne 0.32",
+    "w=0.4",
+    "ne 0.835",
+    "x=8.295",
+    "se 0.835",
+    "w=0.25",
+    "se 0.32",
+    "y=7.17",
+    "w=0.4",
+    "J1.A4"
+   ],
+   "why": "Nối hai pad VBUS phía bắc hàng pad, dưới thân connector, giữa hai lỗ định vị. Rộng 0.4 mm; chỉ thắt còn 0.25 mm ở hai chỗ lách qua lỗ định vị (mỗi chỗ 0.79 mm: từ trong pad ra tới hết 0.45 mm đầu của đoạn chéo), để chỗ gập nằm cách mép pad 0.14 mm (không đoạn chéo nào lấn vào pad) mà đồng vẫn cách lỗ định vị 0.28 mm. Hai cổ thắt cộng lại 1.6 mm, dưới mức 2 mm mà quy tắc bề rộng net nguồn cho phép. Đoạn ngang ở y = 5.675: cách chữ U của đường dữ liệu bên dưới 0.5 mm."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "U1.1",
+    "x=14.725",
+    "se 0.275",
+    "y=13.375",
+    "sw 0.275",
+    "U1.3"
+   ],
+   "why": "EN nối VIN dưới thân SOT-23-5 (khe 0.95 mm) để không chắn chân GND khỏi tụ vào; mỗi đầu ra khỏi pad 0.2 mm thẳng (nửa bề rộng track) rồi mới vát."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C2.2",
+    "s 1.05"
+   ],
+   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "U1.2",
+    "w 1.18",
+    "s 0.2"
+   ],
+   "why": "Chân GND của LDO: via ngay ngoài đầu pad (khe 0.22 mm), giữa chân GND và pad GND của tụ vào (khe 0.21 mm): hai pad chung một đường xuống mặt GND. Via lệch 0.2 mm về S so với trục pad: đồng đổ lùi khỏi track VIN rộng 0.5 mm đúng 0.5 mm, via đứng đúng trục pad sẽ hở 0.1 mm vành ra ngoài đồng đổ."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "U1.5",
+    "C3.1"
+   ],
+   "why": "VOUT thẳng vào tụ ra."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C3.2",
+    "n 1.05"
+   ],
+   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.A4",
+    "z:C1.1",
+    "w=0.5",
+    "y=11.45",
+    "se 0.3",
+    "C2.1",
+    "U1.1"
+   ],
+   "why": "Pad VBUS phải thẳng xuống, một đoạn chéo 0.45 mm giữa khe 0.875 mm, vào pad tụ bulk từ phía trên đúng trục và đi XUYÊN qua pad (ra mép dưới); rồi vát 45° sang E, vào pad tụ vào của LDO từ phía W đúng trục, tiếp tới chân VIN: pad VBUS -> tụ bulk -> tụ vào -> chân VIN, không nhánh rẽ. (Bản trước tụ bulk treo ở pad VBUS trái, LDO lấy nguồn từ pad VBUS phải: dòng tới LDO không qua tụ bulk.)"
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C1.2",
+    "e 1.05"
+   ],
+   "why": "Via hồi của tụ bulk ngay ngoài pad GND."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "C3.1",
+    "y=18.035",
+    "sw 0.3",
+    "U2.4"
+   ],
+   "why": "+3V3 rời pad tụ ra của LDO xuống dọc phía E rồi vào chân V3 (chân 4): chân VOUT -> pad tụ ra -> tải."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "U2.4",
+    "x=7.1",
+    "sw 0.3",
+    "y=22.85",
+    "sw 0.4",
+    "x=3.2249999999999996",
+    "nw 0.4",
+    "C4.1",
+    "U2.16"
+   ],
+   "why": "V3 nối VCC: từ đầu trong của chân 4 chui dưới thân SOIC (phía dưới chỗ cặp USB kết thúc), ra khỏi gầm chip ở đầu dưới, gặp pad tụ 100n TRƯỚC rồi mới vào chân 16. Không via, tụ không treo sau chân. Đoạn dọc dưới thân chip đứng giữa đầu pad cột W và via GND của chân 1, 0.85 mm mỗi bên (trước lần soát thứ tám: cách đầu pad cột W 0.45 mm, phía kia trống)."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C4.2",
+    "s 1.05"
+   ],
+   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "R2.2",
+    "s 0.975"
+   ],
+   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "R1.2",
+    [
+     8.15,
+     12.7
+    ]
+   ],
+   "why": "Via GND của CC1 ở phía dưới pad, lệch 0.25 mm về W: cách pad chân 8 của CH340C 0.35 mm, cách track D- 0.575 mm."
+  }
+ ],
+ "stitch": {
+  "net": "GND",
+  "grid_mm": 5.0,
+  "reach_mm": 3.6,
+  "fence_reach_mm": 2.5,
+  "fence_classes": [
+   "power",
+   "diff"
+  ],
+  "gap_mm": 0.5,
+  "edge_mm": 0.5,
+  "via_mm": [
+   0.6,
+   0.3
+  ],
+  "why": "Via khâu nối hai mặt đồng đổ GND, do trình biên dịch đặt theo luật chứ không ghi từng toạ độ: hàng via chắn dọc hai bên track nguồn và cặp vi sai ở những chỗ đặt được (các via cách nhau cỡ 2.5 mm), rồi lưới 5 mm ở phần board còn trống, rồi lấp cho tới khi mọi chỗ đặt được via đều có một chỗ nối đất trong 3.6 mm. Mép via cách đồng khác net 0.5 mm (cách track rộng w ít nhất w), cách pad GND dán hơn 1.0 mm (pad đó đã có via của nó), và đứng ngoài courtyard của mọi linh kiện."
+ },
+ "unverified": [
+  "Đồng F.Cu dưới thân connector USB-C: chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12."
+ ]
+}

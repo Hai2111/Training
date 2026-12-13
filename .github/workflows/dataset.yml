@@ -1,0 +1,16 @@
+name: dataset & tools check
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m compileall -q tools
+      - name: Dataset tự kiểm + JSON khớp nguồn
+        run: |
+          python tools/build_dataset.py
+          git diff --exit-code dataset/
+      - name: Chấm thử board singleRgbCtrl (parser smoke test)
+        run: python tools/score.py --topo T37 --pcb projects/singleRgbCtrl/stm8_rgb_usb_c_v2/stm8_rgb_usb_c_v2.kicad_pcb || true

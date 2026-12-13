@@ -1,0 +1,146 @@
+{
+ "topology": "T29",
+ "board": {
+  "w": 16.3,
+  "h": 9.6,
+  "why": "156 mm2 < 225 mm2 gợi ý. Tín hiệu đi W -> E: header, R nối tiếp, gate; tải ra cạnh E."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    1.9,
+    2.5
+   ],
+   "rot": 0,
+   "why": "Cạnh W. Chân 2 (PWM) ở y=5.04 là trục của R1 và chân gate."
+  },
+  "R1": {
+   "at": [
+    5.2,
+    5.04
+   ],
+   "rot": 0,
+   "why": "R nối tiếp gate nằm thẳng hàng giữa chân PWM và chân G; khe tới pad G 0.60 mm (tham chiếu: 0.53–1.08)."
+  },
+  "R2": {
+   "at": [
+    6.025,
+    7.25
+   ],
+   "rot": -90,
+   "why": "R kéo xuống: pad 1 ngay dưới pad 2 của R1 (cùng nút gate), pad 2 (GND) nằm cạnh via hồi của chân S (khe 0.56 mm): hai pad GND chung một via."
+  },
+  "Q1": {
+   "at": [
+    8.7,
+    5.99
+   ],
+   "rot": 0,
+   "why": "G và S quay về phía tín hiệu/GND (W), D quay ra connector tải (E)."
+  },
+  "J2": {
+   "at": [
+    14.0,
+    3.99
+   ],
+   "rot": -90,
+   "why": "Cạnh E; chân 2 (LOAD) cùng tung độ chân D (y=5.99), chân 1 (+5V) ở trên, cùng phía với +5V của header."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó."
+  }
+ ],
+ "routes": [
+  {
+   "net": "PWM1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.2",
+    "R1.1"
+   ],
+   "why": "Thẳng, 2.5 mm."
+  },
+  {
+   "net": "GATE1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R1.2",
+    "Q1.1"
+   ],
+   "why": "Nút gate ngắn nhất có thể: 1.7 mm."
+  },
+  {
+   "net": "GATE1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R1.2",
+    "R2.1"
+   ],
+   "why": "Nhánh thẳng xuống R kéo, 1.4 mm."
+  },
+  {
+   "net": "LOAD1",
+   "layer": "F.Cu",
+   "width": 0.6,
+   "path": [
+    "Q1.3",
+    "e 0.7",
+    "w=0.8",
+    "J2.2"
+   ],
+   "why": "Dòng tải: thẳng từ D ra connector, 0.8 mm. Rời chân D với bề rộng bằng pad (0.6 mm) trong 0.7 mm đầu."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.8,
+   "path": [
+    "J1.1",
+    "x=11.0",
+    "se 1.49",
+    "J2.1"
+   ],
+   "why": "Dòng tải vào: dọc cạnh N, tách khỏi nút gate; chéo 1.49 mm xuống hàng chân của connector rồi 0.64 mm thẳng vào chân 1 theo trục pad."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "Q1.2",
+    "y=7.675",
+    "sw 0.4"
+   ],
+   "why": "Via hồi của dòng tải ngay dưới chân S, cách mép pad 0.54 mm: dòng tải về chân GND của header qua mặt B.Cu và vùng đổ đồng F.Cu, không track."
+  }
+ ],
+ "stitch": {
+  "net": "GND",
+  "grid_mm": 5.0,
+  "reach_mm": 3.6,
+  "fence_reach_mm": 2.5,
+  "fence_classes": [
+   "power",
+   "diff"
+  ],
+  "gap_mm": 0.5,
+  "edge_mm": 0.5,
+  "via_mm": [
+   0.6,
+   0.3
+  ],
+  "why": "Via khâu nối hai mặt đồng đổ GND, do trình biên dịch đặt theo luật chứ không ghi từng toạ độ: hàng via chắn dọc hai bên track nguồn và cặp vi sai ở những chỗ đặt được (các via cách nhau cỡ 2.5 mm), rồi lưới 5 mm ở phần board còn trống, rồi lấp cho tới khi mọi chỗ đặt được via đều có một chỗ nối đất trong 3.6 mm. Mép via cách đồng khác net 0.5 mm (cách track rộng w ít nhất w), cách pad GND dán hơn 1.0 mm (pad đó đã có via của nó), và đứng ngoài courtyard của mọi linh kiện."
+ },
+ "unverified": [
+  "Dòng tải không có trong topology. Track tải 0.8 mm chịu ~2.0 A theo IPC-2221; AO3400A chịu được nhiều hơn track."
+ ]
+}

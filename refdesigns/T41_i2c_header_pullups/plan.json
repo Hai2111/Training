@@ -1,0 +1,161 @@
+{
+ "topology": "T41",
+ "board": {
+  "w": 14.0,
+  "h": 12.5,
+  "why": "175 mm2 (gợi ý 225). Cao hơn bản trước 0.6 mm: pull-up SCL treo PHÍA DƯỚI đường SCL thay vì đứng trong hành lang 2.54 mm giữa SDA và SCL, nơi pad +3V3 của nó chỉ cách đường SDA 0.37 mm."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    1.9,
+    2.2
+   ],
+   "rot": 0,
+   "why": "Cạnh W: +3V3, GND, SDA, SCL từ trên xuống."
+  },
+  "C1": {
+   "at": [
+    4.45,
+    2.975
+   ],
+   "rot": -90,
+   "why": "Tụ 100n trên đường +3V3 ngay sau header."
+  },
+  "R1": {
+   "at": [
+    5.65,
+    6.455
+   ],
+   "rot": -90,
+   "why": "Pull-up SDA: pad 1 treo dưới trunk +3V3, pad 2 nằm trên đường SDA. Lệch 0.25 mm về E so với bản trước: nhánh +3V3 xuống pad 1 cách pad GND của tụ 100n 0.525 mm (trước 0.275 mm)."
+  },
+  "R2": {
+   "at": [
+    6.95,
+    10.645
+   ],
+   "rot": 90,
+   "why": "Pull-up SCL treo phía dưới đường SCL: pad 2 nằm trên đường SCL, pad 1 (+3V3) quay xuống mép S (cách mép 0.63 mm). Hành lang giữa SDA và SCL để trống: đứng trong hành lang đó thì pad 1 chỉ cách đường SDA 0.37 mm (bước chân header 2.54 mm, R 0603 dài 2.45 mm tính cả pad). Không linh kiện nào vắt ngang một track."
+  },
+  "J2": {
+   "at": [
+    11.7,
+    3.28
+   ],
+   "rot": -90,
+   "why": "Cạnh E, cùng thứ tự chân; SDA thẳng hàng với chân 3 của J1."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "J1.1",
+    "C1.1",
+    "x=8.9",
+    "se 1.08",
+    "J2.1"
+   ],
+   "why": "Trunk +3V3 dọc cạnh N; sau nhánh pull-up SDA mới chéo 1.08 mm xuống hàng chân của JST, rồi 0.85 mm thẳng vào chân vuông theo trục pad."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    [
+     5.65,
+     2.2
+    ],
+    "R1.1"
+   ],
+   "why": "Nhánh xuống pull-up SDA, cách pad GND của tụ 100n 0.525 mm và via của nó 0.7 mm."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "R2.1",
+    "x=7.975",
+    "via",
+    [
+     7.975,
+     5.58
+    ],
+    [
+     10.275,
+     3.28
+    ],
+    "J2.1"
+   ],
+   "why": "Pull-up SCL nằm phía nam hai đường I2C còn +3V3 ở phía bắc: đường SDA và SCL nối hai connector chia board làm ba dải, nên trên một lớp chỉ có cách cho track luồn giữa hai pad của một điện trở. Thay vào đó +3V3 của pull-up này đi 10.6 mm trên B.Cu, cắt vuông góc dưới SCL và SDA: một via cạnh pad 1 (khe 0.25 mm, ngoài courtyard của JST), lên phía bắc, vát 45° rồi vào chân xuyên lỗ +3V3 của JST (chân xuyên lỗ là chỗ đổi lớp, không cần via thứ hai). Dài hơn bản trước 3.3 mm vì pull-up đã dời xuống dưới đường SCL."
+  },
+  {
+   "net": "I2C_SDA",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.3",
+    "R1.2",
+    "J2.3"
+   ],
+   "why": "Thẳng, qua pad 2 của pull-up SDA."
+  },
+  {
+   "net": "I2C_SCL",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.4",
+    "R2.2",
+    "x=9.5",
+    "ne 0.54",
+    "J2.4"
+   ],
+   "why": "Thẳng qua pad 2 của pull-up SCL, chéo 0.54 mm (bước 2.54 mm bên này, 2.0 mm bên kia), rồi 0.8 mm thẳng vào chân."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C1.2",
+    "s 1.05"
+   ],
+   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
+  }
+ ],
+ "stitch": {
+  "net": "GND",
+  "grid_mm": 5.0,
+  "reach_mm": 3.6,
+  "fence_reach_mm": 2.5,
+  "fence_classes": [
+   "power",
+   "diff"
+  ],
+  "gap_mm": 0.5,
+  "edge_mm": 0.5,
+  "via_mm": [
+   0.6,
+   0.3
+  ],
+  "why": "Via khâu nối hai mặt đồng đổ GND, do trình biên dịch đặt theo luật chứ không ghi từng toạ độ: hàng via chắn dọc hai bên track nguồn và cặp vi sai ở những chỗ đặt được (các via cách nhau cỡ 2.5 mm), rồi lưới 5 mm ở phần board còn trống, rồi lấp cho tới khi mọi chỗ đặt được via đều có một chỗ nối đất trong 3.6 mm. Mép via cách đồng khác net 0.5 mm (cách track rộng w ít nhất w), cách pad GND dán hơn 1.0 mm (pad đó đã có via của nó), và đứng ngoài courtyard của mọi linh kiện."
+ },
+ "accepted": [
+  "Một via trên +3V3 (R_VIA): nhánh cấp cho pull-up SCL phải vượt đường SDA; trước đây đường SDA luồn giữa hai pad của điện trở này."
+ ]
+}

@@ -1,0 +1,493 @@
+{
+ "file": "ez-uart-adapter.kicad_pcb",
+ "sha256": "fb68e8eaa9d2cb6bf2b17c1eba348508a1c286a219a2dc1386e29722622d4237",
+ "kicad_file_version": "20260206",
+ "board_mm": [
+  45.0,
+  15.0
+ ],
+ "copper_layers": [
+  "B.Cu",
+  "F.Cu"
+ ],
+ "footprints": 23,
+ "tracks": 194,
+ "vias": 21,
+ "ground": {
+  "nets": [
+   "GND"
+  ],
+  "zones": [
+   {
+    "net": "GND",
+    "layers": [
+     "B.Cu"
+    ]
+   }
+  ],
+  "vias_on_ground": 19
+ },
+ "via_sizes_mm": [
+  {
+   "diameter": 0.6,
+   "drill": 0.3,
+   "count": 21
+  }
+ ],
+ "widths": {
+  "power": {
+   "total_mm": 81.5,
+   "min_mm": 0.2,
+   "median_by_length_mm": 0.6,
+   "max_mm": 1.0,
+   "by_width_mm": {
+    "0.2": 10.9,
+    "0.4": 3.9,
+    "0.6": 33.8,
+    "0.8": 5.6,
+    "1.0": 27.3
+   }
+  },
+  "gnd": {
+   "total_mm": 18.5,
+   "min_mm": 0.2,
+   "median_by_length_mm": 0.2,
+   "max_mm": 0.8,
+   "by_width_mm": {
+    "0.2": 15.1,
+    "0.6": 1.2,
+    "0.8": 2.1
+   }
+  },
+  "signal": {
+   "total_mm": 189.1,
+   "min_mm": 0.2,
+   "median_by_length_mm": 0.2,
+   "max_mm": 1.0,
+   "by_width_mm": {
+    "0.2": 179.5,
+    "0.6": 0.7,
+    "1.0": 9.0
+   }
+  }
+ },
+ "pairs": [
+  {
+   "nets": [
+    "/UD+",
+    "/UD-"
+   ],
+   "a": {
+    "track_mm": 18.4,
+    "widths_mm": [
+     0.2
+    ],
+    "vias": 0,
+    "layers": [
+     "F.Cu"
+    ]
+   },
+   "b": {
+    "track_mm": 17.59,
+    "widths_mm": [
+     0.2
+    ],
+    "vias": 0,
+    "layers": [
+     "F.Cu"
+    ]
+   },
+   "mismatch_mm": 0.81
+  },
+  {
+   "nets": [
+    "/UD+",
+    "/UD-"
+   ],
+   "a": {
+    "track_mm": 18.4,
+    "widths_mm": [
+     0.2
+    ],
+    "vias": 0,
+    "layers": [
+     "F.Cu"
+    ]
+   },
+   "b": {
+    "track_mm": 17.59,
+    "widths_mm": [
+     0.2
+    ],
+    "vias": 0,
+    "layers": [
+     "F.Cu"
+    ]
+   },
+   "mismatch_mm": 0.81
+  },
+  {
+   "nets": [
+    "/USB_D+",
+    "/USB_D-"
+   ],
+   "a": {
+    "track_mm": 5.72,
+    "widths_mm": [
+     0.2
+    ],
+    "vias": 0,
+    "layers": [
+     "F.Cu"
+    ]
+   },
+   "b": {
+    "track_mm": 5.99,
+    "widths_mm": [
+     0.2
+    ],
+    "vias": 0,
+    "layers": [
+     "F.Cu"
+    ]
+   },
+   "mismatch_mm": 0.27
+  },
+  {
+   "nets": [
+    "/USB_D+",
+    "/USB_D-"
+   ],
+   "a": {
+    "track_mm": 5.72,
+    "widths_mm": [
+     0.2
+    ],
+    "vias": 0,
+    "layers": [
+     "F.Cu"
+    ]
+   },
+   "b": {
+    "track_mm": 5.99,
+    "widths_mm": [
+     0.2
+    ],
+    "vias": 0,
+    "layers": [
+     "F.Cu"
+    ]
+   },
+   "mismatch_mm": 0.27
+  }
+ ],
+ "satellite_summary": {
+  "decoupling": {
+   "gap_mm": {
+    "n": 4,
+    "min": 0.71,
+    "median": 0.96,
+    "p75": 1.15,
+    "p90": 1.46,
+    "max": 1.66
+   },
+   "centre_mm": {
+    "n": 4,
+    "min": 1.75,
+    "median": 2.38,
+    "p75": 2.52,
+    "p90": 2.73,
+    "max": 2.86
+   },
+   "copper_path_mm": {
+    "n": 3,
+    "min": 1.51,
+    "median": 2.16,
+    "p75": 2.43,
+    "p90": 2.59,
+    "max": 2.7
+   }
+  },
+  "resistor": {
+   "gap_mm": {
+    "n": 11,
+    "min": 1.08,
+    "median": 2.98,
+    "p75": 3.9,
+    "p90": 3.95,
+    "max": 7.24
+   },
+   "centre_mm": {
+    "n": 11,
+    "min": 1.89,
+    "median": 4.02,
+    "p75": 5.04,
+    "p90": 5.46,
+    "max": 8.19
+   },
+   "copper_path_mm": {
+    "n": 11,
+    "min": 2.19,
+    "median": 5.76,
+    "p75": 6.9,
+    "p90": 7.95,
+    "max": 9.73
+   }
+  }
+ },
+ "links": {
+  "U1:J1": [
+   {
+    "net": "+5V",
+    "from": "U1.5",
+    "to": "J1.A9",
+    "gap_mm": 4.06,
+    "centre_mm": 5.41,
+    "copper_path_mm": 7.47
+   },
+   {
+    "net": "/USB_D+",
+    "from": "U1.3",
+    "to": "J1.B6",
+    "gap_mm": 1.74,
+    "centre_mm": 3.06,
+    "copper_path_mm": 3.48
+   },
+   {
+    "net": "/USB_D-",
+    "from": "U1.1",
+    "to": "J1.A7",
+    "gap_mm": 1.66,
+    "centre_mm": 2.92,
+    "copper_path_mm": 5.99
+   }
+  ]
+ },
+ "satellites": [
+  {
+   "part": "C1",
+   "value": "1u",
+   "package": "C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+   "net": "+5V",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U2.3",
+   "target_value": "AP2112K-3.3",
+   "target_package": "SOT-23-5",
+   "gap_mm": 0.98,
+   "centre_mm": 1.75,
+   "copper_path_mm": 1.51,
+   "same_side": true
+  },
+  {
+   "part": "R3",
+   "value": "5k1",
+   "package": "R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+   "net": "Net-(J1-CC2)",
+   "other_net": "GND",
+   "role": "resistor",
+   "target": "J1.B5",
+   "target_value": "USB_C_Receptacle_USB2.0_16P",
+   "target_package": "USB_C_Receptacle_XKB_U262-16XN-4BVC11",
+   "gap_mm": 3.95,
+   "centre_mm": 4.79,
+   "copper_path_mm": 6.48,
+   "same_side": true
+  },
+  {
+   "part": "R4",
+   "value": "10k",
+   "package": "R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+   "net": "+5V",
+   "other_net": "Net-(Q1-D)",
+   "role": "resistor",
+   "target": "Q3.2",
+   "target_value": "AO3401A",
+   "target_package": "SOT-23",
+   "gap_mm": 1.33,
+   "centre_mm": 2.11,
+   "copper_path_mm": 4.05,
+   "same_side": true
+  },
+  {
+   "part": "R4",
+   "value": "10k",
+   "package": "R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+   "net": "Net-(Q1-D)",
+   "other_net": "+5V",
+   "role": "resistor",
+   "target": "Q1.3",
+   "target_value": "2N7002",
+   "target_package": "SOT-23",
+   "gap_mm": 3.89,
+   "centre_mm": 5.29,
+   "copper_path_mm": 7.95,
+   "same_side": true
+  },
+  {
+   "part": "R2",
+   "value": "5k1",
+   "package": "R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+   "net": "Net-(J1-CC1)",
+   "other_net": "GND",
+   "role": "resistor",
+   "target": "J1.A5",
+   "target_value": "USB_C_Receptacle_USB2.0_16P",
+   "target_package": "USB_C_Receptacle_XKB_U262-16XN-4BVC11",
+   "gap_mm": 7.24,
+   "centre_mm": 8.19,
+   "copper_path_mm": 9.73,
+   "same_side": true
+  },
+  {
+   "part": "C4",
+   "value": "100n",
+   "package": "C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+   "net": "+3.3V",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U3.16",
+   "target_value": "CH340C",
+   "target_package": "SOIC-16_3.9x9.9mm_P1.27mm",
+   "gap_mm": 0.95,
+   "centre_mm": 2.41,
+   "copper_path_mm": 2.16,
+   "same_side": true
+  },
+  {
+   "part": "R1",
+   "value": "2k2",
+   "package": "R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+   "net": "+5V",
+   "other_net": "Net-(D1-A)",
+   "role": "resistor",
+   "target": "J1.A4",
+   "target_value": "USB_C_Receptacle_USB2.0_16P",
+   "target_package": "USB_C_Receptacle_XKB_U262-16XN-4BVC11",
+   "gap_mm": 3.12,
+   "centre_mm": 3.92,
+   "copper_path_mm": 6.57,
+   "same_side": true
+  },
+  {
+   "part": "R8",
+   "value": "2k2",
+   "package": "R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+   "net": "Net-(J2-Pin_4)",
+   "other_net": "Net-(D2-A)",
+   "role": "resistor",
+   "target": "J2.4",
+   "target_value": "Conn_01x04_Pin",
+   "target_package": "PinHeader_1x04_P2.54mm_Vertical",
+   "gap_mm": 1.98,
+   "centre_mm": 3.37,
+   "copper_path_mm": 5.76,
+   "same_side": true
+  },
+  {
+   "part": "R5",
+   "value": "10k",
+   "package": "R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+   "net": "+5V",
+   "other_net": "Net-(Q3-G)",
+   "role": "resistor",
+   "target": "Q3.2",
+   "target_value": "AO3401A",
+   "target_package": "SOT-23",
+   "gap_mm": 2.98,
+   "centre_mm": 4.02,
+   "copper_path_mm": 5.65,
+   "same_side": true
+  },
+  {
+   "part": "R5",
+   "value": "10k",
+   "package": "R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+   "net": "Net-(Q3-G)",
+   "other_net": "+5V",
+   "role": "resistor",
+   "target": "Q3.1",
+   "target_value": "AO3401A",
+   "target_package": "SOT-23",
+   "gap_mm": 1.08,
+   "centre_mm": 1.89,
+   "copper_path_mm": 2.19,
+   "same_side": true
+  },
+  {
+   "part": "C2",
+   "value": "1u",
+   "package": "C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+   "net": "+3.3V",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U2.5",
+   "target_value": "AP2112K-3.3",
+   "target_package": "SOT-23-5",
+   "gap_mm": 1.66,
+   "centre_mm": 2.86,
+   "copper_path_mm": 2.7,
+   "same_side": true
+  },
+  {
+   "part": "R7",
+   "value": "100k",
+   "package": "R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+   "net": "Net-(U3-~{DTR})",
+   "other_net": "GND",
+   "role": "resistor",
+   "target": "U3.13",
+   "target_value": "CH340C",
+   "target_package": "SOIC-16_3.9x9.9mm_P1.27mm",
+   "gap_mm": 3.9,
+   "centre_mm": 5.46,
+   "copper_path_mm": 7.23,
+   "same_side": true
+  },
+  {
+   "part": "C3",
+   "value": "100n",
+   "package": "C_0603_1608Metric_Pad1.08x0.95mm_HandSolder",
+   "net": "+3.3V",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U3.4",
+   "target_value": "CH340C",
+   "target_package": "SOIC-16_3.9x9.9mm_P1.27mm",
+   "gap_mm": 0.71,
+   "centre_mm": 2.34,
+   "copper_path_mm": null,
+   "same_side": true
+  },
+  {
+   "part": "R6",
+   "value": "1k",
+   "package": "R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+   "net": "Net-(U3-~{DTR})",
+   "other_net": "Net-(Q1-G)",
+   "role": "resistor",
+   "target": "U3.13",
+   "target_value": "CH340C",
+   "target_package": "SOIC-16_3.9x9.9mm_P1.27mm",
+   "gap_mm": 2.76,
+   "centre_mm": 4.4,
+   "copper_path_mm": 5.45,
+   "same_side": true
+  },
+  {
+   "part": "R6",
+   "value": "1k",
+   "package": "R_0603_1608Metric_Pad0.98x0.95mm_HandSolder",
+   "net": "Net-(Q1-G)",
+   "other_net": "Net-(U3-~{DTR})",
+   "role": "resistor",
+   "target": "Q1.1",
+   "target_value": "2N7002",
+   "target_package": "SOT-23",
+   "gap_mm": 1.25,
+   "centre_mm": 2.46,
+   "copper_path_mm": 2.42,
+   "same_side": true
+  }
+ ]
+}

@@ -1,0 +1,8728 @@
+{
+ "version": 1,
+ "topologies": [
+  {
+   "id": "T01",
+   "name": "usbc_sink_5v",
+   "category": "power_input",
+   "intent": "USB-C sink 5V: CC1/CC2 5.1k, bulk cap",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "USB_C_16P",
+     "value": "USB-C 16P",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC1"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC2"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "J1.VBUS"
+    }
+   ],
+   "nets": [
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.GND",
+      "J1.SHIELD",
+      "R1.2",
+      "R2.2",
+      "C1.2"
+     ]
+    },
+    {
+     "name": "VBUS",
+     "class": "power",
+     "nodes": [
+      "J1.VBUS",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "CC1",
+     "class": "signal",
+     "nodes": [
+      "J1.CC1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "CC2",
+     "class": "signal",
+     "nodes": [
+      "J1.CC2",
+      "R2.1"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 10,
+    "h_mm": 10,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T02",
+   "name": "usbc_sink_tvs",
+   "category": "power_input",
+   "intent": "USB-C sink + TVS VBUS",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "USB_C_16P",
+     "value": "USB-C 16P",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC1"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC2"
+    },
+    {
+     "ref": "D1",
+     "part": "TVS_0402",
+     "value": "TVS 5V",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "J1.VBUS"
+    }
+   ],
+   "nets": [
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.GND",
+      "J1.SHIELD",
+      "R1.2",
+      "R2.2",
+      "D1.A",
+      "C1.2"
+     ]
+    },
+    {
+     "name": "VBUS",
+     "class": "power",
+     "nodes": [
+      "J1.VBUS",
+      "D1.K",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "CC1",
+     "class": "signal",
+     "nodes": [
+      "J1.CC1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "CC2",
+     "class": "signal",
+     "nodes": [
+      "J1.CC2",
+      "R2.1"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T03",
+   "name": "usbc_sink_tvs_esd_data",
+   "category": "power_input",
+   "intent": "USB-C sink + TVS + ESD array cho D+/D-",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "USB_C_16P",
+     "value": "USB-C 16P",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC1"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC2"
+    },
+    {
+     "ref": "D1",
+     "part": "TVS_0402",
+     "value": "TVS 5V",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "U1",
+     "part": "USBLC6-2SC6",
+     "value": "USBLC6-2SC6",
+     "tier": 3,
+     "role": "satellite",
+     "target": "J1.DP"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "J1.VBUS"
+    }
+   ],
+   "nets": [
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.GND",
+      "J1.SHIELD",
+      "R1.2",
+      "R2.2",
+      "D1.A",
+      "U1.GND",
+      "C1.2"
+     ]
+    },
+    {
+     "name": "VBUS",
+     "class": "power",
+     "nodes": [
+      "J1.VBUS",
+      "D1.K",
+      "U1.VBUS",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "CC1",
+     "class": "signal",
+     "nodes": [
+      "J1.CC1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "CC2",
+     "class": "signal",
+     "nodes": [
+      "J1.CC2",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "USB_DP",
+     "class": "diff",
+     "nodes": [
+      "J1.DP",
+      "U1.IO1"
+     ]
+    },
+    {
+     "name": "USB_DN",
+     "class": "diff",
+     "nodes": [
+      "J1.DN",
+      "U1.IO2"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T04",
+   "name": "jst2_schottky_input",
+   "category": "power_input",
+   "intent": "Nguồn JST2 qua Schottky chống ngược, bulk cap",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "JST_PH_2",
+     "value": "PWR",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "D1",
+     "part": "SS14",
+     "value": "SS14",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.1"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "D1.K"
+    }
+   ],
+   "nets": [
+    {
+     "name": "VIN",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "D1.A"
+     ]
+    },
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "D1.K",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "C1.2"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 10,
+    "h_mm": 10,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T05",
+   "name": "jst2_pmos_reverse_polarity",
+   "category": "power_input",
+   "intent": "Chống ngược cực bằng P-MOS AO3401",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "JST_PH_2",
+     "value": "PWR",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "Q1",
+     "part": "AO3401A",
+     "value": "AO3401A",
+     "tier": 3
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q1.G"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "Q1.S"
+    }
+   ],
+   "nets": [
+    {
+     "name": "VIN",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "Q1.D"
+     ]
+    },
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "Q1.S",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "PMOS_G",
+     "class": "signal",
+     "nodes": [
+      "Q1.G",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "R1.2",
+      "C1.2"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 10,
+    "h_mm": 10,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T06",
+   "name": "usbc_jst_diode_oring",
+   "category": "power_input",
+   "intent": "OR nguồn USB-C và JST2 bằng 2 Schottky",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "USB_C_16P",
+     "value": "USB-C 16P",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC1"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC2"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "J2",
+     "part": "JST_PH_2",
+     "value": "EXT",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "D1",
+     "part": "SS14",
+     "value": "SS14",
+     "tier": 4
+    },
+    {
+     "ref": "D2",
+     "part": "SS14",
+     "value": "SS14",
+     "tier": 4
+    },
+    {
+     "ref": "C2",
+     "part": "C_0805",
+     "value": "22u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "D1.K"
+    }
+   ],
+   "nets": [
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.GND",
+      "J1.SHIELD",
+      "R1.2",
+      "R2.2",
+      "C1.2",
+      "J2.2",
+      "C2.2"
+     ]
+    },
+    {
+     "name": "VBUS",
+     "class": "power",
+     "nodes": [
+      "J1.VBUS",
+      "C1.1",
+      "D1.A"
+     ]
+    },
+    {
+     "name": "CC1",
+     "class": "signal",
+     "nodes": [
+      "J1.CC1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "CC2",
+     "class": "signal",
+     "nodes": [
+      "J1.CC2",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "VEXT",
+     "class": "signal",
+     "nodes": [
+      "J2.1",
+      "D2.A"
+     ]
+    },
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "D1.K",
+      "D2.K",
+      "C2.1"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T07",
+   "name": "ferrite_pi_filter",
+   "category": "power_input",
+   "intent": "Lọc pi C-FB-C từ +5V sang +5V_F, có header vào/ra",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "IN",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "J2",
+     "part": "HDR_2",
+     "value": "OUT",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4
+    },
+    {
+     "ref": "FB1",
+     "part": "FB_0603",
+     "value": "600R@100MHz",
+     "tier": 4
+    },
+    {
+     "ref": "C2",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4
+    }
+   ],
+   "nets": [
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "C1.1",
+      "FB1.1"
+     ]
+    },
+    {
+     "name": "+5V_F",
+     "class": "power",
+     "nodes": [
+      "FB1.2",
+      "C2.1",
+      "J2.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "J2.2",
+      "C1.2",
+      "C2.2"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T08",
+   "name": "header_3v3_in_decouple",
+   "category": "power_input",
+   "intent": "Header 3V3 vào, bulk + decoupling gần đầu vào",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "3V3",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "J1.1"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4
+    }
+   ],
+   "nets": [
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "C1.1",
+      "C2.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "C1.2",
+      "C2.2"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 10,
+    "h_mm": 10,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T09",
+   "name": "ldo_ams1117",
+   "category": "regulation",
+   "intent": "AMS1117 5V->3V3 với tụ vào/ra",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "5V",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "AMS1117-3.3",
+     "value": "AMS1117-3.3",
+     "tier": 3
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VIN"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0805",
+     "value": "22u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VOUT"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VIN",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.GND",
+      "C1.2",
+      "C2.2"
+     ]
+    },
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "U1.VOUT",
+      "C2.1"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 10,
+    "h_mm": 10,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T10",
+   "name": "ldo_ap2112k",
+   "category": "regulation",
+   "intent": "AP2112K 5V->3V3, EN nối VIN",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "5V",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "AP2112K-3.3",
+     "value": "AP2112K-3.3",
+     "tier": 3
+    },
+    {
+     "ref": "C1",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VIN"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VOUT"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VIN",
+      "C1.1",
+      "U1.EN"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.GND",
+      "C1.2",
+      "C2.2"
+     ]
+    },
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "U1.VOUT",
+      "C2.1"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 10,
+    "h_mm": 10,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T11",
+   "name": "ldo_ap2112k_en_rc",
+   "category": "regulation",
+   "intent": "AP2112K có trễ EN bằng RC",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "5V",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "AP2112K-3.3",
+     "value": "AP2112K-3.3",
+     "tier": 3
+    },
+    {
+     "ref": "C1",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VIN"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VOUT"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "100k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.EN"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.EN"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VIN",
+      "C1.1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.GND",
+      "C1.2",
+      "C2.2",
+      "C3.2"
+     ]
+    },
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "U1.VOUT",
+      "C2.1"
+     ]
+    },
+    {
+     "name": "EN_LDO",
+     "class": "sensitive",
+     "nodes": [
+      "U1.EN",
+      "R1.2",
+      "C3.1"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T12",
+   "name": "ldo_ams1117_power_led",
+   "category": "regulation",
+   "intent": "AMS1117 + LED báo nguồn",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "5V",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "AMS1117-3.3",
+     "value": "AMS1117-3.3",
+     "tier": 3
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VIN"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0805",
+     "value": "22u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VOUT"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "1k",
+     "tier": 4
+    },
+    {
+     "ref": "D1",
+     "part": "LED_0603",
+     "value": "green",
+     "tier": 4
+    }
+   ],
+   "nets": [
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VIN",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.GND",
+      "C1.2",
+      "C2.2",
+      "D1.K"
+     ]
+    },
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "U1.VOUT",
+      "C2.1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "PWR_LED",
+     "class": "signal",
+     "nodes": [
+      "R1.2",
+      "D1.A"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T13",
+   "name": "usbc_tvs_ams1117",
+   "category": "regulation",
+   "intent": "USB-C + TVS -> AMS1117 3V3",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "USB_C_16P",
+     "value": "USB-C 16P",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC1"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC2"
+    },
+    {
+     "ref": "D1",
+     "part": "TVS_0402",
+     "value": "TVS 5V",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "U1",
+     "part": "AMS1117-3.3",
+     "value": "AMS1117-3.3",
+     "tier": 3
+    },
+    {
+     "ref": "C2",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VIN"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0805",
+     "value": "22u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VOUT"
+    }
+   ],
+   "nets": [
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.GND",
+      "J1.SHIELD",
+      "R1.2",
+      "R2.2",
+      "D1.A",
+      "C1.2",
+      "U1.GND",
+      "C2.2",
+      "C3.2"
+     ]
+    },
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.VBUS",
+      "D1.K",
+      "C1.1",
+      "U1.VIN",
+      "C2.1"
+     ]
+    },
+    {
+     "name": "CC1",
+     "class": "signal",
+     "nodes": [
+      "J1.CC1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "CC2",
+     "class": "signal",
+     "nodes": [
+      "J1.CC2",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "U1.VOUT",
+      "C3.1"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T14",
+   "name": "usbc_ap2112k",
+   "category": "regulation",
+   "intent": "USB-C -> AP2112K 3V3",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "USB_C_16P",
+     "value": "USB-C 16P",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC1"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC2"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "U1",
+     "part": "AP2112K-3.3",
+     "value": "AP2112K-3.3",
+     "tier": 3
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VIN"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VOUT"
+    }
+   ],
+   "nets": [
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.GND",
+      "J1.SHIELD",
+      "R1.2",
+      "R2.2",
+      "C1.2",
+      "U1.GND",
+      "C2.2",
+      "C3.2"
+     ]
+    },
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.VBUS",
+      "C1.1",
+      "U1.VIN",
+      "C2.1",
+      "U1.EN"
+     ]
+    },
+    {
+     "name": "CC1",
+     "class": "signal",
+     "nodes": [
+      "J1.CC1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "CC2",
+     "class": "signal",
+     "nodes": [
+      "J1.CC2",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "U1.VOUT",
+      "C3.1"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T15",
+   "name": "dual_ldo_rails",
+   "category": "regulation",
+   "intent": "Hai rail 3V3 và 3V3_AUX tách decoupling",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "USB_C_16P",
+     "value": "USB-C 16P",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC1"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC2"
+    },
+    {
+     "ref": "D1",
+     "part": "TVS_0402",
+     "value": "TVS 5V",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "U1",
+     "part": "AMS1117-3.3",
+     "value": "AMS1117-3.3",
+     "tier": 3
+    },
+    {
+     "ref": "C2",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VIN"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0805",
+     "value": "22u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VOUT"
+    },
+    {
+     "ref": "U2",
+     "part": "AP2112K-3.3",
+     "value": "AP2112K-3.3",
+     "tier": 3
+    },
+    {
+     "ref": "C4",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.VIN"
+    },
+    {
+     "ref": "C5",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.VOUT"
+    }
+   ],
+   "nets": [
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.GND",
+      "J1.SHIELD",
+      "R1.2",
+      "R2.2",
+      "D1.A",
+      "C1.2",
+      "U1.GND",
+      "C2.2",
+      "C3.2",
+      "U2.GND",
+      "C4.2",
+      "C5.2"
+     ]
+    },
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.VBUS",
+      "D1.K",
+      "C1.1",
+      "U1.VIN",
+      "C2.1",
+      "U2.VIN",
+      "C4.1",
+      "U2.EN"
+     ]
+    },
+    {
+     "name": "CC1",
+     "class": "signal",
+     "nodes": [
+      "J1.CC1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "CC2",
+     "class": "signal",
+     "nodes": [
+      "J1.CC2",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "U1.VOUT",
+      "C3.1"
+     ]
+    },
+    {
+     "name": "+3V3_AUX",
+     "class": "power",
+     "nodes": [
+      "U2.VOUT",
+      "C5.1"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 20,
+    "h_mm": 20,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T16",
+   "name": "uart_header_series_r",
+   "category": "protection",
+   "intent": "Header UART + điện trở nối tiếp bảo vệ TX/RX",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "JST_PH_3",
+     "value": "UART",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "J2",
+     "part": "HDR_3",
+     "value": "MCU",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "100",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.2"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "100",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.3"
+    }
+   ],
+   "nets": [
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.1",
+      "J2.1"
+     ]
+    },
+    {
+     "name": "UART_TX_EXT",
+     "class": "signal",
+     "nodes": [
+      "J1.2",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "UART_TX",
+     "class": "signal",
+     "nodes": [
+      "R1.2",
+      "J2.2"
+     ]
+    },
+    {
+     "name": "UART_RX_EXT",
+     "class": "signal",
+     "nodes": [
+      "J1.3",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "UART_RX",
+     "class": "signal",
+     "nodes": [
+      "R2.2",
+      "J2.3"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 10,
+    "h_mm": 10,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T17",
+   "name": "header_signal_tvs",
+   "category": "protection",
+   "intent": "TVS trên 2 đường tín hiệu ngoài + R nối tiếp",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "JST_PH_3",
+     "value": "IO",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "J2",
+     "part": "HDR_3",
+     "value": "MCU",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "D1",
+     "part": "TVS_0402",
+     "value": "TVS",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.2"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "220",
+     "tier": 4
+    },
+    {
+     "ref": "D2",
+     "part": "TVS_0402",
+     "value": "TVS",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.3"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "220",
+     "tier": 4
+    }
+   ],
+   "nets": [
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.1",
+      "J2.1",
+      "D1.A",
+      "D2.A"
+     ]
+    },
+    {
+     "name": "IO2_EXT",
+     "class": "signal",
+     "nodes": [
+      "J1.2",
+      "D1.K",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "IO2",
+     "class": "signal",
+     "nodes": [
+      "R1.2",
+      "J2.2"
+     ]
+    },
+    {
+     "name": "IO3_EXT",
+     "class": "signal",
+     "nodes": [
+      "J1.3",
+      "D2.K",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "IO3",
+     "class": "signal",
+     "nodes": [
+      "R2.2",
+      "J2.3"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T18",
+   "name": "stm8_min",
+   "category": "mcu_core",
+   "intent": "STM8S003 tối thiểu: VCAP, VDD, NRST, SWIM",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "5V",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "STM8S003F3",
+     "value": "STM8S003F3P6",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VCAP"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VDD"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.NRST"
+    },
+    {
+     "ref": "J2",
+     "part": "HDR_4",
+     "value": "SWIM",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VDD",
+      "C2.1",
+      "R1.1",
+      "J2.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.VSS",
+      "C1.2",
+      "C2.2",
+      "J2.4"
+     ]
+    },
+    {
+     "name": "VCAP",
+     "class": "sensitive",
+     "nodes": [
+      "U1.VCAP",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "NRST",
+     "class": "sensitive",
+     "nodes": [
+      "U1.NRST",
+      "R1.2",
+      "J2.3"
+     ]
+    },
+    {
+     "name": "SWIM",
+     "class": "signal",
+     "nodes": [
+      "J2.2",
+      "U1.PD1_SWIM"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T19",
+   "name": "stm8_led",
+   "category": "mcu_core",
+   "intent": "STM8 tối thiểu + 1 LED",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "5V",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "STM8S003F3",
+     "value": "STM8S003F3P6",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VCAP"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VDD"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.NRST"
+    },
+    {
+     "ref": "J2",
+     "part": "HDR_4",
+     "value": "SWIM",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.PD4"
+    },
+    {
+     "ref": "D1",
+     "part": "LED_0603",
+     "value": "LED",
+     "tier": 4
+    }
+   ],
+   "nets": [
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VDD",
+      "C2.1",
+      "R1.1",
+      "J2.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.VSS",
+      "C1.2",
+      "C2.2",
+      "J2.4",
+      "D1.K"
+     ]
+    },
+    {
+     "name": "VCAP",
+     "class": "sensitive",
+     "nodes": [
+      "U1.VCAP",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "NRST",
+     "class": "sensitive",
+     "nodes": [
+      "U1.NRST",
+      "R1.2",
+      "J2.3"
+     ]
+    },
+    {
+     "name": "SWIM",
+     "class": "signal",
+     "nodes": [
+      "J2.2",
+      "U1.PD1_SWIM"
+     ]
+    },
+    {
+     "name": "LED1",
+     "class": "signal",
+     "nodes": [
+      "U1.PD4",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "LED1_A",
+     "class": "signal",
+     "nodes": [
+      "R2.2",
+      "D1.A"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T20",
+   "name": "stm8_button",
+   "category": "mcu_core",
+   "intent": "STM8 + nút nhấn có pull-up và RC chống dội",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "5V",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "STM8S003F3",
+     "value": "STM8S003F3P6",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VCAP"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VDD"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.NRST"
+    },
+    {
+     "ref": "J2",
+     "part": "HDR_4",
+     "value": "SWIM",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "SW1",
+     "part": "BTN_6x6",
+     "value": "BTN",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.PC3"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.PC3"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VDD",
+      "C2.1",
+      "R1.1",
+      "J2.1",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.VSS",
+      "C1.2",
+      "C2.2",
+      "J2.4",
+      "SW1.2",
+      "C3.2"
+     ]
+    },
+    {
+     "name": "VCAP",
+     "class": "sensitive",
+     "nodes": [
+      "U1.VCAP",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "NRST",
+     "class": "sensitive",
+     "nodes": [
+      "U1.NRST",
+      "R1.2",
+      "J2.3"
+     ]
+    },
+    {
+     "name": "SWIM",
+     "class": "signal",
+     "nodes": [
+      "J2.2",
+      "U1.PD1_SWIM"
+     ]
+    },
+    {
+     "name": "BTN",
+     "class": "signal",
+     "nodes": [
+      "SW1.1",
+      "R2.2",
+      "R3.1"
+     ]
+    },
+    {
+     "name": "BTN_IN",
+     "class": "signal",
+     "nodes": [
+      "R3.2",
+      "C3.1",
+      "U1.PC3"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 20,
+    "h_mm": 20,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T21",
+   "name": "esp32s3_min",
+   "category": "mcu_core",
+   "intent": "ESP32-S3 module tối thiểu: decoupling, EN RC, BOOT",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "3V3",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "ESP32-S3-WROOM-1",
+     "value": "ESP32-S3-WROOM-1-N8",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.3V3"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.3V3"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.EN"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.EN"
+    },
+    {
+     "ref": "SW1",
+     "part": "BTN_6x6",
+     "value": "BOOT",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.3V3",
+      "C1.1",
+      "C2.1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.GND",
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "SW1.2"
+     ]
+    },
+    {
+     "name": "EN",
+     "class": "sensitive",
+     "nodes": [
+      "U1.EN",
+      "R1.2",
+      "C3.1"
+     ]
+    },
+    {
+     "name": "IO0",
+     "class": "signal",
+     "nodes": [
+      "U1.IO0",
+      "SW1.1"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T22",
+   "name": "esp32s3_native_usb",
+   "category": "mcu_core",
+   "intent": "ESP32-S3 USB native: USB-C + ESD + AMS1117",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "USB_C_16P",
+     "value": "USB-C 16P",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC1"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC2"
+    },
+    {
+     "ref": "D1",
+     "part": "TVS_0402",
+     "value": "TVS 5V",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "U1",
+     "part": "USBLC6-2SC6",
+     "value": "USBLC6-2SC6",
+     "tier": 3,
+     "role": "satellite",
+     "target": "J1.DP"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "U2",
+     "part": "AMS1117-3.3",
+     "value": "AMS1117-3.3",
+     "tier": 3
+    },
+    {
+     "ref": "C2",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.VIN"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0805",
+     "value": "22u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.VOUT"
+    },
+    {
+     "ref": "U3",
+     "part": "ESP32-S3-WROOM-1",
+     "value": "ESP32-S3-WROOM-1-N8",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C4",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U3.3V3"
+    },
+    {
+     "ref": "C5",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U3.3V3"
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U3.EN"
+    },
+    {
+     "ref": "C6",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U3.EN"
+    },
+    {
+     "ref": "SW1",
+     "part": "BTN_6x6",
+     "value": "BOOT",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    }
+   ],
+   "nets": [
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.GND",
+      "J1.SHIELD",
+      "R1.2",
+      "R2.2",
+      "D1.A",
+      "U1.GND",
+      "C1.2",
+      "U2.GND",
+      "C2.2",
+      "C3.2",
+      "U3.GND",
+      "C4.2",
+      "C5.2",
+      "C6.2",
+      "SW1.2"
+     ]
+    },
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.VBUS",
+      "D1.K",
+      "U1.VBUS",
+      "C1.1",
+      "U2.VIN",
+      "C2.1"
+     ]
+    },
+    {
+     "name": "CC1",
+     "class": "signal",
+     "nodes": [
+      "J1.CC1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "CC2",
+     "class": "signal",
+     "nodes": [
+      "J1.CC2",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "USB_DP",
+     "class": "diff",
+     "nodes": [
+      "J1.DP",
+      "U1.IO1",
+      "U3.IO20"
+     ]
+    },
+    {
+     "name": "USB_DN",
+     "class": "diff",
+     "nodes": [
+      "J1.DN",
+      "U1.IO2",
+      "U3.IO19"
+     ]
+    },
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "U2.VOUT",
+      "C3.1",
+      "U3.3V3",
+      "C4.1",
+      "C5.1",
+      "R3.1"
+     ]
+    },
+    {
+     "name": "EN",
+     "class": "sensitive",
+     "nodes": [
+      "U3.EN",
+      "R3.2",
+      "C6.1"
+     ]
+    },
+    {
+     "name": "IO0",
+     "class": "signal",
+     "nodes": [
+      "U3.IO0",
+      "SW1.1"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 30,
+    "h_mm": 30,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 3
+  },
+  {
+   "id": "T23",
+   "name": "esp32s3_uart_header",
+   "category": "mcu_core",
+   "intent": "ESP32-S3 + header UART0 lập trình",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_4",
+     "value": "PROG",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "ESP32-S3-WROOM-1",
+     "value": "ESP32-S3-WROOM-1-N8",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.3V3"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.3V3"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.EN"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.EN"
+    },
+    {
+     "ref": "SW1",
+     "part": "BTN_6x6",
+     "value": "BOOT",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "U1.3V3",
+      "C1.1",
+      "C2.1",
+      "R1.1",
+      "J1.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "U1.GND",
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "SW1.2",
+      "J1.2"
+     ]
+    },
+    {
+     "name": "EN",
+     "class": "sensitive",
+     "nodes": [
+      "U1.EN",
+      "R1.2",
+      "C3.1"
+     ]
+    },
+    {
+     "name": "IO0",
+     "class": "signal",
+     "nodes": [
+      "U1.IO0",
+      "SW1.1"
+     ]
+    },
+    {
+     "name": "UART0_TX",
+     "class": "signal",
+     "nodes": [
+      "U1.TXD0",
+      "J1.3"
+     ]
+    },
+    {
+     "name": "UART0_RX",
+     "class": "signal",
+     "nodes": [
+      "U1.RXD0",
+      "J1.4"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T24",
+   "name": "ch340c_usb_uart",
+   "category": "usb_uart",
+   "intent": "USB-C -> CH340C -> header TX/RX",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "USB_C_16P",
+     "value": "USB-C 16P",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC1"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC2"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "U1",
+     "part": "CH340C",
+     "value": "CH340C",
+     "tier": 3
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.V3"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VCC"
+    },
+    {
+     "ref": "J2",
+     "part": "JST_PH_3",
+     "value": "UART",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    }
+   ],
+   "nets": [
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.GND",
+      "J1.SHIELD",
+      "R1.2",
+      "R2.2",
+      "C1.2",
+      "U1.GND",
+      "C2.2",
+      "C3.2",
+      "J2.1"
+     ]
+    },
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.VBUS",
+      "C1.1",
+      "U1.VCC",
+      "C3.1"
+     ]
+    },
+    {
+     "name": "CC1",
+     "class": "signal",
+     "nodes": [
+      "J1.CC1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "CC2",
+     "class": "signal",
+     "nodes": [
+      "J1.CC2",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "USB_DP",
+     "class": "diff",
+     "nodes": [
+      "J1.DP",
+      "U1.UD+"
+     ]
+    },
+    {
+     "name": "USB_DN",
+     "class": "diff",
+     "nodes": [
+      "J1.DN",
+      "U1.UD-"
+     ]
+    },
+    {
+     "name": "V3",
+     "class": "signal",
+     "nodes": [
+      "U1.V3",
+      "C2.1"
+     ]
+    },
+    {
+     "name": "UART_TX",
+     "class": "signal",
+     "nodes": [
+      "U1.TXD",
+      "J2.2"
+     ]
+    },
+    {
+     "name": "UART_RX",
+     "class": "signal",
+     "nodes": [
+      "U1.RXD",
+      "J2.3"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T25",
+   "name": "ch340c_esd",
+   "category": "usb_uart",
+   "intent": "CH340C + ESD array + TVS",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "USB_C_16P",
+     "value": "USB-C 16P",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC1"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC2"
+    },
+    {
+     "ref": "D1",
+     "part": "TVS_0402",
+     "value": "TVS 5V",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "U1",
+     "part": "USBLC6-2SC6",
+     "value": "USBLC6-2SC6",
+     "tier": 3,
+     "role": "satellite",
+     "target": "J1.DP"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "U2",
+     "part": "CH340C",
+     "value": "CH340C",
+     "tier": 3
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.V3"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.VCC"
+    },
+    {
+     "ref": "J2",
+     "part": "JST_PH_3",
+     "value": "UART",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    }
+   ],
+   "nets": [
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.GND",
+      "J1.SHIELD",
+      "R1.2",
+      "R2.2",
+      "D1.A",
+      "U1.GND",
+      "C1.2",
+      "U2.GND",
+      "C2.2",
+      "C3.2",
+      "J2.1"
+     ]
+    },
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.VBUS",
+      "D1.K",
+      "U1.VBUS",
+      "C1.1",
+      "U2.VCC",
+      "C3.1"
+     ]
+    },
+    {
+     "name": "CC1",
+     "class": "signal",
+     "nodes": [
+      "J1.CC1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "CC2",
+     "class": "signal",
+     "nodes": [
+      "J1.CC2",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "USB_DP",
+     "class": "diff",
+     "nodes": [
+      "J1.DP",
+      "U1.IO1",
+      "U2.UD+"
+     ]
+    },
+    {
+     "name": "USB_DN",
+     "class": "diff",
+     "nodes": [
+      "J1.DN",
+      "U1.IO2",
+      "U2.UD-"
+     ]
+    },
+    {
+     "name": "V3",
+     "class": "signal",
+     "nodes": [
+      "U2.V3",
+      "C2.1"
+     ]
+    },
+    {
+     "name": "UART_TX",
+     "class": "signal",
+     "nodes": [
+      "U2.TXD",
+      "J2.2"
+     ]
+    },
+    {
+     "name": "UART_RX",
+     "class": "signal",
+     "nodes": [
+      "U2.RXD",
+      "J2.3"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 20,
+    "h_mm": 20,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T26",
+   "name": "ch340c_stm8",
+   "category": "usb_uart",
+   "intent": "CH340C nối chéo UART với STM8, 1k chống tranh chấp với header ngoài",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "USB_C_16P",
+     "value": "USB-C 16P",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC1"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC2"
+    },
+    {
+     "ref": "D1",
+     "part": "TVS_0402",
+     "value": "TVS 5V",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "U1",
+     "part": "CH340C",
+     "value": "CH340C",
+     "tier": 3
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.V3"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VCC"
+    },
+    {
+     "ref": "U2",
+     "part": "STM8S003F3",
+     "value": "STM8S003F3P6",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C4",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.VCAP"
+    },
+    {
+     "ref": "C5",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.VDD"
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.NRST"
+    },
+    {
+     "ref": "J2",
+     "part": "HDR_4",
+     "value": "SWIM",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "R4",
+     "part": "R_0603",
+     "value": "1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.TXD"
+    },
+    {
+     "ref": "R5",
+     "part": "R_0603",
+     "value": "1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.PD5_TX"
+    }
+   ],
+   "nets": [
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.GND",
+      "J1.SHIELD",
+      "R1.2",
+      "R2.2",
+      "D1.A",
+      "C1.2",
+      "U1.GND",
+      "C2.2",
+      "C3.2",
+      "U2.VSS",
+      "C4.2",
+      "C5.2",
+      "J2.4"
+     ]
+    },
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.VBUS",
+      "D1.K",
+      "C1.1",
+      "U1.VCC",
+      "C3.1",
+      "U2.VDD",
+      "C5.1",
+      "R3.1",
+      "J2.1"
+     ]
+    },
+    {
+     "name": "CC1",
+     "class": "signal",
+     "nodes": [
+      "J1.CC1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "CC2",
+     "class": "signal",
+     "nodes": [
+      "J1.CC2",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "USB_DP",
+     "class": "diff",
+     "nodes": [
+      "J1.DP",
+      "U1.UD+"
+     ]
+    },
+    {
+     "name": "USB_DN",
+     "class": "diff",
+     "nodes": [
+      "J1.DN",
+      "U1.UD-"
+     ]
+    },
+    {
+     "name": "V3",
+     "class": "signal",
+     "nodes": [
+      "U1.V3",
+      "C2.1"
+     ]
+    },
+    {
+     "name": "VCAP",
+     "class": "sensitive",
+     "nodes": [
+      "U2.VCAP",
+      "C4.1"
+     ]
+    },
+    {
+     "name": "NRST",
+     "class": "sensitive",
+     "nodes": [
+      "U2.NRST",
+      "R3.2",
+      "J2.3"
+     ]
+    },
+    {
+     "name": "SWIM",
+     "class": "signal",
+     "nodes": [
+      "J2.2",
+      "U2.PD1_SWIM"
+     ]
+    },
+    {
+     "name": "CH_TX",
+     "class": "signal",
+     "nodes": [
+      "U1.TXD",
+      "R4.1"
+     ]
+    },
+    {
+     "name": "UART_RX",
+     "class": "signal",
+     "nodes": [
+      "R4.2",
+      "U2.PD6_RX"
+     ]
+    },
+    {
+     "name": "UART_TX",
+     "class": "signal",
+     "nodes": [
+      "U2.PD5_TX",
+      "R5.1"
+     ]
+    },
+    {
+     "name": "CH_RX",
+     "class": "signal",
+     "nodes": [
+      "R5.2",
+      "U1.RXD"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 30,
+    "h_mm": 30,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 3
+  },
+  {
+   "id": "T27",
+   "name": "ch340c_esp32_autoprog",
+   "category": "usb_uart",
+   "intent": "CH340C + 2 NPN DTR/RTS tự nạp ESP32-S3",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "USB_C_16P",
+     "value": "USB-C 16P",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC1"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC2"
+    },
+    {
+     "ref": "D1",
+     "part": "TVS_0402",
+     "value": "TVS 5V",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "U1",
+     "part": "CH340C",
+     "value": "CH340C",
+     "tier": 3
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.V3"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VCC"
+    },
+    {
+     "ref": "U2",
+     "part": "AMS1117-3.3",
+     "value": "AMS1117-3.3",
+     "tier": 3
+    },
+    {
+     "ref": "C4",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.VIN"
+    },
+    {
+     "ref": "C5",
+     "part": "C_0805",
+     "value": "22u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.VOUT"
+    },
+    {
+     "ref": "U3",
+     "part": "ESP32-S3-WROOM-1",
+     "value": "ESP32-S3-WROOM-1-N8",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C6",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U3.3V3"
+    },
+    {
+     "ref": "C7",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U3.3V3"
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U3.EN"
+    },
+    {
+     "ref": "C8",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U3.EN"
+    },
+    {
+     "ref": "Q1",
+     "part": "MMBT3904",
+     "value": "MMBT3904",
+     "tier": 3
+    },
+    {
+     "ref": "Q2",
+     "part": "MMBT3904",
+     "value": "MMBT3904",
+     "tier": 3
+    },
+    {
+     "ref": "R4",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q1.B"
+    },
+    {
+     "ref": "R5",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q2.B"
+    }
+   ],
+   "nets": [
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.GND",
+      "J1.SHIELD",
+      "R1.2",
+      "R2.2",
+      "D1.A",
+      "C1.2",
+      "U1.GND",
+      "C2.2",
+      "C3.2",
+      "U2.GND",
+      "C4.2",
+      "C5.2",
+      "U3.GND",
+      "C6.2",
+      "C7.2",
+      "C8.2"
+     ]
+    },
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.VBUS",
+      "D1.K",
+      "C1.1",
+      "U2.VIN",
+      "C4.1"
+     ]
+    },
+    {
+     "name": "CC1",
+     "class": "signal",
+     "nodes": [
+      "J1.CC1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "CC2",
+     "class": "signal",
+     "nodes": [
+      "J1.CC2",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "USB_DP",
+     "class": "diff",
+     "nodes": [
+      "J1.DP",
+      "U1.UD+"
+     ]
+    },
+    {
+     "name": "USB_DN",
+     "class": "diff",
+     "nodes": [
+      "J1.DN",
+      "U1.UD-"
+     ]
+    },
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "U1.V3",
+      "C2.1",
+      "U1.VCC",
+      "C3.1",
+      "U2.VOUT",
+      "C5.1",
+      "U3.3V3",
+      "C6.1",
+      "C7.1",
+      "R3.1"
+     ]
+    },
+    {
+     "name": "EN",
+     "class": "sensitive",
+     "nodes": [
+      "U3.EN",
+      "R3.2",
+      "C8.1",
+      "Q1.C"
+     ]
+    },
+    {
+     "name": "UART0_RX",
+     "class": "signal",
+     "nodes": [
+      "U1.TXD",
+      "U3.RXD0"
+     ]
+    },
+    {
+     "name": "UART0_TX",
+     "class": "signal",
+     "nodes": [
+      "U1.RXD",
+      "U3.TXD0"
+     ]
+    },
+    {
+     "name": "DTR",
+     "class": "signal",
+     "nodes": [
+      "U1.DTR#",
+      "R4.1",
+      "Q2.E"
+     ]
+    },
+    {
+     "name": "RTS",
+     "class": "signal",
+     "nodes": [
+      "U1.RTS#",
+      "R5.1",
+      "Q1.E"
+     ]
+    },
+    {
+     "name": "Q1_B",
+     "class": "signal",
+     "nodes": [
+      "R4.2",
+      "Q1.B"
+     ]
+    },
+    {
+     "name": "Q2_B",
+     "class": "signal",
+     "nodes": [
+      "R5.2",
+      "Q2.B"
+     ]
+    },
+    {
+     "name": "IO0",
+     "class": "signal",
+     "nodes": [
+      "Q2.C",
+      "U3.IO0"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 30,
+    "h_mm": 30,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 3
+  },
+  {
+   "id": "T28",
+   "name": "ch340c_3v3_supply",
+   "category": "usb_uart",
+   "intent": "CH340C chạy 3V3 (V3 nối VCC) sau LDO",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "USB_C_16P",
+     "value": "USB-C 16P",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC1"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC2"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "U1",
+     "part": "AP2112K-3.3",
+     "value": "AP2112K-3.3",
+     "tier": 3
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VIN"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VOUT"
+    },
+    {
+     "ref": "U2",
+     "part": "CH340C",
+     "value": "CH340C",
+     "tier": 3
+    },
+    {
+     "ref": "C4",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.VCC"
+    },
+    {
+     "ref": "J2",
+     "part": "JST_PH_3",
+     "value": "UART",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    }
+   ],
+   "nets": [
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.GND",
+      "J1.SHIELD",
+      "R1.2",
+      "R2.2",
+      "C1.2",
+      "U1.GND",
+      "C2.2",
+      "C3.2",
+      "U2.GND",
+      "C4.2",
+      "J2.1"
+     ]
+    },
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.VBUS",
+      "C1.1",
+      "U1.VIN",
+      "C2.1",
+      "U1.EN"
+     ]
+    },
+    {
+     "name": "CC1",
+     "class": "signal",
+     "nodes": [
+      "J1.CC1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "CC2",
+     "class": "signal",
+     "nodes": [
+      "J1.CC2",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "USB_DP",
+     "class": "diff",
+     "nodes": [
+      "J1.DP",
+      "U2.UD+"
+     ]
+    },
+    {
+     "name": "USB_DN",
+     "class": "diff",
+     "nodes": [
+      "J1.DN",
+      "U2.UD-"
+     ]
+    },
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "U1.VOUT",
+      "C3.1",
+      "U2.VCC",
+      "U2.V3",
+      "C4.1"
+     ]
+    },
+    {
+     "name": "UART_TX",
+     "class": "signal",
+     "nodes": [
+      "U2.TXD",
+      "J2.2"
+     ]
+    },
+    {
+     "name": "UART_RX",
+     "class": "signal",
+     "nodes": [
+      "U2.RXD",
+      "J2.3"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 20,
+    "h_mm": 20,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T29",
+   "name": "nmos_lowside_1ch",
+   "category": "driver",
+   "intent": "1 kênh AO3400 low-side: R gate nối tiếp + pulldown, tải JST2",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_3",
+     "value": "IN",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "Q1",
+     "part": "AO3400A",
+     "value": "AO3400A",
+     "tier": 3,
+     "role": "driver"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "100",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q1.G"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q1.G"
+    },
+    {
+     "ref": "J2",
+     "part": "JST_PH_2",
+     "value": "LOAD",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "J2.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.3",
+      "Q1.S",
+      "R2.2"
+     ]
+    },
+    {
+     "name": "PWM1",
+     "class": "signal",
+     "nodes": [
+      "J1.2",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "GATE1",
+     "class": "signal",
+     "nodes": [
+      "R1.2",
+      "R2.1",
+      "Q1.G"
+     ]
+    },
+    {
+     "name": "LOAD1",
+     "class": "signal",
+     "nodes": [
+      "Q1.D",
+      "J2.2"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T30",
+   "name": "stm8_nmos_2ch",
+   "category": "driver",
+   "intent": "STM8 + 2 kênh MOSFET",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "5V",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "STM8S003F3",
+     "value": "STM8S003F3P6",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VCAP"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VDD"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.NRST"
+    },
+    {
+     "ref": "J2",
+     "part": "HDR_4",
+     "value": "SWIM",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "J3",
+     "part": "JST_PH_3",
+     "value": "LOAD",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    },
+    {
+     "ref": "Q1",
+     "part": "AO3400A",
+     "value": "AO3400A",
+     "tier": 3,
+     "role": "driver"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "100",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q1.G"
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q1.G"
+    },
+    {
+     "ref": "Q2",
+     "part": "AO3400A",
+     "value": "AO3400A",
+     "tier": 3,
+     "role": "driver"
+    },
+    {
+     "ref": "R4",
+     "part": "R_0603",
+     "value": "100",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q2.G"
+    },
+    {
+     "ref": "R5",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q2.G"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VDD",
+      "C2.1",
+      "R1.1",
+      "J2.1",
+      "J3.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.VSS",
+      "C1.2",
+      "C2.2",
+      "J2.4",
+      "Q1.S",
+      "R3.2",
+      "Q2.S",
+      "R5.2"
+     ]
+    },
+    {
+     "name": "VCAP",
+     "class": "sensitive",
+     "nodes": [
+      "U1.VCAP",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "NRST",
+     "class": "sensitive",
+     "nodes": [
+      "U1.NRST",
+      "R1.2",
+      "J2.3"
+     ]
+    },
+    {
+     "name": "SWIM",
+     "class": "signal",
+     "nodes": [
+      "J2.2",
+      "U1.PD1_SWIM"
+     ]
+    },
+    {
+     "name": "PWM1",
+     "class": "signal",
+     "nodes": [
+      "U1.PD4",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "GATE1",
+     "class": "signal",
+     "nodes": [
+      "R2.2",
+      "R3.1",
+      "Q1.G"
+     ]
+    },
+    {
+     "name": "LOAD1",
+     "class": "signal",
+     "nodes": [
+      "Q1.D",
+      "J3.2"
+     ]
+    },
+    {
+     "name": "PWM2",
+     "class": "signal",
+     "nodes": [
+      "U1.PD3",
+      "R4.1"
+     ]
+    },
+    {
+     "name": "GATE2",
+     "class": "signal",
+     "nodes": [
+      "R4.2",
+      "R5.1",
+      "Q2.G"
+     ]
+    },
+    {
+     "name": "LOAD2",
+     "class": "signal",
+     "nodes": [
+      "Q2.D",
+      "J3.3"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 20,
+    "h_mm": 20,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T31",
+   "name": "stm8_nmos_rgb3",
+   "category": "driver",
+   "intent": "STM8 + 3 kênh RGB (topology singleRgbCtrl rút gọn)",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "5V",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "STM8S003F3",
+     "value": "STM8S003F3P6",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VCAP"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VDD"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.NRST"
+    },
+    {
+     "ref": "J2",
+     "part": "HDR_4",
+     "value": "SWIM",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "J3",
+     "part": "JST_PH_4",
+     "value": "LOAD",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    },
+    {
+     "ref": "Q1",
+     "part": "AO3400A",
+     "value": "AO3400A",
+     "tier": 3,
+     "role": "driver"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "100",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q1.G"
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q1.G"
+    },
+    {
+     "ref": "Q2",
+     "part": "AO3400A",
+     "value": "AO3400A",
+     "tier": 3,
+     "role": "driver"
+    },
+    {
+     "ref": "R4",
+     "part": "R_0603",
+     "value": "100",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q2.G"
+    },
+    {
+     "ref": "R5",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q2.G"
+    },
+    {
+     "ref": "Q3",
+     "part": "AO3400A",
+     "value": "AO3400A",
+     "tier": 3,
+     "role": "driver"
+    },
+    {
+     "ref": "R6",
+     "part": "R_0603",
+     "value": "100",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q3.G"
+    },
+    {
+     "ref": "R7",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q3.G"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VDD",
+      "C2.1",
+      "R1.1",
+      "J2.1",
+      "J3.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.VSS",
+      "C1.2",
+      "C2.2",
+      "J2.4",
+      "Q1.S",
+      "R3.2",
+      "Q2.S",
+      "R5.2",
+      "Q3.S",
+      "R7.2"
+     ]
+    },
+    {
+     "name": "VCAP",
+     "class": "sensitive",
+     "nodes": [
+      "U1.VCAP",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "NRST",
+     "class": "sensitive",
+     "nodes": [
+      "U1.NRST",
+      "R1.2",
+      "J2.3"
+     ]
+    },
+    {
+     "name": "SWIM",
+     "class": "signal",
+     "nodes": [
+      "J2.2",
+      "U1.PD1_SWIM"
+     ]
+    },
+    {
+     "name": "PWM1",
+     "class": "signal",
+     "nodes": [
+      "U1.PD4",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "GATE1",
+     "class": "signal",
+     "nodes": [
+      "R2.2",
+      "R3.1",
+      "Q1.G"
+     ]
+    },
+    {
+     "name": "LOAD1",
+     "class": "signal",
+     "nodes": [
+      "Q1.D",
+      "J3.2"
+     ]
+    },
+    {
+     "name": "PWM2",
+     "class": "signal",
+     "nodes": [
+      "U1.PD3",
+      "R4.1"
+     ]
+    },
+    {
+     "name": "GATE2",
+     "class": "signal",
+     "nodes": [
+      "R4.2",
+      "R5.1",
+      "Q2.G"
+     ]
+    },
+    {
+     "name": "LOAD2",
+     "class": "signal",
+     "nodes": [
+      "Q2.D",
+      "J3.3"
+     ]
+    },
+    {
+     "name": "PWM3",
+     "class": "signal",
+     "nodes": [
+      "U1.PA3",
+      "R6.1"
+     ]
+    },
+    {
+     "name": "GATE3",
+     "class": "signal",
+     "nodes": [
+      "R6.2",
+      "R7.1",
+      "Q3.G"
+     ]
+    },
+    {
+     "name": "LOAD3",
+     "class": "signal",
+     "nodes": [
+      "Q3.D",
+      "J3.4"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 30,
+    "h_mm": 30,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 3
+  },
+  {
+   "id": "T32",
+   "name": "stm8_nmos_4ch",
+   "category": "driver",
+   "intent": "STM8 + 4 kênh MOSFET lặp",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "5V",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "STM8S003F3",
+     "value": "STM8S003F3P6",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VCAP"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VDD"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.NRST"
+    },
+    {
+     "ref": "J2",
+     "part": "HDR_4",
+     "value": "SWIM",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "J3",
+     "part": "JST_PH_5",
+     "value": "LOAD",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    },
+    {
+     "ref": "Q1",
+     "part": "AO3400A",
+     "value": "AO3400A",
+     "tier": 3,
+     "role": "driver"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "100",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q1.G"
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q1.G"
+    },
+    {
+     "ref": "Q2",
+     "part": "AO3400A",
+     "value": "AO3400A",
+     "tier": 3,
+     "role": "driver"
+    },
+    {
+     "ref": "R4",
+     "part": "R_0603",
+     "value": "100",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q2.G"
+    },
+    {
+     "ref": "R5",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q2.G"
+    },
+    {
+     "ref": "Q3",
+     "part": "AO3400A",
+     "value": "AO3400A",
+     "tier": 3,
+     "role": "driver"
+    },
+    {
+     "ref": "R6",
+     "part": "R_0603",
+     "value": "100",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q3.G"
+    },
+    {
+     "ref": "R7",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q3.G"
+    },
+    {
+     "ref": "Q4",
+     "part": "AO3400A",
+     "value": "AO3400A",
+     "tier": 3,
+     "role": "driver"
+    },
+    {
+     "ref": "R8",
+     "part": "R_0603",
+     "value": "100",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q4.G"
+    },
+    {
+     "ref": "R9",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q4.G"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VDD",
+      "C2.1",
+      "R1.1",
+      "J2.1",
+      "J3.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.VSS",
+      "C1.2",
+      "C2.2",
+      "J2.4",
+      "Q1.S",
+      "R3.2",
+      "Q2.S",
+      "R5.2",
+      "Q3.S",
+      "R7.2",
+      "Q4.S",
+      "R9.2"
+     ]
+    },
+    {
+     "name": "VCAP",
+     "class": "sensitive",
+     "nodes": [
+      "U1.VCAP",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "NRST",
+     "class": "sensitive",
+     "nodes": [
+      "U1.NRST",
+      "R1.2",
+      "J2.3"
+     ]
+    },
+    {
+     "name": "SWIM",
+     "class": "signal",
+     "nodes": [
+      "J2.2",
+      "U1.PD1_SWIM"
+     ]
+    },
+    {
+     "name": "PWM1",
+     "class": "signal",
+     "nodes": [
+      "U1.PD4",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "GATE1",
+     "class": "signal",
+     "nodes": [
+      "R2.2",
+      "R3.1",
+      "Q1.G"
+     ]
+    },
+    {
+     "name": "LOAD1",
+     "class": "signal",
+     "nodes": [
+      "Q1.D",
+      "J3.2"
+     ]
+    },
+    {
+     "name": "PWM2",
+     "class": "signal",
+     "nodes": [
+      "U1.PD3",
+      "R4.1"
+     ]
+    },
+    {
+     "name": "GATE2",
+     "class": "signal",
+     "nodes": [
+      "R4.2",
+      "R5.1",
+      "Q2.G"
+     ]
+    },
+    {
+     "name": "LOAD2",
+     "class": "signal",
+     "nodes": [
+      "Q2.D",
+      "J3.3"
+     ]
+    },
+    {
+     "name": "PWM3",
+     "class": "signal",
+     "nodes": [
+      "U1.PA3",
+      "R6.1"
+     ]
+    },
+    {
+     "name": "GATE3",
+     "class": "signal",
+     "nodes": [
+      "R6.2",
+      "R7.1",
+      "Q3.G"
+     ]
+    },
+    {
+     "name": "LOAD3",
+     "class": "signal",
+     "nodes": [
+      "Q3.D",
+      "J3.4"
+     ]
+    },
+    {
+     "name": "PWM4",
+     "class": "signal",
+     "nodes": [
+      "U1.PC3",
+      "R8.1"
+     ]
+    },
+    {
+     "name": "GATE4",
+     "class": "signal",
+     "nodes": [
+      "R8.2",
+      "R9.1",
+      "Q4.G"
+     ]
+    },
+    {
+     "name": "LOAD4",
+     "class": "signal",
+     "nodes": [
+      "Q4.D",
+      "J3.5"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 30,
+    "h_mm": 30,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 3
+  },
+  {
+   "id": "T33",
+   "name": "stm8_nmos_2ch_flyback",
+   "category": "driver",
+   "intent": "2 kênh tải cảm (motor/solenoid) có diode dập",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "5V",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "STM8S003F3",
+     "value": "STM8S003F3P6",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VCAP"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VDD"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.NRST"
+    },
+    {
+     "ref": "J2",
+     "part": "HDR_4",
+     "value": "SWIM",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "J3",
+     "part": "JST_PH_3",
+     "value": "LOAD",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    },
+    {
+     "ref": "Q1",
+     "part": "AO3400A",
+     "value": "AO3400A",
+     "tier": 3,
+     "role": "driver"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "100",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q1.G"
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q1.G"
+    },
+    {
+     "ref": "D1",
+     "part": "SS14",
+     "value": "SS14",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q1.D"
+    },
+    {
+     "ref": "Q2",
+     "part": "AO3400A",
+     "value": "AO3400A",
+     "tier": 3,
+     "role": "driver"
+    },
+    {
+     "ref": "R4",
+     "part": "R_0603",
+     "value": "100",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q2.G"
+    },
+    {
+     "ref": "R5",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q2.G"
+    },
+    {
+     "ref": "D2",
+     "part": "SS14",
+     "value": "SS14",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q2.D"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VDD",
+      "C2.1",
+      "R1.1",
+      "J2.1",
+      "J3.1",
+      "D1.K",
+      "D2.K"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.VSS",
+      "C1.2",
+      "C2.2",
+      "J2.4",
+      "Q1.S",
+      "R3.2",
+      "Q2.S",
+      "R5.2"
+     ]
+    },
+    {
+     "name": "VCAP",
+     "class": "sensitive",
+     "nodes": [
+      "U1.VCAP",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "NRST",
+     "class": "sensitive",
+     "nodes": [
+      "U1.NRST",
+      "R1.2",
+      "J2.3"
+     ]
+    },
+    {
+     "name": "SWIM",
+     "class": "signal",
+     "nodes": [
+      "J2.2",
+      "U1.PD1_SWIM"
+     ]
+    },
+    {
+     "name": "PWM1",
+     "class": "signal",
+     "nodes": [
+      "U1.PD4",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "GATE1",
+     "class": "signal",
+     "nodes": [
+      "R2.2",
+      "R3.1",
+      "Q1.G"
+     ]
+    },
+    {
+     "name": "LOAD1",
+     "class": "signal",
+     "nodes": [
+      "Q1.D",
+      "D1.A",
+      "J3.2"
+     ]
+    },
+    {
+     "name": "PWM2",
+     "class": "signal",
+     "nodes": [
+      "U1.PD3",
+      "R4.1"
+     ]
+    },
+    {
+     "name": "GATE2",
+     "class": "signal",
+     "nodes": [
+      "R4.2",
+      "R5.1",
+      "Q2.G"
+     ]
+    },
+    {
+     "name": "LOAD2",
+     "class": "signal",
+     "nodes": [
+      "Q2.D",
+      "D2.A",
+      "J3.3"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 30,
+    "h_mm": 30,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 3
+  },
+  {
+   "id": "T34",
+   "name": "npn_buzzer",
+   "category": "driver",
+   "intent": "NPN MMBT3904 lái buzzer + diode dập",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_3",
+     "value": "IN",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "Q1",
+     "part": "MMBT3904",
+     "value": "MMBT3904",
+     "tier": 3
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q1.B"
+    },
+    {
+     "ref": "BZ1",
+     "part": "BUZZER",
+     "value": "Buzzer",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "D1",
+     "part": "SS14",
+     "value": "SS14",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q1.C"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "BZ1.+",
+      "D1.K"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.3",
+      "Q1.E"
+     ]
+    },
+    {
+     "name": "BUZ_CTRL",
+     "class": "signal",
+     "nodes": [
+      "J1.2",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "BUZ_B",
+     "class": "signal",
+     "nodes": [
+      "R1.2",
+      "Q1.B"
+     ]
+    },
+    {
+     "name": "BUZ_N",
+     "class": "signal",
+     "nodes": [
+      "BZ1.-",
+      "Q1.C",
+      "D1.A"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T35",
+   "name": "stm8_led_x4",
+   "category": "driver",
+   "intent": "STM8 + 4 LED báo trạng thái lặp lại",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "5V",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "STM8S003F3",
+     "value": "STM8S003F3P6",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VCAP"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VDD"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.NRST"
+    },
+    {
+     "ref": "J2",
+     "part": "HDR_4",
+     "value": "SWIM",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.PC4"
+    },
+    {
+     "ref": "D1",
+     "part": "LED_0603",
+     "value": "LED",
+     "tier": 4
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.PC5"
+    },
+    {
+     "ref": "D2",
+     "part": "LED_0603",
+     "value": "LED",
+     "tier": 4
+    },
+    {
+     "ref": "R4",
+     "part": "R_0603",
+     "value": "1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.PC6"
+    },
+    {
+     "ref": "D3",
+     "part": "LED_0603",
+     "value": "LED",
+     "tier": 4
+    },
+    {
+     "ref": "R5",
+     "part": "R_0603",
+     "value": "1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.PC7"
+    },
+    {
+     "ref": "D4",
+     "part": "LED_0603",
+     "value": "LED",
+     "tier": 4
+    }
+   ],
+   "nets": [
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VDD",
+      "C2.1",
+      "R1.1",
+      "J2.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.VSS",
+      "C1.2",
+      "C2.2",
+      "J2.4",
+      "D1.K",
+      "D2.K",
+      "D3.K",
+      "D4.K"
+     ]
+    },
+    {
+     "name": "VCAP",
+     "class": "sensitive",
+     "nodes": [
+      "U1.VCAP",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "NRST",
+     "class": "sensitive",
+     "nodes": [
+      "U1.NRST",
+      "R1.2",
+      "J2.3"
+     ]
+    },
+    {
+     "name": "SWIM",
+     "class": "signal",
+     "nodes": [
+      "J2.2",
+      "U1.PD1_SWIM"
+     ]
+    },
+    {
+     "name": "LED1",
+     "class": "signal",
+     "nodes": [
+      "U1.PC4",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "LED1_A",
+     "class": "signal",
+     "nodes": [
+      "R2.2",
+      "D1.A"
+     ]
+    },
+    {
+     "name": "LED2",
+     "class": "signal",
+     "nodes": [
+      "U1.PC5",
+      "R3.1"
+     ]
+    },
+    {
+     "name": "LED2_A",
+     "class": "signal",
+     "nodes": [
+      "R3.2",
+      "D2.A"
+     ]
+    },
+    {
+     "name": "LED3",
+     "class": "signal",
+     "nodes": [
+      "U1.PC6",
+      "R4.1"
+     ]
+    },
+    {
+     "name": "LED3_A",
+     "class": "signal",
+     "nodes": [
+      "R4.2",
+      "D3.A"
+     ]
+    },
+    {
+     "name": "LED4",
+     "class": "signal",
+     "nodes": [
+      "U1.PC7",
+      "R5.1"
+     ]
+    },
+    {
+     "name": "LED4_A",
+     "class": "signal",
+     "nodes": [
+      "R5.2",
+      "D4.A"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 20,
+    "h_mm": 20,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T36",
+   "name": "pmos_highside_switch",
+   "category": "driver",
+   "intent": "Công tắc high-side AO3401 lái bằng NPN",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_3",
+     "value": "IN",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "Q1",
+     "part": "AO3401A",
+     "value": "AO3401A",
+     "tier": 3
+    },
+    {
+     "ref": "Q2",
+     "part": "MMBT3904",
+     "value": "MMBT3904",
+     "tier": 3
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q1.G"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q2.B"
+    },
+    {
+     "ref": "J2",
+     "part": "JST_PH_2",
+     "value": "LOAD",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "Q1.S",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.3",
+      "Q2.E",
+      "J2.2"
+     ]
+    },
+    {
+     "name": "HS_CTRL",
+     "class": "signal",
+     "nodes": [
+      "J1.2",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "HS_B",
+     "class": "signal",
+     "nodes": [
+      "R2.2",
+      "Q2.B"
+     ]
+    },
+    {
+     "name": "HS_G",
+     "class": "signal",
+     "nodes": [
+      "Q1.G",
+      "R1.2",
+      "Q2.C"
+     ]
+    },
+    {
+     "name": "LOAD_HS",
+     "class": "signal",
+     "nodes": [
+      "Q1.D",
+      "J2.1"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T37",
+   "name": "stm8_rgb_full",
+   "category": "driver",
+   "intent": "Tham chiếu singleRgbCtrl: USB-C+TVS, CH340C, STM8, 3 MOSFET, J2 RGB, SWIM, UART",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "USB_C_16P",
+     "value": "USB-C 16P",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC1"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC2"
+    },
+    {
+     "ref": "D1",
+     "part": "TVS_0402",
+     "value": "TVS 5V",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "U1",
+     "part": "CH340C",
+     "value": "CH340C",
+     "tier": 3
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.V3"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VCC"
+    },
+    {
+     "ref": "U2",
+     "part": "STM8S003F3",
+     "value": "STM8S003F3P6",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C4",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.VCAP"
+    },
+    {
+     "ref": "C5",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.VDD"
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.NRST"
+    },
+    {
+     "ref": "J2",
+     "part": "HDR_4",
+     "value": "SWIM",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "J3",
+     "part": "HDR_3",
+     "value": "UART_DEBUG",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "J4",
+     "part": "JST_PH_4",
+     "value": "RGB",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    },
+    {
+     "ref": "Q1",
+     "part": "AO3400A",
+     "value": "AO3400A",
+     "tier": 3,
+     "role": "driver"
+    },
+    {
+     "ref": "R4",
+     "part": "R_0603",
+     "value": "100",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q1.G"
+    },
+    {
+     "ref": "R5",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q1.G"
+    },
+    {
+     "ref": "Q2",
+     "part": "AO3400A",
+     "value": "AO3400A",
+     "tier": 3,
+     "role": "driver"
+    },
+    {
+     "ref": "R6",
+     "part": "R_0603",
+     "value": "100",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q2.G"
+    },
+    {
+     "ref": "R7",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q2.G"
+    },
+    {
+     "ref": "Q3",
+     "part": "AO3400A",
+     "value": "AO3400A",
+     "tier": 3,
+     "role": "driver"
+    },
+    {
+     "ref": "R8",
+     "part": "R_0603",
+     "value": "100",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q3.G"
+    },
+    {
+     "ref": "R9",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "Q3.G"
+    }
+   ],
+   "nets": [
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.GND",
+      "J1.SHIELD",
+      "R1.2",
+      "R2.2",
+      "D1.A",
+      "C1.2",
+      "U1.GND",
+      "C2.2",
+      "C3.2",
+      "U2.VSS",
+      "C4.2",
+      "C5.2",
+      "J2.4",
+      "J3.1",
+      "Q1.S",
+      "R5.2",
+      "Q2.S",
+      "R7.2",
+      "Q3.S",
+      "R9.2"
+     ]
+    },
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.VBUS",
+      "D1.K",
+      "C1.1",
+      "U1.VCC",
+      "C3.1",
+      "U2.VDD",
+      "C5.1",
+      "R3.1",
+      "J2.1",
+      "J4.1"
+     ]
+    },
+    {
+     "name": "CC1",
+     "class": "signal",
+     "nodes": [
+      "J1.CC1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "CC2",
+     "class": "signal",
+     "nodes": [
+      "J1.CC2",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "USB_DP",
+     "class": "diff",
+     "nodes": [
+      "J1.DP",
+      "U1.UD+"
+     ]
+    },
+    {
+     "name": "USB_DN",
+     "class": "diff",
+     "nodes": [
+      "J1.DN",
+      "U1.UD-"
+     ]
+    },
+    {
+     "name": "V3",
+     "class": "signal",
+     "nodes": [
+      "U1.V3",
+      "C2.1"
+     ]
+    },
+    {
+     "name": "VCAP",
+     "class": "sensitive",
+     "nodes": [
+      "U2.VCAP",
+      "C4.1"
+     ]
+    },
+    {
+     "name": "NRST",
+     "class": "sensitive",
+     "nodes": [
+      "U2.NRST",
+      "R3.2",
+      "J2.3"
+     ]
+    },
+    {
+     "name": "SWIM",
+     "class": "signal",
+     "nodes": [
+      "J2.2",
+      "U2.PD1_SWIM"
+     ]
+    },
+    {
+     "name": "UART_TX",
+     "class": "signal",
+     "nodes": [
+      "U2.PD5_TX",
+      "U1.RXD",
+      "J3.2"
+     ]
+    },
+    {
+     "name": "UART_RX",
+     "class": "signal",
+     "nodes": [
+      "U2.PD6_RX",
+      "U1.TXD",
+      "J3.3"
+     ]
+    },
+    {
+     "name": "PWMR",
+     "class": "signal",
+     "nodes": [
+      "U2.PA3",
+      "R4.1"
+     ]
+    },
+    {
+     "name": "GATER",
+     "class": "signal",
+     "nodes": [
+      "R4.2",
+      "R5.1",
+      "Q1.G"
+     ]
+    },
+    {
+     "name": "LED_R",
+     "class": "signal",
+     "nodes": [
+      "Q1.D",
+      "J4.2"
+     ]
+    },
+    {
+     "name": "PWMG",
+     "class": "signal",
+     "nodes": [
+      "U2.PD3",
+      "R6.1"
+     ]
+    },
+    {
+     "name": "GATEG",
+     "class": "signal",
+     "nodes": [
+      "R6.2",
+      "R7.1",
+      "Q2.G"
+     ]
+    },
+    {
+     "name": "LED_G",
+     "class": "signal",
+     "nodes": [
+      "Q2.D",
+      "J4.3"
+     ]
+    },
+    {
+     "name": "PWMB",
+     "class": "signal",
+     "nodes": [
+      "U2.PD4",
+      "R8.1"
+     ]
+    },
+    {
+     "name": "GATEB",
+     "class": "signal",
+     "nodes": [
+      "R8.2",
+      "R9.1",
+      "Q3.G"
+     ]
+    },
+    {
+     "name": "LED_B",
+     "class": "signal",
+     "nodes": [
+      "Q3.D",
+      "J4.4"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 30,
+    "h_mm": 30,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 3
+  },
+  {
+   "id": "T38",
+   "name": "rs485_sp3485",
+   "category": "interface",
+   "intent": "SP3485 + termination 120R + bias 680R",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_5",
+     "value": "MCU",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "U1",
+     "part": "SP3485",
+     "value": "SP3485EN",
+     "tier": 3
+    },
+    {
+     "ref": "C1",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VCC"
+    },
+    {
+     "ref": "J2",
+     "part": "JST_PH_3",
+     "value": "RS485",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "120",
+     "tier": 4
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "680",
+     "tier": 4
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "680",
+     "tier": 4
+    }
+   ],
+   "nets": [
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "U1.VCC",
+      "C1.1",
+      "R2.1",
+      "J1.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "U1.GND",
+      "C1.2",
+      "J2.3",
+      "R3.2",
+      "J1.5"
+     ]
+    },
+    {
+     "name": "RS485_A",
+     "class": "diff",
+     "nodes": [
+      "U1.A",
+      "J2.1",
+      "R1.1",
+      "R2.2"
+     ]
+    },
+    {
+     "name": "RS485_B",
+     "class": "diff",
+     "nodes": [
+      "U1.B",
+      "J2.2",
+      "R1.2",
+      "R3.1"
+     ]
+    },
+    {
+     "name": "RS485_DE",
+     "class": "signal",
+     "nodes": [
+      "U1.DE",
+      "U1.RE#",
+      "J1.4"
+     ]
+    },
+    {
+     "name": "RS485_TX",
+     "class": "signal",
+     "nodes": [
+      "J1.2",
+      "U1.DI"
+     ]
+    },
+    {
+     "name": "RS485_RX",
+     "class": "signal",
+     "nodes": [
+      "J1.3",
+      "U1.RO"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T39",
+   "name": "rs485_tvs",
+   "category": "interface",
+   "intent": "SP3485 + TVS trên A/B",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_5",
+     "value": "MCU",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "U1",
+     "part": "SP3485",
+     "value": "SP3485EN",
+     "tier": 3
+    },
+    {
+     "ref": "C1",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VCC"
+    },
+    {
+     "ref": "J2",
+     "part": "JST_PH_3",
+     "value": "RS485",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "120",
+     "tier": 4
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "680",
+     "tier": 4
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "680",
+     "tier": 4
+    },
+    {
+     "ref": "D1",
+     "part": "TVS_0402",
+     "value": "SM712-equiv",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.1"
+    },
+    {
+     "ref": "D2",
+     "part": "TVS_0402",
+     "value": "SM712-equiv",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.2"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "U1.VCC",
+      "C1.1",
+      "R2.1",
+      "J1.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "U1.GND",
+      "C1.2",
+      "J2.3",
+      "R3.2",
+      "D1.A",
+      "D2.A",
+      "J1.5"
+     ]
+    },
+    {
+     "name": "RS485_A",
+     "class": "diff",
+     "nodes": [
+      "U1.A",
+      "J2.1",
+      "R1.1",
+      "R2.2",
+      "D1.K"
+     ]
+    },
+    {
+     "name": "RS485_B",
+     "class": "diff",
+     "nodes": [
+      "U1.B",
+      "J2.2",
+      "R1.2",
+      "R3.1",
+      "D2.K"
+     ]
+    },
+    {
+     "name": "RS485_DE",
+     "class": "signal",
+     "nodes": [
+      "U1.DE",
+      "U1.RE#",
+      "J1.4"
+     ]
+    },
+    {
+     "name": "RS485_TX",
+     "class": "signal",
+     "nodes": [
+      "J1.2",
+      "U1.DI"
+     ]
+    },
+    {
+     "name": "RS485_RX",
+     "class": "signal",
+     "nodes": [
+      "J1.3",
+      "U1.RO"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 20,
+    "h_mm": 20,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T40",
+   "name": "esp32_rs485",
+   "category": "interface",
+   "intent": "ESP32-S3 + SP3485 điều khiển DE/RE",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "3V3",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "U1",
+     "part": "ESP32-S3-WROOM-1",
+     "value": "ESP32-S3-WROOM-1-N8",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.3V3"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.3V3"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.EN"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.EN"
+    },
+    {
+     "ref": "SW1",
+     "part": "BTN_6x6",
+     "value": "BOOT",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    },
+    {
+     "ref": "U2",
+     "part": "SP3485",
+     "value": "SP3485EN",
+     "tier": 3
+    },
+    {
+     "ref": "C4",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.VCC"
+    },
+    {
+     "ref": "J2",
+     "part": "JST_PH_3",
+     "value": "RS485",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "120",
+     "tier": 4
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "680",
+     "tier": 4
+    },
+    {
+     "ref": "R4",
+     "part": "R_0603",
+     "value": "680",
+     "tier": 4
+    },
+    {
+     "ref": "D1",
+     "part": "TVS_0402",
+     "value": "SM712-equiv",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.1"
+    },
+    {
+     "ref": "D2",
+     "part": "TVS_0402",
+     "value": "SM712-equiv",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.2"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.3V3",
+      "C1.1",
+      "C2.1",
+      "R1.1",
+      "U2.VCC",
+      "C4.1",
+      "R3.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.GND",
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "SW1.2",
+      "U2.GND",
+      "C4.2",
+      "J2.3",
+      "R4.2",
+      "D1.A",
+      "D2.A"
+     ]
+    },
+    {
+     "name": "EN",
+     "class": "sensitive",
+     "nodes": [
+      "U1.EN",
+      "R1.2",
+      "C3.1"
+     ]
+    },
+    {
+     "name": "IO0",
+     "class": "signal",
+     "nodes": [
+      "U1.IO0",
+      "SW1.1"
+     ]
+    },
+    {
+     "name": "RS485_A",
+     "class": "diff",
+     "nodes": [
+      "U2.A",
+      "J2.1",
+      "R2.1",
+      "R3.2",
+      "D1.K"
+     ]
+    },
+    {
+     "name": "RS485_B",
+     "class": "diff",
+     "nodes": [
+      "U2.B",
+      "J2.2",
+      "R2.2",
+      "R4.1",
+      "D2.K"
+     ]
+    },
+    {
+     "name": "RS485_DE",
+     "class": "signal",
+     "nodes": [
+      "U2.DE",
+      "U2.RE#",
+      "U1.IO8"
+     ]
+    },
+    {
+     "name": "RS485_TX",
+     "class": "signal",
+     "nodes": [
+      "U1.IO17",
+      "U2.DI"
+     ]
+    },
+    {
+     "name": "RS485_RX",
+     "class": "signal",
+     "nodes": [
+      "U1.IO18",
+      "U2.RO"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 30,
+    "h_mm": 30,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 3
+  },
+  {
+   "id": "T41",
+   "name": "i2c_header_pullups",
+   "category": "interface",
+   "intent": "Header I2C 4 chân + pull-up 4.7k + decoupling",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_4",
+     "value": "MCU",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "J2",
+     "part": "JST_PH_4",
+     "value": "I2C",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "4.7k",
+     "tier": 4
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "4.7k",
+     "tier": 4
+    },
+    {
+     "ref": "C1",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4
+    }
+   ],
+   "nets": [
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "J2.1",
+      "R1.1",
+      "R2.1",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "J2.2",
+      "C1.2"
+     ]
+    },
+    {
+     "name": "I2C_SDA",
+     "class": "signal",
+     "nodes": [
+      "J2.3",
+      "J1.3",
+      "R1.2"
+     ]
+    },
+    {
+     "name": "I2C_SCL",
+     "class": "signal",
+     "nodes": [
+      "J2.4",
+      "J1.4",
+      "R2.2"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T42",
+   "name": "esp32_i2c_two_ports",
+   "category": "interface",
+   "intent": "ESP32-S3 + 2 cổng I2C song song (lặp)",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "3V3",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "ESP32-S3-WROOM-1",
+     "value": "ESP32-S3-WROOM-1-N8",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.3V3"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.3V3"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.EN"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.EN"
+    },
+    {
+     "ref": "SW1",
+     "part": "BTN_6x6",
+     "value": "BOOT",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    },
+    {
+     "ref": "J2",
+     "part": "JST_PH_4",
+     "value": "I2C",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "4.7k",
+     "tier": 4
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "4.7k",
+     "tier": 4
+    },
+    {
+     "ref": "J3",
+     "part": "JST_PH_4",
+     "value": "I2C_B",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.3V3",
+      "C1.1",
+      "C2.1",
+      "R1.1",
+      "J2.1",
+      "R2.1",
+      "R3.1",
+      "J3.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.GND",
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "SW1.2",
+      "J2.2",
+      "J3.2"
+     ]
+    },
+    {
+     "name": "EN",
+     "class": "sensitive",
+     "nodes": [
+      "U1.EN",
+      "R1.2",
+      "C3.1"
+     ]
+    },
+    {
+     "name": "IO0",
+     "class": "signal",
+     "nodes": [
+      "U1.IO0",
+      "SW1.1"
+     ]
+    },
+    {
+     "name": "I2C_SDA",
+     "class": "signal",
+     "nodes": [
+      "J2.3",
+      "U1.IO1",
+      "R2.2",
+      "J3.3"
+     ]
+    },
+    {
+     "name": "I2C_SCL",
+     "class": "signal",
+     "nodes": [
+      "J2.4",
+      "U1.IO2",
+      "R3.2",
+      "J3.4"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 20,
+    "h_mm": 20,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T43",
+   "name": "microsd_spi",
+   "category": "interface",
+   "intent": "microSD SPI + pull-up + decoupling, header MCU",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_6",
+     "value": "SPI",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "J2",
+     "part": "MICROSD",
+     "value": "microSD",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.VDD"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.VDD"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.CMD"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.DAT0"
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.DAT1"
+    },
+    {
+     "ref": "R4",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.DAT2"
+    },
+    {
+     "ref": "R5",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.DAT3"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "J2.VDD",
+      "C1.1",
+      "C2.1",
+      "R1.1",
+      "R2.1",
+      "R3.1",
+      "R4.1",
+      "R5.1",
+      "J1.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J2.VSS",
+      "J2.SHIELD",
+      "C1.2",
+      "C2.2",
+      "J1.2"
+     ]
+    },
+    {
+     "name": "SD_CMD",
+     "class": "signal",
+     "nodes": [
+      "J2.CMD",
+      "R1.2",
+      "J1.4"
+     ]
+    },
+    {
+     "name": "SD_D0",
+     "class": "signal",
+     "nodes": [
+      "J2.DAT0",
+      "R2.2",
+      "J1.5"
+     ]
+    },
+    {
+     "name": "SD_D1",
+     "class": "signal",
+     "nodes": [
+      "J2.DAT1",
+      "R3.2"
+     ]
+    },
+    {
+     "name": "SD_D2",
+     "class": "signal",
+     "nodes": [
+      "J2.DAT2",
+      "R4.2"
+     ]
+    },
+    {
+     "name": "SD_CS",
+     "class": "signal",
+     "nodes": [
+      "J2.DAT3",
+      "R5.2",
+      "J1.6"
+     ]
+    },
+    {
+     "name": "SD_CLK",
+     "class": "signal",
+     "nodes": [
+      "J2.CLK",
+      "J1.3"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 20,
+    "h_mm": 20,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T44",
+   "name": "esp32_microsd",
+   "category": "interface",
+   "intent": "ESP32-S3 + microSD SPI",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "3V3",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "ESP32-S3-WROOM-1",
+     "value": "ESP32-S3-WROOM-1-N8",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.3V3"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.3V3"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.EN"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.EN"
+    },
+    {
+     "ref": "SW1",
+     "part": "BTN_6x6",
+     "value": "BOOT",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    },
+    {
+     "ref": "J2",
+     "part": "MICROSD",
+     "value": "microSD",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    },
+    {
+     "ref": "C4",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.VDD"
+    },
+    {
+     "ref": "C5",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.VDD"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.CMD"
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.DAT0"
+    },
+    {
+     "ref": "R4",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.DAT1"
+    },
+    {
+     "ref": "R5",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.DAT2"
+    },
+    {
+     "ref": "R6",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.DAT3"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.3V3",
+      "C1.1",
+      "C2.1",
+      "R1.1",
+      "J2.VDD",
+      "C4.1",
+      "C5.1",
+      "R2.1",
+      "R3.1",
+      "R4.1",
+      "R5.1",
+      "R6.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.GND",
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "SW1.2",
+      "J2.VSS",
+      "J2.SHIELD",
+      "C4.2",
+      "C5.2"
+     ]
+    },
+    {
+     "name": "EN",
+     "class": "sensitive",
+     "nodes": [
+      "U1.EN",
+      "R1.2",
+      "C3.1"
+     ]
+    },
+    {
+     "name": "IO0",
+     "class": "signal",
+     "nodes": [
+      "U1.IO0",
+      "SW1.1"
+     ]
+    },
+    {
+     "name": "SD_CMD",
+     "class": "signal",
+     "nodes": [
+      "J2.CMD",
+      "R2.2",
+      "U1.IO11"
+     ]
+    },
+    {
+     "name": "SD_D0",
+     "class": "signal",
+     "nodes": [
+      "J2.DAT0",
+      "R3.2",
+      "U1.IO13"
+     ]
+    },
+    {
+     "name": "SD_D1",
+     "class": "signal",
+     "nodes": [
+      "J2.DAT1",
+      "R4.2"
+     ]
+    },
+    {
+     "name": "SD_D2",
+     "class": "signal",
+     "nodes": [
+      "J2.DAT2",
+      "R5.2"
+     ]
+    },
+    {
+     "name": "SD_CS",
+     "class": "signal",
+     "nodes": [
+      "J2.DAT3",
+      "R6.2",
+      "U1.IO10"
+     ]
+    },
+    {
+     "name": "SD_CLK",
+     "class": "signal",
+     "nodes": [
+      "J2.CLK",
+      "U1.IO12"
+     ]
+    },
+    {
+     "name": "SD_CD",
+     "class": "signal",
+     "nodes": [
+      "J2.CD",
+      "U1.IO9"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 30,
+    "h_mm": 30,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 3
+  },
+  {
+   "id": "T45",
+   "name": "spi_header_series_r",
+   "category": "interface",
+   "intent": "Header SPI 6 chân, 33R nối tiếp SCK/MOSI gần nguồn phát",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_6",
+     "value": "MCU",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "J2",
+     "part": "HDR_6",
+     "value": "DEV",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "33",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.3"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "33",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.4"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "J2.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "J2.2"
+     ]
+    },
+    {
+     "name": "SPI_MISO",
+     "class": "signal",
+     "nodes": [
+      "J1.5",
+      "J2.5"
+     ]
+    },
+    {
+     "name": "SPI_CS",
+     "class": "signal",
+     "nodes": [
+      "J1.6",
+      "J2.6"
+     ]
+    },
+    {
+     "name": "SPI_SCK_SRC",
+     "class": "signal",
+     "nodes": [
+      "J1.3",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "SPI_SCK",
+     "class": "signal",
+     "nodes": [
+      "R1.2",
+      "J2.3"
+     ]
+    },
+    {
+     "name": "SPI_MOSI_SRC",
+     "class": "signal",
+     "nodes": [
+      "J1.4",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "SPI_MOSI",
+     "class": "signal",
+     "nodes": [
+      "R2.2",
+      "J2.4"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 10,
+    "h_mm": 10,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T46",
+   "name": "stm8_buttons_x4",
+   "category": "input",
+   "intent": "STM8 + 4 nút nhấn RC lặp lại",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "5V",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "STM8S003F3",
+     "value": "STM8S003F3P6",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VCAP"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VDD"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.NRST"
+    },
+    {
+     "ref": "J2",
+     "part": "HDR_4",
+     "value": "SWIM",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "SW1",
+     "part": "BTN_6x6",
+     "value": "BTN1",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.PC3"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.PC3"
+    },
+    {
+     "ref": "SW2",
+     "part": "BTN_6x6",
+     "value": "BTN2",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    },
+    {
+     "ref": "R4",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4
+    },
+    {
+     "ref": "R5",
+     "part": "R_0603",
+     "value": "1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.PC4"
+    },
+    {
+     "ref": "C4",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.PC4"
+    },
+    {
+     "ref": "SW3",
+     "part": "BTN_6x6",
+     "value": "BTN3",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    },
+    {
+     "ref": "R6",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4
+    },
+    {
+     "ref": "R7",
+     "part": "R_0603",
+     "value": "1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.PC5"
+    },
+    {
+     "ref": "C5",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.PC5"
+    },
+    {
+     "ref": "SW4",
+     "part": "BTN_6x6",
+     "value": "BTN4",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    },
+    {
+     "ref": "R8",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4
+    },
+    {
+     "ref": "R9",
+     "part": "R_0603",
+     "value": "1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.PC6"
+    },
+    {
+     "ref": "C6",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.PC6"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VDD",
+      "C2.1",
+      "R1.1",
+      "J2.1",
+      "R2.1",
+      "R4.1",
+      "R6.1",
+      "R8.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.VSS",
+      "C1.2",
+      "C2.2",
+      "J2.4",
+      "SW1.2",
+      "C3.2",
+      "SW2.2",
+      "C4.2",
+      "SW3.2",
+      "C5.2",
+      "SW4.2",
+      "C6.2"
+     ]
+    },
+    {
+     "name": "VCAP",
+     "class": "sensitive",
+     "nodes": [
+      "U1.VCAP",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "NRST",
+     "class": "sensitive",
+     "nodes": [
+      "U1.NRST",
+      "R1.2",
+      "J2.3"
+     ]
+    },
+    {
+     "name": "SWIM",
+     "class": "signal",
+     "nodes": [
+      "J2.2",
+      "U1.PD1_SWIM"
+     ]
+    },
+    {
+     "name": "BTN1",
+     "class": "signal",
+     "nodes": [
+      "SW1.1",
+      "R2.2",
+      "R3.1"
+     ]
+    },
+    {
+     "name": "BTN1_IN",
+     "class": "signal",
+     "nodes": [
+      "R3.2",
+      "C3.1",
+      "U1.PC3"
+     ]
+    },
+    {
+     "name": "BTN2",
+     "class": "signal",
+     "nodes": [
+      "SW2.1",
+      "R4.2",
+      "R5.1"
+     ]
+    },
+    {
+     "name": "BTN2_IN",
+     "class": "signal",
+     "nodes": [
+      "R5.2",
+      "C4.1",
+      "U1.PC4"
+     ]
+    },
+    {
+     "name": "BTN3",
+     "class": "signal",
+     "nodes": [
+      "SW3.1",
+      "R6.2",
+      "R7.1"
+     ]
+    },
+    {
+     "name": "BTN3_IN",
+     "class": "signal",
+     "nodes": [
+      "R7.2",
+      "C5.1",
+      "U1.PC5"
+     ]
+    },
+    {
+     "name": "BTN4",
+     "class": "signal",
+     "nodes": [
+      "SW4.1",
+      "R8.2",
+      "R9.1"
+     ]
+    },
+    {
+     "name": "BTN4_IN",
+     "class": "signal",
+     "nodes": [
+      "R9.2",
+      "C6.1",
+      "U1.PC6"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 30,
+    "h_mm": 30,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 3
+  },
+  {
+   "id": "T47",
+   "name": "opto_input_pc817",
+   "category": "input",
+   "intent": "Ngõ vào cách ly PC817 -> pull-up về MCU",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "JST_PH_2",
+     "value": "IN",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "J2",
+     "part": "HDR_3",
+     "value": "MCU",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "U1",
+     "part": "PC817",
+     "value": "PC817",
+     "tier": 3
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "2.2k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.A"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.C"
+    }
+   ],
+   "nets": [
+    {
+     "name": "IN_P",
+     "class": "signal",
+     "nodes": [
+      "J1.1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "OPTO_A",
+     "class": "signal",
+     "nodes": [
+      "R1.2",
+      "U1.A"
+     ]
+    },
+    {
+     "name": "IN_N",
+     "class": "signal",
+     "nodes": [
+      "J1.2",
+      "U1.K"
+     ]
+    },
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "J2.1",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "OPTO_OUT",
+     "class": "signal",
+     "nodes": [
+      "U1.C",
+      "R2.2",
+      "J2.2"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "U1.E",
+      "J2.3"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 1
+  },
+  {
+   "id": "T48",
+   "name": "stm8_ntc_adc",
+   "category": "input",
+   "intent": "STM8 đọc NTC qua cầu phân áp + tụ lọc ADC",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "5V",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "STM8S003F3",
+     "value": "STM8S003F3P6",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VCAP"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VDD"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.NRST"
+    },
+    {
+     "ref": "J2",
+     "part": "HDR_4",
+     "value": "SWIM",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    },
+    {
+     "ref": "TH1",
+     "part": "NTC_0603",
+     "value": "10k B3950",
+     "tier": 4
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.PD2"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VDD",
+      "C2.1",
+      "R1.1",
+      "J2.1",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.VSS",
+      "C1.2",
+      "C2.2",
+      "J2.4",
+      "TH1.2",
+      "C3.2"
+     ]
+    },
+    {
+     "name": "VCAP",
+     "class": "sensitive",
+     "nodes": [
+      "U1.VCAP",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "NRST",
+     "class": "sensitive",
+     "nodes": [
+      "U1.NRST",
+      "R1.2",
+      "J2.3"
+     ]
+    },
+    {
+     "name": "SWIM",
+     "class": "signal",
+     "nodes": [
+      "J2.2",
+      "U1.PD1_SWIM"
+     ]
+    },
+    {
+     "name": "NTC_ADC",
+     "class": "signal",
+     "nodes": [
+      "R2.2",
+      "TH1.1",
+      "C3.1",
+      "U1.PD2"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 20,
+    "h_mm": 20,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T49",
+   "name": "vin_divider_adc",
+   "category": "input",
+   "intent": "Cầu chia đo điện áp nguồn vào ADC ESP32 + tụ lọc",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "HDR_2",
+     "value": "3V3",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "J2",
+     "part": "JST_PH_2",
+     "value": "VIN",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "U1",
+     "part": "ESP32-S3-WROOM-1",
+     "value": "ESP32-S3-WROOM-1-N8",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.3V3"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.3V3"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.EN"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.EN"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "100k",
+     "tier": 4
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "33k",
+     "tier": 4
+    },
+    {
+     "ref": "C4",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.IO4"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.3V3",
+      "C1.1",
+      "C2.1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "J2.2",
+      "U1.GND",
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "R3.2",
+      "C4.2"
+     ]
+    },
+    {
+     "name": "EN",
+     "class": "sensitive",
+     "nodes": [
+      "U1.EN",
+      "R1.2",
+      "C3.1"
+     ]
+    },
+    {
+     "name": "VIN",
+     "class": "power",
+     "nodes": [
+      "J2.1",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "VIN_ADC",
+     "class": "power",
+     "nodes": [
+      "R2.2",
+      "R3.1",
+      "C4.1",
+      "U1.IO4"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 20,
+    "h_mm": 20,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T50",
+   "name": "esp32_rs485_sd_logger",
+   "category": "system",
+   "intent": "Mini logger: USB-C nguồn, AMS1117, ESP32-S3, RS485, microSD, LED, nút",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "USB_C_16P",
+     "value": "USB-C 16P",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC1"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC2"
+    },
+    {
+     "ref": "D1",
+     "part": "TVS_0402",
+     "value": "TVS 5V",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "U1",
+     "part": "AMS1117-3.3",
+     "value": "AMS1117-3.3",
+     "tier": 3
+    },
+    {
+     "ref": "C2",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VIN"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0805",
+     "value": "22u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VOUT"
+    },
+    {
+     "ref": "U2",
+     "part": "ESP32-S3-WROOM-1",
+     "value": "ESP32-S3-WROOM-1-N8",
+     "tier": 2,
+     "role": "core"
+    },
+    {
+     "ref": "C4",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.3V3"
+    },
+    {
+     "ref": "C5",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.3V3"
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.EN"
+    },
+    {
+     "ref": "C6",
+     "part": "C_0603",
+     "value": "1u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.EN"
+    },
+    {
+     "ref": "SW1",
+     "part": "BTN_6x6",
+     "value": "BOOT",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    },
+    {
+     "ref": "U3",
+     "part": "SP3485",
+     "value": "SP3485EN",
+     "tier": 3
+    },
+    {
+     "ref": "C7",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U3.VCC"
+    },
+    {
+     "ref": "J2",
+     "part": "JST_PH_3",
+     "value": "RS485",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "R4",
+     "part": "R_0603",
+     "value": "120",
+     "tier": 4
+    },
+    {
+     "ref": "R5",
+     "part": "R_0603",
+     "value": "680",
+     "tier": 4
+    },
+    {
+     "ref": "R6",
+     "part": "R_0603",
+     "value": "680",
+     "tier": 4
+    },
+    {
+     "ref": "D2",
+     "part": "TVS_0402",
+     "value": "SM712-equiv",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.1"
+    },
+    {
+     "ref": "D3",
+     "part": "TVS_0402",
+     "value": "SM712-equiv",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J2.2"
+    },
+    {
+     "ref": "J3",
+     "part": "MICROSD",
+     "value": "microSD",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    },
+    {
+     "ref": "C8",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J3.VDD"
+    },
+    {
+     "ref": "C9",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J3.VDD"
+    },
+    {
+     "ref": "R7",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J3.CMD"
+    },
+    {
+     "ref": "R8",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J3.DAT0"
+    },
+    {
+     "ref": "R9",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J3.DAT1"
+    },
+    {
+     "ref": "R10",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J3.DAT2"
+    },
+    {
+     "ref": "R11",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J3.DAT3"
+    },
+    {
+     "ref": "R12",
+     "part": "R_0603",
+     "value": "1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.IO38"
+    },
+    {
+     "ref": "D4",
+     "part": "LED_0603",
+     "value": "LED",
+     "tier": 4
+    }
+   ],
+   "nets": [
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.GND",
+      "J1.SHIELD",
+      "R1.2",
+      "R2.2",
+      "D1.A",
+      "C1.2",
+      "U1.GND",
+      "C2.2",
+      "C3.2",
+      "U2.GND",
+      "C4.2",
+      "C5.2",
+      "C6.2",
+      "SW1.2",
+      "U3.GND",
+      "C7.2",
+      "J2.3",
+      "R6.2",
+      "D2.A",
+      "D3.A",
+      "J3.VSS",
+      "J3.SHIELD",
+      "C8.2",
+      "C9.2",
+      "D4.K"
+     ]
+    },
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.VBUS",
+      "D1.K",
+      "C1.1",
+      "U1.VIN",
+      "C2.1"
+     ]
+    },
+    {
+     "name": "CC1",
+     "class": "signal",
+     "nodes": [
+      "J1.CC1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "CC2",
+     "class": "signal",
+     "nodes": [
+      "J1.CC2",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "U1.VOUT",
+      "C3.1",
+      "U2.3V3",
+      "C4.1",
+      "C5.1",
+      "R3.1",
+      "U3.VCC",
+      "C7.1",
+      "R5.1",
+      "J3.VDD",
+      "C8.1",
+      "C9.1",
+      "R7.1",
+      "R8.1",
+      "R9.1",
+      "R10.1",
+      "R11.1"
+     ]
+    },
+    {
+     "name": "EN",
+     "class": "sensitive",
+     "nodes": [
+      "U2.EN",
+      "R3.2",
+      "C6.1"
+     ]
+    },
+    {
+     "name": "IO0",
+     "class": "signal",
+     "nodes": [
+      "U2.IO0",
+      "SW1.1"
+     ]
+    },
+    {
+     "name": "RS485_A",
+     "class": "diff",
+     "nodes": [
+      "U3.A",
+      "J2.1",
+      "R4.1",
+      "R5.2",
+      "D2.K"
+     ]
+    },
+    {
+     "name": "RS485_B",
+     "class": "diff",
+     "nodes": [
+      "U3.B",
+      "J2.2",
+      "R4.2",
+      "R6.1",
+      "D3.K"
+     ]
+    },
+    {
+     "name": "RS485_DE",
+     "class": "signal",
+     "nodes": [
+      "U3.DE",
+      "U3.RE#",
+      "U2.IO8"
+     ]
+    },
+    {
+     "name": "SD_CMD",
+     "class": "signal",
+     "nodes": [
+      "J3.CMD",
+      "R7.2",
+      "U2.IO11"
+     ]
+    },
+    {
+     "name": "SD_D0",
+     "class": "signal",
+     "nodes": [
+      "J3.DAT0",
+      "R8.2",
+      "U2.IO13"
+     ]
+    },
+    {
+     "name": "SD_D1",
+     "class": "signal",
+     "nodes": [
+      "J3.DAT1",
+      "R9.2"
+     ]
+    },
+    {
+     "name": "SD_D2",
+     "class": "signal",
+     "nodes": [
+      "J3.DAT2",
+      "R10.2"
+     ]
+    },
+    {
+     "name": "SD_CS",
+     "class": "signal",
+     "nodes": [
+      "J3.DAT3",
+      "R11.2",
+      "U2.IO10"
+     ]
+    },
+    {
+     "name": "SD_CLK",
+     "class": "signal",
+     "nodes": [
+      "J3.CLK",
+      "U2.IO12"
+     ]
+    },
+    {
+     "name": "SD_CD",
+     "class": "signal",
+     "nodes": [
+      "J3.CD",
+      "U2.IO9"
+     ]
+    },
+    {
+     "name": "RS485_TX",
+     "class": "signal",
+     "nodes": [
+      "U2.IO17",
+      "U3.DI"
+     ]
+    },
+    {
+     "name": "RS485_RX",
+     "class": "signal",
+     "nodes": [
+      "U2.IO18",
+      "U3.RO"
+     ]
+    },
+    {
+     "name": "LED_STAT",
+     "class": "signal",
+     "nodes": [
+      "U2.IO38",
+      "R12.1"
+     ]
+    },
+    {
+     "name": "LED_STAT_A",
+     "class": "signal",
+     "nodes": [
+      "R12.2",
+      "D4.A"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 40,
+    "h_mm": 40,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 3
+  }
+ ]
+}

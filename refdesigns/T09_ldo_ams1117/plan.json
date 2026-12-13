@@ -1,0 +1,122 @@
+{
+ "topology": "T09",
+ "board": {
+  "w": 17.55,
+  "h": 9.4,
+  "why": "Gợi ý 10x10 không khả thi: tổng courtyard 98–102 mm2 trên 100 mm2 board. 17.55x9.4 giữ được 0.5 mm quanh courtyard; dài hơn bản trước 2.2 mm vì tụ ra chuyển sang phía tab, nơi tải sẽ lấy nguồn."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    1.9,
+    6.4
+   ],
+   "rot": 180,
+   "why": "Cạnh W, xoay 180° để +5V (chân 1) ở dưới, GND (chân 2) ở trên: trùng thứ tự VIN dưới / GND trên của ba chân SOT-223."
+  },
+  "U1": {
+   "at": [
+    10.65,
+    4.1
+   ],
+   "rot": 0,
+   "why": "Ba chân quay về phía nguồn vào; tab (VOUT) quay ra phía tải."
+  },
+  "C1": {
+   "at": [
+    4.75,
+    7.35
+   ],
+   "rot": -90,
+   "why": "Tụ vào trên đường nguồn, pad 1 cùng tung độ chân VIN; khe 1.03 mm."
+  },
+  "C2": {
+   "at": [
+    16.05,
+    3.15
+   ],
+   "rot": 90,
+   "why": "Tụ ra đứng ngay ngoài tab, giữa tab và tải: pad 1 cùng tung độ tâm tab (khe 0.53 mm; tham chiếu ngoài 0.93), pad GND quay lên. Courtyard cách courtyard SOT-223 0.02 mm."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó."
+  }
+ ],
+ "routes": [
+  {
+   "net": "GND",
+   "via_at": [
+    "C1.2",
+    "x=6.050000000000001"
+   ],
+   "why": "Via GND ngay cạnh pad, không track: pad nối với via qua vùng đổ đồng F.Cu, via xuống mặt hồi B.Cu."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.8,
+   "path": [
+    "U1.2#1",
+    "U1.2#2",
+    "C2.1"
+   ],
+   "why": "Chân VOUT -> tab (đoạn dưới thân cũng là đồng tản nhiệt) -> pad tụ ra, một đường thẳng. Tải lấy nguồn từ pad tụ ra trở đi: nguồn -> tụ -> tải."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C2.2",
+    "n 1.05"
+   ],
+   "why": "Via hồi của tụ ra ngay phía trên pad GND."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "U1.1",
+    "w 1.5"
+   ],
+   "why": "Chân GND của LDO: via ngay ngoài đầu pad (khe 0.20 mm)."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.8,
+   "path": [
+    "J1.1",
+    "C1.1",
+    "U1.3"
+   ],
+   "why": "Đường vào thẳng, 0.8 mm (IPC-2221: ~2 A ở 10 °C, lớp ngoài 35 µm): chân header -> pad tụ vào -> chân VIN."
+  }
+ ],
+ "stitch": {
+  "net": "GND",
+  "grid_mm": 5.0,
+  "reach_mm": 3.6,
+  "fence_reach_mm": 2.5,
+  "fence_classes": [
+   "power",
+   "diff"
+  ],
+  "gap_mm": 0.5,
+  "edge_mm": 0.5,
+  "via_mm": [
+   0.6,
+   0.3
+  ],
+  "why": "Via khâu nối hai mặt đồng đổ GND, do trình biên dịch đặt theo luật chứ không ghi từng toạ độ: hàng via chắn dọc hai bên track nguồn và cặp vi sai ở những chỗ đặt được (các via cách nhau cỡ 2.5 mm), rồi lưới 5 mm ở phần board còn trống, rồi lấp cho tới khi mọi chỗ đặt được via đều có một chỗ nối đất trong 3.6 mm. Mép via cách đồng khác net 0.5 mm (cách track rộng w ít nhất w), cách pad GND dán hơn 1.0 mm (pad đó đã có via của nó), và đứng ngoài courtyard của mọi linh kiện."
+ },
+ "unverified": [
+  "Tản nhiệt AMS1117: tab chỉ có pad cộng đoạn track dưới thân và đoạn sang tụ ra; nhiệt trở trên diện tích đồng này chưa tính, chưa đo.",
+  "Topology T09 không có connector cho +3V3: rail ra chỉ nối tới tụ C2."
+ ]
+}

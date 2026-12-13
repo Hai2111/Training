@@ -1,0 +1,269 @@
+{
+ "tool": "refkit.score 1.7",
+ "topology": "T42",
+ "name": "esp32_i2c_two_ports",
+ "pcb": "board.kicad_pcb",
+ "pcb_sha256": "80edc42e47ebe7c4355a34cbdfc6178f3c92f17c6dce93d8174bb199ea00df1b",
+ "status": "PASS",
+ "levels": {
+  "L0_capture": true,
+  "L1_placement": true,
+  "L2_routing": true
+ },
+ "score": {
+  "total": 95.5,
+  "placement": 94.4,
+  "routing": 96.3,
+  "before_hard_cap": 95.5
+ },
+ "hard_count": 0,
+ "gates": [],
+ "findings": [
+  {
+   "check": "P_SAT_GAP",
+   "severity": "SOFT",
+   "group": "placement",
+   "lost": 5.63,
+   "msg": "C1 (decoupling) cách pad đích U1.2 2.18 mm đồng–đồng (tốt <= 1.5, tối đa 3.0)",
+   "fix": "dời C1 về phía U1.2 tại (8.55, 2.76)",
+   "ref": "C1",
+   "target": "U1.2",
+   "value": 2.18
+  },
+  {
+   "check": "R_DECOUPLE_PATH",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 3.25,
+   "msg": "C1 -> U1.3V3: đường đồng 3.65 mm (tốt <= 3.0, tối đa 5.0)",
+   "fix": "rút ngắn đường đồng từ tụ tới chân nguồn; nguồn nên đi qua pad tụ rồi mới vào chân IC",
+   "ref": "C1",
+   "value": 3.65
+  },
+  {
+   "check": "R_DETOUR",
+   "severity": "SOFT",
+   "group": "routing",
+   "lost": 0.04,
+   "msg": "net +3V3: track 60.9 mm so với cây ngắn nhất 46.5 mm (x1.31)",
+   "fix": "đi lại net này ngắn hơn hoặc dời linh kiện chắn đường",
+   "net": "+3V3",
+   "value": 1.31
+  }
+ ],
+ "metrics": {
+  "overlaps": 0,
+  "satellites": {
+   "C1": {
+    "kind": "decoupling",
+    "gap_mm": 2.18,
+    "target": "U1.2"
+   },
+   "C2": {
+    "kind": "decoupling",
+    "gap_mm": 0.63,
+    "target": "U1.2"
+   },
+   "R1": {
+    "kind": "other",
+    "gap_mm": 2.43,
+    "target": "U1.3"
+   },
+   "C3": {
+    "kind": "cap_signal",
+    "gap_mm": 0.63,
+    "target": "U1.3"
+   }
+  },
+  "ratsnest_crossings": 5,
+  "hpwl_mm": 160.2,
+  "board_mm": [
+   33.4,
+   26.6
+  ],
+  "area_mm2": 888.4,
+  "courtyard_area_mm2": 1622.6,
+  "area_ratio": 0.55,
+  "suggested_area_mm2": 400,
+  "area_vs_suggested": 2.22,
+  "tracks": 44,
+  "vias": 21,
+  "track_len_mm": 127.0,
+  "routed": true,
+  "thin_tracks": 0,
+  "unrouted_nets": 0,
+  "decoupling_path_mm": {
+   "C1": 3.65,
+   "C2": 1.85
+  },
+  "cap_stub_mm": {
+   "C1": 0.0,
+   "C2": 0.0,
+   "C3": 0.0
+  },
+  "supply_flow": {
+   "parts": 2,
+   "ordered": 2,
+   "unordered": [],
+   "unknown": [],
+   "pairs": 2,
+   "pairs_ordered": 2,
+   "kinds": {
+    "cap": {
+     "count": 2,
+     "ordered": 2
+    }
+   },
+   "problems": []
+  },
+  "room": {
+   "judged_mm": 61.86,
+   "squeezed_mm": 0.0,
+   "squeezed_pct": 0.0,
+   "runs": 0,
+   "pair_runs": 0,
+   "worst": [],
+   "near_judged_mm": 43.8,
+   "near_mm": 0.0,
+   "near_runs": 0,
+   "near_worst": [],
+   "pair": {
+    "coupled_mm": 0.0,
+    "near_mm": 0.0,
+    "near_pct": null,
+    "squeezed_mm": 0.0
+   },
+   "problems": []
+  },
+  "stitch": {
+   "ties": 36,
+   "vias": 21,
+   "through": 15,
+   "vias_by_kind": {
+    "pad": 6,
+    "fence": 1,
+    "stitch": 14
+   },
+   "per_cm2": 4.05,
+   "nearest_mm": 0.99,
+   "pads": 8,
+   "pads_by_vias": {
+    "0": 1,
+    "1": 7
+   },
+   "pads_over": 0,
+   "close_pairs": 0,
+   "able_mm2": 176.5,
+   "bare_mm2": 0.0,
+   "bare_regions": 0,
+   "far_mm": 3.25,
+   "whole_q90_mm": 5.55,
+   "whole_max_mm": 8.43,
+   "whole_beyond_pct": 31.6,
+   "fence_nets": 1,
+   "fence_sides_mm": 121.8,
+   "fence_able_mm": 0.4,
+   "fence_kept_mm": 42.4,
+   "fence_open_mm": 0.0,
+   "fence_open_runs": 0,
+   "problems": []
+  },
+  "detour_ratio": {
+   "+3V3": 1.31,
+   "EN": 1.02,
+   "IO0": 1.0,
+   "I2C_SDA": 1.23,
+   "I2C_SCL": 1.19
+  },
+  "vias_by_class": {
+   "gnd": 21
+  },
+  "sharp_corners": 0,
+  "geometry": {
+   "off_angle": 0,
+   "sliver": 0,
+   "retrace": 0,
+   "acute_bend": 0,
+   "off_centre": 0,
+   "loose_end": 0,
+   "via_on_pad": 0,
+   "pad_entry": 0,
+   "under_body": 0,
+   "acute_branch": 1,
+   "wider_than_pad": 0,
+   "loop": 0,
+   "under_own": 5
+  },
+  "pad_entry": {
+   "crossings": 32,
+   "diagonal": 0,
+   "off_axis": 0,
+   "grazes": 0,
+   "clean_pct": 100.0
+  },
+  "ground": {
+   "nets": [
+    "GND"
+   ],
+   "smd_pads": 8,
+   "on_zone": 8,
+   "traced_pads": 0,
+   "pour_only": 8,
+   "track_segments": 0,
+   "track_mm": 0,
+   "vias": 21,
+   "tie_mm": {
+    "p50": 0.15,
+    "p90": 0.275,
+    "max": 0.275
+   },
+   "detour": [],
+   "untied": [],
+   "unfilled": false,
+   "uncovered_vias": 0,
+   "pour_gap": {
+    "by_width": {
+     "0.25": [
+      26,
+      0.25,
+      0.25
+     ],
+     "0.4": [
+      7,
+      0.4,
+      0.4
+     ],
+     "0.5": [
+      11,
+      0.5,
+      0.5
+     ]
+    },
+    "ok_pct": 100.0,
+    "short": 0
+   }
+  },
+  "ground_zone_layers": [
+   "B.Cu",
+   "F.Cu"
+  ],
+  "dangling_ends": 0,
+  "drc": {
+   "errors": 0,
+   "warnings": 2,
+   "unconnected": 0,
+   "parity": 0,
+   "by_kind": {
+    "warning:silk_edge_clearance": 2
+   },
+   "kicad_version": "10.0.4"
+  },
+  "drc_bound_to_this_file": true,
+  "vs_reference": {
+   "area_mm2": 1.0,
+   "hpwl_mm": 1.0,
+   "track_len_mm": 1.0,
+   "vias": "21 / 21"
+  }
+ }
+}

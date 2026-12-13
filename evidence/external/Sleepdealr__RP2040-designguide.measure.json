@@ -1,0 +1,702 @@
+{
+ "file": "RP2040-Guide.kicad_pcb",
+ "sha256": "dd33cfc77577ddddfd679fbb474d0f3d2ac06e801749660bf002b46cf029d829",
+ "kicad_file_version": "20211014",
+ "board_mm": [
+  45.21,
+  93.42
+ ],
+ "copper_layers": [
+  "B.Cu",
+  "F.Cu"
+ ],
+ "footprints": 36,
+ "tracks": 433,
+ "vias": 32,
+ "ground": {
+  "nets": [
+   "GND"
+  ],
+  "zones": [
+   {
+    "net": "GND",
+    "layers": [
+     "F.Cu",
+     "B.Cu"
+    ]
+   }
+  ],
+  "vias_on_ground": 25
+ },
+ "via_sizes_mm": [
+  {
+   "diameter": 0.6,
+   "drill": 0.3,
+   "count": 30
+  },
+  {
+   "diameter": 0.6,
+   "drill": 0.35,
+   "count": 2
+  }
+ ],
+ "widths": {
+  "power": {
+   "total_mm": 120.6,
+   "min_mm": 0.2,
+   "median_by_length_mm": 0.381,
+   "max_mm": 0.635,
+   "by_width_mm": {
+    "0.2": 38.9,
+    "0.381": 30.7,
+    "0.5": 30.6,
+    "0.6": 7.6,
+    "0.635": 12.7
+   }
+  },
+  "gnd": {
+   "total_mm": 56.8,
+   "min_mm": 0.2,
+   "median_by_length_mm": 0.381,
+   "max_mm": 0.635,
+   "by_width_mm": {
+    "0.2": 10.4,
+    "0.254": 2.4,
+    "0.381": 23.6,
+    "0.5": 4.9,
+    "0.635": 15.5
+   }
+  },
+  "signal": {
+   "total_mm": 1637.2,
+   "min_mm": 0.2,
+   "median_by_length_mm": 0.2,
+   "max_mm": 0.5,
+   "by_width_mm": {
+    "0.2": 1591.5,
+    "0.254": 37.9,
+    "0.5": 7.9
+   }
+  }
+ },
+ "pairs": [
+  {
+   "nets": [
+    "/D_+",
+    "/D_-"
+   ],
+   "a": {
+    "track_mm": 7.78,
+    "widths_mm": [
+     0.2
+    ],
+    "vias": 0,
+    "layers": [
+     "B.Cu"
+    ]
+   },
+   "b": {
+    "track_mm": 7.84,
+    "widths_mm": [
+     0.2
+    ],
+    "vias": 0,
+    "layers": [
+     "B.Cu"
+    ]
+   },
+   "mismatch_mm": 0.06
+  },
+  {
+   "nets": [
+    "D_P",
+    "D_N"
+   ],
+   "a": {
+    "track_mm": 12.93,
+    "widths_mm": [
+     0.254
+    ],
+    "vias": 0,
+    "layers": [
+     "B.Cu"
+    ]
+   },
+   "b": {
+    "track_mm": 12.98,
+    "widths_mm": [
+     0.254
+    ],
+    "vias": 0,
+    "layers": [
+     "B.Cu"
+    ]
+   },
+   "mismatch_mm": 0.05
+  },
+  {
+   "nets": [
+    "D_USB_P",
+    "D_USB_N"
+   ],
+   "a": {
+    "track_mm": 5.53,
+    "widths_mm": [
+     0.254
+    ],
+    "vias": 0,
+    "layers": [
+     "B.Cu"
+    ]
+   },
+   "b": {
+    "track_mm": 6.46,
+    "widths_mm": [
+     0.254
+    ],
+    "vias": 0,
+    "layers": [
+     "B.Cu"
+    ]
+   },
+   "mismatch_mm": 0.93
+  }
+ ],
+ "satellite_summary": {
+  "decoupling": {
+   "gap_mm": {
+    "n": 15,
+    "min": 0.68,
+    "median": 1.78,
+    "p75": 3.02,
+    "p90": 3.35,
+    "max": 3.52
+   },
+   "centre_mm": {
+    "n": 15,
+    "min": 1.73,
+    "median": 2.7,
+    "p75": 3.8,
+    "p90": 4.11,
+    "max": 4.32
+   },
+   "copper_path_mm": {
+    "n": 12,
+    "min": 1.73,
+    "median": 2.75,
+    "p75": 3.12,
+    "p90": 4.14,
+    "max": 4.44
+   }
+  },
+  "resistor": {
+   "gap_mm": {
+    "n": 12,
+    "min": 1.1,
+    "median": 2.28,
+    "p75": 6.71,
+    "p90": 10.54,
+    "max": 10.96
+   },
+   "centre_mm": {
+    "n": 12,
+    "min": 1.78,
+    "median": 3.24,
+    "p75": 7.57,
+    "p90": 11.59,
+    "max": 12.06
+   },
+   "copper_path_mm": {
+    "n": 12,
+    "min": 1.78,
+    "median": 3.6,
+    "p75": 7.79,
+    "p90": 12.42,
+    "max": 12.98
+   }
+  },
+  "cap_signal": {
+   "gap_mm": {
+    "n": 2,
+    "min": 1.16,
+    "median": 1.24,
+    "p75": 1.28,
+    "p90": 1.3,
+    "max": 1.32
+   },
+   "centre_mm": {
+    "n": 2,
+    "min": 2.21,
+    "median": 2.27,
+    "p75": 2.3,
+    "p90": 2.32,
+    "max": 2.33
+   },
+   "copper_path_mm": {
+    "n": 2,
+    "min": 2.31,
+    "median": 2.32,
+    "p75": 2.33,
+    "p90": 2.33,
+    "max": 2.33
+   }
+  }
+ },
+ "links": {
+  "U2:J1": [
+   {
+    "net": "D_USB_N",
+    "from": "U2.4",
+    "to": "J1.B7",
+    "gap_mm": 1.91,
+    "centre_mm": 3.3,
+    "copper_path_mm": 3.34
+   },
+   {
+    "net": "D_USB_P",
+    "from": "U2.6",
+    "to": "J1.B6",
+    "gap_mm": 1.91,
+    "centre_mm": 3.31,
+    "copper_path_mm": 3.88
+   }
+  ]
+ },
+ "satellites": [
+  {
+   "part": "C4",
+   "value": "1uF",
+   "package": "C_0402_1005Metric",
+   "net": "+1V1",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U3.45",
+   "target_value": "RP2040",
+   "target_package": "RP2040-QFN-56",
+   "gap_mm": 1.7,
+   "centre_mm": 2.51,
+   "copper_path_mm": 2.72,
+   "same_side": true
+  },
+  {
+   "part": "R6",
+   "value": "27R",
+   "package": "R_0603_1608Metric",
+   "net": "D_N",
+   "other_net": "/D_-",
+   "role": "resistor",
+   "target": "U2.3",
+   "target_value": "USBLC6-2SC6",
+   "target_package": "SOT-23-6",
+   "gap_mm": 10.96,
+   "centre_mm": 12.04,
+   "copper_path_mm": 12.98,
+   "same_side": true
+  },
+  {
+   "part": "R6",
+   "value": "27R",
+   "package": "R_0603_1608Metric",
+   "net": "/D_-",
+   "other_net": "D_N",
+   "role": "resistor",
+   "target": "U3.46",
+   "target_value": "RP2040",
+   "target_package": "RP2040-QFN-56",
+   "gap_mm": 6.71,
+   "centre_mm": 7.58,
+   "copper_path_mm": 7.84,
+   "same_side": true
+  },
+  {
+   "part": "R3",
+   "value": "5k1",
+   "package": "R_0402_1005Metric",
+   "net": "/CC1",
+   "other_net": "GND",
+   "role": "resistor",
+   "target": "J1.A5",
+   "target_value": "USB_C_Receptacle_USB2.0",
+   "target_package": "USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+   "gap_mm": 1.58,
+   "centre_mm": 2.68,
+   "copper_path_mm": 3.17,
+   "same_side": true
+  },
+  {
+   "part": "R4",
+   "value": "5k1",
+   "package": "R_0402_1005Metric",
+   "net": "/CC2",
+   "other_net": "GND",
+   "role": "resistor",
+   "target": "J1.B5",
+   "target_value": "USB_C_Receptacle_USB2.0",
+   "target_package": "USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+   "gap_mm": 1.45,
+   "centre_mm": 2.54,
+   "copper_path_mm": 2.74,
+   "same_side": true
+  },
+  {
+   "part": "C11",
+   "value": "100nF",
+   "package": "C_0402_1005Metric",
+   "net": "+3V3",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U3.33",
+   "target_value": "RP2040",
+   "target_package": "RP2040-QFN-56",
+   "gap_mm": 3.07,
+   "centre_mm": 3.87,
+   "copper_path_mm": 4.18,
+   "same_side": true
+  },
+  {
+   "part": "C8",
+   "value": "1uF",
+   "package": "C_0402_1005Metric",
+   "net": "+3V3",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U3.43",
+   "target_value": "RP2040",
+   "target_package": "RP2040-QFN-56",
+   "gap_mm": 1.78,
+   "centre_mm": 2.6,
+   "copper_path_mm": 2.81,
+   "same_side": true
+  },
+  {
+   "part": "C17",
+   "value": "1uF",
+   "package": "C_0402_1005Metric",
+   "net": "+3V3",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U4.2",
+   "target_value": "XC6206PxxxMR-Regulator_Linear",
+   "target_package": "SOT-23",
+   "gap_mm": 1.7,
+   "centre_mm": 2.75,
+   "copper_path_mm": 2.75,
+   "same_side": true
+  },
+  {
+   "part": "C13",
+   "value": "100nF",
+   "package": "C_0402_1005Metric",
+   "net": "+3V3",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U3.49",
+   "target_value": "RP2040",
+   "target_package": "RP2040-QFN-56",
+   "gap_mm": 3.4,
+   "centre_mm": 4.12,
+   "copper_path_mm": null,
+   "same_side": true
+  },
+  {
+   "part": "C16",
+   "value": "1uF",
+   "package": "C_0402_1005Metric",
+   "net": "+5V",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U4.3",
+   "target_value": "XC6206PxxxMR-Regulator_Linear",
+   "target_package": "SOT-23",
+   "gap_mm": 0.81,
+   "centre_mm": 1.88,
+   "copper_path_mm": 1.97,
+   "same_side": true
+  },
+  {
+   "part": "C10",
+   "value": "100nF",
+   "package": "C_0402_1005Metric",
+   "net": "+3V3",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U3.22",
+   "target_value": "RP2040",
+   "target_package": "RP2040-QFN-56",
+   "gap_mm": 2.97,
+   "centre_mm": 3.73,
+   "copper_path_mm": 3.74,
+   "same_side": true
+  },
+  {
+   "part": "C15",
+   "value": "100nF",
+   "package": "C_0402_1005Metric",
+   "net": "+3V3",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U3.1",
+   "target_value": "RP2040",
+   "target_package": "RP2040-QFN-56",
+   "gap_mm": 1.08,
+   "centre_mm": 1.9,
+   "copper_path_mm": 2.05,
+   "same_side": true
+  },
+  {
+   "part": "C6",
+   "value": "100nF",
+   "package": "C_0402_1005Metric",
+   "net": "+1V1",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U3.23",
+   "target_value": "RP2040",
+   "target_package": "RP2040-QFN-56",
+   "gap_mm": 3.27,
+   "centre_mm": 4.09,
+   "copper_path_mm": null,
+   "same_side": true
+  },
+  {
+   "part": "R1",
+   "value": "1k",
+   "package": "R_0402_1005Metric",
+   "net": "/~{USB_BOOT}",
+   "other_net": "CS",
+   "role": "resistor",
+   "target": "SW1.2",
+   "target_value": "SW_Push",
+   "target_package": "PinSocket_1x02_P2.54mm_Vertical",
+   "gap_mm": 4.15,
+   "centre_mm": 5.71,
+   "copper_path_mm": 6.09,
+   "same_side": false
+  },
+  {
+   "part": "R1",
+   "value": "1k",
+   "package": "R_0402_1005Metric",
+   "net": "CS",
+   "other_net": "/~{USB_BOOT}",
+   "role": "resistor",
+   "target": "U1.1",
+   "target_value": "W25Q128JVS",
+   "target_package": "SOIC-8_5.23x5.23mm_P1.27mm",
+   "gap_mm": 1.16,
+   "centre_mm": 1.78,
+   "copper_path_mm": 1.78,
+   "same_side": true
+  },
+  {
+   "part": "C5",
+   "value": "100nF",
+   "package": "C_0402_1005Metric",
+   "net": "+1V1",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U3.50",
+   "target_value": "RP2040",
+   "target_package": "RP2040-QFN-56",
+   "gap_mm": 3.52,
+   "centre_mm": 4.32,
+   "copper_path_mm": null,
+   "same_side": true
+  },
+  {
+   "part": "C1",
+   "value": "100nF",
+   "package": "C_0402_1005Metric",
+   "net": "+3V3",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U1.8",
+   "target_value": "W25Q128JVS",
+   "target_package": "SOIC-8_5.23x5.23mm_P1.27mm",
+   "gap_mm": 0.71,
+   "centre_mm": 1.82,
+   "copper_path_mm": 1.82,
+   "same_side": true
+  },
+  {
+   "part": "C2",
+   "value": "22pF",
+   "package": "C_0402_1005Metric",
+   "net": "XTAL_IN",
+   "other_net": "GND",
+   "role": "cap_signal",
+   "target": "Y1.3",
+   "target_value": "12MHz",
+   "target_package": "Crystal_SMD_3225-4Pin_3.2x2.5mm",
+   "gap_mm": 1.32,
+   "centre_mm": 2.33,
+   "copper_path_mm": 2.31,
+   "same_side": true
+  },
+  {
+   "part": "C9",
+   "value": "100nF",
+   "package": "C_0402_1005Metric",
+   "net": "+3V3",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U3.42",
+   "target_value": "RP2040",
+   "target_package": "RP2040-QFN-56",
+   "gap_mm": 1.9,
+   "centre_mm": 2.7,
+   "copper_path_mm": 2.92,
+   "same_side": true
+  },
+  {
+   "part": "C7",
+   "value": "10uF",
+   "package": "C_0402_1005Metric",
+   "net": "+3V3",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U4.2",
+   "target_value": "XC6206PxxxMR-Regulator_Linear",
+   "target_package": "SOT-23",
+   "gap_mm": 0.68,
+   "centre_mm": 1.73,
+   "copper_path_mm": 1.73,
+   "same_side": true
+  },
+  {
+   "part": "C3",
+   "value": "22pF",
+   "package": "C_0402_1005Metric",
+   "net": "/XTAL_O",
+   "other_net": "GND",
+   "role": "cap_signal",
+   "target": "Y1.1",
+   "target_value": "12MHz",
+   "target_package": "Crystal_SMD_3225-4Pin_3.2x2.5mm",
+   "gap_mm": 1.16,
+   "centre_mm": 2.21,
+   "copper_path_mm": 2.33,
+   "same_side": true
+  },
+  {
+   "part": "R5",
+   "value": "27R",
+   "package": "R_0603_1608Metric",
+   "net": "D_P",
+   "other_net": "/D_+",
+   "role": "resistor",
+   "target": "U2.1",
+   "target_value": "USBLC6-2SC6",
+   "target_package": "SOT-23-6",
+   "gap_mm": 10.96,
+   "centre_mm": 12.06,
+   "copper_path_mm": 12.93,
+   "same_side": true
+  },
+  {
+   "part": "R5",
+   "value": "27R",
+   "package": "R_0603_1608Metric",
+   "net": "/D_+",
+   "other_net": "D_P",
+   "role": "resistor",
+   "target": "U3.47",
+   "target_value": "RP2040",
+   "target_package": "RP2040-QFN-56",
+   "gap_mm": 6.71,
+   "centre_mm": 7.57,
+   "copper_path_mm": 7.78,
+   "same_side": true
+  },
+  {
+   "part": "R2",
+   "value": "1k",
+   "package": "R_0402_1005Metric",
+   "net": "+3V3",
+   "other_net": "~{RESET}",
+   "role": "resistor",
+   "target": "J2.2",
+   "target_value": "SWD",
+   "target_package": "PinSocket_1x05_P2.54mm_Vertical",
+   "gap_mm": 1.16,
+   "centre_mm": 2.72,
+   "copper_path_mm": 2.89,
+   "same_side": false
+  },
+  {
+   "part": "R2",
+   "value": "1k",
+   "package": "R_0402_1005Metric",
+   "net": "~{RESET}",
+   "other_net": "+3V3",
+   "role": "resistor",
+   "target": "J2.1",
+   "target_value": "SWD",
+   "target_package": "PinSocket_1x05_P2.54mm_Vertical",
+   "gap_mm": 1.1,
+   "centre_mm": 2.27,
+   "copper_path_mm": 2.24,
+   "same_side": false
+  },
+  {
+   "part": "C12",
+   "value": "100nF",
+   "package": "C_0402_1005Metric",
+   "net": "+3V3",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U3.10",
+   "target_value": "RP2040",
+   "target_package": "RP2040-QFN-56",
+   "gap_mm": 1.77,
+   "centre_mm": 2.6,
+   "copper_path_mm": 2.75,
+   "same_side": true
+  },
+  {
+   "part": "R7",
+   "value": "1k",
+   "package": "R_0402_1005Metric",
+   "net": "/XTAL_O",
+   "other_net": "XTAL_OUT",
+   "role": "resistor",
+   "target": "Y1.1",
+   "target_value": "12MHz",
+   "target_package": "Crystal_SMD_3225-4Pin_3.2x2.5mm",
+   "gap_mm": 1.33,
+   "centre_mm": 2.2,
+   "copper_path_mm": 2.2,
+   "same_side": true
+  },
+  {
+   "part": "R7",
+   "value": "1k",
+   "package": "R_0402_1005Metric",
+   "net": "XTAL_OUT",
+   "other_net": "/XTAL_O",
+   "role": "resistor",
+   "target": "U3.21",
+   "target_value": "RP2040",
+   "target_package": "RP2040-QFN-56",
+   "gap_mm": 2.98,
+   "centre_mm": 3.76,
+   "copper_path_mm": 4.03,
+   "same_side": true
+  },
+  {
+   "part": "C14",
+   "value": "100nF",
+   "package": "C_0402_1005Metric",
+   "net": "+3V3",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U3.42",
+   "target_value": "RP2040",
+   "target_package": "RP2040-QFN-56",
+   "gap_mm": 2.7,
+   "centre_mm": 3.5,
+   "copper_path_mm": 4.44,
+   "same_side": true
+  }
+ ]
+}

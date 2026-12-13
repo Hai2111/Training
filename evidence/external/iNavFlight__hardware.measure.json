@@ -1,0 +1,201 @@
+{
+ "file": "PowerSwitch.kicad_pcb",
+ "sha256": "4b567098a3d861e51b302e4e2d2c2a1ee75ce4d165779a715b82a0cc5e41cd76",
+ "kicad_file_version": "20171130",
+ "board_mm": [
+  14.92,
+  7.45
+ ],
+ "copper_layers": [
+  "B.Cu",
+  "F.Cu"
+ ],
+ "footprints": 10,
+ "tracks": 27,
+ "vias": 25,
+ "ground": {
+  "nets": [
+   "GND"
+  ],
+  "zones": [
+   {
+    "net": "GND",
+    "layers": [
+     "B.Cu"
+    ]
+   }
+  ],
+  "vias_on_ground": 13
+ },
+ "via_sizes_mm": [
+  {
+   "diameter": 0.6,
+   "drill": 0.3,
+   "count": 24
+  },
+  {
+   "diameter": 1.0,
+   "drill": 0.5,
+   "count": 1
+  }
+ ],
+ "widths": {
+  "gnd": {
+   "total_mm": 4.6,
+   "min_mm": 0.35,
+   "median_by_length_mm": 0.5,
+   "max_mm": 0.5,
+   "by_width_mm": {
+    "0.35": 1.3,
+    "0.5": 3.3
+   }
+  },
+  "signal": {
+   "total_mm": 26.6,
+   "min_mm": 0.25,
+   "median_by_length_mm": 0.25,
+   "max_mm": 0.5,
+   "by_width_mm": {
+    "0.25": 14.7,
+    "0.5": 11.9
+   }
+  }
+ },
+ "pairs": [],
+ "satellite_summary": {
+  "resistor": {
+   "gap_mm": {
+    "n": 7,
+    "min": 0.53,
+    "median": 0.78,
+    "p75": 2.59,
+    "p90": 3.09,
+    "max": 3.12
+   },
+   "centre_mm": {
+    "n": 7,
+    "min": 1.45,
+    "median": 2.07,
+    "p75": 3.87,
+    "p90": 4.6,
+    "max": 4.82
+   },
+   "copper_path_mm": {
+    "n": 7,
+    "min": 1.3,
+    "median": 2.92,
+    "p75": 4.25,
+    "p90": 5.15,
+    "max": 5.99
+   }
+  }
+ },
+ "links": {},
+ "satellites": [
+  {
+   "part": "R4",
+   "value": "10k",
+   "package": "R_0603_1608Metric_Pad1.05x0.95mm_HandSolder",
+   "net": "Net-(Q2-Pad1)",
+   "other_net": "Net-(Q1-Pad3)",
+   "role": "resistor",
+   "target": "Q2.1",
+   "target_value": "AO3401",
+   "target_package": "SOT-23",
+   "gap_mm": 0.78,
+   "centre_mm": 2.07,
+   "copper_path_mm": 2.92,
+   "same_side": true
+  },
+  {
+   "part": "R4",
+   "value": "10k",
+   "package": "R_0603_1608Metric_Pad1.05x0.95mm_HandSolder",
+   "net": "Net-(Q1-Pad3)",
+   "other_net": "Net-(Q2-Pad1)",
+   "role": "resistor",
+   "target": "Q1.3",
+   "target_value": "AO3400",
+   "target_package": "SOT-23",
+   "gap_mm": 2.11,
+   "centre_mm": 3.27,
+   "copper_path_mm": 3.91,
+   "same_side": true
+  },
+  {
+   "part": "R3",
+   "value": "6k8",
+   "package": "R_0603_1608Metric_Pad1.05x0.95mm_HandSolder",
+   "net": "/POWER_IN",
+   "other_net": "Net-(Q2-Pad1)",
+   "role": "resistor",
+   "target": "Q2.2",
+   "target_value": "AO3401",
+   "target_package": "SOT-23",
+   "gap_mm": 0.53,
+   "centre_mm": 1.46,
+   "copper_path_mm": 1.3,
+   "same_side": true
+  },
+  {
+   "part": "R3",
+   "value": "6k8",
+   "package": "R_0603_1608Metric_Pad1.05x0.95mm_HandSolder",
+   "net": "Net-(Q2-Pad1)",
+   "other_net": "/POWER_IN",
+   "role": "resistor",
+   "target": "Q2.1",
+   "target_value": "AO3401",
+   "target_package": "SOT-23",
+   "gap_mm": 0.53,
+   "centre_mm": 1.45,
+   "copper_path_mm": 1.45,
+   "same_side": true
+  },
+  {
+   "part": "R2",
+   "value": "47k",
+   "package": "R_0603_1608Metric_Pad1.05x0.95mm_HandSolder",
+   "net": "Net-(J2-Pad1)",
+   "other_net": "Net-(Q1-Pad1)",
+   "role": "resistor",
+   "target": "J2.1",
+   "target_value": "CTRL",
+   "target_package": "PadHeader_1x01_P2.54mm",
+   "gap_mm": 3.12,
+   "centre_mm": 4.82,
+   "copper_path_mm": 5.99,
+   "same_side": true
+  },
+  {
+   "part": "R2",
+   "value": "47k",
+   "package": "R_0603_1608Metric_Pad1.05x0.95mm_HandSolder",
+   "net": "Net-(Q1-Pad1)",
+   "other_net": "Net-(J2-Pad1)",
+   "role": "resistor",
+   "target": "Q1.1",
+   "target_value": "AO3400",
+   "target_package": "SOT-23",
+   "gap_mm": 0.67,
+   "centre_mm": 1.55,
+   "copper_path_mm": 1.59,
+   "same_side": true
+  },
+  {
+   "part": "R1",
+   "value": "6k8",
+   "package": "R_0603_1608Metric_Pad1.05x0.95mm_HandSolder",
+   "net": "Net-(J2-Pad1)",
+   "other_net": "GND",
+   "role": "resistor",
+   "target": "J2.1",
+   "target_value": "CTRL",
+   "target_package": "PadHeader_1x01_P2.54mm",
+   "gap_mm": 3.07,
+   "centre_mm": 4.46,
+   "copper_path_mm": 4.59,
+   "same_side": true
+  }
+ ]
+}

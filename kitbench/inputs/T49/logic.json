@@ -1,0 +1,79 @@
+{
+ "design": "T49 vin_divider_adc: grouping taken from the dataset",
+ "blocks": [
+  {
+   "name": "J1",
+   "hub": "J1",
+   "members": [],
+   "edge": [
+    "left"
+   ]
+  },
+  {
+   "name": "J2",
+   "hub": "J2",
+   "members": [],
+   "edge": [
+    "top"
+   ]
+  },
+  {
+   "name": "U1",
+   "hub": "U1",
+   "members": [
+    [
+     "C1",
+     "U1.2",
+     10,
+     2.0
+    ],
+    [
+     "C2",
+     "U1.2",
+     10,
+     2.0
+    ],
+    [
+     "R1",
+     "U1.3",
+     5,
+     4.0
+    ],
+    [
+     "C3",
+     "U1.3",
+     10,
+     2.0
+    ],
+    [
+     "C4",
+     "U1.4",
+     10,
+     2.0
+    ]
+   ],
+   "fixed": "antenna",
+   "side": "right",
+   "along": 1.0,
+   "overhang_mm": 6.25,
+   "why": "module position on the edge taken from the reference board (mechanical)"
+  },
+  {
+   "name": "R2",
+   "hub": "R2",
+   "members": []
+  },
+  {
+   "name": "R3",
+   "hub": "R3",
+   "members": []
+  }
+ ],
+ "links": [],
+ "questions": [],
+ "assumptions": [
+  "grouping from dataset/topologies.json"
+ ],
+ "schematic_confirmed": true,
+ "own_questions_only": true
+}

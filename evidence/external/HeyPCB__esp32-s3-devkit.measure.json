@@ -1,0 +1,526 @@
+{
+ "file": "esp32-s3-devkit.kicad_pcb",
+ "sha256": "72d334d0270046aa8142d45d46fc3e50d25f35719185848cfa25396d265fe068",
+ "kicad_file_version": "20260206",
+ "board_mm": [
+  31.0,
+  64.0
+ ],
+ "copper_layers": [
+  "B.Cu",
+  "F.Cu",
+  "In1.Cu",
+  "In2.Cu"
+ ],
+ "footprints": 30,
+ "tracks": 397,
+ "vias": 47,
+ "ground": {
+  "nets": [
+   "GND"
+  ],
+  "zones": [
+   {
+    "net": "GND",
+    "layers": [
+     "F.Cu"
+    ]
+   },
+   {
+    "net": "GND",
+    "layers": [
+     "B.Cu"
+    ]
+   },
+   {
+    "net": "GND",
+    "layers": [
+     "In1.Cu"
+    ]
+   },
+   {
+    "net": "GND",
+    "layers": [
+     "In2.Cu"
+    ]
+   }
+  ],
+  "vias_on_ground": 21
+ },
+ "via_sizes_mm": [
+  {
+   "diameter": 0.45,
+   "drill": 0.3,
+   "count": 47
+  }
+ ],
+ "widths": {
+  "power": {
+   "total_mm": 137.3,
+   "min_mm": 0.4,
+   "median_by_length_mm": 0.4,
+   "max_mm": 0.4,
+   "by_width_mm": {
+    "0.4": 137.3
+   }
+  },
+  "gnd": {
+   "total_mm": 230.9,
+   "min_mm": 0.127,
+   "median_by_length_mm": 0.127,
+   "max_mm": 0.127,
+   "by_width_mm": {
+    "0.127": 230.9
+   }
+  },
+  "signal": {
+   "total_mm": 732.4,
+   "min_mm": 0.127,
+   "median_by_length_mm": 0.127,
+   "max_mm": 0.4,
+   "by_width_mm": {
+    "0.127": 606.8,
+    "0.256": 86.3,
+    "0.4": 39.3
+   }
+  }
+ },
+ "pairs": [
+  {
+   "nets": [
+    "USB_DP",
+    "USB_DN"
+   ],
+   "a": {
+    "track_mm": 43.18,
+    "widths_mm": [
+     0.256
+    ],
+    "vias": 3,
+    "layers": [
+     "B.Cu",
+     "F.Cu",
+     "In2.Cu"
+    ]
+   },
+   "b": {
+    "track_mm": 43.09,
+    "widths_mm": [
+     0.256
+    ],
+    "vias": 2,
+    "layers": [
+     "B.Cu",
+     "F.Cu"
+    ]
+   },
+   "mismatch_mm": 0.09
+  }
+ ],
+ "satellite_summary": {
+  "decoupling": {
+   "gap_mm": {
+    "n": 6,
+    "min": 0.93,
+    "median": 3.42,
+    "p75": 3.53,
+    "p90": 5.62,
+    "max": 7.68
+   },
+   "centre_mm": {
+    "n": 6,
+    "min": 2.26,
+    "median": 4.91,
+    "p75": 6.04,
+    "p90": 8.08,
+    "max": 9.74
+   },
+   "copper_path_mm": {
+    "n": 6,
+    "min": 2.41,
+    "median": 7.36,
+    "p75": 8.05,
+    "p90": 10.21,
+    "max": 12.19
+   }
+  },
+  "resistor": {
+   "gap_mm": {
+    "n": 9,
+    "min": 1.81,
+    "median": 5.46,
+    "p75": 7.93,
+    "p90": 13.06,
+    "max": 19.09
+   },
+   "centre_mm": {
+    "n": 9,
+    "min": 2.9,
+    "median": 6.7,
+    "p75": 9.33,
+    "p90": 14.52,
+    "max": 20.54
+   },
+   "copper_path_mm": {
+    "n": 9,
+    "min": 3.09,
+    "median": 9.5,
+    "p75": 13.46,
+    "p90": 16.98,
+    "max": 24.69
+   }
+  },
+  "cap_signal": {
+   "gap_mm": {
+    "n": 2,
+    "min": 9.57,
+    "median": 11.37,
+    "p75": 12.26,
+    "p90": 12.8,
+    "max": 13.16
+   },
+   "centre_mm": {
+    "n": 2,
+    "min": 10.86,
+    "median": 12.75,
+    "p75": 13.7,
+    "p90": 14.27,
+    "max": 14.65
+   },
+   "copper_path_mm": {
+    "n": 2,
+    "min": 11.2,
+    "median": 13.97,
+    "p75": 15.36,
+    "p90": 16.2,
+    "max": 16.75
+   }
+  },
+  "other": {
+   "gap_mm": {
+    "n": 1,
+    "min": 4.77,
+    "median": 4.77,
+    "p75": 4.77,
+    "p90": 4.77,
+    "max": 4.77
+   },
+   "centre_mm": {
+    "n": 1,
+    "min": 6.42,
+    "median": 6.42,
+    "p75": 6.42,
+    "p90": 6.42,
+    "max": 6.42
+   },
+   "copper_path_mm": {
+    "n": 1,
+    "min": 10.74,
+    "median": 10.74,
+    "p75": 10.74,
+    "p90": 10.74,
+    "max": 10.74
+   }
+  }
+ },
+ "links": {
+  "U3:J1": [
+   {
+    "net": "USB_DN",
+    "from": "U3.3",
+    "to": "J1.A7",
+    "gap_mm": 2.7,
+    "centre_mm": 4.17,
+    "copper_path_mm": 4.4
+   },
+   {
+    "net": "USB_DP",
+    "from": "U3.1",
+    "to": "J1.A6",
+    "gap_mm": 2.7,
+    "centre_mm": 4.17,
+    "copper_path_mm": 4.4
+   },
+   {
+    "net": "VBUS",
+    "from": "U3.5",
+    "to": "J1.A4",
+    "gap_mm": 5.33,
+    "centre_mm": 6.86,
+    "copper_path_mm": 18.68
+   }
+  ]
+ },
+ "satellites": [
+  {
+   "part": "C7",
+   "value": "100nF",
+   "package": "C_0603_1608Metric",
+   "net": "EN",
+   "other_net": "GND",
+   "role": "cap_signal",
+   "target": "SW2.1",
+   "target_value": "RST",
+   "target_package": "SW_SPST_TL3305A",
+   "gap_mm": 13.16,
+   "centre_mm": 14.65,
+   "copper_path_mm": 16.75,
+   "same_side": true
+  },
+  {
+   "part": "R6",
+   "value": "330",
+   "package": "R_0402_1005Metric",
+   "net": "IO48",
+   "other_net": "D1_LED_DIN",
+   "role": "resistor",
+   "target": "J3.13",
+   "target_value": "Right",
+   "target_package": "PinHeader_1x18_P2.54mm_Vertical",
+   "gap_mm": 5.46,
+   "centre_mm": 6.64,
+   "copper_path_mm": 13.46,
+   "same_side": true
+  },
+  {
+   "part": "D4",
+   "value": "1N5819W",
+   "package": "D_SOD-123",
+   "net": "VBUS",
+   "other_net": "D1_VLED",
+   "role": "other",
+   "target": "U2.3",
+   "target_value": "AMS1117-3.3",
+   "target_package": "SOT-223-3_TabPin2",
+   "gap_mm": 4.77,
+   "centre_mm": 6.42,
+   "copper_path_mm": 10.74,
+   "same_side": true
+  },
+  {
+   "part": "R5",
+   "value": "10k",
+   "package": "R_0603_1608Metric",
+   "net": "3V3",
+   "other_net": "EN",
+   "role": "resistor",
+   "target": "U2.2",
+   "target_value": "AMS1117-3.3",
+   "target_package": "SOT-223-3_TabPin2",
+   "gap_mm": 3.29,
+   "centre_mm": 4.96,
+   "copper_path_mm": 5.34,
+   "same_side": true
+  },
+  {
+   "part": "R5",
+   "value": "10k",
+   "package": "R_0603_1608Metric",
+   "net": "EN",
+   "other_net": "3V3",
+   "role": "resistor",
+   "target": "SW2.1",
+   "target_value": "RST",
+   "target_package": "SW_SPST_TL3305A",
+   "gap_mm": 11.55,
+   "centre_mm": 13.02,
+   "copper_path_mm": 15.05,
+   "same_side": true
+  },
+  {
+   "part": "C6",
+   "value": "100nF",
+   "package": "C_0603_1608Metric",
+   "net": "IO0",
+   "other_net": "GND",
+   "role": "cap_signal",
+   "target": "SW1.1",
+   "target_value": "BOOT",
+   "target_package": "SW_SPST_TL3305A",
+   "gap_mm": 9.57,
+   "centre_mm": 10.86,
+   "copper_path_mm": 11.2,
+   "same_side": true
+  },
+  {
+   "part": "R4",
+   "value": "10k",
+   "package": "R_0603_1608Metric",
+   "net": "3V3",
+   "other_net": "IO0",
+   "role": "resistor",
+   "target": "U2.2",
+   "target_value": "AMS1117-3.3",
+   "target_package": "SOT-223-3_TabPin2",
+   "gap_mm": 4.08,
+   "centre_mm": 6.7,
+   "copper_path_mm": 7.21,
+   "same_side": true
+  },
+  {
+   "part": "R4",
+   "value": "10k",
+   "package": "R_0603_1608Metric",
+   "net": "IO0",
+   "other_net": "3V3",
+   "role": "resistor",
+   "target": "SW1.1",
+   "target_value": "BOOT",
+   "target_package": "SW_SPST_TL3305A",
+   "gap_mm": 7.93,
+   "centre_mm": 9.17,
+   "copper_path_mm": 9.5,
+   "same_side": true
+  },
+  {
+   "part": "R1",
+   "value": "10k",
+   "package": "R_0603_1608Metric",
+   "net": "3V3",
+   "other_net": "EN",
+   "role": "resistor",
+   "target": "U2.2",
+   "target_value": "AMS1117-3.3",
+   "target_package": "SOT-223-3_TabPin2",
+   "gap_mm": 6.6,
+   "centre_mm": 9.33,
+   "copper_path_mm": 11.2,
+   "same_side": true
+  },
+  {
+   "part": "R1",
+   "value": "10k",
+   "package": "R_0603_1608Metric",
+   "net": "EN",
+   "other_net": "3V3",
+   "role": "resistor",
+   "target": "SW2.1",
+   "target_value": "RST",
+   "target_package": "SW_SPST_TL3305A",
+   "gap_mm": 19.09,
+   "centre_mm": 20.54,
+   "copper_path_mm": 24.69,
+   "same_side": true
+  },
+  {
+   "part": "C11",
+   "value": "10uF",
+   "package": "C_0805_2012Metric",
+   "net": "VBUS",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "J1.A9",
+   "target_value": "USB-C",
+   "target_package": "USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+   "gap_mm": 3.42,
+   "centre_mm": 4.91,
+   "copper_path_mm": 7.51,
+   "same_side": true
+  },
+  {
+   "part": "C5",
+   "value": "10uF",
+   "package": "C_0805_2012Metric",
+   "net": "3V3",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U2.2",
+   "target_value": "AMS1117-3.3",
+   "target_package": "SOT-223-3_TabPin2",
+   "gap_mm": 0.93,
+   "centre_mm": 3.41,
+   "copper_path_mm": 3.54,
+   "same_side": true
+  },
+  {
+   "part": "C4",
+   "value": "10uF",
+   "package": "C_0805_2012Metric",
+   "net": "VBUS",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U2.3",
+   "target_value": "AMS1117-3.3",
+   "target_package": "SOT-223-3_TabPin2",
+   "gap_mm": 7.68,
+   "centre_mm": 9.74,
+   "copper_path_mm": 12.19,
+   "same_side": true
+  },
+  {
+   "part": "R3",
+   "value": "5.1k",
+   "package": "R_0402_1005Metric",
+   "net": "J1_CC2",
+   "other_net": "GND",
+   "role": "resistor",
+   "target": "J1.B5",
+   "target_value": "USB-C",
+   "target_package": "USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+   "gap_mm": 1.81,
+   "centre_mm": 2.9,
+   "copper_path_mm": 3.09,
+   "same_side": true
+  },
+  {
+   "part": "C3",
+   "value": "10uF",
+   "package": "C_0805_2012Metric",
+   "net": "VBUS",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "J1.A4",
+   "target_value": "USB-C",
+   "target_package": "USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+   "gap_mm": 3.42,
+   "centre_mm": 4.91,
+   "copper_path_mm": 7.2,
+   "same_side": true
+  },
+  {
+   "part": "C1",
+   "value": "100nF",
+   "package": "C_0603_1608Metric",
+   "net": "3V3",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U1.2",
+   "target_value": "ESP32-S3-WROOM-1-N8R8",
+   "target_package": "ESP32-S3-WROOM-1",
+   "gap_mm": 0.98,
+   "centre_mm": 2.26,
+   "copper_path_mm": 2.41,
+   "same_side": true
+  },
+  {
+   "part": "R2",
+   "value": "5.1k",
+   "package": "R_0402_1005Metric",
+   "net": "J1_CC1",
+   "other_net": "GND",
+   "role": "resistor",
+   "target": "J1.A5",
+   "target_value": "USB-C",
+   "target_package": "USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+   "gap_mm": 2.15,
+   "centre_mm": 3.19,
+   "copper_path_mm": 4.21,
+   "same_side": true
+  },
+  {
+   "part": "C2",
+   "value": "10uF",
+   "package": "C_0805_2012Metric",
+   "net": "3V3",
+   "other_net": "GND",
+   "role": "decoupling",
+   "target": "U2.2",
+   "target_value": "AMS1117-3.3",
+   "target_package": "SOT-223-3_TabPin2",
+   "gap_mm": 3.57,
+   "centre_mm": 6.42,
+   "copper_path_mm": 8.23,
+   "same_side": true
+  }
+ ]
+}

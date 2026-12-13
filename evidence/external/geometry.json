@@ -1,0 +1,612 @@
+{
+ "_note": "Kiểm hình học từng net (python -m refkit.geometry <board.kicad_pcb>) trên các board tham chiếu ngoài của sources.json, đúng commit và SHA256 ghi ở đó. 'segments' chỉ đếm đoạn thẳng (cung tròn không xét góc). Dùng để quyết định phép kiểm nào đủ căn cứ để trừ điểm: chỉ off_angle và acute_bend (acute_bend đã nằm trong R_CORNER). Các mục còn lại có ở phần lớn board thật nên refkit/score.py chỉ ghi vào metrics.geometry. 'pad_entry' của mỗi board: 'crossings' là số chỗ trục track cắt mép pad chữ nhật cùng net, 'clean_pct' là phần trăm chỗ cắt vuông góc và đúng trục pad; 'grazes' đếm riêng (đồng của track lấn vào pad mà trục track không vào pad). Mọi board ngoài đều có lỗi này, nên pad_entry là chuẩn riêng của thiết kế tham chiếu trong repo (bắt buộc bằng 0), không phải căn cứ để trừ điểm board được chấm. 'under_body' của mỗi board: 'two_pad_parts' là số linh kiện có đúng hai pad dán, 'two_pad_crossed' là bao nhiêu trong số đó có track khác net đi giữa hai pad; 'bridge', 'fanout', 'via' là đồng của chính linh kiện nằm dưới thân nó (mục under_own). Một phần board thật có track đi giữa hai pad của điện trở, tụ; vì vậy under_body cũng là chuẩn riêng của thiết kế tham chiếu, không phải căn cứ để trừ điểm.",
+ "tool": "refkit/geometry.py",
+ "thresholds": {
+  "off_angle_deg": 0.5,
+  "sliver_mm": 0.12,
+  "centre_mm": 0.06,
+  "entry_skew_deg": 1.0,
+  "long_edge_mm": 1.4,
+  "edge_margin_mm": 0.1,
+  "graze_mm": 0.005,
+  "via_pad_gap_mm": 0.1
+ },
+ "total": {
+  "boards": 12,
+  "segments": 6750,
+  "findings": {
+   "off_angle": 1,
+   "sliver": 435,
+   "retrace": 165,
+   "acute_bend": 14,
+   "off_centre": 218,
+   "loose_end": 98,
+   "via_on_pad": 159,
+   "pad_entry": 1088,
+   "under_body": 182,
+   "acute_branch": 121,
+   "wider_than_pad": 61,
+   "loop": 53,
+   "under_own": 394
+  },
+  "boards_with_any": {
+   "off_angle": 1,
+   "sliver": 11,
+   "retrace": 7,
+   "acute_bend": 3,
+   "off_centre": 12,
+   "loose_end": 6,
+   "via_on_pad": 7,
+   "pad_entry": 12,
+   "under_body": 11,
+   "acute_branch": 10,
+   "wider_than_pad": 5,
+   "loop": 9,
+   "under_own": 11
+  },
+  "pad_entry": {
+   "crossings": 2072,
+   "diagonal": 493,
+   "off_axis": 235,
+   "grazes": 360,
+   "clean_pct": 64.9
+  },
+  "under_body": {
+   "two_pad_parts": 324,
+   "two_pad_crossed": 32,
+   "parts_crossed": 111,
+   "foreign_tracks": 70,
+   "foreign_vias": 22,
+   "own_tracks": 90,
+   "bridge": 26,
+   "fanout": 142,
+   "via": 226,
+   "two_pad_crossed_pct": 9.9,
+   "boards_with_two_pad_crossed": 6
+  }
+ },
+ "boards": {
+  "easybe__ez-uart-adapter": {
+   "repo": "https://github.com/easybe/ez-uart-adapter",
+   "commit": "c441e3ba0a219c965a3a5a8f8d772ababef98590",
+   "pcb": "ez-uart-adapter.kicad_pcb",
+   "pcb_sha256": "fb68e8eaa9d2cb6bf2b17c1eba348508a1c286a219a2dc1386e29722622d4237",
+   "segments": 194,
+   "vias": 21,
+   "pads": 97,
+   "summary": {
+    "off_angle": 0,
+    "sliver": 20,
+    "retrace": 7,
+    "acute_bend": 0,
+    "off_centre": 22,
+    "loose_end": 7,
+    "via_on_pad": 6,
+    "pad_entry": 19,
+    "under_body": 2,
+    "acute_branch": 2,
+    "wider_than_pad": 1,
+    "loop": 2,
+    "under_own": 7
+   },
+   "pad_entry": {
+    "crossings": 79,
+    "diagonal": 10,
+    "off_axis": 6,
+    "grazes": 3,
+    "clean_pct": 79.7
+   },
+   "under_body": {
+    "two_pad_parts": 14,
+    "two_pad_crossed": 0,
+    "two_pad_crossed_pct": 0.0,
+    "parts_crossed": 2,
+    "foreign_tracks": 0,
+    "foreign_vias": 0,
+    "own_tracks": 2,
+    "bridge": 0,
+    "fanout": 5,
+    "via": 2
+   },
+   "off_angle": []
+  },
+  "HeyPCB__esp32-s3-devkit": {
+   "repo": "https://github.com/HeyPCB/esp32-s3-devkit",
+   "commit": "4b01b335b4ec1e0c9e189e1b368ceb6301be8c96",
+   "pcb": "esp32-s3-devkit.kicad_pcb",
+   "pcb_sha256": "72d334d0270046aa8142d45d46fc3e50d25f35719185848cfa25396d265fe068",
+   "segments": 397,
+   "vias": 47,
+   "pads": 188,
+   "summary": {
+    "off_angle": 0,
+    "sliver": 12,
+    "retrace": 0,
+    "acute_bend": 0,
+    "off_centre": 1,
+    "loose_end": 0,
+    "via_on_pad": 0,
+    "pad_entry": 69,
+    "under_body": 28,
+    "acute_branch": 0,
+    "wider_than_pad": 0,
+    "loop": 1,
+    "under_own": 26
+   },
+   "pad_entry": {
+    "crossings": 166,
+    "diagonal": 57,
+    "off_axis": 8,
+    "grazes": 4,
+    "clean_pct": 60.8
+   },
+   "under_body": {
+    "two_pad_parts": 19,
+    "two_pad_crossed": 0,
+    "two_pad_crossed_pct": 0.0,
+    "parts_crossed": 17,
+    "foreign_tracks": 3,
+    "foreign_vias": 0,
+    "own_tracks": 25,
+    "bridge": 7,
+    "fanout": 2,
+    "via": 17
+   },
+   "off_angle": []
+  },
+  "Sleepdealr__RP2040-designguide": {
+   "repo": "https://github.com/Sleepdealr/RP2040-designguide",
+   "commit": "a9afaa2ea5ee9d859ef126d919c607737a75eb30",
+   "pcb": "PCB/RP2040-Guide.kicad_pcb",
+   "pcb_sha256": "dd33cfc77577ddddfd679fbb474d0f3d2ac06e801749660bf002b46cf029d829",
+   "segments": 433,
+   "vias": 32,
+   "pads": 203,
+   "summary": {
+    "off_angle": 0,
+    "sliver": 17,
+    "retrace": 0,
+    "acute_bend": 0,
+    "off_centre": 15,
+    "loose_end": 16,
+    "via_on_pad": 0,
+    "pad_entry": 46,
+    "under_body": 2,
+    "acute_branch": 1,
+    "wider_than_pad": 4,
+    "loop": 1,
+    "under_own": 9
+   },
+   "pad_entry": {
+    "crossings": 165,
+    "diagonal": 19,
+    "off_axis": 5,
+    "grazes": 22,
+    "clean_pct": 85.5
+   },
+   "under_body": {
+    "two_pad_parts": 25,
+    "two_pad_crossed": 0,
+    "two_pad_crossed_pct": 0.0,
+    "parts_crossed": 1,
+    "foreign_tracks": 0,
+    "foreign_vias": 0,
+    "own_tracks": 2,
+    "bridge": 1,
+    "fanout": 4,
+    "via": 4
+   },
+   "off_angle": []
+  },
+  "OLIMEX__ESP32-S3-DevKit-LiPo": {
+   "repo": "https://github.com/OLIMEX/ESP32-S3-DevKit-LiPo",
+   "commit": "98e62ae2b9b1e52448ec585089730defb45ba869",
+   "pcb": "HARDWARE/ESP32-S3-DevKit-LiPo_Rev_B/ESP32-S3-DevKit-LiPo_Rev_B.kicad_pcb",
+   "pcb_sha256": "381719f1a1124874a4369bfedebbc98d378fe6abf39d009a775668859eee8cab",
+   "segments": 1324,
+   "vias": 128,
+   "pads": 287,
+   "summary": {
+    "off_angle": 0,
+    "sliver": 82,
+    "retrace": 60,
+    "acute_bend": 1,
+    "off_centre": 20,
+    "loose_end": 11,
+    "via_on_pad": 24,
+    "pad_entry": 260,
+    "under_body": 18,
+    "acute_branch": 51,
+    "wider_than_pad": 3,
+    "loop": 13,
+    "under_own": 107
+   },
+   "pad_entry": {
+    "crossings": 368,
+    "diagonal": 99,
+    "off_axis": 39,
+    "grazes": 122,
+    "clean_pct": 62.5
+   },
+   "under_body": {
+    "two_pad_parts": 39,
+    "two_pad_crossed": 3,
+    "two_pad_crossed_pct": 7.7,
+    "parts_crossed": 9,
+    "foreign_tracks": 9,
+    "foreign_vias": 3,
+    "own_tracks": 6,
+    "bridge": 6,
+    "fanout": 37,
+    "via": 64
+   },
+   "off_angle": []
+  },
+  "skot__bitaxe": {
+   "repo": "https://github.com/skot/bitaxe",
+   "commit": "942bbd97aab09b12d826c6e82c64f3fb91246c4c",
+   "pcb": "bitaxeUltra.kicad_pcb",
+   "pcb_sha256": "267a1aa4475efa098e13af90b2f5280f69b5e9ed2fc7f71da87dccb56a8adec9",
+   "segments": 933,
+   "vias": 201,
+   "pads": 444,
+   "summary": {
+    "off_angle": 0,
+    "sliver": 101,
+    "retrace": 10,
+    "acute_bend": 4,
+    "off_centre": 35,
+    "loose_end": 9,
+    "via_on_pad": 21,
+    "pad_entry": 82,
+    "under_body": 5,
+    "acute_branch": 7,
+    "wider_than_pad": 36,
+    "loop": 5,
+    "under_own": 44
+   },
+   "pad_entry": {
+    "crossings": 295,
+    "diagonal": 33,
+    "off_axis": 21,
+    "grazes": 28,
+    "clean_pct": 81.7
+   },
+   "under_body": {
+    "two_pad_parts": 68,
+    "two_pad_crossed": 0,
+    "two_pad_crossed_pct": 0.0,
+    "parts_crossed": 5,
+    "foreign_tracks": 0,
+    "foreign_vias": 0,
+    "own_tracks": 5,
+    "bridge": 3,
+    "fanout": 13,
+    "via": 28
+   },
+   "off_angle": []
+  },
+  "TLDR-Electronics__STM8S003F3_PCB_Breakout_and_C_examples": {
+   "repo": "https://github.com/TLDR-Electronics/STM8S003F3_PCB_Breakout_and_C_examples",
+   "commit": "f9e07dc972553364f64f204e0351ce0e939eca3a",
+   "pcb": "hardware/STM8S003F3.kicad_pcb",
+   "pcb_sha256": "a82c380f985d4e8948d875fa4825951311db6b79248523a664d44423b944c3ac",
+   "segments": 178,
+   "vias": 19,
+   "pads": 70,
+   "summary": {
+    "off_angle": 0,
+    "sliver": 0,
+    "retrace": 1,
+    "acute_bend": 0,
+    "off_centre": 3,
+    "loose_end": 0,
+    "via_on_pad": 0,
+    "pad_entry": 8,
+    "under_body": 3,
+    "acute_branch": 1,
+    "wider_than_pad": 0,
+    "loop": 1,
+    "under_own": 12
+   },
+   "pad_entry": {
+    "crossings": 56,
+    "diagonal": 1,
+    "off_axis": 4,
+    "grazes": 3,
+    "clean_pct": 91.1
+   },
+   "under_body": {
+    "two_pad_parts": 11,
+    "two_pad_crossed": 1,
+    "two_pad_crossed_pct": 9.1,
+    "parts_crossed": 2,
+    "foreign_tracks": 1,
+    "foreign_vias": 0,
+    "own_tracks": 2,
+    "bridge": 0,
+    "fanout": 7,
+    "via": 5
+   },
+   "off_angle": []
+  },
+  "TG9541__stm8s001rs485": {
+   "repo": "https://github.com/TG9541/stm8s001rs485",
+   "commit": "fe84b459e16c10dad60d0bea8b5c1b21dbaab221",
+   "pcb": "stm8s001rs485.kicad_pcb",
+   "pcb_sha256": "bf5f3b1fa7bffad10fb3a1c8130f8ba499dbe5c3fd0137fe1c25b2f309e685ef",
+   "segments": 204,
+   "vias": 15,
+   "pads": 67,
+   "summary": {
+    "off_angle": 0,
+    "sliver": 14,
+    "retrace": 7,
+    "acute_bend": 0,
+    "off_centre": 8,
+    "loose_end": 0,
+    "via_on_pad": 12,
+    "pad_entry": 67,
+    "under_body": 6,
+    "acute_branch": 1,
+    "wider_than_pad": 0,
+    "loop": 1,
+    "under_own": 23
+   },
+   "pad_entry": {
+    "crossings": 91,
+    "diagonal": 37,
+    "off_axis": 11,
+    "grazes": 19,
+    "clean_pct": 47.3
+   },
+   "under_body": {
+    "two_pad_parts": 15,
+    "two_pad_crossed": 3,
+    "two_pad_crossed_pct": 20.0,
+    "parts_crossed": 6,
+    "foreign_tracks": 3,
+    "foreign_vias": 0,
+    "own_tracks": 3,
+    "bridge": 1,
+    "fanout": 11,
+    "via": 11
+   },
+   "off_angle": []
+  },
+  "W8LID__RS-485-FW": {
+   "repo": "https://github.com/W8LID/RS-485-FW",
+   "commit": "0f73bd432719a29a387ab442106ff9ddcb7cd763",
+   "pcb": "KiCad/FeatherWing_485.kicad_pcb",
+   "pcb_sha256": "23d5a9b9f17823d410929387c9a33787e0fa8a8f27716e8645ee7e477ca575fa",
+   "segments": 78,
+   "vias": 11,
+   "pads": 80,
+   "summary": {
+    "off_angle": 0,
+    "sliver": 4,
+    "retrace": 0,
+    "acute_bend": 0,
+    "off_centre": 4,
+    "loose_end": 0,
+    "via_on_pad": 0,
+    "pad_entry": 22,
+    "under_body": 4,
+    "acute_branch": 1,
+    "wider_than_pad": 0,
+    "loop": 0,
+    "under_own": 3
+   },
+   "pad_entry": {
+    "crossings": 57,
+    "diagonal": 15,
+    "off_axis": 6,
+    "grazes": 1,
+    "clean_pct": 63.2
+   },
+   "under_body": {
+    "two_pad_parts": 8,
+    "two_pad_crossed": 1,
+    "two_pad_crossed_pct": 12.5,
+    "parts_crossed": 4,
+    "foreign_tracks": 1,
+    "foreign_vias": 0,
+    "own_tracks": 3,
+    "bridge": 0,
+    "fanout": 3,
+    "via": 0
+   },
+   "off_angle": []
+  },
+  "SolderedElectronics__RS-485-Transceiver-breakout-hardware-design": {
+   "repo": "https://github.com/SolderedElectronics/RS-485-Transceiver-breakout-hardware-design",
+   "commit": "22fb2d67cd4cd06996c4f092d209308e0b192f56",
+   "pcb": "CAD/V1.0.0/RS-485_breakout.kicad_pcb",
+   "pcb_sha256": "e6dadeb316e27c3f2ee009681daeddefc4a983fcb6300ba23792541d19495a75",
+   "segments": 57,
+   "vias": 19,
+   "pads": 41,
+   "summary": {
+    "off_angle": 0,
+    "sliver": 3,
+    "retrace": 0,
+    "acute_bend": 0,
+    "off_centre": 1,
+    "loose_end": 0,
+    "via_on_pad": 0,
+    "pad_entry": 8,
+    "under_body": 0,
+    "acute_branch": 1,
+    "wider_than_pad": 0,
+    "loop": 0,
+    "under_own": 3
+   },
+   "pad_entry": {
+    "crossings": 27,
+    "diagonal": 4,
+    "off_axis": 1,
+    "grazes": 3,
+    "clean_pct": 81.5
+   },
+   "under_body": {
+    "two_pad_parts": 9,
+    "two_pad_crossed": 0,
+    "two_pad_crossed_pct": 0.0,
+    "parts_crossed": 0,
+    "foreign_tracks": 0,
+    "foreign_vias": 0,
+    "own_tracks": 0,
+    "bridge": 0,
+    "fanout": 3,
+    "via": 0
+   },
+   "off_angle": []
+  },
+  "iNavFlight__hardware": {
+   "repo": "https://github.com/iNavFlight/hardware",
+   "commit": "5440cb3e6ce35cf39d9777c8eaf715e5cb52452f",
+   "pcb": "PowerSwitch/PowerSwitch.kicad_pcb",
+   "pcb_sha256": "4b567098a3d861e51b302e4e2d2c2a1ee75ce4d165779a715b82a0cc5e41cd76",
+   "segments": 27,
+   "vias": 25,
+   "pads": 19,
+   "summary": {
+    "off_angle": 0,
+    "sliver": 1,
+    "retrace": 0,
+    "acute_bend": 0,
+    "off_centre": 3,
+    "loose_end": 0,
+    "via_on_pad": 24,
+    "pad_entry": 8,
+    "under_body": 2,
+    "acute_branch": 0,
+    "wider_than_pad": 0,
+    "loop": 0,
+    "under_own": 0
+   },
+   "pad_entry": {
+    "crossings": 20,
+    "diagonal": 3,
+    "off_axis": 3,
+    "grazes": 2,
+    "clean_pct": 70.0
+   },
+   "under_body": {
+    "two_pad_parts": 6,
+    "two_pad_crossed": 0,
+    "two_pad_crossed_pct": 0.0,
+    "parts_crossed": 2,
+    "foreign_tracks": 1,
+    "foreign_vias": 0,
+    "own_tracks": 1,
+    "bridge": 0,
+    "fanout": 0,
+    "via": 0
+   },
+   "off_angle": []
+  },
+  "joric__nrfmicro": {
+   "repo": "https://github.com/joric/nrfmicro",
+   "commit": "5ac390d9d133e781a46a9c9fe43880f4826422e0",
+   "pcb": "hardware/nrfmicro.kicad_pcb",
+   "pcb_sha256": "4e97b60b7a941a044e42f400771658ac670ccfcb0f9e3b199a3cbd54fa22b1c8",
+   "segments": 397,
+   "vias": 25,
+   "pads": 137,
+   "summary": {
+    "off_angle": 0,
+    "sliver": 40,
+    "retrace": 9,
+    "acute_bend": 0,
+    "off_centre": 24,
+    "loose_end": 3,
+    "via_on_pad": 5,
+    "pad_entry": 53,
+    "under_body": 18,
+    "acute_branch": 2,
+    "wider_than_pad": 0,
+    "loop": 2,
+    "under_own": 21
+   },
+   "pad_entry": {
+    "crossings": 123,
+    "diagonal": 31,
+    "off_axis": 13,
+    "grazes": 9,
+    "clean_pct": 64.2
+   },
+   "under_body": {
+    "two_pad_parts": 14,
+    "two_pad_crossed": 1,
+    "two_pad_crossed_pct": 7.1,
+    "parts_crossed": 13,
+    "foreign_tracks": 5,
+    "foreign_vias": 0,
+    "own_tracks": 13,
+    "bridge": 0,
+    "fanout": 12,
+    "via": 9
+   },
+   "off_angle": []
+  },
+  "OLIMEX__ESP32-POE": {
+   "repo": "https://github.com/OLIMEX/ESP32-POE",
+   "commit": "deb38a377d50eadb04ddc7118a17a5ae58b1ee53",
+   "pcb": "HARDWARE/ESP32-PoE-hardware-revision-M2/ESP32-PoE_Rev_M2.kicad_pcb",
+   "pcb_sha256": "7c9f634768ff4e8aee67b8f2f83d0495ab00e2f50209c5dd133a9f39e8bce9fa",
+   "segments": 2528,
+   "vias": 233,
+   "pads": 603,
+   "summary": {
+    "off_angle": 1,
+    "sliver": 141,
+    "retrace": 71,
+    "acute_bend": 9,
+    "off_centre": 82,
+    "loose_end": 52,
+    "via_on_pad": 67,
+    "pad_entry": 446,
+    "under_body": 94,
+    "acute_branch": 54,
+    "wider_than_pad": 17,
+    "loop": 27,
+    "under_own": 139
+   },
+   "pad_entry": {
+    "crossings": 625,
+    "diagonal": 184,
+    "off_axis": 118,
+    "grazes": 144,
+    "clean_pct": 51.7
+   },
+   "under_body": {
+    "two_pad_parts": 96,
+    "two_pad_crossed": 23,
+    "two_pad_crossed_pct": 24.0,
+    "parts_crossed": 50,
+    "foreign_tracks": 47,
+    "foreign_vias": 19,
+    "own_tracks": 28,
+    "bridge": 8,
+    "fanout": 45,
+    "via": 86
+   },
+   "off_angle": [
+    {
+     "net": "GND",
+     "at": [
+      116.459,
+      151.257
+     ],
+     "to": [
+      115.951,
+      150.876
+     ],
+     "length_mm": 0.64,
+     "off_deg": 8.1
+    }
+   ]
+  }
+ }
+}
