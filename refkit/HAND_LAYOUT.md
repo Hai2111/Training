@@ -1,6 +1,6 @@
 # Layout "bằng tay" cho agent
 
-Bản một trang, chỉ gồm luật, con số và lệnh kiểm: [RULES.md](RULES.md).
+Bản một trang, chỉ gồm quy ước, con số và lệnh kiểm: [RULES.md](RULES.md). Tài liệu này và trang đó mô tả cách 50 board của `refdesigns/` được làm; luật layout chính thức là [Hai2111/LayoutRule](https://github.com/Hai2111/LayoutRule), và bộ tham chiếu hiện chưa đạt ba quy định của nó (mục 0 của RULES.md).
 
 "Bằng tay" ở đây nghĩa là: **mọi toạ độ linh kiện, mọi điểm gập của track, mọi via đều do người (hoặc agent) viết ra và ghi lý do**.
 Không có bước nào tự tìm đường. KiCad chỉ được dùng để đặt đúng những gì đã viết, đổ zone, và kiểm DRC.

@@ -5,7 +5,8 @@ Nhánh `vector/refkit-2026-12-01`, tách từ `restructure/topology-dataset` (43
 | Đọc gì | Ở đâu |
 |---|---|
 | Đánh giá repo, lỗi của dataset và của `tools/score.py` | [EVALUATION.md](EVALUATION.md) |
-| Luật layout trên một trang: con số, lệnh kiểm, khi nào được nới | [RULES.md](RULES.md) |
+| Quy ước layout của bộ tham chiếu trên một trang (PROPOSED; luật chính thức ở Hai2111/LayoutRule) | [RULES.md](RULES.md) |
+| Đề xuất gửi owner của LayoutRule, kèm ba chỗ bộ tham chiếu chưa đạt LayoutRule | [../reviews/layout_rule_proposals/](../reviews/layout_rule_proposals/PR_reference-set-conventions_2026-12-14.md) |
 | Cách layout bằng tay và cú pháp `plan.json` | [HAND_LAYOUT.md](HAND_LAYOUT.md) |
 | 50 thiết kế tham chiếu | [../refdesigns/CATALOG.md](../refdesigns/CATALOG.md) |
 | Các bài toán đi dây và cách giải | [../refdesigns/PROBLEMS.md](../refdesigns/PROBLEMS.md) |

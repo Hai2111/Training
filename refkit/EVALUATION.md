@@ -118,9 +118,14 @@ Mục 6 ghi đầy đủ từng quy ước và cái giá đã trả. Mục này 
 
 ### Đang ở đâu
 
-- `main` đứng ở `f82546d` (28/11) và không có CI. Nhánh `vector/refkit-2026-12-01` đi trước hơn 40 commit, chưa merge và chưa có pull request; sáu pull request khác đang mở. Agent đọc `main` không thấy luật nào của nhánh này.
+Cập nhật 14/12.
+
+- Nhánh `vector/refkit-2026-12-01` đã vào `main` ngày 13/12 (pull request #7, kèm #5); `main` có CI và CI đạt.
+- **Bộ tham chiếu được làm mà không đối chiếu LayoutRule**, dù `README.md` ghi luật lấy từ đó. Đối chiếu lần đầu ngày 14/12 với LayoutRule `main` `ddb8127`: 50 board chưa đạt ba quy định đã có
+  (một bề rộng trace cho cả board: 44 board có hơn một bề rộng; via cách pad 0.3 mm: 215 trong 803 via; chạc ba không có góc 90°: 65 chỗ ở 29 board).
+  Các quy ước của nhánh này vì thế chỉ là **đề xuất**, ghi ở [reviews/layout_rule_proposals/PR_reference-set-conventions_2026-12-14.md](../reviews/layout_rule_proposals/PR_reference-set-conventions_2026-12-14.md).
 - Repo công khai và không có file giấy phép.
-- 50 / 50 thiết kế tham chiếu qua DRC của KiCad và qua mọi phép kiểm của nhánh; CI của nhánh chạy tự kiểm, chấm lại, kiểm hình học, kiểm khe và báo cáo kitbench.
+- 50 / 50 thiết kế tham chiếu qua DRC của KiCad và qua mọi phép kiểm của nhánh.
 - Chưa board nào được gia công hay đo điện. 60 mục còn nằm trong `unverified` của các `plan.json`: đồng dưới thân connector USB-C chưa đối chiếu bản vẽ của hãng (14 thiết kế), anten của module chưa đo (9), nhiệt của AMS1117 chưa tính (6), dòng tải, vùng cấm đồng của khe thẻ.
 - Các ngưỡng 0.5 mm, 0.3 mm, 1.0 mm, 1.6 mm, 3.6 mm là quy ước đo trên chính 50 board này. Bộ tham chiếu đạt chúng vì nó được vẽ lại cho tới khi đạt; điều đó không chứng minh các ngưỡng là đúng.
 - Bộ tham chiếu chỉ có board hai lớp, nhiều nhất 24 linh kiện, và chỉ phủ các họ linh kiện có trong 50 topology của dataset.
@@ -129,7 +134,7 @@ Mục 6 ghi đầy đủ từng quy ước và cái giá đã trả. Mục này 
 
 | # | Câu hỏi | Hiện trạng | Nếu để nguyên |
 |---|---|---|---|
-| 1 | Nhánh nào là hiện hành: có merge nhánh này vào `main` không? | chưa merge (mục 6, điều 6) | luật và công cụ không tới được agent khác; `AGENTS.md` trên `main` vẫn là bản cũ |
+| 1 | Năm chỗ bộ tham chiếu và LayoutRule đụng nhau (một bề rộng trace, via cách pad, chạc ba 90°, via khâu theo lưới, điểm tổng): theo bên nào? | chưa phân xử; đề xuất ở `reviews/layout_rule_proposals/` | 50 board không dùng làm tham chiếu theo LayoutRule được; hai bộ quy định cùng tồn tại |
 | 2 | Giấy phép nào, hay chuyển repo về riêng tư? | công khai, không giấy phép | người ngoài không có quyền dùng lại; ý định của chủ repo không rõ |
 | 3 | Có duyệt phần sửa dataset không (map chân `BTN_6x6`, vỏ `MICROSD`), và kích thước board tính theo cách nào? | hai chỗ sửa đã nằm trên nhánh, chờ duyệt; kích thước board chưa quyết (mục 6, điều 1) | 50 thiết kế dựng trên map chân đã sửa; bỏ phần sửa thì phải dựng lại các thiết kế có nút và khe thẻ |
 | 4 | Pad GND nối đặc vào vùng đổ đồng, hay nan nhiệt? | cả 100 zone GND nối đặc (mục 6, điều 8) | tốt về điện; rủi ro linh kiện nhỏ dựng đứng khi hàn lò và khó sửa tay chưa được đánh giá |
