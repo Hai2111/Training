@@ -5,6 +5,8 @@ dòng điện trong `refkit/rulebook_params.json`. Chạy lại: `"C:\Program Fi
 
 Tình trạng: **50/50 ĐẠT** mọi phép kiểm (một bề rộng trace mồi, pour không thắt, KiCad DRC 0 lỗi 0 chưa nối, không chạc 90°, via cách pad >= 0,30 mm).
 
+Nhật ký các lượt chạy và sửa: [JOURNAL.md](JOURNAL.md).
+
 Luật áp (mã của sổ luật): H14 một bề rộng trace mồi; H15/H16 pour nguồn theo dòng của từng route (IPC-2221, 35 um, +10 °C); H17 khe quanh pour = w
 (miễn zone GND và pad của chính linh kiện mà route nối vào); H21 lưới via GND 2,4 mm và hàng via bọc pour; H22 via cách mép pad >= 0,30 mm.
 Dòng điện là giả định của Vector, ghi lý do từng bài trong `refkit/rulebook_params.json`; chủ repo sửa theo thiết kế thật rồi chạy lại.
