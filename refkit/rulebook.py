@@ -178,7 +178,9 @@ def run(topo_id, params, components, topologies, out_root=OUT_ROOT):
             main, entries = [], []
             for track in (track for track in tracks if track["layer"] == layer_name):
                 points = [tuple(point) for point in track["points"]]
-                start_cut, end_cut = info["entry"]
+                # lối vào pad chỉ có ở đầu đầu tiên và đầu cuối cùng của cả route, không ở hai đầu của đoạn nằm sau một via
+                start_cut = info["entry"][0] if track is tracks[0] else 0.0
+                end_cut = info["entry"][1] if track is tracks[-1] else 0.0
                 for end_index, amount in ((0, start_cut), (-1, end_cut)):
                     if amount > 0:
                         pad = pad_at(points[end_index], info["net"])
@@ -262,11 +264,12 @@ def run(topo_id, params, components, topologies, out_root=OUT_ROOT):
         gap, (pad, box) = pad_gap(point)
         if gap >= VIA_PAD_EDGE - 1e-6:
             continue
-        if item.GetNetname() == ground:
+        pinned = any(math.dist(point, tuple(spot)) < 0.01 for spot in params.get("pinned_vias", []))
+        if item.GetNetname() == ground and not pinned:
             best = None
-            for step in (0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.2, 1.5, 1.8, 2.0):
-                for k in range(16):
-                    angle = k * math.pi / 8
+            for step in (0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.2, 1.5, 1.8, 2.0, 2.3, 2.6, 3.0):
+                for k in range(32):
+                    angle = k * math.pi / 16
                     target = (point[0] + step * math.cos(angle), point[1] + step * math.sin(angle))
                     if pad_gap(target)[0] >= VIA_PAD_EDGE - 1e-6 and clear_of_others(target, ground, skip=item):
                         best = target
@@ -278,7 +281,8 @@ def run(topo_id, params, components, topologies, out_root=OUT_ROOT):
                 moved.append({"from": [round(v, 3) for v in point], "to": [round(v, 3) for v in best], "gap_before": round(gap, 3)})
                 continue
         via_pad_report.append({"net": item.GetNetname(), "at": [round(v, 3) for v in point], "gap_mm": round(gap, 3),
-                               "pad": pad.GetParentFootprint().GetReference() + "." + pad.GetNumber()})
+                               "pad": pad.GetParentFootprint().GetReference() + "." + pad.GetNumber(),
+                               **({"pinned": params.get("pinned_why", "giữ nguyên theo tham số board")} if pinned else {})})
 
     # ---- H14: a branch that meets a track at 90 degrees joins it with a 45 degree piece instead ----
     tee_fixed, tee_left = [], []
@@ -310,6 +314,86 @@ def run(topo_id, params, components, topologies, out_root=OUT_ROOT):
             if pad.GetNetname() != net_name and pad.IsOnLayer(layer) and pad.GetEffectiveShape(layer).Collide(shape, mm(0.2)):
                 return False
         return True
+
+    # ---- H22 for signal vias: slide the via away from the pad; each track ending on it is extended along its own direction,
+    # or gets a short piece in the move direction where that keeps a 135 degree bend. Kept only when every gap still holds. ----
+    def slide_signal_via(entry):
+        via = next((item for item in board.GetTracks() if item.GetClass() == "PCB_VIA"
+                    and abs(pcbnew.ToMM(item.GetPosition().x) - entry["at"][0]) < 1e-3
+                    and abs(pcbnew.ToMM(item.GetPosition().y) - entry["at"][1]) < 1e-3), None)
+        if via is None:
+            return None
+        here = entry["at"]
+        net_name = via.GetNetname()
+        attached = []
+        for item in board.GetTracks():
+            if item.GetClass() != "PCB_TRACK" or item.GetNetname() != net_name:
+                continue
+            a = (pcbnew.ToMM(item.GetStart().x), pcbnew.ToMM(item.GetStart().y))
+            b = (pcbnew.ToMM(item.GetEnd().x), pcbnew.ToMM(item.GetEnd().y))
+            if math.dist(a, here) < 1e-3:
+                attached.append((item, "start", b))
+            elif math.dist(b, here) < 1e-3:
+                attached.append((item, "end", a))
+        if not attached:
+            return None
+        for step in (0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5):
+            for k in range(8):
+                ux, uy = math.cos(k * math.pi / 4), math.sin(k * math.pi / 4)
+                target = (here[0] + ux * step, here[1] + uy * step)
+                if pad_gap(target)[0] < VIA_PAD_EDGE - 1e-6 or not clear_of_others(target, net_name, skip=via):
+                    continue
+                plan_ok, edits = True, []
+                for item, which, other in attached:
+                    vx, vy = other[0] - here[0], other[1] - here[1]
+                    length = math.hypot(vx, vy)
+                    vx, vy = vx / length, vy / length
+                    width = pcbnew.ToMM(item.GetWidth())
+                    if abs(ux * vy - uy * vx) < 1e-6:                       # move along the track itself: stretch or shorten it
+                        if math.dist(target, other) < 0.05:
+                            plan_ok = False
+                            break
+                        if not segment_clear(target, other, width, net_name, item.GetLayer(), {item.m_Uuid.AsString(), via.m_Uuid.AsString()}):
+                            plan_ok = False
+                            break
+                        edits.append(("move", item, which, None))
+                    elif abs(ux * vx + uy * vy + 0.7071) < 0.01 or abs(ux * vx + uy * vy + 1) < 0.01:   # 135 degree bend at the old point
+                        if not segment_clear(target, here, width, net_name, item.GetLayer(), {item.m_Uuid.AsString(), via.m_Uuid.AsString()}):
+                            plan_ok = False
+                            break
+                        edits.append(("stub", item, which, width))
+                    else:
+                        plan_ok = False
+                        break
+                if not plan_ok:
+                    continue
+                via.SetPosition(vec(target))
+                for kind, item, which, width in edits:
+                    if kind == "move":
+                        (item.SetStart if which == "start" else item.SetEnd)(vec(target))
+                    else:
+                        piece = pcbnew.PCB_TRACK(board)
+                        piece.SetStart(vec(target))
+                        piece.SetEnd(vec(here))
+                        piece.SetWidth(item.GetWidth())
+                        piece.SetLayer(item.GetLayer())
+                        piece.SetNet(item.GetNet())
+                        board.Add(piece)
+                return target
+        return None
+
+    still_close = []
+    for entry in via_pad_report:
+        if entry["net"] == ground or entry.get("pinned"):
+            still_close.append(entry)
+            continue
+        target = slide_signal_via(entry)
+        if target is None:
+            still_close.append(entry)
+        else:
+            moved.append({"from": entry["at"], "to": [round(v, 3) for v in target], "gap_before": entry["gap_mm"], "net": entry["net"]})
+    via_pad_report[:] = still_close
+    segments = [item for item in board.GetTracks() if item.GetClass() == "PCB_TRACK"]
 
     for branch in list(segments):
         a, b = ends(branch)

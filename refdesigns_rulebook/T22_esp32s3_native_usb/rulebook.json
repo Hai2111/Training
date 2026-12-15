@@ -1,6 +1,6 @@
 {
  "topology": "T22",
- "source_plan": "refdesigns/T22_esp32s3_native_usb/plan.json",
+ "source_plan": "refdesigns_rulebook/T22_esp32s3_native_usb/plan.json",
  "params": {
   "currents": {},
   "why": "+5V và +3V3 chỉ nuôi ESP32-S3 (khoảng 0,5 A), dưới ngưỡng pour"
@@ -9,10 +9,43 @@
  "pours": [],
  "vias_added": {
   "fence": 0,
-  "grid": 46
+  "grid": 44
  },
  "grid_mm": 2.4,
  "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    5.25,
+    14.488
+   ],
+   "to": [
+    5.391,
+    14.629
+   ],
+   "gap_before": 0.188
+  },
+  {
+   "from": [
+    6.23,
+    39.7
+   ],
+   "to": [
+    6.38,
+    39.7
+   ],
+   "gap_before": 0.15
+  },
+  {
+   "from": [
+    16.08,
+    14.4
+   ],
+   "to": [
+    16.052,
+    14.442
+   ],
+   "gap_before": 0.275
+  },
   {
    "from": [
     9.93,
@@ -23,17 +56,6 @@
     39.7
    ],
    "gap_before": 0.15
-  },
-  {
-   "from": [
-    21.44,
-    17.55
-   ],
-   "to": [
-    21.44,
-    17.6
-   ],
-   "gap_before": 0.25
   },
   {
    "from": [
@@ -59,14 +81,36 @@
   },
   {
    "from": [
-    16.08,
-    14.4
+    21.18,
+    13.5
    ],
    "to": [
-    16.045,
-    14.435
+    21.18,
+    11.2
+   ],
+   "gap_before": 0.127
+  },
+  {
+   "from": [
+    8.0,
+    13.5
+   ],
+   "to": [
+    8.042,
+    13.528
    ],
    "gap_before": 0.275
+  },
+  {
+   "from": [
+    21.44,
+    17.55
+   ],
+   "to": [
+    21.44,
+    17.6
+   ],
+   "gap_before": 0.25
   },
   {
    "from": [
@@ -81,12 +125,12 @@
   },
   {
    "from": [
-    8.0,
-    13.5
+    13.83,
+    8.0
    ],
    "to": [
-    8.035,
-    13.535
+    13.88,
+    8.0
    ],
    "gap_before": 0.275
   },
@@ -107,74 +151,39 @@
     13.5
    ],
    "to": [
-    2.835,
-    13.535
+    2.842,
+    13.528
    ],
    "gap_before": 0.275
   },
   {
    "from": [
-    6.23,
-    39.7
+    7.9,
+    9.0
    ],
    "to": [
-    6.38,
-    39.7
+    7.935,
+    9.035
    ],
-   "gap_before": 0.15
+   "gap_before": 0.28,
+   "net": "+5V"
   },
   {
    "from": [
-    13.83,
-    8.0
+    5.25,
+    9.95
    ],
    "to": [
-    13.88,
-    8.0
+    5.427,
+    9.773
    ],
-   "gap_before": 0.275
+   "gap_before": 0.15,
+   "net": "+5V"
   }
  ],
  "tees_fixed": [],
  "tees_not_fixed": [],
- "vias_too_close_to_pad": [
-  {
-   "net": "GND",
-   "at": [
-    5.25,
-    12.25
-   ],
-   "gap_mm": 0.125,
-   "pad": "U1.2"
-  },
-  {
-   "net": "GND",
-   "at": [
-    21.18,
-    13.5
-   ],
-   "gap_mm": 0.127,
-   "pad": "C4.2"
-  },
-  {
-   "net": "+5V",
-   "at": [
-    7.9,
-    9.0
-   ],
-   "gap_mm": 0.28,
-   "pad": "J1.A4"
-  },
-  {
-   "net": "+5V",
-   "at": [
-    5.25,
-    9.95
-   ],
-   "gap_mm": 0.15,
-   "pad": "U1.5"
-  }
- ],
+ "vias_too_close_to_pad": [],
  "track_widths_mm": [
   0.25
  ],

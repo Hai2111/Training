@@ -1,6 +1,6 @@
 {
  "topology": "T15",
- "source_plan": "refdesigns/T15_dual_ldo_rails/plan.json",
+ "source_plan": "refdesigns_rulebook/T15_dual_ldo_rails/plan.json",
  "params": {
   "currents": {
    "+5V": 1.6,
@@ -13,7 +13,14 @@
    "17": 0.6,
    "16": 1.6
   },
-  "route_amps_why": "cầu nối hai pad VBUS dưới connector: mỗi pad gánh một nửa dòng; nhánh AP2112K 0,6 A và chân EN giữ trace mồi; trục C1→C2→U1 mang 1,6 A"
+  "route_amps_why": "cầu nối hai pad VBUS dưới connector: mỗi pad gánh một nửa dòng; nhánh AP2112K 0,6 A và chân EN giữ trace mồi; trục C1→C2→U1 mang 1,6 A",
+  "entry": {
+   "1": [
+    1.3,
+    0.0
+   ]
+  },
+  "entry_why": "đoạn 1,3 mm dưới pad VBUS của J1 là lối vào pad: pad CC2 của connector chỉ cách 0,25 mm (bước chân do footprint quyết định)"
  },
  "seed_width_mm": 0.25,
  "pours": [
@@ -52,10 +59,54 @@
  ],
  "vias_added": {
   "fence": 2,
-  "grid": 23
+  "grid": 24
  },
  "grid_mm": 2.4,
  "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    6.35,
+    11.475
+   ],
+   "to": [
+    6.506,
+    12.26
+   ],
+   "gap_before": 0.125
+  },
+  {
+   "from": [
+    1.65,
+    17.15
+   ],
+   "to": [
+    1.594,
+    17.067
+   ],
+   "gap_before": 0.225
+  },
+  {
+   "from": [
+    1.65,
+    10.1
+   ],
+   "to": [
+    1.594,
+    10.017
+   ],
+   "gap_before": 0.225
+  },
+  {
+   "from": [
+    5.55,
+    12.55
+   ],
+   "to": [
+    6.335,
+    12.394
+   ],
+   "gap_before": 0.2
+  },
   {
    "from": [
     14.1,
@@ -73,43 +124,10 @@
     21.8
    ],
    "to": [
-    6.683,
-    19.8
+    6.39,
+    23.271
    ],
    "gap_before": 0.208
-  },
-  {
-   "from": [
-    5.55,
-    12.55
-   ],
-   "to": [
-    6.289,
-    12.244
-   ],
-   "gap_before": 0.2
-  },
-  {
-   "from": [
-    1.65,
-    17.15
-   ],
-   "to": [
-    1.612,
-    17.058
-   ],
-   "gap_before": 0.225
-  },
-  {
-   "from": [
-    1.65,
-    10.1
-   ],
-   "to": [
-    1.612,
-    10.008
-   ],
-   "gap_before": 0.225
   }
  ],
  "tees_fixed": [],
@@ -119,27 +137,13 @@
   0.25
  ],
  "tees_90": [],
- "pours_pinched": [
-  {
-   "zone": "P1F_5V",
-   "fill_ratio": 0.873,
-   "pieces": 1,
-   "drawn_outlines": 1,
-   "missing_at": [
-    [
-     3.85,
-     8.27,
-     4.35,
-     10.55
-    ]
-   ]
-  }
- ],
+ "pours_pinched": [],
  "drc": {
   "errors": 0,
   "unconnected": 0,
   "by_kind": {
-   "warning:silk_edge_clearance": 2
+   "warning:silk_edge_clearance": 2,
+   "warning:hole_to_hole": 1
   },
   "first_errors": []
  }

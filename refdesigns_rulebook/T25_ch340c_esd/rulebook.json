@@ -1,6 +1,6 @@
 {
  "topology": "T25",
- "source_plan": "refdesigns/T25_ch340c_esd/plan.json",
+ "source_plan": "refdesigns_rulebook/T25_ch340c_esd/plan.json",
  "params": {
   "currents": {},
   "why": "tải đã biết trên board nhỏ (MCU, IC giao tiếp, LED), dưới ngưỡng pour"
@@ -15,6 +15,39 @@
  "gnd_vias_moved_for_H22": [
   {
    "from": [
+    12.625,
+    21.135
+   ],
+   "to": [
+    12.681,
+    21.218
+   ],
+   "gap_before": 0.225
+  },
+  {
+   "from": [
+    9.35,
+    13.5
+   ],
+   "to": [
+    9.392,
+    13.528
+   ],
+   "gap_before": 0.275
+  },
+  {
+   "from": [
+    4.15,
+    13.5
+   ],
+   "to": [
+    4.192,
+    13.528
+   ],
+   "gap_before": 0.275
+  },
+  {
+   "from": [
     12.15,
     12.7
    ],
@@ -26,69 +59,32 @@
   },
   {
    "from": [
-    9.35,
-    13.5
+    9.25,
+    9.0
    ],
    "to": [
-    9.385,
-    13.535
+    9.285,
+    9.035
    ],
-   "gap_before": 0.275
+   "gap_before": 0.28,
+   "net": "+5V"
   },
   {
    "from": [
-    4.15,
-    13.5
+    6.6,
+    9.95
    ],
    "to": [
-    4.185,
-    13.535
+    6.777,
+    9.773
    ],
-   "gap_before": 0.275
-  },
-  {
-   "from": [
-    12.625,
-    21.135
-   ],
-   "to": [
-    12.663,
-    21.227
-   ],
-   "gap_before": 0.225
+   "gap_before": 0.15,
+   "net": "+5V"
   }
  ],
  "tees_fixed": [],
  "tees_not_fixed": [],
- "vias_too_close_to_pad": [
-  {
-   "net": "+5V",
-   "at": [
-    6.6,
-    9.95
-   ],
-   "gap_mm": 0.15,
-   "pad": "U1.5"
-  },
-  {
-   "net": "+5V",
-   "at": [
-    9.25,
-    9.0
-   ],
-   "gap_mm": 0.28,
-   "pad": "J1.A4"
-  },
-  {
-   "net": "GND",
-   "at": [
-    6.6,
-    12.25
-   ],
-   "gap_mm": 0.125,
-   "pad": "U1.2"
-  }
- ],
+ "vias_too_close_to_pad": [],
  "track_widths_mm": [
   0.25
  ],

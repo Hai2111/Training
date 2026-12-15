@@ -1,0 +1,540 @@
+{
+ "topology": "T31",
+ "board": {
+  "w": 19.0,
+  "h": 27.45,
+  "why": "522 mm2 (gợi ý 900). Chip xoay -90°: nhìn từ hàng kênh, ba chân PWM nằm theo thứ tự PA3 - PD3 - PD4, nên ba kênh xếp 3-2-1 từ W sang E và connector tải xoay 180°. Không đường PWM nào phải bắt chéo. Lần soát thứ tám: board cao thêm 0.45 mm (27.0 -> 27.45) để trunk +5V của tải dưới connector cách hàng pad 0.5 mm và cách mép board 0.75 mm (trước: 0.43 mm và 0.4 mm suốt 11 mm); làn của nó dọc cạnh W dời vào 0.15 mm."
+ },
+ "placement": {
+  "U1": {
+   "at": [
+    10.5,
+    9.0
+   ],
+   "rot": -90,
+   "why": "Chip xoay -90°: chân 1 ở góc NE, chân 10 ở góc NW, chân 11-20 quay xuống hàng linh kiện phía S."
+  },
+  "C1": {
+   "at": [
+    9.65,
+    3.7
+   ],
+   "rot": 0,
+   "why": "Tụ VCAP nằm ngang phía trên chân 7-8: pad 1 ĐÚNG hoành độ chân VCAP nên VCAP là một đoạn thẳng (khe 1.23 mm), pad GND về phía E. Khe 1.23 mm là chỗ cho đoạn chéo của VDD và cho via GND chung của chân VSS và tụ VCAP."
+  },
+  "C2": {
+   "at": [
+    6.65,
+    3.7
+   ],
+   "rot": 180,
+   "why": "Tụ 100n của VDD cạnh tụ VCAP, pad 1 quay về E, lệch 0.8 mm về W so với chân 9 (khe 1.23 mm)."
+  },
+  "R1": {
+   "at": [
+    12.5,
+    2.85
+   ],
+   "rot": -90,
+   "why": "R kéo NRST đứng phía trên hàng tụ: pad 2 quay xuống chân 4 (khe 1.33 mm), pad 1 nằm trên đường nguồn."
+  },
+  "J1": {
+   "at": [
+    1.9,
+    2.425
+   ],
+   "rot": 0,
+   "why": "Cạnh W; chân 1 (+5V) ở trên, ngang đường nguồn vào tụ VDD, GND ở dưới."
+  },
+  "J2": {
+   "at": [
+    17.0,
+    2.025
+   ],
+   "rot": 0,
+   "why": "Cạnh E: chân 1 (+5V) ngang đường nguồn chạy phía N chip; SWIM, NRST, GND ở dưới."
+  },
+  "J3": {
+   "at": [
+    13.55,
+    24.5
+   ],
+   "rot": 180,
+   "why": "Cạnh S, xoay 180°: chân 4-3-2 (LOAD3, LOAD2, LOAD1) từ W sang E trùng thứ tự ba kênh, chân 1 (+5V) ở đầu E."
+  },
+  "Q1": {
+   "at": [
+    13.375,
+    19.2
+   ],
+   "rot": -90,
+   "why": "MOSFET xoay -90°: S và G ở hàng trên (phía điều khiển), D ở dưới quay về connector tải."
+  },
+  "R2": {
+   "at": [
+    14.325,
+    15.7
+   ],
+   "rot": -90,
+   "why": "R nối tiếp gate đứng ngay trên chân G: pad 2 cách pad G 0.6 mm (tham chiếu 0.53–1.08)."
+  },
+  "R3": {
+   "at": [
+    12.275,
+    15.7
+   ],
+   "rot": 90,
+   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên, cách R nối tiếp 2.05 mm."
+  },
+  "Q2": {
+   "at": [
+    9.55,
+    19.2
+   ],
+   "rot": -90,
+   "why": "MOSFET xoay -90°: S và G ở hàng trên (phía điều khiển), D ở dưới quay về connector tải."
+  },
+  "R4": {
+   "at": [
+    10.5,
+    15.7
+   ],
+   "rot": -90,
+   "why": "R nối tiếp gate đứng ngay trên chân G: pad 2 cách pad G 0.6 mm (tham chiếu 0.53–1.08)."
+  },
+  "R5": {
+   "at": [
+    8.45,
+    15.7
+   ],
+   "rot": 90,
+   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên, cách R nối tiếp 2.05 mm."
+  },
+  "Q3": {
+   "at": [
+    5.725,
+    19.2
+   ],
+   "rot": -90,
+   "why": "MOSFET xoay -90°: S và G ở hàng trên (phía điều khiển), D ở dưới quay về connector tải."
+  },
+  "R6": {
+   "at": [
+    6.675,
+    15.7
+   ],
+   "rot": -90,
+   "why": "R nối tiếp gate đứng ngay trên chân G: pad 2 cách pad G 0.6 mm (tham chiếu 0.53–1.08)."
+  },
+  "R7": {
+   "at": [
+    4.625,
+    15.7
+   ],
+   "rot": 90,
+   "why": "R kéo xuống đứng song song: pad 1 (gate) ngang pad 2 của R nối tiếp, khe tới pad G 1.33 mm; pad GND ở trên, cách R nối tiếp 2.05 mm."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "U1.9",
+    "z:C2.1"
+   ],
+   "why": "Chân VDD ra tụ 100n: thẳng ra khỏi pad chân IC, một đoạn chéo 0.8 mm giữa khe, thẳng vào pad tụ theo trục pad. Rộng 0.4 mm, bằng bề ngang pad TSSOP."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "R1.1",
+    "x=7.825",
+    "sw 0.4",
+    "C2.1"
+   ],
+   "why": "Đường nguồn chạy ngang phía trên hai tụ, nối pad 1 của R kéo NRST với pad tụ VDD: vát 45° rồi xuống pad tụ từ phía N theo trục pad."
+  },
+  {
+   "net": "VCAP",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.8",
+    "C1.1"
+   ],
+   "why": "Một đoạn thẳng 2.4 mm, không nhánh, không via."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "U1.7",
+    [
+     9.7,
+     4.8
+    ]
+   ],
+   "why": "Via GND chung của chân VSS và tụ VCAP, nằm trong khe 1.23 mm giữa hàng tụ và hàng chân IC: cách đầu pad VSS 0.30 mm, pad GND của tụ VCAP 0.38 mm, pad chân 6 0.35 mm và track VCAP 0.40 mm."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C2.2",
+    "s 1.05"
+   ],
+   "why": "Via hồi của tụ 100n ngay dưới pad GND (khe 0.28 mm): phía N để trống cho đường nguồn vào, phía W nằm trong dải đồng đổ đã lùi khỏi trunk +5V của tải."
+  },
+  {
+   "net": "NRST",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.4",
+    "z:R1.2"
+   ],
+   "why": "Chân 4 lên R kéo: thẳng ra khỏi pad chân IC, một đoạn chéo 1.03 mm giữa khe, thẳng vào pad R theo trục pad."
+  },
+  {
+   "net": "GATE1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R2.2",
+    "Q1.1"
+   ],
+   "why": "R nối tiếp thẳng xuống chân G, 1.6 mm."
+  },
+  {
+   "net": "GATE1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R2.2",
+    "R3.1"
+   ],
+   "why": "Sang R kéo xuống, 2.05 mm, thẳng trục hai pad."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "R3.2",
+    "e 0.975"
+   ],
+   "why": "Via GND của R kéo xuống ở phía E pad GND, giữa hai điện trở của kênh (khe 0.2 mm tới pad GND, 0.3 mm tới pad PWM của R nối tiếp): phía trên hàng điện trở để trống cho track PWM của kênh bên cạnh chạy ngang."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "Q1.2",
+    "w 0.82",
+    "n 0.45"
+   ],
+   "why": "Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "Q1.2",
+    "w 0.82",
+    "s 0.45"
+   ],
+   "why": "Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này."
+  },
+  {
+   "net": "GATE2",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R4.2",
+    "Q2.1"
+   ],
+   "why": "R nối tiếp thẳng xuống chân G, 1.6 mm."
+  },
+  {
+   "net": "GATE2",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R4.2",
+    "R5.1"
+   ],
+   "why": "Sang R kéo xuống, 2.05 mm, thẳng trục hai pad."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "R5.2",
+    "n 0.975"
+   ],
+   "why": "Via GND của R kéo xuống."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "Q2.2",
+    "w 0.82",
+    "n 0.45"
+   ],
+   "why": "Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "Q2.2",
+    "w 0.82",
+    "s 0.45"
+   ],
+   "why": "Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này."
+  },
+  {
+   "net": "GATE3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R6.2",
+    "Q3.1"
+   ],
+   "why": "R nối tiếp thẳng xuống chân G, 1.6 mm."
+  },
+  {
+   "net": "GATE3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R6.2",
+    "R7.1"
+   ],
+   "why": "Sang R kéo xuống, 2.05 mm, thẳng trục hai pad."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "R7.2",
+    "n 0.975"
+   ],
+   "why": "Via GND của R kéo xuống."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "Q3.2",
+    "w 0.82",
+    "n 0.45"
+   ],
+   "why": "Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "Q3.2",
+    "w 0.82",
+    "s 0.45"
+   ],
+   "why": "Hai via GND ở phía W của chân S (khe tới mép pad 0.22 mm), không đặt dưới chân S nữa: đồng đổ lùi khỏi track tải 0.8 mm đúng 0.8 mm nên chỗ dưới chân S không còn đồng đổ. Phía W, giữa chân S và chân G của kênh bên cạnh, đồng đổ còn nguyên. Hai via (~3.0 A theo IPC-2221) vì khi các track tải đã đẩy đồng đổ ra, chân S của các kênh giữa nằm trên một đảo đồng riêng: toàn bộ dòng tải hồi về mặt B.Cu qua các via này."
+  },
+  {
+   "net": "PWM3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.10",
+    "x=7.075",
+    "sw 0.4",
+    "R6.1"
+   ],
+   "why": "PA3 (chân 10, góc NW): rời pad sang W vuông góc cạnh dài và đúng tâm, vát 45° rồi thẳng xuống dọc đầu W của chip tới pad 1 của R nối tiếp kênh 3. Không đi dưới thân chip, không đi giữa hai pad của linh kiện nào, không via."
+  },
+  {
+   "net": "PWM1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.1",
+    "x=13.925",
+    "se 0.4",
+    "R2.1"
+   ],
+   "why": "PD4 (chân 1, góc NE): đối xứng với PWM3, thẳng xuống dọc đầu E của chip tới R nối tiếp kênh 1."
+  },
+  {
+   "net": "PWM2",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.20",
+    "y=12.85",
+    "sw 0.4",
+    "x=10.9",
+    "sw 0.4",
+    "R4.1"
+   ],
+   "why": "PD3 (chân 20, góc SE) rời pad thẳng xuống, chạy ngang 2.1 mm dưới hàng chân (khe 0.525 mm) về cột R nối tiếp của kênh 2 ở giữa, rồi thẳng xuống pad theo trục linh kiện. Via GND của R kéo kênh 1 không còn nằm ngay dưới đoạn chạy ngang này (trước đợt hai của lần soát thứ tám: via cách track 0.28 mm, hàng chân cách 0.475 mm)."
+  },
+  {
+   "net": "LOAD1",
+   "layer": "F.Cu",
+   "width": 0.6,
+   "path": [
+    "Q1.3",
+    "y=21.3",
+    "w=0.8",
+    "sw 1.825",
+    "J3.2"
+   ],
+   "why": "Rời chân D thẳng theo trục pad với bề rộng bằng pad (0.6 mm), mở ra 0.8 mm khi đã cách mép pad 0.43 mm; một đoạn chéo về hoành độ chân connector rồi thẳng xuống chân."
+  },
+  {
+   "net": "LOAD2",
+   "layer": "F.Cu",
+   "width": 0.6,
+   "path": [
+    "Q2.3",
+    "y=21.3",
+    "w=0.8",
+    "J3.3"
+   ],
+   "why": "Rời chân D thẳng theo trục pad với bề rộng bằng pad (0.6 mm), mở ra 0.8 mm khi đã cách mép pad 0.43 mm; một đoạn chéo về hoành độ chân connector rồi thẳng xuống chân."
+  },
+  {
+   "net": "LOAD3",
+   "layer": "F.Cu",
+   "width": 0.6,
+   "path": [
+    "Q3.3",
+    "y=21.3",
+    "w=0.8",
+    "se 1.825",
+    "J3.4"
+   ],
+   "why": "Rời chân D thẳng theo trục pad với bề rộng bằng pad (0.6 mm), mở ra 0.8 mm khi đã cách mép pad 0.43 mm; một đoạn chéo về hoành độ chân connector rồi thẳng xuống chân."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.5,
+   "path": [
+    "J1.1",
+    [
+     3.65,
+     2.425
+    ]
+   ],
+   "why": "Nguồn vào thẳng từ chân vuông của header tới điểm ngay trên pad tụ 100n, gặp đường nguồn của khối chip tại chỗ nó gập xuống pad tụ. Sổ luật 15/12: route dừng ở chỗ rẽ xuống tải; đoạn tiếp sang tụ VDD là nhánh dòng nhỏ, tách thành route riêng (H16)."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.4,
+   "path": [
+    "R1.1",
+    "J2.1"
+   ],
+   "why": "Đường nguồn phía N chip đi tiếp thẳng tới chân 1 của header SWIM, qua tâm pad 1 của R kéo NRST."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.8,
+   "path": [
+    [
+     3.65,
+     2.425
+    ],
+    "y=5.7",
+    "sw 2.5",
+    "y=25.875",
+    "se 0.4",
+    "x=13.15",
+    "ne 0.4",
+    "J3.1"
+   ],
+   "why": "Nguồn tải tách vuông góc khỏi đường nguồn vào ngay sau header, xuống qua chân GND của header (khe 0.5 mm, cả ở đoạn chéo; trước lần soát thứ tám: 0.35 và 0.26 mm) rồi chéo ra làn cạnh W (tâm cách mép board 1.15 mm, mép track cách mép board 0.75 mm; trước: 0.6 mm): đồng đổ phải cách track 0.8 mm này đúng 0.8 mm, nên trunk đứng cạnh kênh 3 sẽ lấy mất đồng đổ dưới pad GND của R kéo và chân S. Ở làn cạnh W, dải lùi của đồng đổ dừng ở x = 2.35 mm, cách các via GND của kênh 3 1.3 mm. Sau đó chạy dưới hàng chân của connector tải (cách pad 0.5 mm, cách mép board 0.75 mm) rồi lên chân 1 ở đầu E từ phía dưới; không cắt đường tải hay đường PWM nào."
+  },
+  {
+   "net": "NRST",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R1.2",
+    "x=14.9",
+    "se 0.4",
+    "y=6.705",
+    "se 0.4",
+    "J2.3"
+   ],
+   "why": "Từ pad 2 của R kéo sang E (vuông góc cạnh dài, đúng tâm), xuống giữa chip và header, đúng giữa làn PWM1 và hàng pad của header (0.725 mm mỗi bên; trước: cách làn PWM1 0.32 mm), rồi vào chân 3 của header từ phía W. Không via."
+  },
+  {
+   "net": "SWIM",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.18",
+    "y=10.55",
+    "via",
+    "y=7.0",
+    "ne 2.435",
+    "J2.2"
+   ],
+   "why": "PD1 (chân 18) nằm ở hàng dưới, giữa PWM2 và các kênh: muốn tới header SWIM ở cạnh E trên F.Cu phải cắt PWM2 và PWM1. SWIM vào đầu trong của pad, xuống B.Cu bằng một via dưới thân chip (cách đầu pad 0.28 mm) và đi tới chân xuyên lỗ của header: một via."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    [
+     3.65,
+     2.425
+    ],
+    [
+     7.425,
+     2.425
+    ]
+   ],
+   "why": "Nhánh +5V sang tụ VDD của MCU, tách khỏi route nguồn tải: dòng nhỏ, trace mồi (H16)."
+  }
+ ],
+ "stitch": {
+  "net": "GND",
+  "grid_mm": 5.0,
+  "reach_mm": 3.6,
+  "fence_reach_mm": 2.5,
+  "fence_classes": [
+   "power",
+   "diff"
+  ],
+  "gap_mm": 0.5,
+  "edge_mm": 0.5,
+  "via_mm": [
+   0.6,
+   0.3
+  ],
+  "why": "Via khâu nối hai mặt đồng đổ GND, do trình biên dịch đặt theo luật chứ không ghi từng toạ độ: hàng via chắn dọc hai bên track nguồn và cặp vi sai ở những chỗ đặt được (các via cách nhau cỡ 2.5 mm), rồi lưới 5 mm ở phần board còn trống, rồi lấp cho tới khi mọi chỗ đặt được via đều có một chỗ nối đất trong 3.6 mm. Mép via cách đồng khác net 0.5 mm (cách track rộng w ít nhất w), cách pad GND dán hơn 1.0 mm (pad đó đã có via của nó), và đứng ngoài courtyard của mọi linh kiện."
+ },
+ "accepted": [
+  "Một via tín hiệu trên SWIM: chân 18 nằm giữa hai đường PWM, header nạp ở cạnh E; đầu kia của đoạn B.Cu là chân xuyên lỗ nên không cần via thứ hai.",
+  "Trunk +5V của tải đi qua phía E chân GND của header nguồn (khe 0.5 mm) trước khi dạt ra mép: phía đó của chân không còn đồng đổ (dải lùi 0.8 mm); chân vẫn chạm vùng đổ F.Cu ở phía W và nối mặt B.Cu bằng chính lỗ mạ.",
+  "Đường +5V của tải dài 36 mm và nằm dưới thân nhựa của connector JST (lớp F.Cu, có solder mask): chân 1 của connector ở đầu E khi connector xoay 180° cho khớp thứ tự kênh."
+ ],
+ "unverified": [
+  "Dòng tải không có trong topology: track tải 0.8 mm chịu ~2.0 A theo IPC-2221; mỗi chân S có hai via 0.3 mm (~3.0 A)."
+ ],
+ "rulebook_changes": [
+  "route 27 tách tại chỗ rẽ xuống tải; đoạn sang MCU là route riêng dòng nhỏ"
+ ]
+}
