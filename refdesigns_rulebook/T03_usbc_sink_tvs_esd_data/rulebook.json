@@ -1,0 +1,163 @@
+{
+ "topology": "T03",
+ "source_plan": "refdesigns/T03_usbc_sink_tvs_esd_data/plan.json",
+ "params": {
+  "currents": {
+   "VBUS": 3.0
+  },
+  "why": "USB-C không PD: tối đa 3 A ở 5 V",
+  "route_amps": {
+   "6": 1.5,
+   "8": 0
+  },
+  "route_amps_why": "cầu nối hai pad VBUS dưới connector: mỗi pad gánh một nửa dòng; chân VBUS của IC ESD chỉ để tham chiếu"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [
+  {
+   "zone": "P7F_VBUS",
+   "net": "VBUS",
+   "w_mm": 1.4,
+   "exempt_pads_of": [
+    "C1",
+    "D1",
+    "J1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P6F_VBUS",
+   "net": "VBUS",
+   "w_mm": 0.55,
+   "exempt_pads_of": [
+    "J1"
+   ],
+   "layer": "F.Cu"
+  }
+ ],
+ "vias_added": {
+  "fence": 0,
+  "grid": 7
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    3.55,
+    13.5
+   ],
+   "to": [
+    3.585,
+    13.535
+   ],
+   "gap_before": 0.275
+  },
+  {
+   "from": [
+    8.75,
+    13.5
+   ],
+   "to": [
+    8.785,
+    13.535
+   ],
+   "gap_before": 0.275
+  },
+  {
+   "from": [
+    11.55,
+    12.7
+   ],
+   "to": [
+    11.55,
+    12.75
+   ],
+   "gap_before": 0.25
+  }
+ ],
+ "tees_fixed": [],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [
+  {
+   "net": "GND",
+   "at": [
+    6.0,
+    12.25
+   ],
+   "gap_mm": 0.125,
+   "pad": "U1.2"
+  },
+  {
+   "net": "VBUS",
+   "at": [
+    8.65,
+    9.0
+   ],
+   "gap_mm": 0.28,
+   "pad": "J1.A4"
+  },
+  {
+   "net": "VBUS",
+   "at": [
+    6.0,
+    9.95
+   ],
+   "gap_mm": 0.15,
+   "pad": "U1.5"
+  }
+ ],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [
+  {
+   "zone": "P7F_VBUS",
+   "fill_ratio": 0.364,
+   "pieces": 1,
+   "drawn_outlines": 1,
+   "missing_at": [
+    [
+     7.95,
+     7.7,
+     11.28,
+     10.45
+    ]
+   ]
+  },
+  {
+   "zone": "P6F_VBUS",
+   "fill_ratio": 0.935,
+   "pieces": 1,
+   "drawn_outlines": 1,
+   "missing_at": [
+    [
+     3.48,
+     6.28,
+     3.91,
+     6.88
+    ],
+    [
+     8.49,
+     6.28,
+     8.93,
+     6.88
+    ],
+    [
+     5.73,
+     5.82,
+     7.17,
+     5.95
+    ]
+   ]
+  }
+ ],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {
+   "warning:silk_edge_clearance": 2
+  },
+  "first_errors": []
+ }
+}

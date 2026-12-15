@@ -1,0 +1,49 @@
+{
+ "topology": "T41",
+ "source_plan": "refdesigns/T41_i2c_header_pullups/plan.json",
+ "params": {
+  "currents": {},
+  "why": "nguồn cho cảm biến I2C, giả định 0,1 A"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [],
+ "vias_added": {
+  "fence": 0,
+  "grid": 13
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [],
+ "tees_fixed": [
+  {
+   "net": "+3V3",
+   "at": [
+    5.65,
+    2.2
+   ],
+   "cut_mm": 0.5
+  }
+ ],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [
+  {
+   "net": "+3V3",
+   "at": [
+    7.975,
+    11.47
+   ],
+   "gap_mm": 0.25,
+   "pad": "R2.1"
+  }
+ ],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {},
+  "first_errors": []
+ }
+}

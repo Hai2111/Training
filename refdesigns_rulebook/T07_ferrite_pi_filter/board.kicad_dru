@@ -1,0 +1,10 @@
+(version 1)
+# Sinh bởi refkit/rulebook.py; không sửa tay.
+# H17 (sổ luật 15/12): pour nguồn rộng w thì mọi trace, via, pad khác net cách nó ít nhất w.
+# Miễn: zone GND (Hải 15/12) và pad của chính linh kiện mà route nối vào (bước chân do footprint quyết định).
+(rule "H17_P0F_5V"
+  (condition "A.Type == 'Zone' && A.Name == 'P0F_5V' && !(B.Type == 'Zone' && (B.NetName == 'GND')) && !(B.Type == 'Pad' && (B.memberOfFootprint('C1') || B.memberOfFootprint('FB1') || B.memberOfFootprint('J1')))")
+  (constraint clearance (min 0.35mm)))
+(rule "H17_P1F_5VF"
+  (condition "A.Type == 'Zone' && A.Name == 'P1F_5VF' && !(B.Type == 'Zone' && (B.NetName == 'GND')) && !(B.Type == 'Pad' && (B.memberOfFootprint('C2') || B.memberOfFootprint('FB1') || B.memberOfFootprint('J2')))")
+  (constraint clearance (min 0.35mm)))

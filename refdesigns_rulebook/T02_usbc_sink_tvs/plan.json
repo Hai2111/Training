@@ -1,0 +1,180 @@
+{
+ "topology": "T02",
+ "board": {
+  "w": 13.0,
+  "h": 15.6,
+  "why": "Sổ luật 15/12: chừa khe w quanh hai nhánh VBUS (0,55 mm) và đoạn ra tải (1,40 mm); hướng nút chung tại pad tụ do Hải duyệt trên T02 v2."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    6.5,
+    3.65
+   ],
+   "rot": 180,
+   "why": "Miệng USB-C ra cạnh N như bản gốc."
+  },
+  "R2": {
+   "at": [
+    5.4,
+    10.4
+   ],
+   "rot": -90,
+   "why": "CC2 pull-down trong chữ U của VBUS, cách nhánh trái >= 0,55 mm (H17)."
+  },
+  "R1": {
+   "at": [
+    7.6,
+    10.4
+   ],
+   "rot": -90,
+   "why": "CC1 pull-down, cách nhánh phải >= 0,55 mm (H17)."
+  },
+  "C1": {
+   "at": [
+    3.1,
+    14.0
+   ],
+   "rot": 180,
+   "why": "Tụ bulk là nút chung của hai nhánh VBUS: pad 1 tại x = 4,05 dưới nhánh trái, nhánh phải vào cạnh phải pad."
+  },
+  "D1": {
+   "at": [
+    3.565,
+    9.4
+   ],
+   "rot": 180,
+   "why": "TVS sát pad VBUS trái, nhánh trái đi xuyên pad cathode (H18)."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp (5/9 board 2 lớp tham chiếu làm vậy, 2/9 chỉ đổ B.Cu); B.Cu dành cho mặt hồi. Nối đặc để pad nhỏ không bị thermal thiếu nan. Pad GND không đi dây: mỗi pad nối qua vùng đổ đồng F.Cu tới một via đặt ngay cạnh nó."
+  }
+ ],
+ "routes": [
+  {
+   "net": "VBUS",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.A9",
+    "D1.1",
+    "C1.1"
+   ],
+   "why": "Nhánh trái: pad VBUS trái thẳng xuống xuyên pad cathode TVS vào cạnh trên pad tụ (nút chung)."
+  },
+  {
+   "net": "VBUS",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.A4",
+    "y=11.92",
+    "sw 2.08",
+    "C1.1"
+   ],
+   "why": "Nhánh phải: thẳng xuống, một đoạn chéo 45° bắt đầu thấp nhất đủ cách pad GND của R1 0,55 mm, rồi vào cạnh phải pad tụ."
+  },
+  {
+   "net": "VBUS",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "C1.1",
+    "s 1.0"
+   ],
+   "why": "Dòng tổng rời nút chung qua cạnh dưới pad tụ, ra tải."
+  },
+  {
+   "net": "CC1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.A5",
+    "y=8.6",
+    "sw 0.15",
+    "R1.1"
+   ],
+   "why": "CC1 thẳng xuống, nắn 0,15 mm vào đúng trục pad R1."
+  },
+  {
+   "net": "CC2",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.B5",
+    "y=8.5",
+    "se 0.65",
+    "R2.1"
+   ],
+   "why": "CC2 rời nhánh trái bằng đoạn chéo ngay dưới hàng pad."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    [
+     2.15,
+     9.0
+    ]
+   ],
+   "why": "Via cho pad GND trái của J1 và anode TVS."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    [
+     10.3,
+     9.0
+    ]
+   ],
+   "why": "Via cho pad GND phải của J1."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    [
+     6.5,
+     11.225
+    ]
+   ],
+   "why": "Via chung cho pad GND của R1 và R2."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    [
+     1.0,
+     14.0
+    ]
+   ],
+   "why": "Via cho pad GND của tụ."
+  }
+ ],
+ "stitch": {
+  "net": "GND",
+  "grid_mm": 5.0,
+  "reach_mm": 3.6,
+  "fence_reach_mm": 2.5,
+  "fence_classes": [
+   "power",
+   "diff"
+  ],
+  "gap_mm": 0.5,
+  "edge_mm": 0.5,
+  "via_mm": [
+   0.6,
+   0.3
+  ],
+  "why": "Via khâu nối hai mặt đồng đổ GND, do trình biên dịch đặt theo luật chứ không ghi từng toạ độ: hàng via chắn dọc hai bên track nguồn và cặp vi sai ở những chỗ đặt được (các via cách nhau cỡ 2.5 mm), rồi lưới 5 mm ở phần board còn trống, rồi lấp cho tới khi mọi chỗ đặt được via đều có một chỗ nối đất trong 3.6 mm. Mép via cách đồng khác net 0.5 mm (cách track rộng w ít nhất w), cách pad GND dán hơn 1.0 mm (pad đó đã có via của nó), và đứng ngoài courtyard của mọi linh kiện."
+ },
+ "unverified": [
+  "Đồng F.Cu dưới thân connector USB-C (tuyến nối hai pad VBUS): chưa đối chiếu bản vẽ vùng cấm đồng của HRO TYPE-C-31-M-12."
+ ]
+}

@@ -1,0 +1,122 @@
+{
+ "topology": "T13",
+ "source_plan": "refdesigns/T13_usbc_tvs_ams1117/plan.json",
+ "params": {
+  "currents": {
+   "+5V": 1.0,
+   "+3V3": 1.0
+  },
+  "why": "AMS1117: 1 A là tải duy nhất của +5V"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [
+  {
+   "zone": "P0F_5V",
+   "net": "+5V",
+   "w_mm": 0.35,
+   "exempt_pads_of": [
+    "J1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P1F_5V",
+   "net": "+5V",
+   "w_mm": 0.35,
+   "exempt_pads_of": [
+    "C1",
+    "D1",
+    "J1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P8F_3V3",
+   "net": "+3V3",
+   "w_mm": 0.35,
+   "exempt_pads_of": [
+    "C3",
+    "U1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P11F_5V",
+   "net": "+5V",
+   "w_mm": 0.35,
+   "exempt_pads_of": [
+    "C1",
+    "C2",
+    "U1"
+   ],
+   "layer": "F.Cu"
+  }
+ ],
+ "vias_added": {
+  "fence": 2,
+  "grid": 15
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    5.55,
+    12.55
+   ],
+   "to": [
+    6.289,
+    12.244
+   ],
+   "gap_before": 0.2
+  },
+  {
+   "from": [
+    14.1,
+    13.15
+   ],
+   "to": [
+    14.1,
+    13.1
+   ],
+   "gap_before": 0.25
+  },
+  {
+   "from": [
+    1.65,
+    10.1
+   ],
+   "to": [
+    1.612,
+    10.008
+   ],
+   "gap_before": 0.225
+  },
+  {
+   "from": [
+    1.65,
+    17.15
+   ],
+   "to": [
+    1.612,
+    17.058
+   ],
+   "gap_before": 0.225
+  }
+ ],
+ "tees_fixed": [],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {
+   "warning:silk_edge_clearance": 2
+  },
+  "first_errors": []
+ }
+}

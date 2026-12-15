@@ -1,0 +1,81 @@
+{
+ "topology": "T02",
+ "source_plan": "refdesigns_rulebook/T02_usbc_sink_tvs/plan.json",
+ "params": {
+  "currents": {
+   "VBUS": 3.0
+  },
+  "why": "USB-C không PD: tối đa 3 A ở 5 V",
+  "route_amps": {
+   "0": 1.5,
+   "1": 1.5,
+   "2": 3.0
+  },
+  "route_amps_why": "mỗi pad VBUS gánh một nửa dòng (nhánh 1,5 A); dòng tổng 3 A rời nút chung tại pad tụ",
+  "entry": {
+   "0": [
+    1.405,
+    0.0
+   ],
+   "1": [
+    1.405,
+    0.0
+   ]
+  }
+ },
+ "seed_width_mm": 0.25,
+ "pours": [
+  {
+   "zone": "P2F_VBUS",
+   "net": "VBUS",
+   "w_mm": 1.4,
+   "exempt_pads_of": [
+    "C1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P0F_VBUS",
+   "net": "VBUS",
+   "w_mm": 0.55,
+   "exempt_pads_of": [
+    "C1",
+    "D1",
+    "J1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P1F_VBUS",
+   "net": "VBUS",
+   "w_mm": 0.55,
+   "exempt_pads_of": [
+    "C1",
+    "J1"
+   ],
+   "layer": "F.Cu"
+  }
+ ],
+ "vias_added": {
+  "fence": 4,
+  "grid": 6
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [],
+ "tees_fixed": [],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {
+   "warning:silk_edge_clearance": 2
+  },
+  "first_errors": []
+ }
+}

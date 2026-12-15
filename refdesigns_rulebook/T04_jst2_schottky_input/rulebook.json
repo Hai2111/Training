@@ -1,0 +1,66 @@
+{
+ "topology": "T04",
+ "source_plan": "refdesigns/T04_jst2_schottky_input/plan.json",
+ "params": {
+  "currents": {
+   "VIN": 1.0,
+   "+5V": 1.0
+  },
+  "why": "SS14: 1 A nằm trên đường"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [
+  {
+   "zone": "P0F_VIN",
+   "net": "VIN",
+   "w_mm": 0.35,
+   "exempt_pads_of": [
+    "D1",
+    "J1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P1F_5V",
+   "net": "+5V",
+   "w_mm": 0.35,
+   "exempt_pads_of": [
+    "C1",
+    "D1"
+   ],
+   "layer": "F.Cu"
+  }
+ ],
+ "vias_added": {
+  "fence": 0,
+  "grid": 9
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    14.1,
+    5.65
+   ],
+   "to": [
+    14.1,
+    5.7
+   ],
+   "gap_before": 0.25
+  }
+ ],
+ "tees_fixed": [],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {},
+  "first_errors": []
+ }
+}

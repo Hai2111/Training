@@ -1,0 +1,153 @@
+{
+ "topology": "T40",
+ "source_plan": "refdesigns/T40_esp32_rs485/plan.json",
+ "params": {
+  "currents": {},
+  "why": "ESP32-S3 + SP3485 khoảng 0,6 A"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [],
+ "vias_added": {
+  "fence": 0,
+  "grid": 77
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    37.3,
+    1.49
+   ],
+   "to": [
+    37.25,
+    1.49
+   ],
+   "gap_before": 0.25
+  },
+  {
+   "from": [
+    19.25,
+    6.85
+   ],
+   "to": [
+    19.285,
+    6.885
+   ],
+   "gap_before": 0.275
+  },
+  {
+   "from": [
+    37.3,
+    25.15
+   ],
+   "to": [
+    37.15,
+    25.15
+   ],
+   "gap_before": 0.15
+  },
+  {
+   "from": [
+    10.85,
+    10.38
+   ],
+   "to": [
+    10.8,
+    10.38
+   ],
+   "gap_before": 0.25
+  },
+  {
+   "from": [
+    10.825,
+    16.835
+   ],
+   "to": [
+    10.86,
+    16.87
+   ],
+   "gap_before": 0.275
+  },
+  {
+   "from": [
+    33.6,
+    25.15
+   ],
+   "to": [
+    33.75,
+    25.15
+   ],
+   "gap_before": 0.15
+  },
+  {
+   "from": [
+    22.4,
+    1.49
+   ],
+   "to": [
+    22.45,
+    1.49
+   ],
+   "gap_before": 0.25
+  }
+ ],
+ "tees_fixed": [
+  {
+   "net": "+3V3",
+   "at": [
+    14.45,
+    5.925
+   ],
+   "cut_mm": 0.5
+  },
+  {
+   "net": "RS485_B",
+   "at": [
+    10.425,
+    13.285
+   ],
+   "cut_mm": 0.5
+  },
+  {
+   "net": "RS485_DE",
+   "at": [
+    15.65,
+    12.92
+   ],
+   "cut_mm": 0.5
+  },
+  {
+   "net": "RS485_A",
+   "at": [
+    8.775,
+    11.285
+   ],
+   "cut_mm": 0.5
+  }
+ ],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [
+  {
+   "net": "GND",
+   "at": [
+    18.35,
+    1.75
+   ],
+   "gap_mm": 0.127,
+   "pad": "C1.2"
+  }
+ ],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {
+   "warning:silk_edge_clearance": 2
+  },
+  "first_errors": []
+ }
+}

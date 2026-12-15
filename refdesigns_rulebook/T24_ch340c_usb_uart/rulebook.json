@@ -1,0 +1,86 @@
+{
+ "topology": "T24",
+ "source_plan": "refdesigns/T24_ch340c_usb_uart/plan.json",
+ "params": {
+  "currents": {},
+  "why": "tải đã biết trên board nhỏ (MCU, IC giao tiếp, LED), dưới ngưỡng pour"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [],
+ "vias_added": {
+  "fence": 0,
+  "grid": 27
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    5.8,
+    12.325
+   ],
+   "to": [
+    6.262,
+    12.516
+   ],
+   "gap_before": 0.15
+  },
+  {
+   "from": [
+    13.25,
+    9.92
+   ],
+   "to": [
+    13.3,
+    9.92
+   ],
+   "gap_before": 0.25
+  },
+  {
+   "from": [
+    12.8,
+    14.805
+   ],
+   "to": [
+    12.95,
+    14.805
+   ],
+   "gap_before": 0.175
+  },
+  {
+   "from": [
+    8.8,
+    12.325
+   ],
+   "to": [
+    8.43,
+    12.478
+   ],
+   "gap_before": 0.15
+  }
+ ],
+ "tees_fixed": [
+  {
+   "net": "USB_DN",
+   "at": [
+    7.6,
+    8.8
+   ],
+   "cut_mm": 0.40000000000000036
+  }
+ ],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {
+   "warning:silk_edge_clearance": 2
+  },
+  "first_errors": []
+ }
+}

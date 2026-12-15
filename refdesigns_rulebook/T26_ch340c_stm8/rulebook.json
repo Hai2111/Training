@@ -1,0 +1,102 @@
+{
+ "topology": "T26",
+ "source_plan": "refdesigns/T26_ch340c_stm8/plan.json",
+ "params": {
+  "currents": {},
+  "why": "tải đã biết trên board nhỏ (MCU, IC giao tiếp, LED), dưới ngưỡng pour"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [],
+ "vias_added": {
+  "fence": 0,
+  "grid": 46
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    13.5,
+    14.805
+   ],
+   "to": [
+    13.65,
+    14.805
+   ],
+   "gap_before": 0.175
+  },
+  {
+   "from": [
+    13.95,
+    10.87
+   ],
+   "to": [
+    14.0,
+    10.87
+   ],
+   "gap_before": 0.25
+  },
+  {
+   "from": [
+    9.5,
+    12.325
+   ],
+   "to": [
+    9.13,
+    12.478
+   ],
+   "gap_before": 0.15
+  },
+  {
+   "from": [
+    6.5,
+    12.325
+   ],
+   "to": [
+    6.962,
+    12.516
+   ],
+   "gap_before": 0.15
+  }
+ ],
+ "tees_fixed": [
+  {
+   "net": "+5V",
+   "at": [
+    1.025,
+    30.925
+   ],
+   "cut_mm": 0.5
+  },
+  {
+   "net": "+5V",
+   "at": [
+    12.55,
+    12.35
+   ],
+   "cut_mm": 0.45250000000000057
+  },
+  {
+   "net": "USB_DN",
+   "at": [
+    8.3,
+    8.8
+   ],
+   "cut_mm": 0.39999999999999947
+  }
+ ],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {
+   "warning:silk_edge_clearance": 2
+  },
+  "first_errors": []
+ }
+}

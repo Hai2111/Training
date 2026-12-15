@@ -1,0 +1,86 @@
+{
+ "topology": "T39",
+ "source_plan": "refdesigns/T39_rs485_tvs/plan.json",
+ "params": {
+  "currents": {},
+  "why": "tải đã biết trên board nhỏ (MCU, IC giao tiếp, LED), dưới ngưỡng pour"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [],
+ "vias_added": {
+  "fence": 0,
+  "grid": 34
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    10.85,
+    4.495
+   ],
+   "to": [
+    10.8,
+    4.495
+   ],
+   "gap_before": 0.25
+  },
+  {
+   "from": [
+    10.825,
+    10.95
+   ],
+   "to": [
+    10.86,
+    10.985
+   ],
+   "gap_before": 0.275
+  }
+ ],
+ "tees_fixed": [
+  {
+   "net": "RS485_DE",
+   "at": [
+    15.65,
+    7.035
+   ],
+   "cut_mm": 0.5
+  },
+  {
+   "net": "RS485_A",
+   "at": [
+    8.775,
+    5.4
+   ],
+   "cut_mm": 0.5
+  },
+  {
+   "net": "RS485_B",
+   "at": [
+    10.425,
+    7.4
+   ],
+   "cut_mm": 0.5
+  },
+  {
+   "net": "+3V3",
+   "at": [
+    14.15,
+    1.955
+   ],
+   "cut_mm": 0.5
+  }
+ ],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {},
+  "first_errors": []
+ }
+}

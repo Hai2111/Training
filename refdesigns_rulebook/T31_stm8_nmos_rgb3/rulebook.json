@@ -1,0 +1,235 @@
+{
+ "topology": "T31",
+ "source_plan": "refdesigns/T31_stm8_nmos_rgb3/plan.json",
+ "params": {
+  "currents": {
+   "+5V": 2.0,
+   "LOAD1": 2.0,
+   "LOAD2": 2.0,
+   "LOAD3": 2.0
+  },
+  "why": "JST-PH: 2 A mỗi chân ra tải",
+  "route_amps": {
+   "0": 0,
+   "1": 0,
+   "28": 0
+  },
+  "route_amps_why": "nhánh dòng nhỏ (chân VDD của MCU, R kéo, header nạp, tụ 100 nF): giữ trace mồi theo H16"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [
+  {
+   "zone": "P24F_LOAD1",
+   "net": "LOAD1",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "J3",
+    "Q1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P25F_LOAD2",
+   "net": "LOAD2",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "J3",
+    "Q2"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P26F_LOAD3",
+   "net": "LOAD3",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "J3",
+    "Q3"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P27F_5V",
+   "net": "+5V",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "J1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P29F_5V",
+   "net": "+5V",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "J3"
+   ],
+   "layer": "F.Cu"
+  }
+ ],
+ "vias_added": {
+  "fence": 12,
+  "grid": 30
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    8.45,
+    13.9
+   ],
+   "to": [
+    8.415,
+    13.865
+   ],
+   "gap_before": 0.275
+  },
+  {
+   "from": [
+    3.955,
+    17.812
+   ],
+   "to": [
+    3.863,
+    17.851
+   ],
+   "gap_before": 0.22
+  },
+  {
+   "from": [
+    7.78,
+    18.712
+   ],
+   "to": [
+    7.688,
+    18.751
+   ],
+   "gap_before": 0.22
+  },
+  {
+   "from": [
+    3.955,
+    18.712
+   ],
+   "to": [
+    3.863,
+    18.751
+   ],
+   "gap_before": 0.22
+  },
+  {
+   "from": [
+    11.605,
+    18.712
+   ],
+   "to": [
+    11.513,
+    18.751
+   ],
+   "gap_before": 0.22
+  },
+  {
+   "from": [
+    7.78,
+    17.812
+   ],
+   "to": [
+    7.688,
+    17.851
+   ],
+   "gap_before": 0.22
+  },
+  {
+   "from": [
+    5.875,
+    4.75
+   ],
+   "to": [
+    5.91,
+    4.785
+   ],
+   "gap_before": 0.275
+  },
+  {
+   "from": [
+    11.605,
+    17.812
+   ],
+   "to": [
+    11.513,
+    17.851
+   ],
+   "gap_before": 0.22
+  },
+  {
+   "from": [
+    13.25,
+    14.875
+   ],
+   "to": [
+    13.25,
+    15.675
+   ],
+   "gap_before": 0.2
+  },
+  {
+   "from": [
+    4.625,
+    13.9
+   ],
+   "to": [
+    4.59,
+    13.865
+   ],
+   "gap_before": 0.275
+  }
+ ],
+ "tees_fixed": [
+  {
+   "net": "+5V",
+   "at": [
+    3.65,
+    2.425
+   ],
+   "cut_mm": 0.5
+  }
+ ],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [
+  {
+   "net": "SWIM",
+   "at": [
+    12.125,
+    10.55
+   ],
+   "gap_mm": 0.275,
+   "pad": "U1.18"
+  }
+ ],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [
+  {
+   "zone": "P27F_5V",
+   "fill_ratio": 0.854,
+   "pieces": 1,
+   "drawn_outlines": 1,
+   "missing_at": [
+    [
+     4.79,
+     2.42,
+     6.96,
+     2.82
+    ]
+   ]
+  }
+ ],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {},
+  "first_errors": []
+ }
+}

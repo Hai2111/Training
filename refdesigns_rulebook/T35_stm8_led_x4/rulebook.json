@@ -1,0 +1,64 @@
+{
+ "topology": "T35",
+ "source_plan": "refdesigns/T35_stm8_led_x4/plan.json",
+ "params": {
+  "currents": {},
+  "why": "tải đã biết trên board nhỏ (MCU, IC giao tiếp, LED), dưới ngưỡng pour"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [],
+ "vias_added": {
+  "fence": 0,
+  "grid": 24
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    23.387,
+    9.225
+   ],
+   "to": [
+    23.488,
+    9.225
+   ],
+   "gap_before": 0.238
+  },
+  {
+   "from": [
+    23.387,
+    6.225
+   ],
+   "to": [
+    23.488,
+    6.225
+   ],
+   "gap_before": 0.238
+  }
+ ],
+ "tees_fixed": [
+  {
+   "net": "+5V",
+   "at": [
+    3.465,
+    9.075
+   ],
+   "cut_mm": 0.5
+  }
+ ],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {
+   "warning:silk_overlap": 12
+  },
+  "first_errors": []
+ }
+}

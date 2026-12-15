@@ -1,0 +1,67 @@
+{
+ "topology": "T08",
+ "source_plan": "refdesigns/T08_header_3v3_in_decouple/plan.json",
+ "params": {
+  "currents": {
+   "+3V3": 3.0
+  },
+  "why": "header 2,54 mm: 3 A; tải nằm ngoài board nên lấy khả năng connector"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [
+  {
+   "zone": "P0F_3V3",
+   "net": "+3V3",
+   "w_mm": 1.4,
+   "exempt_pads_of": [
+    "C1",
+    "C2",
+    "J1"
+   ],
+   "layer": "F.Cu"
+  }
+ ],
+ "vias_added": {
+  "fence": 0,
+  "grid": 2
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    7.4,
+    5.05
+   ],
+   "to": [
+    7.4,
+    5.1
+   ],
+   "gap_before": 0.25
+  },
+  {
+   "from": [
+    4.9,
+    5.45
+   ],
+   "to": [
+    4.9,
+    5.5
+   ],
+   "gap_before": 0.25
+  }
+ ],
+ "tees_fixed": [],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {},
+  "first_errors": []
+ }
+}

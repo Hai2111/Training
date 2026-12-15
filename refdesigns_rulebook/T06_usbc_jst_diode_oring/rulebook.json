@@ -1,0 +1,119 @@
+{
+ "topology": "T06",
+ "source_plan": "refdesigns/T06_usbc_jst_diode_oring/plan.json",
+ "params": {
+  "currents": {
+   "VBUS": 1.0,
+   "VEXT": 1.0,
+   "+5V": 1.0
+  },
+  "why": "SS14: 1 A trên cả hai nhánh OR"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [
+  {
+   "zone": "P0F_VBUS",
+   "net": "VBUS",
+   "w_mm": 0.35,
+   "exempt_pads_of": [
+    "J1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P1F_VBUS",
+   "net": "VBUS",
+   "w_mm": 0.35,
+   "exempt_pads_of": [
+    "C1",
+    "J1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P6F_VBUS",
+   "net": "VBUS",
+   "w_mm": 0.35,
+   "exempt_pads_of": [
+    "C1",
+    "D1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P7F_5V",
+   "net": "+5V",
+   "w_mm": 0.35,
+   "exempt_pads_of": [
+    "C2",
+    "D1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P8F_5V",
+   "net": "+5V",
+   "w_mm": 0.35,
+   "exempt_pads_of": [
+    "C2",
+    "D2"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P9F_VEXT",
+   "net": "VEXT",
+   "w_mm": 0.35,
+   "exempt_pads_of": [
+    "D2",
+    "J2"
+   ],
+   "layer": "F.Cu"
+  }
+ ],
+ "vias_added": {
+  "fence": 3,
+  "grid": 25
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    1.65,
+    9.2
+   ],
+   "to": [
+    1.612,
+    9.108
+   ],
+   "gap_before": 0.225
+  },
+  {
+   "from": [
+    11.3,
+    11.05
+   ],
+   "to": [
+    11.3,
+    11.0
+   ],
+   "gap_before": 0.25
+  }
+ ],
+ "tees_fixed": [],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {
+   "warning:silk_edge_clearance": 2
+  },
+  "first_errors": []
+ }
+}

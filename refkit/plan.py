@@ -130,7 +130,9 @@ def footprint_dir(library, override=None):
     raise SystemExit(f"không tìm thấy thư viện footprint {library}.pretty; truyền --fp-dir")
 
 
-def build(topology, components, plan, out_path, stage="route", fp_dir=None, show_pads=False):
+def build(topology, components, plan, out_path, stage="route", fp_dir=None, show_pads=False, collect=None):
+    """Dựng board từ plan. `collect` (tuỳ chọn): một list nhận lại mọi (route, net, tracks, vias) đã khai triển, để công cụ khác
+    (refkit/rulebook.py) dựng thêm đồng đổ bám đúng đường tâm của route mà không phải dịch lại cú pháp tuyến."""
     import pcbnew
 
     def mm(value):
@@ -218,6 +220,8 @@ def build(topology, components, plan, out_path, stage="route", fp_dir=None, show
                     expanded.append((route, route["net"], tracks, vias))
             except route_lang.RouteError as error:
                 raise SystemExit(f"route #{index} ({' / '.join(names)}): {error}")
+        if collect is not None:
+            collect.extend(expanded)
         for route, name, tracks, vias in expanded:
             for track in tracks:
                 for start, end in zip(track["points"], track["points"][1:]):

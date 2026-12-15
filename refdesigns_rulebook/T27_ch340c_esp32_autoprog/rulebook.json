@@ -1,0 +1,154 @@
+{
+ "topology": "T27",
+ "source_plan": "refdesigns/T27_ch340c_esp32_autoprog/plan.json",
+ "params": {
+  "currents": {},
+  "why": "ESP32-S3 + CH340C khoảng 0,55 A"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [],
+ "vias_added": {
+  "fence": 0,
+  "grid": 54
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    23.51,
+    27.05
+   ],
+   "to": [
+    23.51,
+    27.1
+   ],
+   "gap_before": 0.25
+  },
+  {
+   "from": [
+    15.0,
+    6.515
+   ],
+   "to": [
+    15.0,
+    6.415
+   ],
+   "gap_before": 0.2
+  },
+  {
+   "from": [
+    9.6,
+    12.325
+   ],
+   "to": [
+    9.317,
+    12.608
+   ],
+   "gap_before": 0.15
+  },
+  {
+   "from": [
+    18.15,
+    23.9
+   ],
+   "to": [
+    18.115,
+    23.935
+   ],
+   "gap_before": 0.275
+  },
+  {
+   "from": [
+    21.7,
+    10.525
+   ],
+   "to": [
+    21.7,
+    10.425
+   ],
+   "gap_before": 0.2
+  },
+  {
+   "from": [
+    23.51,
+    41.95
+   ],
+   "to": [
+    23.51,
+    41.9
+   ],
+   "gap_before": 0.25
+  },
+  {
+   "from": [
+    6.6,
+    12.325
+   ],
+   "to": [
+    6.6,
+    12.475
+   ],
+   "gap_before": 0.15
+  }
+ ],
+ "tees_fixed": [
+  {
+   "net": "+3V3",
+   "at": [
+    23.6,
+    13.175
+   ],
+   "cut_mm": 0.5
+  },
+  {
+   "net": "EN",
+   "at": [
+    20.725,
+    23.0
+   ],
+   "cut_mm": 0.5
+  },
+  {
+   "net": "USB_DN",
+   "at": [
+    8.4,
+    8.8
+   ],
+   "cut_mm": 0.39999999999999947
+  }
+ ],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [
+  {
+   "net": "GND",
+   "at": [
+    23.25,
+    23.0
+   ],
+   "gap_mm": 0.127,
+   "pad": "C6.2"
+  },
+  {
+   "net": "+3V3",
+   "at": [
+    2.8,
+    18.365
+   ],
+   "gap_mm": 0.125,
+   "pad": "C2.1"
+  }
+ ],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {
+   "warning:silk_edge_clearance": 4
+  },
+  "first_errors": []
+ }
+}

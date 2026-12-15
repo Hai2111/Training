@@ -1,0 +1,67 @@
+{
+ "topology": "T20",
+ "source_plan": "refdesigns/T20_stm8_button/plan.json",
+ "params": {
+  "currents": {},
+  "why": "tải đã biết trên board nhỏ (MCU, IC giao tiếp, LED), dưới ngưỡng pour"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [],
+ "vias_added": {
+  "fence": 0,
+  "grid": 35
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    16.05,
+    8.875
+   ],
+   "to": [
+    16.1,
+    8.875
+   ],
+   "gap_before": 0.275
+  }
+ ],
+ "tees_fixed": [
+  {
+   "net": "+5V",
+   "at": [
+    3.465,
+    8.775
+   ],
+   "cut_mm": 0.5
+  },
+  {
+   "net": "+5V",
+   "at": [
+    9.5,
+    9.9
+   ],
+   "cut_mm": 0.5
+  },
+  {
+   "net": "BTN",
+   "at": [
+    13.3,
+    13.4
+   ],
+   "cut_mm": 0.5
+  }
+ ],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {},
+  "first_errors": []
+ }
+}

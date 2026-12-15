@@ -1,0 +1,349 @@
+{
+ "about": "Tham số theo board cho refkit/rulebook.py (sổ luật 15/12). currents: dòng (A) của từng net nguồn = mức nhỏ hơn giữa khả năng của nguồn/linh kiện trên đường và tổng tải đã biết trên board; tải nằm ngoài board thì lấy khả năng nguồn. Ngưỡng pour: bề rộng IPC-2221 (35 um, +10 độ C) lớn hơn trace mồi, khoảng 0,87 A với trace 0,25 mm. Mọi số là giả định của Vector, chủ repo sửa theo thiết kế thật.",
+ "boards": {
+  "T01": {
+   "currents": {
+    "VBUS": 3.0
+   },
+   "why": "USB-C không PD: tối đa 3 A ở 5 V; không có tải trên board nên lấy khả năng nguồn",
+   "route_amps": {
+    "0": 1.5,
+    "1": 1.5,
+    "2": 3.0
+   },
+   "route_amps_why": "mỗi pad VBUS gánh một nửa dòng (nhánh 1,5 A); dòng tổng 3 A rời nút chung tại pad tụ",
+   "entry": {
+    "0": [
+     1.405,
+     0.0
+    ],
+    "1": [
+     1.405,
+     0.0
+    ]
+   }
+  },
+  "T02": {
+   "currents": {
+    "VBUS": 3.0
+   },
+   "why": "USB-C không PD: tối đa 3 A ở 5 V",
+   "route_amps": {
+    "0": 1.5,
+    "1": 1.5,
+    "2": 3.0
+   },
+   "route_amps_why": "mỗi pad VBUS gánh một nửa dòng (nhánh 1,5 A); dòng tổng 3 A rời nút chung tại pad tụ",
+   "entry": {
+    "0": [
+     1.405,
+     0.0
+    ],
+    "1": [
+     1.405,
+     0.0
+    ]
+   }
+  },
+  "T03": {
+   "currents": {
+    "VBUS": 3.0
+   },
+   "why": "USB-C không PD: tối đa 3 A ở 5 V",
+   "route_amps": {
+    "6": 1.5,
+    "8": 0
+   },
+   "route_amps_why": "cầu nối hai pad VBUS dưới connector: mỗi pad gánh một nửa dòng; chân VBUS của IC ESD chỉ để tham chiếu"
+  },
+  "T04": {
+   "currents": {
+    "VIN": 1.0,
+    "+5V": 1.0
+   },
+   "why": "SS14: 1 A nằm trên đường"
+  },
+  "T05": {
+   "currents": {
+    "VIN": 2.0,
+    "+5V": 2.0
+   },
+   "why": "JST-PH: 2 A mỗi chân; AO3401A chịu hơn thế"
+  },
+  "T06": {
+   "currents": {
+    "VBUS": 1.0,
+    "VEXT": 1.0,
+    "+5V": 1.0
+   },
+   "why": "SS14: 1 A trên cả hai nhánh OR"
+  },
+  "T07": {
+   "currents": {
+    "+5V": 1.0,
+    "+5V_F": 1.0
+   },
+   "why": "ferrite 0603: giả định 1 A, cần kiểm datasheet đúng mã"
+  },
+  "T08": {
+   "currents": {
+    "+3V3": 3.0
+   },
+   "why": "header 2,54 mm: 3 A; tải nằm ngoài board nên lấy khả năng connector"
+  },
+  "T09": {
+   "currents": {
+    "+5V": 1.0,
+    "+3V3": 1.0
+   },
+   "why": "AMS1117: 1 A"
+  },
+  "T10": {
+   "currents": {},
+   "why": "AP2112K: 0,6 A (dưới ngưỡng pour, giữ trace mồi)"
+  },
+  "T11": {
+   "currents": {},
+   "why": "AP2112K: 0,6 A (dưới ngưỡng pour, giữ trace mồi)"
+  },
+  "T12": {
+   "currents": {
+    "+5V": 1.0,
+    "+3V3": 1.0
+   },
+   "why": "AMS1117: 1 A"
+  },
+  "T13": {
+   "currents": {
+    "+5V": 1.0,
+    "+3V3": 1.0
+   },
+   "why": "AMS1117: 1 A là tải duy nhất của +5V"
+  },
+  "T14": {
+   "currents": {},
+   "why": "AP2112K: 0,6 A (dưới ngưỡng pour, giữ trace mồi)"
+  },
+  "T15": {
+   "currents": {
+    "+5V": 1.6,
+    "+3V3": 1.0
+   },
+   "why": "+5V nuôi AMS1117 (1 A) và AP2112K (0,6 A): trục 1,6 A; +3V3_AUX 0,6 A giữ trace mồi",
+   "route_amps": {
+    "0": 0.8,
+    "11": 0,
+    "17": 0.6,
+    "16": 1.6
+   },
+   "route_amps_why": "cầu nối hai pad VBUS dưới connector: mỗi pad gánh một nửa dòng; nhánh AP2112K 0,6 A và chân EN giữ trace mồi; trục C1→C2→U1 mang 1,6 A"
+  },
+  "T16": {
+   "currents": {},
+   "why": "không có net nguồn"
+  },
+  "T17": {
+   "currents": {},
+   "why": "không có net nguồn"
+  },
+  "T18": {
+   "currents": {},
+   "why": "tải đã biết trên board nhỏ (MCU, IC giao tiếp, LED), dưới ngưỡng pour"
+  },
+  "T19": {
+   "currents": {},
+   "why": "tải đã biết trên board nhỏ (MCU, IC giao tiếp, LED), dưới ngưỡng pour"
+  },
+  "T20": {
+   "currents": {},
+   "why": "tải đã biết trên board nhỏ (MCU, IC giao tiếp, LED), dưới ngưỡng pour"
+  },
+  "T21": {
+   "currents": {},
+   "why": "ESP32-S3 đỉnh khoảng 0,5 A, dưới ngưỡng pour"
+  },
+  "T22": {
+   "currents": {},
+   "why": "+5V và +3V3 chỉ nuôi ESP32-S3 (khoảng 0,5 A), dưới ngưỡng pour"
+  },
+  "T23": {
+   "currents": {},
+   "why": "ESP32-S3 khoảng 0,5 A"
+  },
+  "T24": {
+   "currents": {},
+   "why": "tải đã biết trên board nhỏ (MCU, IC giao tiếp, LED), dưới ngưỡng pour"
+  },
+  "T25": {
+   "currents": {},
+   "why": "tải đã biết trên board nhỏ (MCU, IC giao tiếp, LED), dưới ngưỡng pour"
+  },
+  "T26": {
+   "currents": {},
+   "why": "tải đã biết trên board nhỏ (MCU, IC giao tiếp, LED), dưới ngưỡng pour"
+  },
+  "T27": {
+   "currents": {},
+   "why": "ESP32-S3 + CH340C khoảng 0,55 A"
+  },
+  "T28": {
+   "currents": {},
+   "why": "AP2112K: 0,6 A (dưới ngưỡng pour, giữ trace mồi)"
+  },
+  "T29": {
+   "currents": {
+    "+5V": 2.0,
+    "LOAD1": 2.0
+   },
+   "why": "JST-PH: 2 A mỗi chân ra tải"
+  },
+  "T30": {
+   "currents": {
+    "+5V": 2.0,
+    "LOAD1": 2.0,
+    "LOAD2": 2.0
+   },
+   "why": "JST-PH: 2 A mỗi chân ra tải; chân +5V chung giới hạn 2 A",
+   "route_amps": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "7": 0
+   },
+   "route_amps_why": "nhánh dòng nhỏ (chân VDD của MCU, R kéo, header nạp, tụ 100 nF): giữ trace mồi theo H16"
+  },
+  "T31": {
+   "currents": {
+    "+5V": 2.0,
+    "LOAD1": 2.0,
+    "LOAD2": 2.0,
+    "LOAD3": 2.0
+   },
+   "why": "JST-PH: 2 A mỗi chân ra tải",
+   "route_amps": {
+    "0": 0,
+    "1": 0,
+    "28": 0
+   },
+   "route_amps_why": "nhánh dòng nhỏ (chân VDD của MCU, R kéo, header nạp, tụ 100 nF): giữ trace mồi theo H16"
+  },
+  "T32": {
+   "currents": {
+    "+5V": 2.0,
+    "LOAD1": 2.0,
+    "LOAD2": 2.0,
+    "LOAD3": 2.0,
+    "LOAD4": 2.0
+   },
+   "why": "JST-PH: 2 A mỗi chân ra tải",
+   "route_amps": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "7": 0
+   },
+   "route_amps_why": "nhánh dòng nhỏ (chân VDD của MCU, R kéo, header nạp, tụ 100 nF): giữ trace mồi theo H16"
+  },
+  "T33": {
+   "currents": {
+    "+5V": 2.0,
+    "LOAD1": 2.0,
+    "LOAD2": 2.0
+   },
+   "why": "JST-PH: 2 A mỗi chân ra tải",
+   "route_amps": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "7": 0
+   },
+   "route_amps_why": "nhánh dòng nhỏ (chân VDD của MCU, R kéo, header nạp, tụ 100 nF): giữ trace mồi theo H16"
+  },
+  "T34": {
+   "currents": {},
+   "why": "buzzer khoảng 30 mA"
+  },
+  "T35": {
+   "currents": {},
+   "why": "tải đã biết trên board nhỏ (MCU, IC giao tiếp, LED), dưới ngưỡng pour"
+  },
+  "T36": {
+   "currents": {
+    "+5V": 2.0,
+    "LOAD_HS": 2.0
+   },
+   "why": "JST-PH: 2 A mỗi chân ra tải"
+  },
+  "T37": {
+   "currents": {
+    "+5V": 2.0,
+    "LED_R": 2.0,
+    "LED_G": 2.0,
+    "LED_B": 2.0
+   },
+   "why": "JST-PH: 2 A mỗi chân ra dải LED",
+   "route_amps": {
+    "0": 1.0,
+    "12": 0,
+    "15": 0,
+    "17": 0,
+    "18": 0,
+    "46": 0,
+    "47": 0
+   },
+   "route_amps_why": "cầu nối hai pad VBUS dưới connector: mỗi pad gánh một nửa dòng; nhánh dòng nhỏ (chân VDD của MCU, R kéo, header nạp, tụ 100 nF): giữ trace mồi theo H16"
+  },
+  "T38": {
+   "currents": {},
+   "why": "tải đã biết trên board nhỏ (MCU, IC giao tiếp, LED), dưới ngưỡng pour"
+  },
+  "T39": {
+   "currents": {},
+   "why": "tải đã biết trên board nhỏ (MCU, IC giao tiếp, LED), dưới ngưỡng pour"
+  },
+  "T40": {
+   "currents": {},
+   "why": "ESP32-S3 + SP3485 khoảng 0,6 A"
+  },
+  "T41": {
+   "currents": {},
+   "why": "nguồn cho cảm biến I2C, giả định 0,1 A"
+  },
+  "T42": {
+   "currents": {},
+   "why": "ESP32-S3 khoảng 0,5 A"
+  },
+  "T43": {
+   "currents": {},
+   "why": "thẻ microSD khoảng 0,2 A"
+  },
+  "T44": {
+   "currents": {},
+   "why": "ESP32-S3 + microSD khoảng 0,7 A"
+  },
+  "T45": {
+   "currents": {},
+   "why": "nguồn cho thiết bị SPI, giả định 0,1 A"
+  },
+  "T46": {
+   "currents": {},
+   "why": "tải đã biết trên board nhỏ (MCU, IC giao tiếp, LED), dưới ngưỡng pour"
+  },
+  "T47": {
+   "currents": {},
+   "why": "tải đã biết trên board nhỏ (MCU, IC giao tiếp, LED), dưới ngưỡng pour"
+  },
+  "T48": {
+   "currents": {},
+   "why": "tải đã biết trên board nhỏ (MCU, IC giao tiếp, LED), dưới ngưỡng pour"
+  },
+  "T49": {
+   "currents": {},
+   "why": "ESP32-S3 khoảng 0,5 A; VIN chỉ vào cầu chia"
+  },
+  "T50": {
+   "currents": {},
+   "why": "ESP32-S3 + SP3485 + microSD + LED khoảng 0,75 A, dưới ngưỡng pour"
+  }
+ }
+}

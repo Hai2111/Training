@@ -1,0 +1,272 @@
+{
+ "topology": "T32",
+ "source_plan": "refdesigns/T32_stm8_nmos_4ch/plan.json",
+ "params": {
+  "currents": {
+   "+5V": 2.0,
+   "LOAD1": 2.0,
+   "LOAD2": 2.0,
+   "LOAD3": 2.0,
+   "LOAD4": 2.0
+  },
+  "why": "JST-PH: 2 A mỗi chân ra tải",
+  "route_amps": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "7": 0
+  },
+  "route_amps_why": "nhánh dòng nhỏ (chân VDD của MCU, R kéo, header nạp, tụ 100 nF): giữ trace mồi theo H16"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [
+  {
+   "zone": "P34F_LOAD1",
+   "net": "LOAD1",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "J3",
+    "Q1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P35F_LOAD2",
+   "net": "LOAD2",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "J3",
+    "Q2"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P36F_LOAD3",
+   "net": "LOAD3",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "J3",
+    "Q3"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P37F_LOAD4",
+   "net": "LOAD4",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "J3",
+    "Q4"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P38F_5V",
+   "net": "+5V",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "J1",
+    "J3"
+   ],
+   "layer": "F.Cu"
+  }
+ ],
+ "vias_added": {
+  "fence": 7,
+  "grid": 42
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    14.28,
+    14.512
+   ],
+   "to": [
+    14.28,
+    16.012
+   ],
+   "gap_before": 0.22
+  },
+  {
+   "from": [
+    10.68,
+    14.512
+   ],
+   "to": [
+    10.68,
+    16.012
+   ],
+   "gap_before": 0.22
+  },
+  {
+   "from": [
+    14.28,
+    15.412
+   ],
+   "to": [
+    14.28,
+    16.012
+   ],
+   "gap_before": 0.22
+  },
+  {
+   "from": [
+    7.08,
+    14.512
+   ],
+   "to": [
+    6.988,
+    14.551
+   ],
+   "gap_before": 0.22
+  },
+  {
+   "from": [
+    18.55,
+    10.6
+   ],
+   "to": [
+    18.515,
+    10.565
+   ],
+   "gap_before": 0.275
+  },
+  {
+   "from": [
+    11.35,
+    10.6
+   ],
+   "to": [
+    11.315,
+    10.565
+   ],
+   "gap_before": 0.275
+  },
+  {
+   "from": [
+    17.88,
+    15.412
+   ],
+   "to": [
+    17.88,
+    16.012
+   ],
+   "gap_before": 0.22
+  },
+  {
+   "from": [
+    10.68,
+    15.412
+   ],
+   "to": [
+    10.68,
+    16.012
+   ],
+   "gap_before": 0.22
+  },
+  {
+   "from": [
+    14.95,
+    10.6
+   ],
+   "to": [
+    14.915,
+    10.565
+   ],
+   "gap_before": 0.275
+  },
+  {
+   "from": [
+    17.88,
+    14.512
+   ],
+   "to": [
+    17.88,
+    16.012
+   ],
+   "gap_before": 0.22
+  },
+  {
+   "from": [
+    7.75,
+    10.6
+   ],
+   "to": [
+    7.715,
+    10.565
+   ],
+   "gap_before": 0.275
+  },
+  {
+   "from": [
+    7.08,
+    15.412
+   ],
+   "to": [
+    6.988,
+    15.451
+   ],
+   "gap_before": 0.22
+  }
+ ],
+ "tees_fixed": [
+  {
+   "net": "+5V",
+   "at": [
+    3.465,
+    9.175
+   ],
+   "cut_mm": 0.5
+  }
+ ],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [
+  {
+   "net": "NRST",
+   "at": [
+    8.85,
+    5.125
+   ],
+   "gap_mm": 0.275,
+   "pad": "U1.4"
+  },
+  {
+   "net": "PWM3",
+   "at": [
+    8.75,
+    9.025
+   ],
+   "gap_mm": 0.175,
+   "pad": "U1.10"
+  }
+ ],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [
+  {
+   "zone": "P38F_5V",
+   "fill_ratio": 0.946,
+   "pieces": 1,
+   "drawn_outlines": 1,
+   "missing_at": [
+    [
+     7.68,
+     18.16,
+     9.65,
+     20.55
+    ]
+   ]
+  }
+ ],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {
+   "warning:holes_co_located": 3
+  },
+  "first_errors": []
+ }
+}

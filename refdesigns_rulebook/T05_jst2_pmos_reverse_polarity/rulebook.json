@@ -1,0 +1,77 @@
+{
+ "topology": "T05",
+ "source_plan": "refdesigns/T05_jst2_pmos_reverse_polarity/plan.json",
+ "params": {
+  "currents": {
+   "VIN": 2.0,
+   "+5V": 2.0
+  },
+  "why": "JST-PH: 2 A mỗi chân; AO3401A chịu hơn thế"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [
+  {
+   "zone": "P0F_VIN",
+   "net": "VIN",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "J1",
+    "Q1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P1F_5V",
+   "net": "+5V",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "C1",
+    "Q1"
+   ],
+   "layer": "F.Cu"
+  }
+ ],
+ "vias_added": {
+  "fence": 1,
+  "grid": 3
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    11.5,
+    4.7
+   ],
+   "to": [
+    11.5,
+    4.75
+   ],
+   "gap_before": 0.25
+  },
+  {
+   "from": [
+    9.988,
+    6.725
+   ],
+   "to": [
+    10.038,
+    6.725
+   ],
+   "gap_before": 0.275
+  }
+ ],
+ "tees_fixed": [],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {},
+  "first_errors": []
+ }
+}

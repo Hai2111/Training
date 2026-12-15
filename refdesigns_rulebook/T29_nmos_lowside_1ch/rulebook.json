@@ -1,0 +1,54 @@
+{
+ "topology": "T29",
+ "source_plan": "refdesigns/T29_nmos_lowside_1ch/plan.json",
+ "params": {
+  "currents": {
+   "+5V": 2.0,
+   "LOAD1": 2.0
+  },
+  "why": "JST-PH: 2 A mỗi chân ra tải"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [
+  {
+   "zone": "P3F_LOAD1",
+   "net": "LOAD1",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "J2",
+    "Q1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P4F_5V",
+   "net": "+5V",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "J1",
+    "J2"
+   ],
+   "layer": "F.Cu"
+  }
+ ],
+ "vias_added": {
+  "fence": 8,
+  "grid": 10
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [],
+ "tees_fixed": [],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {},
+  "first_errors": []
+ }
+}

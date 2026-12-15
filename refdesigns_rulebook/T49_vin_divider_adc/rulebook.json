@@ -1,0 +1,96 @@
+{
+ "topology": "T49",
+ "source_plan": "refdesigns/T49_vin_divider_adc/plan.json",
+ "params": {
+  "currents": {},
+  "why": "ESP32-S3 khoảng 0,5 A; VIN chỉ vào cầu chia"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [],
+ "vias_added": {
+  "fence": 0,
+  "grid": 35
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    18.86,
+    16.1
+   ],
+   "to": [
+    18.86,
+    16.15
+   ],
+   "gap_before": 0.25
+  },
+  {
+   "from": [
+    14.57,
+    9.53
+   ],
+   "to": [
+    14.535,
+    9.495
+   ],
+   "gap_before": 0.275
+  },
+  {
+   "from": [
+    18.86,
+    31.0
+   ],
+   "to": [
+    18.86,
+    30.95
+   ],
+   "gap_before": 0.25
+  },
+  {
+   "from": [
+    12.5,
+    12.95
+   ],
+   "to": [
+    12.45,
+    12.95
+   ],
+   "gap_before": 0.25
+  }
+ ],
+ "tees_fixed": [],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [
+  {
+   "net": "GND",
+   "at": [
+    18.6,
+    12.05
+   ],
+   "gap_mm": 0.127,
+   "pad": "C1.2"
+  },
+  {
+   "net": "VIN",
+   "at": [
+    11.075,
+    8.665
+   ],
+   "gap_mm": 0.25,
+   "pad": "R2.1"
+  }
+ ],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {
+   "warning:silk_edge_clearance": 2
+  },
+  "first_errors": []
+ }
+}

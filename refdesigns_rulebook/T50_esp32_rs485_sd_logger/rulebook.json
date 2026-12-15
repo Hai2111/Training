@@ -1,0 +1,261 @@
+{
+ "topology": "T50",
+ "source_plan": "refdesigns/T50_esp32_rs485_sd_logger/plan.json",
+ "params": {
+  "currents": {},
+  "why": "ESP32-S3 + SP3485 + microSD + LED khoảng 0,75 A, dưới ngưỡng pour"
+ },
+ "seed_width_mm": 0.2,
+ "pours": [],
+ "vias_added": {
+  "fence": 0,
+  "grid": 114
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    14.675,
+    45.355
+   ],
+   "to": [
+    14.675,
+    45.305
+   ],
+   "gap_before": 0.25
+  },
+  {
+   "from": [
+    26.9,
+    8.0
+   ],
+   "to": [
+    26.95,
+    8.0
+   ],
+   "gap_before": 0.275
+  },
+  {
+   "from": [
+    29.3,
+    19.4
+   ],
+   "to": [
+    29.265,
+    19.435
+   ],
+   "gap_before": 0.275
+  },
+  {
+   "from": [
+    19.45,
+    46.95
+   ],
+   "to": [
+    19.6,
+    46.95
+   ],
+   "gap_before": 0.15
+  },
+  {
+   "from": [
+    10.85,
+    14.895
+   ],
+   "to": [
+    10.8,
+    14.895
+   ],
+   "gap_before": 0.25
+  },
+  {
+   "from": [
+    23.15,
+    46.95
+   ],
+   "to": [
+    23.0,
+    46.95
+   ],
+   "gap_before": 0.15
+  },
+  {
+   "from": [
+    26.85,
+    1.5
+   ],
+   "to": [
+    26.75,
+    1.5
+   ],
+   "gap_before": 0.2
+  },
+  {
+   "from": [
+    32.75,
+    9.625
+   ],
+   "to": [
+    32.75,
+    9.725
+   ],
+   "gap_before": 0.2
+  },
+  {
+   "from": [
+    10.825,
+    21.35
+   ],
+   "to": [
+    10.86,
+    21.385
+   ],
+   "gap_before": 0.275
+  },
+  {
+   "from": [
+    34.66,
+    37.45
+   ],
+   "to": [
+    34.66,
+    37.4
+   ],
+   "gap_before": 0.25
+  },
+  {
+   "from": [
+    4.95,
+    29.73
+   ],
+   "to": [
+    4.95,
+    30.53
+   ],
+   "gap_before": 0.225
+  },
+  {
+   "from": [
+    12.325,
+    32.905
+   ],
+   "to": [
+    12.325,
+    32.955
+   ],
+   "gap_before": 0.25
+  },
+  {
+   "from": [
+    28.887,
+    40.6
+   ],
+   "to": [
+    28.938,
+    40.6
+   ],
+   "gap_before": 0.263
+  },
+  {
+   "from": [
+    24.1,
+    12.7
+   ],
+   "to": [
+    24.1,
+    12.75
+   ],
+   "gap_before": 0.25
+  },
+  {
+   "from": [
+    5.225,
+    30.605
+   ],
+   "to": [
+    4.855,
+    30.452
+   ],
+   "gap_before": 0.172
+  },
+  {
+   "from": [
+    34.66,
+    22.55
+   ],
+   "to": [
+    34.66,
+    22.6
+   ],
+   "gap_before": 0.25
+  }
+ ],
+ "tees_fixed": [
+  {
+   "net": "+3V3",
+   "at": [
+    14.15,
+    13.8
+   ],
+   "cut_mm": 0.5
+  },
+  {
+   "net": "+3V3",
+   "at": [
+    34.65,
+    13.8
+   ],
+   "cut_mm": 0.5
+  },
+  {
+   "net": "RS485_DE",
+   "at": [
+    15.65,
+    17.435
+   ],
+   "cut_mm": 0.5
+  },
+  {
+   "net": "RS485_A",
+   "at": [
+    8.775,
+    15.8
+   ],
+   "cut_mm": 0.5
+  },
+  {
+   "net": "RS485_B",
+   "at": [
+    10.425,
+    17.8
+   ],
+   "cut_mm": 0.5
+  }
+ ],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [
+  {
+   "net": "GND",
+   "at": [
+    34.4,
+    18.5
+   ],
+   "gap_mm": 0.127,
+   "pad": "C4.2"
+  }
+ ],
+ "track_widths_mm": [
+  0.2
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {
+   "warning:silk_edge_clearance": 4,
+   "warning:hole_to_hole": 1
+  },
+  "first_errors": []
+ }
+}
