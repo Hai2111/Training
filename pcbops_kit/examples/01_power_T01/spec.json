@@ -1,0 +1,45 @@
+{
+ "_doc": "T01 (USB-C sink 5 V) đã bỏ zone và via GND. Dựng plane GND hai lớp, pour VBUS theo dòng (trục 3 A, hai nhánh 1,5 A), lối vào pad connector 1,4 mm, đổ via.",
+ "pcb": "in.kicad_pcb",
+ "out": "out/board.kicad_pcb",
+ "planes": {
+  "layers": [
+   "F.Cu",
+   "B.Cu"
+  ]
+ },
+ "power": {
+  "nets": {
+   "VBUS": 3.0
+  },
+  "branches": [
+   {
+    "net": "VBUS",
+    "box": [
+     3.5,
+     7.0,
+     4.6,
+     14.01
+    ],
+    "amps": 1.5
+   },
+   {
+    "net": "VBUS",
+    "box": [
+     6.8,
+     7.0,
+     9.5,
+     14.01
+    ],
+    "amps": 1.5
+   }
+  ],
+  "entries": {
+   "J1.A9": 1.405,
+   "J1.A4": 1.405
+  }
+ },
+ "stitch": {
+  "grid": 2.4
+ }
+}

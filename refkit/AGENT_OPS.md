@@ -1,5 +1,7 @@
 # refkit.ops — tool làm các việc lặp lại, agent làm phần quyết định
 
+> 16/12/2026: bản độc lập, đầy đủ hơn và đã kiểm trên 50 board nằm ở [../pcbops_kit/](../pcbops_kit/README.md) (đo chiều dài theo đường đi, đuôi cặp vi sai tự hẹp, hoàn lại khi xung đột, kiểm trở kháng, via tay, dời via GND trong khe w). Dùng bản đó; file này giữ cho lịch sử.
+
 `refkit/ops.py` chạy trên **bất kỳ** board KiCad 10 nào (không cần `plan.json` của bộ Training): đổ via, route nguồn + pour theo
 dòng, plane/zone, cặp vi sai, bù chiều dài. Agent viết **một file spec JSON** nói ý đồ; tool làm hình học, tự kiểm clearance trước
 khi ghi, chạy DRC của KiCad và in **vài dòng tóm tắt** (chi tiết trong `<out>.ops.json`). Mục tiêu: agent không phải tính toạ độ

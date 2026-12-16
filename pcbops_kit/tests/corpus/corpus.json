@@ -1,0 +1,652 @@
+{
+ "T01_usbc_sink_5v": {
+  "topology": "T01",
+  "currents": {
+   "VBUS": 3.0
+  },
+  "pour_nets": [
+   "VBUS"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "VBUS"
+  ]
+ },
+ "T02_usbc_sink_tvs": {
+  "topology": "T02",
+  "currents": {
+   "VBUS": 3.0
+  },
+  "pour_nets": [
+   "VBUS"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "VBUS"
+  ]
+ },
+ "T03_usbc_sink_tvs_esd_data": {
+  "topology": "T03",
+  "currents": {
+   "VBUS": 3.0
+  },
+  "pour_nets": [
+   "VBUS"
+  ],
+  "pairs": [
+   [
+    "USB_DP",
+    "USB_DN"
+   ]
+  ],
+  "power_nets": [
+   "VBUS"
+  ]
+ },
+ "T04_jst2_schottky_input": {
+  "topology": "T04",
+  "currents": {
+   "VIN": 1.0,
+   "+5V": 1.0
+  },
+  "pour_nets": [
+   "+5V",
+   "VIN"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "VIN",
+   "+5V"
+  ]
+ },
+ "T05_jst2_pmos_reverse_polarity": {
+  "topology": "T05",
+  "currents": {
+   "VIN": 2.0,
+   "+5V": 2.0
+  },
+  "pour_nets": [
+   "+5V",
+   "VIN"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "VIN",
+   "+5V"
+  ]
+ },
+ "T06_usbc_jst_diode_oring": {
+  "topology": "T06",
+  "currents": {
+   "VBUS": 1.0,
+   "VEXT": 1.0,
+   "+5V": 1.0
+  },
+  "pour_nets": [
+   "+5V",
+   "VBUS",
+   "VEXT"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "VBUS",
+   "+5V"
+  ]
+ },
+ "T07_ferrite_pi_filter": {
+  "topology": "T07",
+  "currents": {
+   "+5V": 1.0,
+   "+5V_F": 1.0
+  },
+  "pour_nets": [
+   "+5V",
+   "+5V_F"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "+5V",
+   "+5V_F"
+  ]
+ },
+ "T08_header_3v3_in_decouple": {
+  "topology": "T08",
+  "currents": {
+   "+3V3": 3.0
+  },
+  "pour_nets": [
+   "+3V3"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "+3V3"
+  ]
+ },
+ "T09_ldo_ams1117": {
+  "topology": "T09",
+  "currents": {
+   "+5V": 1.0,
+   "+3V3": 1.0
+  },
+  "pour_nets": [
+   "+3V3",
+   "+5V"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "+5V",
+   "+3V3"
+  ]
+ },
+ "T10_ldo_ap2112k": {
+  "topology": "T10",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+5V",
+   "+3V3"
+  ]
+ },
+ "T11_ldo_ap2112k_en_rc": {
+  "topology": "T11",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+5V",
+   "+3V3"
+  ]
+ },
+ "T12_ldo_ams1117_power_led": {
+  "topology": "T12",
+  "currents": {
+   "+5V": 1.0,
+   "+3V3": 1.0
+  },
+  "pour_nets": [
+   "+3V3",
+   "+5V"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "+5V",
+   "+3V3"
+  ]
+ },
+ "T13_usbc_tvs_ams1117": {
+  "topology": "T13",
+  "currents": {
+   "+5V": 1.0,
+   "+3V3": 1.0
+  },
+  "pour_nets": [
+   "+3V3",
+   "+5V"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "+5V",
+   "+3V3"
+  ]
+ },
+ "T14_usbc_ap2112k": {
+  "topology": "T14",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+5V",
+   "+3V3"
+  ]
+ },
+ "T15_dual_ldo_rails": {
+  "topology": "T15",
+  "currents": {
+   "+5V": 1.6,
+   "+3V3": 1.0
+  },
+  "pour_nets": [
+   "+3V3",
+   "+5V"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "+5V",
+   "+3V3",
+   "+3V3_AUX"
+  ]
+ },
+ "T16_uart_header_series_r": {
+  "topology": "T16",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": []
+ },
+ "T17_header_signal_tvs": {
+  "topology": "T17",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": []
+ },
+ "T18_stm8_min": {
+  "topology": "T18",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+5V"
+  ]
+ },
+ "T19_stm8_led": {
+  "topology": "T19",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+5V"
+  ]
+ },
+ "T20_stm8_button": {
+  "topology": "T20",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+5V"
+  ]
+ },
+ "T21_esp32s3_min": {
+  "topology": "T21",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+3V3"
+  ]
+ },
+ "T22_esp32s3_native_usb": {
+  "topology": "T22",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [
+   [
+    "USB_DP",
+    "USB_DN"
+   ]
+  ],
+  "power_nets": [
+   "+5V",
+   "+3V3"
+  ]
+ },
+ "T23_esp32s3_uart_header": {
+  "topology": "T23",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+3V3"
+  ]
+ },
+ "T24_ch340c_usb_uart": {
+  "topology": "T24",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [
+   [
+    "USB_DP",
+    "USB_DN"
+   ]
+  ],
+  "power_nets": [
+   "+5V"
+  ]
+ },
+ "T25_ch340c_esd": {
+  "topology": "T25",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [
+   [
+    "USB_DP",
+    "USB_DN"
+   ]
+  ],
+  "power_nets": [
+   "+5V"
+  ]
+ },
+ "T26_ch340c_stm8": {
+  "topology": "T26",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [
+   [
+    "USB_DP",
+    "USB_DN"
+   ]
+  ],
+  "power_nets": [
+   "+5V"
+  ]
+ },
+ "T27_ch340c_esp32_autoprog": {
+  "topology": "T27",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [
+   [
+    "USB_DP",
+    "USB_DN"
+   ]
+  ],
+  "power_nets": [
+   "+5V",
+   "+3V3"
+  ]
+ },
+ "T28_ch340c_3v3_supply": {
+  "topology": "T28",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [
+   [
+    "USB_DP",
+    "USB_DN"
+   ]
+  ],
+  "power_nets": [
+   "+5V",
+   "+3V3"
+  ]
+ },
+ "T29_nmos_lowside_1ch": {
+  "topology": "T29",
+  "currents": {
+   "+5V": 2.0,
+   "LOAD1": 2.0
+  },
+  "pour_nets": [
+   "+5V",
+   "LOAD1"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "+5V"
+  ]
+ },
+ "T30_stm8_nmos_2ch": {
+  "topology": "T30",
+  "currents": {
+   "+5V": 2.0,
+   "LOAD1": 2.0,
+   "LOAD2": 2.0
+  },
+  "pour_nets": [
+   "+5V",
+   "LOAD1",
+   "LOAD2"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "+5V"
+  ]
+ },
+ "T31_stm8_nmos_rgb3": {
+  "topology": "T31",
+  "currents": {
+   "+5V": 2.0,
+   "LOAD1": 2.0,
+   "LOAD2": 2.0,
+   "LOAD3": 2.0
+  },
+  "pour_nets": [
+   "+5V",
+   "LOAD1",
+   "LOAD2",
+   "LOAD3"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "+5V"
+  ]
+ },
+ "T32_stm8_nmos_4ch": {
+  "topology": "T32",
+  "currents": {
+   "+5V": 2.0,
+   "LOAD1": 2.0,
+   "LOAD2": 2.0,
+   "LOAD3": 2.0,
+   "LOAD4": 2.0
+  },
+  "pour_nets": [
+   "+5V",
+   "LOAD1",
+   "LOAD2",
+   "LOAD3",
+   "LOAD4"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "+5V"
+  ]
+ },
+ "T33_stm8_nmos_2ch_flyback": {
+  "topology": "T33",
+  "currents": {
+   "+5V": 2.0,
+   "LOAD1": 2.0,
+   "LOAD2": 2.0
+  },
+  "pour_nets": [
+   "+5V",
+   "LOAD1",
+   "LOAD2"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "+5V"
+  ]
+ },
+ "T34_npn_buzzer": {
+  "topology": "T34",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+5V"
+  ]
+ },
+ "T35_stm8_led_x4": {
+  "topology": "T35",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+5V"
+  ]
+ },
+ "T36_pmos_highside_switch": {
+  "topology": "T36",
+  "currents": {
+   "+5V": 2.0,
+   "LOAD_HS": 2.0
+  },
+  "pour_nets": [
+   "+5V",
+   "LOAD_HS"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "+5V"
+  ]
+ },
+ "T37_stm8_rgb_full": {
+  "topology": "T37",
+  "currents": {
+   "+5V": 2.0,
+   "LED_R": 2.0,
+   "LED_G": 2.0,
+   "LED_B": 2.0
+  },
+  "pour_nets": [
+   "+5V",
+   "LED_B",
+   "LED_G",
+   "LED_R"
+  ],
+  "pairs": [
+   [
+    "USB_DP",
+    "USB_DN"
+   ]
+  ],
+  "power_nets": [
+   "+5V"
+  ]
+ },
+ "T38_rs485_sp3485": {
+  "topology": "T38",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [
+   [
+    "RS485_A",
+    "RS485_B"
+   ]
+  ],
+  "power_nets": [
+   "+3V3"
+  ]
+ },
+ "T39_rs485_tvs": {
+  "topology": "T39",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [
+   [
+    "RS485_A",
+    "RS485_B"
+   ]
+  ],
+  "power_nets": [
+   "+3V3"
+  ]
+ },
+ "T40_esp32_rs485": {
+  "topology": "T40",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [
+   [
+    "RS485_A",
+    "RS485_B"
+   ]
+  ],
+  "power_nets": [
+   "+3V3"
+  ]
+ },
+ "T41_i2c_header_pullups": {
+  "topology": "T41",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+3V3"
+  ]
+ },
+ "T42_esp32_i2c_two_ports": {
+  "topology": "T42",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+3V3"
+  ]
+ },
+ "T43_microsd_spi": {
+  "topology": "T43",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+3V3"
+  ]
+ },
+ "T44_esp32_microsd": {
+  "topology": "T44",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+3V3"
+  ]
+ },
+ "T45_spi_header_series_r": {
+  "topology": "T45",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+3V3"
+  ]
+ },
+ "T46_stm8_buttons_x4": {
+  "topology": "T46",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+5V"
+  ]
+ },
+ "T47_opto_input_pc817": {
+  "topology": "T47",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+3V3"
+  ]
+ },
+ "T48_stm8_ntc_adc": {
+  "topology": "T48",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+5V"
+  ]
+ },
+ "T49_vin_divider_adc": {
+  "topology": "T49",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+3V3",
+   "VIN",
+   "VIN_ADC"
+  ]
+ },
+ "T50_esp32_rs485_sd_logger": {
+  "topology": "T50",
+  "currents": {},
+  "pour_nets": [],
+  "pairs": [
+   [
+    "RS485_A",
+    "RS485_B"
+   ]
+  ],
+  "power_nets": [
+   "+5V",
+   "+3V3"
+  ]
+ }
+}

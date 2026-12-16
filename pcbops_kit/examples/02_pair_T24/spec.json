@@ -1,0 +1,60 @@
+{
+ "_doc": "T24 (CH340C): xoá cặp USB cũ trong clear_box, route lại từ một đường tâm 3 điểm, bù lệch trong cặp, kiểm trở kháng với stackup 2 lớp 1,6 mm (USB Full-Speed, sườn 4 ns).",
+ "pcb": "in.kicad_pcb",
+ "out": "out/board.kicad_pcb",
+ "stackup": {
+  "height": 1.5,
+  "er": 4.5
+ },
+ "pairs": [
+  {
+   "p": "USB_DP",
+   "n": "USB_DN",
+   "from": [
+    "J1.B6",
+    "J1.A7"
+   ],
+   "to": [
+    "U1.5",
+    "U1.6"
+   ],
+   "path": [
+    [
+     7.35,
+     9.5
+    ],
+    [
+     7.35,
+     18.97
+    ],
+    [
+     6.6,
+     18.97
+    ]
+   ],
+   "width": 0.25,
+   "gap": 0.25,
+   "layer": "F.Cu",
+   "clear_box": [
+    4.8,
+    7.6,
+    7.8,
+    20.0
+   ],
+   "zdiff": 90,
+   "rise_ns": 4
+  }
+ ],
+ "match": [
+  {
+   "nets": [
+    "USB_DP",
+    "USB_DN"
+   ],
+   "tolerance": 0.05
+  }
+ ],
+ "stitch": {
+  "grid": 2.4
+ }
+}

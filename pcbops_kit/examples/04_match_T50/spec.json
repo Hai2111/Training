@@ -1,0 +1,22 @@
+{
+ "_doc": "T50: nhóm SD_CLK/SD_CMD/SD_D0 thiếu ~4,8 mm, bus đi sát nhau nên không đủ chỗ: tool phải HOÀN LẠI và báo thiếu bao nhiêu (mã thoát 2). Nhóm thứ hai SD_CLK/SD_CMD đạt được.",
+ "pcb": "in.kicad_pcb",
+ "out": "out/board.kicad_pcb",
+ "match": [
+  {
+   "nets": [
+    "SD_CLK",
+    "SD_CMD",
+    "SD_D0"
+   ],
+   "tolerance": 0.5
+  },
+  {
+   "nets": [
+    "SD_CLK",
+    "SD_CMD"
+   ],
+   "tolerance": 0.05
+  }
+ ]
+}
