@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## 0.3.0 — 16/12/2026 (nguồn xung, footprint bước nhỏ, corpus mới)
+
+- `smps` (mới, `pcbops/smps.py`): phép **đo** bộ nguồn xung theo sổ luật H30–H34 — vòng nóng có khép bằng đồng một lớp không,
+  diện tích đa giác nối tâm pad và chu vi; via và đồng ngoài pad của nút SW; net yên cách đồng SW (mặc định = w lớn nhất của pour SW),
+  chồng SW ở lớp kia, nằm dưới cuộn cảm; FB: phân áp sát chân, đường cảm biến Kelvin riêng; khoảng tụ boot. Spec: một dict hoặc list
+  dict; kết quả ở `result["smps"]`, mỗi vấn đề là một việc (mã 2). Không sửa board.
+- `fab.pad_gap` (mặc định 0,15 mm, khả năng pad – pad của JLCPCB) và luật tự sinh `PAD_GAP_<ref>`: footprint có hai pad khác net
+  sát hơn `fab.clearance` (LGA, QFN) được luật riêng cho cặp pad của chính nó, bằng khe nhỏ nhất của land pattern; dưới
+  `fab.pad_gap` thì cảnh báo "footprint dưới khả năng xưởng". Track, via, zone và pad linh kiện khác vẫn giữ `fab.clearance`.
+  Trước đây board LGA-12 với `.kicad_dru` trống cho lỗi DRC ở chính footprint.
+- Corpus thay bằng bộ 50 bài Training hiệu chỉnh 16/12 (rút T10, T12, T19, T20, T30, T31, T39, T42, T44; thêm T51–T59);
+  `corpus.json` có thêm `smps` (5 bộ nguồn xung) và `planes.regions` (vùng BAT− của T59). `tests/selftest.py --corpus` chạy thêm
+  phép `smps` cho board có mục này.
+- Phản ví dụ C30 (bỏ đồng GND lớp trên của buck: vòng nóng hở), C31 (track FB lớp dưới chạy dưới nút SW), C32 (LGA-12 với
+  `.kicad_dru` trống).
+- Giới hạn còn lại: `power` chưa có "ô công suất" (H31) nên ở bộ nguồn xung dày pour vẫn bị báo thắt; diện tích vòng nóng là số
+  để so phương án, không phải diện tích dòng thật.
+
 ## 0.2.0 — 16/12/2026 (phản ví dụ)
 
 29 phản ví dụ (`tests/counterexamples.py`, `COUNTEREXAMPLES.md`): bản 0.1.0 xử lý đúng 11/29, bản này 29/29. Thay đổi:

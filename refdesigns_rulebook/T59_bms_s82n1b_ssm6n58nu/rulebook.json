@@ -1,0 +1,45 @@
+{
+ "topology": "T59",
+ "source_plan": "refdesigns_rulebook/T59_bms_s82n1b_ssm6n58nu/plan.json",
+ "params": {
+  "currents": {
+   "VBAT": 0.3,
+   "BAT_NEG": 0.3,
+   "GND": 0.3,
+   "PROT_DRAIN": 0.3
+  },
+  "why": "S-82N1BAA cắt quá dòng xả ở VDIOV = 0.039 V trên 2 x RDS(on) của SSM6N58NU (khoảng 70-80 mOhm điển hình mỗi con): khoảng 0.25-0.3 A; dưới ngưỡng pour"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [],
+ "vias_added": {
+  "fence": 0,
+  "grid": 9
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [],
+ "tees_fixed": [
+  {
+   "net": "VBAT",
+   "at": [
+    13.125,
+    10.4
+   ],
+   "cut_mm": 0.5
+  }
+ ],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {},
+  "first_errors": []
+ },
+ "gnd_tie_vias_added": []
+}

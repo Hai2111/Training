@@ -1,0 +1,255 @@
+{
+ "topology": "T55",
+ "board": {
+  "w": 18.48,
+  "h": 21.83,
+  "why": "Vòng nóng của buck không đồng bộ là CIN -> VIN -> FET trên -> SW -> diode -> GND -> CIN: IC quay để VIN và SW cùng ở cột trái, tụ 100 nF ngay trái chân VIN, diode ngay dưới chân SW, anode diode thẳng dưới pad GND của tụ (nối GND một nét dọc). Cuộn cảm dưới diode, đường ra đi sang phải; phân áp FB ở phía phải trên, xa nút SW."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    5.65,
+    4.11
+   ],
+   "rot": 180,
+   "why": "Cạnh N, chân 1 (+12V) thẳng trên dải VIN, thân connector quay ra mép."
+  },
+  "C1": {
+   "at": [
+    4.175,
+    8.25
+   ],
+   "rot": 180,
+   "why": "10 uF 1206 trên dải VIN đi xuống: pad 1 (VIN) phải, pad 2 (GND) trái."
+  },
+  "C2": {
+   "at": [
+    4.875,
+    10.3
+   ],
+   "rot": 180,
+   "why": "100 nF là tụ của vòng nóng: pad 1 (VIN) ngay trái chân VIN, pad 2 (GND) thẳng trên anode diode."
+  },
+  "U1": {
+   "at": [
+    8.6,
+    10.3
+   ],
+   "rot": 180,
+   "why": "VIN và SW ở cùng cột trái, quay về tụ và diode; FB và GND ở cột phải, phía yên tĩnh."
+  },
+  "D1": {
+   "at": [
+    5.8125,
+    13.245
+   ],
+   "rot": 180,
+   "why": "Schottky ngay dưới chân SW: cathode (pad 1) thẳng dưới chân SW 1.1 mm, anode (pad 2) thẳng dưới pad GND của C2."
+  },
+  "L1": {
+   "at": [
+    7.4625,
+    17.335
+   ],
+   "rot": -90,
+   "why": "Cuộn cảm đứng dưới cathode diode, pad 1 (SW) quay lên: nút SW = chân SW + cathode + pad cuộn cảm trên một trục dọc."
+  },
+  "C3": {
+   "at": [
+    9.82,
+    12.825
+   ],
+   "rot": 180,
+   "why": "Tụ boot dưới IC: pad 1 (CB) sát chân CB, pad 2 (SW) chạm cạnh pad cathode diode."
+  },
+  "C4": {
+   "at": [
+    11.54,
+    17.71
+   ],
+   "rot": 90,
+   "why": "22 uF ra ngay phải cuộn cảm: pad 1 (+5V) trên đường ra, pad 2 (GND) quay lên."
+  },
+  "J2": {
+   "at": [
+    15.03,
+    19.185
+   ],
+   "rot": 90,
+   "why": "Cạnh E, chân 1 (+5V) cùng hàng đường ra, chân 2 (GND) phía trên."
+  },
+  "R2": {
+   "at": [
+    12.225,
+    9.35
+   ],
+   "rot": 0,
+   "why": "Điện trở dưới 10k ngang ngay phải chân FB, xa SW (cột trái) và cuộn cảm (dưới)."
+  },
+  "R1": {
+   "at": [
+    11.4,
+    7.0
+   ],
+   "rot": -90,
+   "why": "Điện trở trên 54.9k đứng trên nút FB; pad 1 nhận đường cảm biến Kelvin."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp; pad GND của C2 và anode diode nối nhau bằng đồng đổ lớp trên (một nét dọc 1.9 mm), không qua via."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+12V",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.1",
+    "C1.1",
+    "C2.1",
+    "U1.5"
+   ],
+   "why": "Nguồn vào -> 10 uF -> 100 nF -> chân VIN."
+  },
+  {
+   "net": "SW",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.6",
+    "D1.1",
+    "L1.1"
+   ],
+   "why": "Nút SW một trục dọc: chân SW -> cathode diode -> pad cuộn cảm."
+  },
+  {
+   "net": "BST",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.1",
+    "x=10.595",
+    "y=C3.1"
+   ],
+   "why": "Chân CB ra đầu pad rồi xuống tụ boot (không chui giữa hai pad của tụ)."
+  },
+  {
+   "net": "SW",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "C3.2",
+    "z:D1.1"
+   ],
+   "why": "Đầu SW của tụ boot chạm cạnh phải pad cathode."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "L1.2",
+    "C4.1",
+    "J2.1"
+   ],
+   "why": "Đường ra: cuộn cảm -> tụ 22 uF -> connector."
+  },
+  {
+   "net": "FB",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.3",
+    "R2.1"
+   ],
+   "why": "Nút FB: chân FB -> điện trở dưới."
+  },
+  {
+   "net": "FB",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R1.2",
+    "R2.1"
+   ],
+   "why": "Điện trở trên vào nút FB."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "C4.1",
+    "s 1.1",
+    "via",
+    "x=13.14",
+    "y=6.175",
+    "x=12.65",
+    "via",
+    "x=R1.1"
+   ],
+   "why": "Đường cảm biến Kelvin rời pad 1 của C4 theo hướng ngược dòng tải (xuống), qua via sang lớp dưới, đi dọc phía phải lên điện trở trên (như EVM TI)."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C2.2",
+    "n 1.05"
+   ],
+   "why": "Via GND của tụ vào."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "D1.2",
+    "w 1.25"
+   ],
+   "why": "Via GND của anode diode."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C1.2",
+    "s 1.15"
+   ],
+   "why": "Via GND của tụ 10 uF."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "U1.2",
+    "e 1.4"
+   ],
+   "why": "Via GND ngay phải chân GND của IC."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C4.2",
+    "n 1.2"
+   ],
+   "why": "Via hồi của tụ ra."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "R2.2",
+    "e 1.1"
+   ],
+   "why": "Via GND của điện trở dưới phân áp."
+  }
+ ],
+ "unverified": [
+  "SHDN để hở (nguồn dòng kéo lên bên trong: luôn bật) như datasheet LMR14010A; chưa đặt phân áp UVLO.",
+  "Diode B5819W (1 A, 40 V) theo khuyến nghị dòng diode = dòng ra tối đa và áp ngược >= 1.25 x VIN max (16 V).",
+  "Cuộn cảm 22 uH cần Isat >= 1.5 A; footprint SWPA5040 làm đại diện cỡ 5x5 mm."
+ ]
+}

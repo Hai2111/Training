@@ -1,0 +1,206 @@
+{
+ "topology": "T56",
+ "source_plan": "refdesigns_rulebook/T56_buck_tlv62569_sot23_5/plan.json",
+ "params": {
+  "currents": {
+   "+5V": 1.6,
+   "SW": 2.0,
+   "+3V3": 2.0
+  },
+  "why": "Ra 3.3 V / 2 A (TLV62569); vào 5 V: 3.3 x 2 / 5 / 0.85 = 1.55 A; nút SW mang dòng cuộn cảm 2 A",
+  "route_amps": {
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "route_amps_why": "đầu +3V3 của phân áp, đường cảm biến FB và nhánh EN: dòng nhỏ",
+  "cell_nets": [
+   "+5V",
+   "SW",
+   "GND",
+   "+3V3"
+  ],
+  "cell_why": "H31: ô công suất của bộ buck; FB không thuộc ô",
+  "smps": {
+   "name": "TLV62569 buck đồng bộ SOT-23-5",
+   "kind": "buck_sync",
+   "layer": "F.Cu",
+   "hot_loop": [
+    "C1.1",
+    "U1.4",
+    "U1.2",
+    "C1.2"
+   ],
+   "sw_net": "SW",
+   "inductor": "L1",
+   "quiet_nets": [
+    "FB"
+   ],
+   "fb": {
+    "pin": "U1.5",
+    "top": "R1.1",
+    "sense": "J2.1"
+   }
+  }
+ },
+ "seed_width_mm": 0.25,
+ "pours": [
+  {
+   "zone": "P1F_SW",
+   "net": "SW",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "L1",
+    "U1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P2F_3V3",
+   "net": "+3V3",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "C2",
+    "J2",
+    "L1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P0F_5V",
+   "net": "+5V",
+   "w_mm": 0.6,
+   "exempt_pads_of": [
+    "C1",
+    "J1",
+    "U1"
+   ],
+   "layer": "F.Cu"
+  }
+ ],
+ "vias_added": {
+  "fence": 3,
+  "grid": 26
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    14.037,
+    8.5
+   ],
+   "to": [
+    14.037,
+    8.55
+   ],
+   "gap_before": 0.25
+  },
+  {
+   "from": [
+    6.775,
+    8.5
+   ],
+   "to": [
+    6.775,
+    8.55
+   ],
+   "gap_before": 0.25
+  }
+ ],
+ "tees_fixed": [],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {},
+  "first_errors": []
+ },
+ "gnd_tie_vias_added": [],
+ "smps": [
+  {
+   "name": "TLV62569 buck đồng bộ SOT-23-5",
+   "kind": "buck_sync",
+   "problems": [],
+   "hot_loop": {
+    "pads": [
+     "C1.1",
+     "U1.4",
+     "U1.2",
+     "C1.2"
+    ],
+    "area_mm2": 4.993,
+    "perimeter_mm": 10.72,
+    "edges": [
+     {
+      "from": "C1.1",
+      "to": "U1.4",
+      "net": "+5V",
+      "kind": "copper",
+      "same_layer": true
+     },
+     {
+      "from": "U1.4",
+      "to": "U1.2",
+      "kind": "part"
+     },
+     {
+      "from": "U1.2",
+      "to": "C1.2",
+      "net": "GND",
+      "kind": "copper",
+      "same_layer": true
+     },
+     {
+      "from": "C1.2",
+      "to": "C1.1",
+      "kind": "part"
+     }
+    ],
+    "closed_on_layer": true
+   },
+   "sw": {
+    "net": "SW",
+    "vias": 0,
+    "copper_outside_pads_mm2": {
+     "F.Cu": 2.514,
+     "B.Cu": 0.0
+    },
+    "layers_with_copper": [
+     "F.Cu"
+    ]
+   },
+   "quiet": {
+    "noise_gap_mm": 0.8,
+    "nets": [
+     {
+      "net": "FB",
+      "min_gap_to_sw_mm": 1.733,
+      "overlaps_sw_other_layer": false,
+      "under_inductor": false,
+      "ok": true
+     }
+    ]
+   },
+   "fb": {
+    "net": "FB",
+    "node_pads": [
+     "C3.2",
+     "R1.2",
+     "R2.1"
+    ],
+    "node_span_mm": 4.775,
+    "sense_net": "+3V3",
+    "sense_track_mm": 13.265,
+    "touches_other_pads": [],
+    "kelvin": true
+   },
+   "ok": true
+  }
+ ]
+}

@@ -388,6 +388,55 @@ def c29():
     return digest(first) == digest(second) and first["code"] == second["code"], second
 
 
+def corpus_info(topo):
+    index = json.load(open(os.path.join(CORPUS, "corpus.json"), encoding="utf-8"))
+    return next(info for info in index.values() if info["topology"] == topo)
+
+
+def smps_of(result):
+    return (result["json"] or {}).get("smps", []) if isinstance(result["json"], dict) else []
+
+
+@case("C30_smps_hot_loop_not_closed", "nguồn xung", "bỏ đồng đổ GND lớp trên của buck T53: vòng nóng không còn khép trên một lớp -> smps báo CHƯA ĐẠT (mã 2)")
+def c30():
+    def drop_top_ground(board, pcbnew):
+        for zone in list(board.Zones()):
+            if zone.GetNetname() == "GND" and zone.GetLayer() == pcbnew.F_Cu and not zone.GetIsRuleArea():
+                board.Delete(zone)
+    folder = prepare("C30", "T53", drop_top_ground)
+    result = run(folder, {"pcb": "in.kicad_pcb", "out": "out/b.kicad_pcb", "smps": corpus_info("T53")["smps"]})
+    items = smps_of(result)
+    return result["code"] == 2 and items and not items[0]["ok"] and not items[0]["hot_loop"]["closed_on_layer"], result
+
+
+@case("C31_smps_fb_under_sw", "nguồn xung", "track FB lớp dưới chạy ngay dưới nút SW của buck T56: smps báo net yên chồng SW (mã 2)")
+def c31():
+    def fb_under_sw(board, pcbnew):
+        net = board.GetNetsByName()["FB"]
+        sw = [pad for pad in board.FindFootprintByReference("U1").Pads() if pad.GetNetname() == "SW"][0]
+        x, y = pcbnew.ToMM(sw.GetPosition().x), pcbnew.ToMM(sw.GetPosition().y)
+        track = pcbnew.PCB_TRACK(board)
+        track.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y - 2.2)))
+        track.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y + 0.2)))
+        track.SetWidth(pcbnew.FromMM(0.25))
+        track.SetLayer(pcbnew.B_Cu)
+        track.SetNet(net)
+        board.Add(track)
+    folder = prepare("C31", "T56", fb_under_sw)
+    result = run(folder, {"pcb": "in.kicad_pcb", "out": "out/b.kicad_pcb", "smps": corpus_info("T56")["smps"]})
+    items = smps_of(result)
+    flagged = items and any(net.get("overlaps_sw_other_layer") for net in items[0]["quiet"]["nets"])
+    return result["code"] == 2 and items and not items[0]["ok"] and flagged, result
+
+
+@case("C32_lga_pad_gap_rule", "bước nhỏ", "board LGA-12 (T58) với .kicad_dru trống: pcbops tự thêm luật khe pad của footprint, DRC 0 lỗi")
+def c32():
+    folder = prepare("C32", "T58")
+    result = run(folder, {"pcb": "in.kicad_pcb", "out": "out/b.kicad_pcb"})
+    dru = open(os.path.join(folder, "out", "b.kicad_dru"), encoding="utf-8").read() if os.path.exists(os.path.join(folder, "out", "b.kicad_dru")) else ""
+    return result["code"] in (0, 2) and drc_errors(result) == 0 and "PAD_GAP_U1" in dru, result
+
+
 def main():
     for stream in (sys.stdout, sys.stderr):
         try:

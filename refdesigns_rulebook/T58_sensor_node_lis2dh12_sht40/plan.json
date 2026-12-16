@@ -1,0 +1,324 @@
+{
+ "topology": "T58",
+ "board": {
+  "w": 15.0,
+  "h": 15.5,
+  "why": "Connector cạnh W (chân 1 trên cùng); LIS2DH12 giữa board, hàng chân I2C quay về connector, SCL thẳng hàng J1.5; SHT40 góc dưới phải, xa connector; trục +3V3 chạy mép trên rồi mép phải, rẽ nhánh vào tụ của LIS và xuống tụ của SHT40."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    3.5,
+    2.75
+   ],
+   "rot": -90,
+   "why": "Cạnh W, thân quay ra mép; thứ tự chân 1 +3V3, 2 GND, 3 INT2, 4 INT1, 5 SCL, 6 SDA khớp thứ tự chân của LIS2DH12 đi ngược chiều kim đồng hồ, nên các đường tín hiệu không cắt nhau trên lớp trên."
+  },
+  "U1": {
+   "at": [
+    8.0,
+    11.5
+   ],
+   "rot": 0,
+   "why": "Cột chân trái (SCL, CS, SA0, SDA) quay về connector, SCL cùng hàng J1.5; hàng trên INT1/INT2 thoát lên; cột phải VDD_IO/VDD quay sang tụ, GND (5-8) ở góc dưới phải nối bằng đồng đổ."
+  },
+  "C1": {
+   "at": [
+    10.15,
+    9.8
+   ],
+   "rot": 90,
+   "why": "100 nF của VDD_IO: pad 1 dưới, trên hàng nhánh +3V3; nối chân 10 bằng một đoạn ngang - chéo - ngang (không thoát được thẳng vì chân 9 ngay dưới)."
+  },
+  "C2": {
+   "at": [
+    10.15,
+    11.73
+   ],
+   "rot": -90,
+   "why": "100 nF của VDD: pad 1 cùng hàng chân 9, thẳng vào chân; pad 2 (GND) đối diện chân GND 7-8."
+  },
+  "C3": {
+   "at": [
+    11.9,
+    9.505
+   ],
+   "rot": 90,
+   "why": "10 uF của VDD trên hàng nhánh, trước hai tụ 100 nF (nguồn -> tụ khối -> tụ cao tần -> chân)."
+  },
+  "U2": {
+   "at": [
+    11.8,
+    14.2
+   ],
+   "rot": 0,
+   "why": "SHT40 góc dưới phải, xa connector và đường nguồn chính: SDA (trên trái) nhận nhánh SDA, SCL (dưới trái) nhận SCL từ via, VDD (dưới phải) sang tụ."
+  },
+  "C4": {
+   "at": [
+    13.6,
+    14.12
+   ],
+   "rot": 90,
+   "why": "100 nF của SHT40: pad 1 cùng hàng chân VDD, pad 2 (GND) cạnh chân VSS."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp; pad GND không đi dây, mỗi pad có via GND trong 1 mm."
+  }
+ ],
+ "keepouts": [
+  {
+   "rect": [
+    7.425,
+    10.925,
+    8.575,
+    12.075
+   ],
+   "layers": [
+    "F.Cu"
+   ],
+   "deny": [
+    "zones"
+   ],
+   "why": "ST TN0018: không track, via hay đồng lớp trên dưới thân cảm biến MEMS LGA (vùng giữa vòng pad)."
+  },
+  {
+   "rect": [
+    11.05,
+    13.45,
+    12.55,
+    14.95
+   ],
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "deny": [
+    "zones"
+   ],
+   "why": "Sensirion SHT4x: không đồng dưới cảm biến ngoài pad (đồng là tản nhiệt, làm sai số đo và heater)."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.1",
+    "x=14.4",
+    "y=14.6",
+    "C4.1"
+   ],
+   "why": "Trục +3V3: chân 1 dọc mép trên rồi xuống mép phải, vào pad 1 của tụ SHT40 từ phía phải."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    [
+     14.4,
+     10.28
+    ],
+    "C3.1",
+    "C1.1"
+   ],
+   "why": "Nhánh của LIS2DH12 tách khỏi trục: qua tụ 10 uF rồi tụ 100 nF của VDD_IO."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "C1.1",
+    "C2.1"
+   ],
+   "why": "Pad 1 của C1 thẳng xuống pad 1 của C2."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "C1.1",
+    "x=9.57",
+    "sw 0.47",
+    "U1.10"
+   ],
+   "why": "Tụ -> chân VDD_IO: ngang, một đoạn chéo hạ 0.47 mm, ngang vào chân 10."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "C2.1",
+    "U1.9"
+   ],
+   "why": "Tụ -> chân VDD, thẳng."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "C4.1",
+    "U2.3"
+   ],
+   "why": "Tụ -> chân VDD của SHT40, thẳng."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.2",
+    "x=6.9",
+    "sw 0.25",
+    "x=6.4",
+    "via",
+    "x=10.85",
+    "ne 0.25",
+    "via",
+    "C2.1"
+   ],
+   "why": "CS và SA0 bị SCL và SDA kẹp (túi đóng ở connector): thoát trái tới via, đi lớp dưới qua dưới thân LIS (TN0018 chỉ cấm lớp trên) tới via cạnh C2, vào pad 1 của C2."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.3",
+    "x=6.9",
+    "nw 0.25"
+   ],
+   "why": "SA0 nhập vào nhánh CS ngay trước via."
+  },
+  {
+   "net": "I2C_SCL",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.5",
+    "U1.1"
+   ],
+   "why": "SCL thẳng một đoạn từ J1.5 vào chân 1."
+  },
+  {
+   "net": "I2C_SCL",
+   "layer": "B.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.5",
+    "x=5.5",
+    "y=14.0",
+    "se 0.6",
+    "via",
+    "U2.2"
+   ],
+   "why": "Nhánh SCL cho SHT40 phải vượt SDA: đi lớp dưới ngay từ chân xuyên lỗ J1.5, lên lại lớp trên sau khi qua SDA, thẳng vào chân SCL."
+  },
+  {
+   "net": "I2C_SDA",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.6",
+    "x=5.6",
+    "ne 0.5",
+    "U1.4"
+   ],
+   "why": "SDA từ J1.6 lên chân 4 (lệch 0.5 mm, một đoạn chéo)."
+  },
+  {
+   "net": "I2C_SDA",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    [
+     5.6,
+     12.75
+    ],
+    "se 1.05",
+    "U2.1"
+   ],
+   "why": "Nhánh SDA cho SHT40 tách ở chỗ gập, đi dưới LIS (ngoài courtyard) vào chân SDA."
+  },
+  {
+   "net": "ACC_INT1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.12",
+    "y=J1.4",
+    "J1.4"
+   ],
+   "why": "INT1 thoát lên rồi sang J1.4."
+  },
+  {
+   "net": "ACC_INT2",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.11",
+    "y=J1.3",
+    "J1.3"
+   ],
+   "why": "INT2 thoát lên (bên phải INT1) rồi sang J1.3 phía trên INT1: không cắt nhau."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    [
+     9.4,
+     12.95
+    ]
+   ],
+   "why": "Via GND cạnh góc dưới phải LIS: chung cho chân GND 7-8 và pad GND của C2, ngoài thân LIS (cách mọi pad >= 0.25 mm)."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    [
+     7.9,
+     13.13
+    ]
+   ],
+   "why": "Via GND dưới chân 5-6, ngoài courtyard LIS."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    [
+     10.8,
+     8.53
+    ]
+   ],
+   "why": "Via GND chung cho pad 2 của C1 và C3, cách cả hai pad >= 0.30 mm (H22)."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    [
+     13.6,
+     12.75
+    ]
+   ],
+   "why": "Via GND trên pad 2 của C4, gần chân VSS của SHT40."
+  }
+ ],
+ "unverified": [
+  "Điện trở kéo lên I2C ở board chủ (SHT4x khuyên 10 kOhm); dây cáp dài thì cần tính lại.",
+  "SHT40: chưa xẻ rãnh cách nhiệt quanh cảm biến (Sensirion design guide) vì board không có nguồn nhiệt; vùng cấm đồng chỉ bằng thân cảm biến."
+ ]
+}

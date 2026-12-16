@@ -1,0 +1,274 @@
+{
+ "topology": "T53",
+ "source_plan": "refdesigns_rulebook/T53_buck_tps563200_sync/plan.json",
+ "params": {
+  "currents": {
+   "+12V": 0.95,
+   "SW": 2.0,
+   "+5V": 2.0
+  },
+  "why": "Ra 5 V / 2 A (định mức của board, giới hạn bởi via SW theo H19); vào 12 V: 5 x 2 / 12 / 0.9 = 0.93 A; nút SW mang dòng cuộn cảm 2 A",
+  "route_amps": {
+   "6": 0,
+   "9": 0,
+   "11": 0
+  },
+  "route_amps_why": "nhánh dòng nhỏ: đầu SW của tụ boot (dòng nạp cổng), đường cảm biến FB, nhánh VIN cho điện trở kéo lên EN",
+  "entry": {
+   "1": [
+    0.95,
+    0.0
+   ]
+  },
+  "entry_why": "đoạn 0.95 mm từ tâm chân SW ra khỏi hàng chân là lối vào pad: hai chân VIN và GND kề bên cách 0.35 mm",
+  "cell_nets": [
+   "+12V",
+   "SW",
+   "BST",
+   "GND",
+   "+5V"
+  ],
+  "cell_why": "H31: ô công suất của bộ buck; FB và EN_BUCK không thuộc ô nên vẫn giữ khe w với mọi pour của ô",
+  "smps": {
+   "name": "TPS563200 buck đồng bộ",
+   "kind": "buck_sync",
+   "layer": "F.Cu",
+   "hot_loop": [
+    "C3.1",
+    "U1.3",
+    "U1.1",
+    "C3.2"
+   ],
+   "sw_net": "SW",
+   "inductor": "L1",
+   "quiet_nets": [
+    "FB",
+    "EN_BUCK"
+   ],
+   "fb": {
+    "pin": "U1.4",
+    "top": "R1.1",
+    "sense": "C6.1"
+   },
+   "boot": {
+    "pads": [
+     "C4.1",
+     "C4.2"
+    ],
+    "pins": [
+     "U1.6",
+     "L1.1"
+    ]
+   }
+  }
+ },
+ "seed_width_mm": 0.25,
+ "pours": [
+  {
+   "zone": "P1F_SW",
+   "net": "SW",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "U1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P2B_SW",
+   "net": "SW",
+   "w_mm": 0.8,
+   "exempt_pads_of": [],
+   "layer": "B.Cu"
+  },
+  {
+   "zone": "P2F_SW",
+   "net": "SW",
+   "w_mm": 0.8,
+   "exempt_pads_of": [],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P3B_SW",
+   "net": "SW",
+   "w_mm": 0.8,
+   "exempt_pads_of": [],
+   "layer": "B.Cu"
+  },
+  {
+   "zone": "P3F_SW",
+   "net": "SW",
+   "w_mm": 0.8,
+   "exempt_pads_of": [],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P4F_5V",
+   "net": "+5V",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "C5",
+    "C6",
+    "J2",
+    "L1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P0F_12V",
+   "net": "+12V",
+   "w_mm": 0.3,
+   "exempt_pads_of": [
+    "C1",
+    "C2",
+    "C3",
+    "J1",
+    "U1"
+   ],
+   "layer": "F.Cu"
+  }
+ ],
+ "vias_added": {
+  "fence": 1,
+  "grid": 46
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    19.83,
+    8.35
+   ],
+   "to": [
+    19.83,
+    8.25
+   ],
+   "gap_before": 0.225,
+   "net": "+5V"
+  }
+ ],
+ "tees_fixed": [
+  {
+   "net": "+12V",
+   "at": [
+    8.725,
+    8.43
+   ],
+   "cut_mm": 0.5
+  }
+ ],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {
+   "warning:silk_overlap": 1
+  },
+  "first_errors": []
+ },
+ "gnd_tie_vias_added": [],
+ "smps": [
+  {
+   "name": "TPS563200 buck đồng bộ",
+   "kind": "buck_sync",
+   "problems": [],
+   "hot_loop": {
+    "pads": [
+     "C3.1",
+     "U1.3",
+     "U1.1",
+     "C3.2"
+    ],
+    "area_mm2": 5.714,
+    "perimeter_mm": 10.084,
+    "edges": [
+     {
+      "from": "C3.1",
+      "to": "U1.3",
+      "net": "+12V",
+      "kind": "copper",
+      "same_layer": true
+     },
+     {
+      "from": "U1.3",
+      "to": "U1.1",
+      "kind": "part"
+     },
+     {
+      "from": "U1.1",
+      "to": "C3.2",
+      "net": "GND",
+      "kind": "copper",
+      "same_layer": true
+     },
+     {
+      "from": "C3.2",
+      "to": "C3.1",
+      "kind": "part"
+     }
+    ],
+    "closed_on_layer": true
+   },
+   "sw": {
+    "net": "SW",
+    "vias": 4,
+    "copper_outside_pads_mm2": {
+     "F.Cu": 4.499,
+     "B.Cu": 3.935
+    },
+    "layers_with_copper": [
+     "F.Cu",
+     "B.Cu"
+    ]
+   },
+   "quiet": {
+    "noise_gap_mm": 0.8,
+    "nets": [
+     {
+      "net": "FB",
+      "min_gap_to_sw_mm": 1.11,
+      "overlaps_sw_other_layer": false,
+      "under_inductor": false,
+      "ok": true
+     },
+     {
+      "net": "EN_BUCK",
+      "min_gap_to_sw_mm": 0.95,
+      "overlaps_sw_other_layer": false,
+      "under_inductor": false,
+      "ok": true
+     }
+    ]
+   },
+   "fb": {
+    "net": "FB",
+    "node_pads": [
+     "R1.2",
+     "R2.1"
+    ],
+    "node_span_mm": 2.776,
+    "sense_net": "+5V",
+    "sense_track_mm": 32.167,
+    "touches_other_pads": [],
+    "kelvin": true
+   },
+   "boot": {
+    "pads": [
+     "C4.1",
+     "C4.2"
+    ],
+    "pins": [
+     "U1.6",
+     "L1.1"
+    ],
+    "span_mm": 5.588
+   },
+   "ok": true
+  }
+ ]
+}

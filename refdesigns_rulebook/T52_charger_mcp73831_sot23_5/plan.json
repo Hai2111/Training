@@ -1,0 +1,263 @@
+{
+ "topology": "T52",
+ "board": {
+  "w": 16.4,
+  "h": 18.98,
+  "why": "Khối USB-C giữ nguyên hình học đã kiểm của T14 (miệng ra cạnh N, cầu nối hai nhóm pad VBUS, điện trở CC ngay dưới pad CC); dưới đó là bộ sạc: VBUS vào chân VDD (trên trái), VBAT ra (trên phải) sang connector pin cạnh E."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    6.5,
+    3.65
+   ],
+   "rot": 180,
+   "why": "Như T14: miệng USB-C ra cạnh N, hàng pad quay vào trong tại y = 7.695."
+  },
+  "R2": {
+   "at": [
+    5.05,
+    10.45
+   ],
+   "rot": -90,
+   "why": "CC2 5.1k như T14."
+  },
+  "R1": {
+   "at": [
+    7.45,
+    10.45
+   ],
+   "rot": -90,
+   "why": "CC1 5.1k như T14."
+  },
+  "C1": {
+   "at": [
+    2.505,
+    10.45
+   ],
+   "rot": 180,
+   "why": "Tụ khối 10 uF ngay dưới pad VBUS trái; pad 1 thẳng hàng dải VBUS đi xuống tụ của chân VDD."
+  },
+  "C2": {
+   "at": [
+    2.505,
+    12.8
+   ],
+   "rot": 180,
+   "why": "Tụ 4.7 uF của chân VDD (datasheet: 4.7 uF vào): pad 1 ngay trái chân VDD, dải VBUS đi xuống qua C1 rồi C2 rồi vào chân."
+  },
+  "U1": {
+   "at": [
+    6.5,
+    13.75
+   ],
+   "rot": 180,
+   "why": "MCP73831 quay 180°: VDD trên trái nhận VBUS, VBAT trên phải ra pin, VSS giữa phải, STAT dưới phải, PROG dưới trái. Cùng vỏ SOT-23-5 với S-1335 (T51) nhưng không chân nào trùng chức năng."
+  },
+  "C3": {
+   "at": [
+    9.625,
+    13.75
+   ],
+   "rot": -90,
+   "why": "Tụ 4.7 uF ra pin đứng dọc: pad 1 cùng hàng chân VBAT, pad 2 (GND) dưới."
+  },
+  "J2": {
+   "at": [
+    12.945,
+    13.51
+   ],
+   "rot": 90,
+   "why": "Connector pin cạnh E, chân 1 (VBAT) dưới, chân 2 (GND) trên; hạ thấp để courtyard không chạm thân USB-C."
+  },
+  "R3": {
+   "at": [
+    2.875,
+    14.7
+   ],
+   "rot": 180,
+   "why": "PROG 2k (IREG = 1000 V / 2 kOhm = 500 mA) ngay trái chân PROG, pad 2 về GND."
+  },
+  "R4": {
+   "at": [
+    7.6375,
+    17.025
+   ],
+   "rot": -90,
+   "why": "Điện trở LED ngay dưới chân STAT."
+  },
+  "D1": {
+   "at": [
+    9.9875,
+    17.85
+   ],
+   "rot": 180,
+   "why": "LED STAT: anode nối điện trở, cathode về GND; sáng khi STAT lên mức cao (sạc xong)."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp; chân VSS và pad GND của các tụ nối bằng đồng đổ, có via cạnh pad."
+  }
+ ],
+ "routes": [
+  {
+   "net": "VBUS",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.A9",
+    "y=7.17",
+    "w=0.25",
+    "y=6.83",
+    "ne 0.32",
+    "w=0.4",
+    "ne 0.61",
+    "x=8.02",
+    "se 0.61",
+    "w=0.25",
+    "se 0.32",
+    "y=7.17",
+    "w=0.4",
+    "J1.A4"
+   ],
+   "why": "Cầu nối hai nhóm pad VBUS của USB-C phía trên hàng pad (lấy nguyên từ T14)."
+  },
+  {
+   "net": "VBUS",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.A9",
+    "z:C1.1"
+   ],
+   "why": "Pad VBUS trái xuống tụ khối."
+  },
+  {
+   "net": "VBUS",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "C1.1",
+    "C2.1",
+    "U1.4"
+   ],
+   "why": "Tụ khối -> tụ chân VDD -> chân VDD (nguồn -> tụ -> tải)."
+  },
+  {
+   "net": "CC2",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.B5",
+    "z:R2.1"
+   ],
+   "why": "Như T14."
+  },
+  {
+   "net": "CC1",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.A5",
+    "z:R1.1"
+   ],
+   "why": "Như T14."
+  },
+  {
+   "net": "VBAT",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.3",
+    "C3.1",
+    "x=11.2",
+    "se 0.71",
+    "x=J2.1"
+   ],
+   "why": "Chân VBAT -> tụ ra -> connector pin."
+  },
+  {
+   "net": "PROG",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.5",
+    "R3.1"
+   ],
+   "why": "Chân PROG sang điện trở đặt dòng, ngắn."
+  },
+  {
+   "net": "CHG_STAT",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.1",
+    "R4.1"
+   ],
+   "why": "STAT xuống điện trở LED."
+  },
+  {
+   "net": "CHG_LED",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R4.2",
+    "D1.2"
+   ],
+   "why": "Điện trở sang anode LED."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C1.2",
+    "n 1.25"
+   ],
+   "why": "Như T14: via hồi tụ khối."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "R2.2",
+    "x=6.25"
+   ],
+   "why": "Như T14: via chung hai điện trở CC."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    [
+     0.75,
+     14.05
+    ]
+   ],
+   "why": "Via GND cạnh pad GND của C2 (và gần pad GND của R3)."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C3.2",
+    "e 1.2"
+   ],
+   "why": "Via GND của tụ ra pin."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "D1.1",
+    "e 1.0"
+   ],
+   "why": "Via GND của cathode LED."
+  }
+ ],
+ "unverified": [
+  "Tản nhiệt: (5 - 3.0) V x 0.5 A = 1 W lúc pin cạn trên SOT-23-5; MCP73831 có điều chỉnh nhiệt nên dòng sẽ tự giảm. Chưa tính diện tích đồng tản nhiệt.",
+  "VBUS và VBAT 0.5 A: dưới ngưỡng pour, giữ trace mồi 0.25 mm (IPC-2221 ~0.13 mm)."
+ ]
+}

@@ -31,6 +31,7 @@ import sys
 
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from refkit import board as model
 from refkit import plan as planner
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -39,6 +40,7 @@ OUT_ROOT = os.path.join(ROOT, "refdesigns_rulebook")
 KICAD_CLI = os.environ.get("KICAD_CLI", r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe")
 VIA = (0.6, 0.3)
 VIA_PAD_EDGE = 0.30          # H22
+MIN_PIECE = 0.15             # đoạn track nhỏ nhất công cụ được sinh ra (refkit.geometry chặn đoạn < 0.12 mm)
 DEFAULT_GRID = 2.4           # H21: bước lưới via GND, tham số của board
 VIA_SPACING = 1.6            # hai via GND không đứng gần nhau hơn mức này (tâm tới tâm)
 POUR_STEP = 0.05
@@ -90,6 +92,100 @@ def transform(plan, params):
     return new, seed, pours
 
 
+
+def _belly_hulls(saved):
+    """Bụng của từng linh kiện (refkit.geometry): bao lồi các góc pad dán của nó (hai pad: cả hai pad và khe giữa)."""
+    corners = {}
+    for pad in saved.pads():
+        if pad.through:
+            continue
+        ref = pad.name.split(".")[0]
+        half_w, half_h = pad.size[0] / 2, pad.size[1] / 2
+        for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            dx, dy = model.rotate(sx * half_w, sy * half_h, pad.angle)
+            corners.setdefault(ref, []).append((pad.at[0] + dx, pad.at[1] + dy))
+    hulls = {}
+    for ref, points in corners.items():
+        points = sorted(set((round(x, 4), round(y, 4)) for x, y in points))
+        if len(points) < 3:
+            continue
+
+        def cross(o, a, b):
+            return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+        lower, upper = [], []
+        for point in points:
+            while len(lower) >= 2 and cross(lower[-2], lower[-1], point) <= 0:
+                lower.pop()
+            lower.append(point)
+        for point in reversed(points):
+            while len(upper) >= 2 and cross(upper[-2], upper[-1], point) <= 0:
+                upper.pop()
+            upper.append(point)
+        hulls[ref] = lower[:-1] + upper[:-1]
+    return hulls
+
+
+def place_ground_ties(out_path, ground, via=(0.6, 0.3), rounds=3):
+    """H20 (pad GND không đi dây, via ngay cạnh pad): pad GND dán nào chưa có via GND trong tầm ground_house.tie_max_mm thì đặt thêm
+    một via ở chỗ hở gần pad nhất mà refkit.ground.spots tìm được. Via mới cách mép MỌI pad >= VIA_PAD_EDGE (H22), không nằm trong bụng
+    linh kiện nào, không chồng lên via khác; KiCad fill lại zone sau mỗi lượt. Trả về các via đã đặt."""
+    import pcbnew
+    from refkit import ground as gcheck
+
+    tie_max = gcheck.house_limit()
+    radius = via[0] / 2
+    added = []
+    for _ in range(rounds):
+        saved = model.Board(out_path)
+        survey = gcheck.survey(saved, [ground])
+        wanting = [item for item in survey["pads"] if item["zone"] and (item["tie_mm"] is None or item["how"] == "zone, vòng" or item["tie_mm"] > tie_max + 1e-9)]
+        if not wanting:
+            break
+        hulls = _belly_hulls(saved)
+        pads = list(saved.pads())
+        chosen = []
+        for item in wanting:
+            try:
+                candidates = gcheck.spots(saved, item["pad"], pad_gaps=(VIA_PAD_EDGE, 0.4, 0.5, 0.6, 0.7), size=via[0], drill=via[1])
+            except KeyError:
+                continue
+            for candidate in candidates:
+                if candidate["blocked_by"] is not None:
+                    continue
+                point = tuple(candidate["at"])
+                if any(math.dist(point, other) < via[0] + 0.3 for other in chosen):
+                    continue
+                if min(gcheck.edge_distance(pad, point) for pad in pads) - radius < VIA_PAD_EDGE - 1e-6:
+                    continue
+                if any(model.point_in_polygon(point, hull) or min(model.point_segment_distance(point, a, b) for a, b in zip(hull, hull[1:] + hull[:1])) < radius
+                       for hull in hulls.values()):
+                    continue
+                chosen.append(point)
+                added.append({"pad": item["pad"], "at": [round(point[0], 3), round(point[1], 3)], "tie_before": item["tie_mm"]})
+                break
+        if not chosen:
+            break
+        board = pcbnew.LoadBoard(out_path)
+        net = board.GetNetsByName()[ground]
+        for point in chosen:
+            item = pcbnew.PCB_VIA(board)
+            item.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(point[0]), pcbnew.FromMM(point[1])))
+            item.SetViaType(pcbnew.VIATYPE_THROUGH)
+            item.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu)
+            try:
+                item.SetWidth(pcbnew.F_Cu, pcbnew.FromMM(via[0]))
+            except TypeError:
+                item.SetWidth(pcbnew.FromMM(via[0]))
+            item.SetDrill(pcbnew.FromMM(via[1]))
+            item.SetNet(net)
+            board.Add(item)
+        pcbnew.SaveBoard(out_path, board, True)
+        board = pcbnew.LoadBoard(out_path)
+        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+        pcbnew.SaveBoard(out_path, board, True)
+    return added
+
 def run(topo_id, params, components, topologies, out_root=OUT_ROOT):
     import pcbnew
 
@@ -100,11 +196,16 @@ def run(topo_id, params, components, topologies, out_root=OUT_ROOT):
         return pcbnew.VECTOR2I(mm(point[0]), mm(point[1]))
 
     topology = topologies[topo_id]
-    source_dir = next(os.path.join(ROOT, "refdesigns", name) for name in os.listdir(os.path.join(ROOT, "refdesigns"))
-                      if name.startswith(topo_id + "_"))
-    out_dir = os.path.join(out_root, os.path.basename(source_dir))
+    # Bài T01-T50 có bản gốc trong refdesigns/; bài bổ sung từ 16/12/2026 (T51-) chỉ có plan.json trong refdesigns_rulebook/<bài>/.
+    source_root = os.path.join(ROOT, "refdesigns")
+    source_dir = next((os.path.join(source_root, name) for name in sorted(os.listdir(source_root)) if name.startswith(topo_id + "_")), None)
+    if topology.get("retired"):                  # bài đã rút (16/12): kết quả cũ nằm trong refdesigns_rulebook/_retired/, chạy lại cũng ghi vào đó
+        out_root = os.path.join(out_root, "_retired")
+    out_dir = os.path.join(out_root, os.path.basename(source_dir) if source_dir else f"{topo_id}_{topology['name']}")
     # Bài phải sửa vị trí hay đường tâm để đạt sổ luật có plan riêng cạnh kết quả; bài khác dùng nguyên plan gốc.
     own_plan = os.path.join(out_dir, "plan.json")
+    if not os.path.exists(own_plan) and source_dir is None:
+        raise SystemExit(f"{topo_id}: chưa có {os.path.relpath(own_plan, ROOT)}")
     plan_path = own_plan if os.path.exists(own_plan) else os.path.join(source_dir, "plan.json")
     with open(plan_path, encoding="utf-8") as handle:
         plan = json.load(handle)
@@ -300,6 +401,12 @@ def run(topo_id, params, components, topologies, out_root=OUT_ROOT):
     def in_own_pad(point, net_name):
         return any(pad.GetNetname() == net_name and pad.HitTest(vec(point)) for pad in pad_list)
 
+    def touches_own_pad(a, b, width, net_name, layer):
+        """Đoạn a-b (rộng width) chạm đồng của một pad cùng net: một đoạn mới sinh ra (mảnh 45° của chạc, mẩu nối via đã trượt)
+        mà chạm pad thì là lối vào pad sai (refkit.geometry: pad_entry grazes/diagonal), nên không được dùng."""
+        shape = pcbnew.SHAPE_SEGMENT(vec(a), vec(b), mm(width))
+        return any(pad.GetNetname() == net_name and pad.IsOnLayer(layer) and pad.GetEffectiveShape(layer).Collide(shape, 0) for pad in pad_list)
+
     def segment_clear(a, b, width, net_name, layer, skip):
         shape = pcbnew.SHAPE_SEGMENT(vec(a), vec(b), mm(width))      # không tạo PCB_TRACK rời: binding cũ sập khi huỷ vật thể rời
         for item in board.GetTracks():
@@ -350,7 +457,7 @@ def run(topo_id, params, components, topologies, out_root=OUT_ROOT):
                     vx, vy = vx / length, vy / length
                     width = pcbnew.ToMM(item.GetWidth())
                     if abs(ux * vy - uy * vx) < 1e-6:                       # move along the track itself: stretch or shorten it
-                        if math.dist(target, other) < 0.05:
+                        if math.dist(target, other) < MIN_PIECE:            # không để lại mẩu track ngắn (refkit.geometry: sliver)
                             plan_ok = False
                             break
                         if not segment_clear(target, other, width, net_name, item.GetLayer(), {item.m_Uuid.AsString(), via.m_Uuid.AsString()}):
@@ -358,6 +465,9 @@ def run(topo_id, params, components, topologies, out_root=OUT_ROOT):
                             break
                         edits.append(("move", item, which, None))
                     elif abs(ux * vx + uy * vy + 0.7071) < 0.01 or abs(ux * vx + uy * vy + 1) < 0.01:   # 135 degree bend at the old point
+                        if step < MIN_PIECE or touches_own_pad(target, here, width, net_name, item.GetLayer()):
+                            plan_ok = False
+                            break
                         if not segment_clear(target, here, width, net_name, item.GetLayer(), {item.m_Uuid.AsString(), via.m_Uuid.AsString()}):
                             plan_ok = False
                             break
@@ -438,7 +548,7 @@ def run(topo_id, params, components, topologies, out_root=OUT_ROOT):
                 continue                                       # not perpendicular
             width = pcbnew.ToMM(branch.GetWidth())
             done = False
-            for size in (0.5, 0.35, 0.25):
+            for size in (0.5, 0.35, 0.25, 0.2, 0.15):
                 cut = min(size, length / 2)
                 for sign in (1, -1):
                     bend = (joint[0] - ux * cut, joint[1] - uy * cut)
@@ -447,6 +557,8 @@ def run(topo_id, params, components, topologies, out_root=OUT_ROOT):
                     if host is None:
                         continue
                     skip_ids = {branch.m_Uuid.AsString()} | {o.m_Uuid.AsString() for o, _, _ in pieces}
+                    if math.dist(far, bend) < MIN_PIECE or touches_own_pad(bend, meet, width, branch.GetNetname(), branch.GetLayer()):
+                        continue                               # mảnh 45° sát pad (lối vào pad sai) hoặc nhánh còn một mẩu: thử cỡ cắt khác
                     if not segment_clear(bend, meet, width, branch.GetNetname(), branch.GetLayer(), skip_ids):
                         continue
                     if far == a:
@@ -609,18 +721,43 @@ def run(topo_id, params, components, topologies, out_root=OUT_ROOT):
              "# Sinh bởi refkit/rulebook.py; không sửa tay.",
              "# H17 (sổ luật 15/12): pour nguồn rộng w thì mọi trace, via, pad khác net cách nó ít nhất w.",
              "# Miễn: zone GND (Hải 15/12) và pad của chính linh kiện mà route nối vào (bước chân do footprint quyết định)."]
+    # H31 (bổ sung 16/12): trong ô công suất của một bộ nguồn xung (các net khai trong tham số cell_nets: VIN, SW, BST, GND, VOUT
+    # của chính bộ nguồn đó) các net công suất đứng sát nhau theo khe gia công, không theo w: vòng nóng phải nhỏ nhất có thể.
+    # Mọi net KHÔNG thuộc ô (FB, EN, tín hiệu, nguồn khác) vẫn giữ w với pour của ô, nên H17 tự giữ chúng xa nút SW.
+    cell = set(params.get("cell_nets", []))
+    if cell:
+        lines.append("# H31: ô công suất của bộ nguồn xung: " + ", ".join(sorted(cell)) + " miễn khe w với nhau (giữ khe gia công).")
     for name, net_name, w, refs, _, _ in pour_zones:
         exempt_pads = " || ".join(f"B.memberOfFootprint('{ref}')" for ref in refs) or "false"
+        exempt_cell = " || ".join(f"B.NetName == '{other}'" for other in sorted(cell - {net_name})) if net_name in cell else ""
         lines += [f'(rule "H17_{name}"',
-                  f"  (condition \"A.Type == 'Zone' && A.Name == '{name}' && !(B.Type == 'Zone' && ({exempt_ground})) && !(B.Type == 'Pad' && ({exempt_pads}))\")",
+                  f"  (condition \"A.Type == 'Zone' && A.Name == '{name}' && !(B.Type == 'Zone' && ({exempt_ground})) && !(B.Type == 'Pad' && ({exempt_pads}))"
+                  + (f" && !({exempt_cell})" if exempt_cell else "") + "\")",
                   f"  (constraint clearance (min {w:g}mm)))"]
+    # Footprint bước nhỏ (LGA, QFN): khe giữa các pad của chính nó theo land pattern, không thấp hơn khả năng gia công (refkit/plan.py)
+    clearance = max(values["clearance"] for values in {**planner.DEFAULT_CLASSES, **new_plan.get("net_classes", {})}.values())
+    lines += planner.footprint_gap_rules(board, clearance, new_plan.get("rules", {}).get("fab_min_pad_gap", planner.FAB_MIN_CLEARANCE))
     with open(os.path.splitext(out_path)[0] + ".kicad_dru", "w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(lines) + "\n")
 
     board = pcbnew.LoadBoard(out_path)               # nạp lại để zone filler đọc luật mới
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     pcbnew.SaveBoard(out_path, board, True)
+    # H20: pad GND dán chưa có via GND trong tầm (refkit/limits.json ground_house.tie_max_mm): công cụ đặt thêm via cạnh pad
+    ties_added = place_ground_ties(out_path, ground) if params.get("tie_vias", True) else []
+    if ties_added:
+        board = pcbnew.LoadBoard(out_path)
     report = check(board, out_path, seed, pair_nets, pour_zones)
+    report["gnd_tie_vias_added"] = ties_added
+    # H30-H35 (bổ sung 16/12): bộ nguồn xung khai trong tham số "smps" được đo bằng refkit/smps.py (vòng nóng, nút SW, FB Kelvin, boot)
+    smps_specs = params.get("smps")
+    if smps_specs:
+        from refkit import smps as smps_check
+        measured = []
+        for spec in (smps_specs if isinstance(smps_specs, list) else [smps_specs]):
+            sw_w = max((w for _, net_name, w, _, _, _ in pour_zones if net_name == spec.get("sw_net")), default=planner.ZONE_CLEARANCE)
+            measured.append(smps_check.check(board, spec, default_gap=sw_w))
+        report["smps"] = measured
     result = {"topology": topo_id, "source_plan": os.path.relpath(plan_path, ROOT).replace("\\", "/"),
               "params": params, "seed_width_mm": seed,
               "pours": [{"zone": name, "net": net_name, "w_mm": w, "exempt_pads_of": refs, "layer": layer}
@@ -733,7 +870,8 @@ def main():
     with open(PARAMS, encoding="utf-8") as handle:
         table = json.load(handle)["boards"]
     components, topologies = planner.load_dataset()
-    chosen = sorted(table) if args.all else args.topo
+    # --all: mọi bài đang dùng (bài có trường "retired" trong dataset đã rút khỏi bộ, xem tools/build_dataset.py RETIRED)
+    chosen = sorted(name for name in table if "retired" not in topologies.get(name, {})) if args.all else args.topo
     summary = []
     for topo_id in chosen:
         try:
@@ -745,6 +883,9 @@ def main():
                         "pinched": [(p["zone"], p["fill_ratio"], p["pieces"]) for p in result["pours_pinched"]],
                         "drc_errors": result["drc"]["errors"], "unconnected": result["drc"]["unconnected"], "tees_90": len(result["tees_90"]),
                         "via_pad": len(result["vias_too_close_to_pad"]), "vias_added": result["vias_added"]})
+        if result.get("smps"):
+            summary[-1]["smps"] = [{"name": item["name"], "ok": item["ok"], "loop_mm2": item.get("hot_loop", {}).get("area_mm2"),
+                                    "problems": item["problems"][:3]} for item in result["smps"]]
         print(json.dumps(summary[-1], ensure_ascii=False), flush=True)
 
 

@@ -2,8 +2,18 @@
 
 Mỗi phản ví dụ là một đầu vào cố ý gây khó, kèm **hành vi đúng mong đợi**. Ca "đạt" = tool làm đúng (từ chối rõ ràng, cảnh báo,
 hoặc không làm hỏng board); ca "trượt" = tool im lặng cho kết quả sai, treo, ghi đè, hoặc báo "sạch" khi thiết kế có vấn đề.
-Chạy: `tests\run_counterexamples.cmd` (Python của KiCad, ~8 phút) hoặc `tests\run_counterexamples.cmd C01 C08`. Báo cáo:
+Chạy: `tests\run_counterexamples.cmd` (Python của KiCad, ~9 phút) hoặc `tests\run_counterexamples.cmd C01 C08`. Báo cáo:
 `tests/counterexamples_report.json`. Mỗi ca chạy `run.cmd` trong tiến trình riêng, giới hạn 120 s, hết giờ thì diệt cả cây tiến trình.
+
+## Bản 0.3.0 (16/12): thêm 3 phản ví dụ, **32/32** đạt
+
+| Ca | Nhóm | Hành vi đúng | 0.3.0 |
+|---|---|---|---|
+| C30_smps_hot_loop_not_closed | nguồn xung | bỏ đồng đổ GND lớp trên của buck T53: vòng nóng không còn khép trên một lớp → `smps` báo CHƯA ĐẠT (mã 2) | ĐẠT (mã 2) |
+| C31_smps_fb_under_sw | nguồn xung | track FB lớp dưới chạy ngay dưới nút SW của buck T56: `smps` báo net yên chồng SW ở lớp kia (mã 2) | ĐẠT (mã 2) |
+| C32_lga_pad_gap_rule | bước nhỏ | board LGA-12 (T58) với `.kicad_dru` trống: tool tự thêm luật `PAD_GAP_U1`, DRC 0 lỗi | ĐẠT (mã 0) |
+
+29 ca cũ chạy lại trên corpus mới (41 bài cũ dựng lại theo sổ luật 16/12): vẫn 29/29.
 
 ## Kết quả: bản 0.1.0 (`10b5b2a`) → bản 0.2.0
 
@@ -64,4 +74,5 @@ Chạy: `tests\run_counterexamples.cmd` (Python của KiCad, ~8 phút) hoặc `t
 - Meander bù lệch trong cặp vi sai làm hở ghép cặp cục bộ và đổi trở kháng tại chỗ bướu: tool không cảnh báo.
 - Dòng qua via, bề rộng pour, trở kháng đều là công thức ước tính (IPC-2221, IPC-2141A), không phải mô phỏng nhiệt hay trường.
 - Board hơn 2 lớp đồng: plane và via chỉ xét F.Cu/B.Cu.
-- Phản ví dụ được dựng trên 4 board Training (T01, T03, T24, T50); chưa thử trên board thật lớn.
+- Phản ví dụ được dựng trên 7 board Training (T01, T03, T24, T50, T53, T56, T58); chưa thử trên board thật lớn.
+- `smps` chỉ đo theo spec agent khai (pad của vòng nóng, net yên): khai thiếu pad hay sai thứ tự thì phép đo đúng trên một vòng sai.

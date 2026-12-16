@@ -56,6 +56,55 @@ C = {
  "USB_C_16P": {"cls": "J", "footprint": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
               "pins": {"GND": ["A1", "B12", "A12", "B1"], "VBUS": ["A4", "B9", "A9", "B4"], "CC1": ["A5"], "CC2": ["B5"],
                        "DP": ["A6", "B6"], "DN": ["A7", "B7"], "SBU1": ["A8"], "SBU2": ["B8"], "SHIELD": ["SH"]}, "verify": True},
+ # ---- bổ sung 16/12/2026 (T51-T59): LDO SOT-23-5 của chủ repo, bộ nguồn xung có vòng dòng nóng, cảm biến LGA/DFN, bảo vệ pin.
+ # Pinout đã đối chiếu datasheet (ghi nguồn trong refdesigns_rulebook/<bài>/NOTES.md); verify=True vẫn nghĩa là phải đối chiếu lại đúng MPN khi đặt hàng.
+ "R_0402":   {"cls": "R", "footprint": "Resistor_SMD:R_0402_1005Metric", "pins": two(0), "verify": False},
+ "C_0402":   {"cls": "C", "footprint": "Capacitor_SMD:C_0402_1005Metric", "pins": two(0), "verify": False},
+ "C_1206":   {"cls": "C", "footprint": "Capacitor_SMD:C_1206_3216Metric", "pins": two(0), "verify": False},
+ "SS34":     {"cls": "D", "footprint": "Diode_SMD:D_SMA", "pins": {"K": ["1"], "A": ["2"]}, "verify": False},
+ "PMEG3020EH": {"cls": "D", "footprint": "Diode_SMD:D_SOD-123F", "pins": {"K": ["1"], "A": ["2"]}, "verify": True},
+ "B5819W":   {"cls": "D", "footprint": "Diode_SMD:D_SOD-123", "pins": {"K": ["1"], "A": ["2"]}, "verify": True},   # Schottky 1 A 40 V
+ "L_4030":   {"cls": "L", "footprint": "Inductor_SMD:L_Sunlord_SWPA4030S", "pins": two(0), "verify": False},
+ "L_5040":   {"cls": "L", "footprint": "Inductor_SMD:L_Sunlord_SWPA5040S", "pins": two(0), "verify": False},
+ "L_XAL4030": {"cls": "L", "footprint": "Inductor_SMD:L_Coilcraft_XAL4030-XXX", "pins": two(0), "verify": False},
+ # ABLIC S-1335 (datasheet S1335_E rev 1.5, bảng 15): chân 4 SST là chân CHỌN thời gian khởi động mềm ("H" 0.1 ms, "L" 1.0 ms,
+ # có kéo lên bên trong), không phải chân tụ. Bản J: ON/OFF tích cực mức cao, có kéo xuống bên trong và xả VOUT khi tắt. CIN = CL >= 1 uF.
+ "S-1335J33": {"cls": "U", "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+               "pins": {"VIN": ["1"], "VSS": ["2"], "ON_OFF": ["3"], "SST": ["4"], "VOUT": ["5"]}, "verify": True},
+ # Microchip MCP73831 SOT-23-5: cùng vỏ với S-1335 nhưng pinout khác hẳn (bài học: không chép routing theo vỏ).
+ "MCP73831": {"cls": "U", "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+              "pins": {"STAT": ["1"], "VSS": ["2"], "VBAT": ["3"], "VDD": ["4"], "PROG": ["5"]}, "verify": True},
+ # TI TLV62569DBV (SLVSDG1C, Pin Functions): buck đồng bộ 2 A trong SOT-23-5, VFB 0.6 V.
+ "TLV62569DBV": {"cls": "U", "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+                 "pins": {"EN": ["1"], "GND": ["2"], "SW": ["3"], "VIN": ["4"], "FB": ["5"]}, "verify": True},
+ # TI TPS563200DDC (SLVSCB0E, Pin Functions): buck đồng bộ 3 A, vỏ DDC (SOT-23-THIN 6 chân), VFB 0.765 V.
+ "TPS563200": {"cls": "U", "footprint": "Package_TO_SOT_SMD:TSOT-23-6",
+               "pins": {"GND": ["1"], "SW": ["2"], "VIN": ["3"], "VFB": ["4"], "EN": ["5"], "VBST": ["6"]}, "verify": True},
+ # TI LMR14010A DDC (SLUSD87A, bảng 4-1): buck KHÔNG đồng bộ 1 A, diode Schottky ngoài, VFB 0.765 V, SHDN có nguồn dòng kéo lên (để hở = bật).
+ "LMR14010A": {"cls": "U", "footprint": "Package_TO_SOT_SMD:TSOT-23-6",
+               "pins": {"CB": ["1"], "GND": ["2"], "FB": ["3"], "SHDN": ["4"], "VIN": ["5"], "SW": ["6"]}, "verify": True},
+ # Aerosemi MT3608 SOT-23-6: boost 1.2 MHz, VREF 0.6 V, chân 6 NC.
+ "MT3608":   {"cls": "U", "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+              "pins": {"SW": ["1"], "GND": ["2"], "FB": ["3"], "EN": ["4"], "IN": ["5"], "NC": ["6"]}, "verify": True},
+ # ST LIS2DH12 LGA-12 2x2: chân 5 (Res) nối GND, 6-8 GND; CS lên VDD_IO = chế độ I2C; SA0 xuống GND = địa chỉ 0x18.
+ "LIS2DH12": {"cls": "U", "footprint": "Package_LGA:LGA-12_2x2mm_P0.5mm",
+              "pins": {"SCL": ["1"], "CS": ["2"], "SDO_SA0": ["3"], "SDA": ["4"], "RES": ["5"], "GND": ["6", "7", "8"], "VDD": ["9"],
+                       "VDD_IO": ["10"], "INT2": ["11"], "INT1": ["12"]}, "verify": True},
+ # Sensirion SHT40 DFN-4 1.5x1.5: footprint không có pad giữa (pad giữa của vỏ không nối điện).
+ "SHT40":    {"cls": "U", "footprint": "Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad",
+              "pins": {"SDA": ["1"], "SCL": ["2"], "VDD": ["3"], "VSS": ["4"]}, "verify": True},
+ # ABLIC S-82N1B (SNT-6A) và Toshiba SSM6N58NU (UDFN6, hai pad máng D1/D2): KiCad không có footprint chuẩn, dùng thư viện riêng
+ # refkit/footprints/Refkit.pretty (kích thước pad lấy từ thư viện OTUMU của chủ repo, phải đối chiếu land pattern của hãng trước khi đặt mạch).
+ "S-82N1BAA": {"cls": "U", "footprint": "Refkit:ABLIC_SNT-6A",
+               "pins": {"PS": ["1"], "CO": ["2"], "DO": ["3"], "VSS": ["4"], "VDD": ["5"], "VM": ["6"]}, "verify": True},
+ "SSM6N58NU": {"cls": "Q", "footprint": "Refkit:Toshiba_UDFN6_2x2mm_P0.65mm_2EP",
+               "pins": {"S1": ["1"], "G1": ["2"], "D2": ["3"], "S2": ["4"], "G2": ["5"], "D1": ["6"]}, "verify": True},
+ # Diodes Inc. AP63205 (datasheet AP63200/1/3/5, Pin Descriptions): buck đồng bộ 2 A, 5 V cố định, TSOT26; VIN (3) và GND (4)
+ # nằm cạnh nhau ở cùng một đầu vỏ nên tụ vào đặt ngang ngay dưới hai chân, vòng nóng khép trên một lớp. FB nối thẳng VOUT.
+ "AP63205": {"cls": "U", "footprint": "Package_TO_SOT_SMD:TSOT-23-6",
+             "pins": {"FB": ["1"], "EN": ["2"], "VIN": ["3"], "GND": ["4"], "SW": ["5"], "BST": ["6"]}, "verify": True},
+ "JST_XH_2": {"cls": "J", "footprint": "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+              "pins": {"1": ["1"], "2": ["2"]}, "verify": False},
 }
 for n in (2, 3, 4, 5, 6):
     C[f"JST_PH_{n}"] = {"cls": "J", "footprint": f"Connector_JST:JST_PH_B{n}B-PH-K_1x{n:02d}_P2.00mm_Vertical",
@@ -63,7 +112,7 @@ for n in (2, 3, 4, 5, 6):
     C[f"HDR_{n}"] = {"cls": "J", "footprint": f"Connector_PinHeader_2.54mm:PinHeader_1x{n:02d}_P2.54mm_Vertical",
                      "pins": {str(i): [str(i)] for i in range(1, n + 1)}, "verify": False}
 
-TIER = {"J": 1, "SW": 1, "BZ": 1}   # cơ khí; MCU = 2; IC ngoại vi/nguồn = 3; R/C/D/FB/LED = 4
+TIER = {"J": 1, "SW": 1, "BZ": 1, "L": 3}   # cơ khí; MCU = 2; IC ngoại vi/nguồn và cuộn cảm công suất = 3; R/C/D/FB/LED = 4
 
 # ---------------------------------------------------------------- builder
 class B:
@@ -97,9 +146,10 @@ class B:
 
 def klass(n):
     if n == "GND": return "gnd"
-    if n.startswith(("+", "VBUS", "VIN", "3V3", "5V")): return "power"
+    if n in ("SW", "BST") or n.startswith(("SW_", "BST_")): return "switch"   # nút chuyển mạch của bộ nguồn xung: dv/dt lớn, nguồn nhiễu
+    if n.startswith(("+", "VBUS", "VIN", "3V3", "5V", "VBAT", "BAT_", "PROT_DRAIN")): return "power"
     if n in ("USB_DP", "USB_DN", "RS485_A", "RS485_B"): return "diff"
-    if n.startswith(("XTAL", "VCAP", "NRST", "EN")): return "sensitive"
+    if n.startswith(("XTAL", "VCAP", "NRST", "EN", "FB")): return "sensitive"
     return "signal"
 
 BASE_CHECKS = ["P_OVERLAP", "P_EDGE", "P_SAT_DIST", "P_SAT_ANGLE", "P_CROSS", "P_HPWL", "R_WIDTH", "R_VIA", "R_UNROUTED", "DRC_NATIVE"]
@@ -374,7 +424,152 @@ b.net("RS485_TX", f"{u}.IO17", f"{r}.DI"); b.net("RS485_RX", f"{u}.IO18", f"{r}.
 for s, p in (("SD_CLK", "IO12"), ("SD_CMD", "IO11"), ("SD_D0", "IO13"), ("SD_CS", "IO10"), ("SD_CD", "IO9")): b.net(s, f"{u}.{p}")
 led_out(b, f"{u}.IO38", "LED_STAT")
 
+# ---------------------------------------------------------------- T51-T59 (bổ sung 16/12/2026)
+# Khối nguồn dùng lại được. Giá trị linh kiện lấy theo bảng "recommended component values" / ứng dụng mẫu của datasheet.
+def s1335(b, vin="VBAT", vout="+3V3", hf=False):
+    """ABLIC S-1335J33 (LDO 150 mA, SOT-23-5) như trong OTUMU của chủ repo: ON/OFF và SST kéo lên VIN qua 10k
+    (luôn bật, khởi động mềm 0.1 ms), CIN = CL = 4.7 uF (datasheet: CIN = CL >= 1 uF)."""
+    u = b.add("S-1335J33", "S-1335J33-M5T1U3")
+    ci = b.add("C_0603", "4.7u", role="satellite", target=f"{u}.VIN")
+    co = b.add("C_0603", "4.7u", role="satellite", target=f"{u}.VOUT")
+    ron = b.add("R_0603", "10k", role="satellite", target=f"{u}.ON_OFF")
+    rss = b.add("R_0603", "10k", role="satellite", target=f"{u}.SST")
+    b.net(vin, f"{u}.VIN", f"{ci}.1", f"{ron}.1", f"{rss}.1"); b.net(vout, f"{u}.VOUT", f"{co}.1")
+    b.net("GND", f"{u}.VSS", f"{ci}.2", f"{co}.2")
+    b.net("EN_LDO", f"{u}.ON_OFF", f"{ron}.2"); b.net("LDO_SST", f"{u}.SST", f"{rss}.2")
+    if hf:
+        ch = b.add("C_0603", "100n", role="satellite", target=f"{u}.VIN"); b.net(vin, f"{ch}.1"); b.net("GND", f"{ch}.2")
+    return u
+
+def ap63205(b, vin="+12V", vout="+5V"):
+    """Diodes AP63205 12V -> 5V 2A theo mạch mẫu của datasheet: C1 10 uF, C2 2x22 uF, C3 100 nF (BST), L 4.7 uH; EN nối VIN."""
+    u = b.add("AP63205", "AP63205WU-7")
+    ci = b.add("C_1206", "10u 50V", role="satellite", target=f"{u}.VIN"); cb = b.add("C_0603", "100n", role="satellite", target=f"{u}.BST")
+    l1 = b.add("L_5040", "4.7uH Isat>=3A", role="satellite", target=f"{u}.SW"); co1 = b.add("C_1206", "22u 10V"); co2 = b.add("C_1206", "22u 10V")
+    b.net(vin, f"{u}.VIN", f"{u}.EN", f"{ci}.1"); b.net("GND", f"{u}.GND", f"{ci}.2", f"{co1}.2", f"{co2}.2")
+    b.net("SW", f"{u}.SW", f"{l1}.1", f"{cb}.2"); b.net("BST", f"{u}.BST", f"{cb}.1"); b.net(vout, f"{l1}.2", f"{co1}.1", f"{co2}.1", f"{u}.FB")
+    return u
+
+def tps563200(b, vin="+12V", vout="+5V"):
+    """TI TPS563200 12V -> 5V 3A: R2 54.9k / R3 10k, L 3.3 uH, COUT 2x22 uF (20-68 uF), CBST 0.1 uF, CIN > 10 uF (SLVSCB0E);
+    EN kéo lên VIN 10k và tụ 0.1 uF sát chân như EVM TPS563200EVM-652 (SLVUAA3A)."""
+    u = b.add("TPS563200", "TPS563200DDCR")
+    c1 = b.add("C_1206", "10u 25V", role="satellite", target=f"{u}.VIN"); c2 = b.add("C_1206", "10u 25V", role="satellite", target=f"{u}.VIN")
+    chf = b.add("C_0603", "100n", role="satellite", target=f"{u}.VIN"); cb = b.add("C_0603", "100n", role="satellite", target=f"{u}.VBST")
+    l1 = b.add("L_XAL4030", "3.3uH Isat>=4A", role="satellite", target=f"{u}.SW")
+    co1 = b.add("C_1206", "22u 10V"); co2 = b.add("C_1206", "22u 10V")
+    rt = b.add("R_0603", "54.9k", role="satellite", target=f"{u}.VFB"); rb = b.add("R_0603", "10k", role="satellite", target=f"{u}.VFB")
+    ren = b.add("R_0603", "10k", role="satellite", target=f"{u}.EN")
+    b.net(vin, f"{u}.VIN", f"{c1}.1", f"{c2}.1", f"{chf}.1", f"{ren}.1")
+    b.net("GND", f"{u}.GND", f"{c1}.2", f"{c2}.2", f"{chf}.2", f"{co1}.2", f"{co2}.2", f"{rb}.2")
+    b.net("SW", f"{u}.SW", f"{l1}.1", f"{cb}.2"); b.net("BST", f"{u}.VBST", f"{cb}.1")
+    b.net(vout, f"{l1}.2", f"{co1}.1", f"{co2}.1", f"{rt}.1"); b.net("FB", f"{u}.VFB", f"{rt}.2", f"{rb}.1"); b.net("EN_BUCK", f"{u}.EN", f"{ren}.2")
+    return u
+
+b = new("T51", "ldo_s1335_sot23_5", "regulation", "LDO S-1335J33 (SOT-23-5, LDO chủ repo hay dùng) từ pin Li-ion ra 3V3: ON/OFF, SST kéo lên VIN")
+j = b.add("JST_PH_2", "BAT", role="anchor", edge="W"); b.net("VBAT", f"{j}.1"); b.net("GND", f"{j}.2"); s1335(b, hf=True)
+jo = b.add("HDR_2", "3V3", role="anchor", edge="E"); b.net("+3V3", f"{jo}.1"); b.net("GND", f"{jo}.2")
+
+b = new("T52", "charger_mcp73831_sot23_5", "power_input", "Sạc Li-ion MCP73831 (SOT-23-5, pinout khác S-1335) từ USB-C, PROG 2k = 500 mA, LED STAT sáng khi sạc đầy")
+j = usbc_sink(b, vbus="VBUS"); u = b.add("MCP73831", "MCP73831T-2ACI/OT")
+ci = b.add("C_0805", "4.7u", role="satellite", target=f"{u}.VDD"); cb = b.add("C_0805", "4.7u", role="satellite", target=f"{u}.VBAT")
+rp = b.add("R_0603", "2k", role="satellite", target=f"{u}.PROG"); rl = b.add("R_0603", "1k"); d = b.add("LED_0603", "red")
+jb = b.add("JST_PH_2", "BAT", role="anchor", edge="S")
+# STAT: thấp khi đang sạc, cao khi sạc xong, Hi-Z khi tắt (MCP73831-2): LED + điện trở từ STAT xuống GND sáng khi sạc đầy
+b.net("VBUS", f"{u}.VDD", f"{ci}.1"); b.net("GND", f"{u}.VSS", f"{ci}.2", f"{cb}.2", f"{rp}.2", f"{jb}.2", f"{d}.K")
+b.net("VBAT", f"{u}.VBAT", f"{cb}.1", f"{jb}.1"); b.net("PROG", f"{u}.PROG", f"{rp}.1"); b.net("CHG_STAT", f"{u}.STAT", f"{rl}.1"); b.net("CHG_LED", f"{rl}.2", f"{d}.A")
+
+b = new("T53", "buck_tps563200_sync", "smps", "Buck đồng bộ TPS563200 12V -> 5V 3A: vòng nóng CIN-VIN-GND, nút SW, tụ boot, phân áp FB Kelvin")
+j = b.add("JST_XH_2", "12V IN", role="anchor", edge="W"); b.net("+12V", f"{j}.1"); b.net("GND", f"{j}.2"); tps563200(b)
+jo = b.add("JST_XH_2", "5V OUT", role="anchor", edge="E"); b.net("+5V", f"{jo}.1"); b.net("GND", f"{jo}.2")
+
+b = new("T54", "boost_mt3608", "smps", "Boost MT3608 pin Li-ion -> 5V 1A: vòng nóng ở phía ra SW-diode-COUT-GND, diode SOD-123F")
+j = b.add("JST_PH_2", "BAT", role="anchor", edge="W"); u = b.add("MT3608", "MT3608")
+ci = b.add("C_1206", "22u 10V", role="satellite", target=f"{u}.IN"); l1 = b.add("L_5040", "4.7uH Isat>=3A", role="satellite", target=f"{u}.SW")
+d = b.add("PMEG3020EH", "PMEG3020EH", role="satellite", target=f"{u}.SW"); co1 = b.add("C_1206", "22u 10V"); co2 = b.add("C_1206", "22u 10V")
+rt = b.add("R_0603", "73.2k", role="satellite", target=f"{u}.FB"); rb = b.add("R_0603", "10k", role="satellite", target=f"{u}.FB")
+jo = b.add("JST_PH_2", "5V OUT", role="anchor", edge="E")
+b.net("VBAT", f"{j}.1", f"{ci}.1", f"{l1}.1", f"{u}.IN", f"{u}.EN"); b.net("GND", f"{j}.2", f"{u}.GND", f"{ci}.2", f"{co1}.2", f"{co2}.2", f"{rb}.2", f"{jo}.2")
+b.net("SW", f"{u}.SW", f"{l1}.2", f"{d}.A"); b.net("+5V", f"{d}.K", f"{co1}.1", f"{co2}.1", f"{rt}.1", f"{jo}.1"); b.net("FB", f"{u}.FB", f"{rt}.2", f"{rb}.1")
+
+b = new("T55", "buck_lmr14010a_async", "smps", "Buck không đồng bộ LMR14010A 12V -> 5V 1A + Schottky SOD-123: diode nằm trong vòng nóng CIN-VIN-SW-D-GND")
+j = b.add("JST_XH_2", "12V IN", role="anchor", edge="N"); u = b.add("LMR14010A", "LMR14010ADDCR")
+ci = b.add("C_1206", "10u 25V", role="satellite", target=f"{u}.VIN"); chf = b.add("C_0603", "100n", role="satellite", target=f"{u}.VIN")
+cb = b.add("C_0603", "100n", role="satellite", target=f"{u}.CB"); l1 = b.add("L_5040", "22uH Isat>=1.5A", role="satellite", target=f"{u}.SW")
+d = b.add("B5819W", "B5819W", role="satellite", target=f"{u}.SW"); co = b.add("C_1206", "22u 10V")
+rt = b.add("R_0603", "54.9k", role="satellite", target=f"{u}.FB"); rb = b.add("R_0603", "10k", role="satellite", target=f"{u}.FB")
+jo = b.add("JST_PH_2", "5V OUT", role="anchor", edge="E")
+b.net("+12V", f"{j}.1", f"{u}.VIN", f"{ci}.1", f"{chf}.1"); b.net("GND", f"{j}.2", f"{u}.GND", f"{ci}.2", f"{chf}.2", f"{d}.A", f"{co}.2", f"{rb}.2", f"{jo}.2")
+b.net("SW", f"{u}.SW", f"{l1}.1", f"{d}.K", f"{cb}.2"); b.net("BST", f"{u}.CB", f"{cb}.1")
+b.net("+5V", f"{l1}.2", f"{co}.1", f"{rt}.1", f"{jo}.1"); b.net("FB", f"{u}.FB", f"{rt}.2", f"{rb}.1")
+
+b = new("T56", "buck_tlv62569_sot23_5", "smps", "Buck TLV62569 (SOT-23-5, cùng vỏ với LDO T51) 5V -> 3V3 2A: L 2.2uH, tụ feed-forward 6.8 pF")
+j = b.add("JST_PH_2", "5V IN", role="anchor", edge="W"); u = b.add("TLV62569DBV", "TLV62569DBVR")
+ci = b.add("C_0805", "4.7u", role="satellite", target=f"{u}.VIN"); l1 = b.add("L_4030", "2.2uH Isat>=2.5A", role="satellite", target=f"{u}.SW")
+co = b.add("C_0805", "22u"); rt = b.add("R_0603", "453k", role="satellite", target=f"{u}.FB"); rb = b.add("R_0603", "100k", role="satellite", target=f"{u}.FB")
+cff = b.add("C_0603", "6.8p", role="satellite", target=f"{u}.FB"); jo = b.add("JST_XH_2", "3V3 OUT", role="anchor", edge="E")
+b.net("+5V", f"{j}.1", f"{u}.VIN", f"{u}.EN", f"{ci}.1"); b.net("GND", f"{j}.2", f"{u}.GND", f"{ci}.2", f"{co}.2", f"{rb}.2", f"{jo}.2")
+b.net("SW", f"{u}.SW", f"{l1}.1"); b.net("+3V3", f"{l1}.2", f"{co}.1", f"{rt}.1", f"{cff}.1", f"{jo}.1"); b.net("FB", f"{u}.FB", f"{rt}.2", f"{rb}.1", f"{cff}.2")
+
+b = new("T57", "power_tree_buck_ldo", "system", "Cây nguồn 12V -> AP63205 5V -> S-1335 3V3: chia vùng ồn (SMPS) / vùng yên (LDO), thứ tự dòng chảy")
+j = b.add("JST_XH_2", "12V IN", role="anchor", edge="W"); b.net("+12V", f"{j}.1"); b.net("GND", f"{j}.2"); ap63205(b)
+j5 = b.add("HDR_2", "5V OUT", role="anchor", edge="N"); b.net("+5V", f"{j5}.1"); b.net("GND", f"{j5}.2"); s1335(b, vin="+5V")
+j3 = b.add("HDR_2", "3V3 OUT", role="anchor", edge="E"); b.net("+3V3", f"{j3}.1"); b.net("GND", f"{j3}.2")
+
+b = new("T58", "sensor_node_lis2dh12_sht40", "interface", "Nút cảm biến I2C: LIS2DH12 (LGA-12 bước 0.5) + SHT40 (DFN-4), tụ 0402, cổng JST 6 chân; thoát chân LGA không đi giữa pad, nhóm chân bị kẹp nối bằng via")
+# J1: 1 +3V3, 2 GND, 3 INT2, 4 INT1, 5 SCL, 6 SDA (thứ tự chọn để không đường nào cắt nhau trên lớp trên).
+# LIS2DH12: CS lên VDD_IO = chế độ I2C; SA0 lên VDD_IO = địa chỉ 0x19 (CS và SA0 kề nhau, chung một nhánh +3V3). SHT40-AD1F: 0x44.
+# Điện trở kéo lên I2C đặt ở board chủ (khối kéo lên như T41), không đặt ở nút cảm biến.
+j = b.add("JST_PH_6", "SENSOR", role="anchor", edge="W"); u1 = b.add("LIS2DH12", "LIS2DH12TR")
+c1 = b.add("C_0402", "100n", role="satellite", target=f"{u1}.VDD_IO"); c2 = b.add("C_0402", "100n", role="satellite", target=f"{u1}.VDD")
+c3 = b.add("C_0603", "10u", role="satellite", target=f"{u1}.VDD"); u2 = b.add("SHT40", "SHT40-AD1F")
+c4 = b.add("C_0402", "100n", role="satellite", target=f"{u2}.VDD")
+b.net("+3V3", f"{j}.1", f"{u1}.VDD", f"{u1}.VDD_IO", f"{u1}.CS", f"{u1}.SDO_SA0", f"{c1}.1", f"{c2}.1", f"{c3}.1", f"{u2}.VDD", f"{c4}.1")
+b.net("GND", f"{j}.2", f"{u1}.GND", f"{u1}.RES", f"{c1}.2", f"{c2}.2", f"{c3}.2", f"{u2}.VSS", f"{c4}.2")
+b.net("ACC_INT2", f"{j}.3", f"{u1}.INT2"); b.net("ACC_INT1", f"{j}.4", f"{u1}.INT1")
+b.net("I2C_SCL", f"{j}.5", f"{u1}.SCL", f"{u2}.SCL"); b.net("I2C_SDA", f"{j}.6", f"{u1}.SDA", f"{u2}.SDA")
+
+b = new("T59", "bms_s82n1b_ssm6n58nu", "power_input", "Bảo vệ pin 1 cell S-82N1B (SNT-6A) + 2 MOSFET SSM6N58NU (UDFN6): BAT- và P- là hai net, không gộp vào một mặt GND")
+jb = b.add("JST_PH_2", "BAT", role="anchor", edge="W"); u = b.add("S-82N1BAA", "S-82N1BAA-I6T1U7"); q = b.add("SSM6N58NU", "SSM6N58NU")
+rv = b.add("R_0603", "330", role="satellite", target=f"{u}.VDD"); cv = b.add("C_0603", "100n", role="satellite", target=f"{u}.VDD")
+rm = b.add("R_0603", "470", role="satellite", target=f"{u}.VM"); rps = b.add("R_0603", "1k", role="satellite", target=f"{u}.PS")
+jp = b.add("JST_PH_3", "PACK", role="anchor", edge="E")
+b.net("VBAT", f"{jb}.1", f"{rv}.1", f"{jp}.1"); b.net("PROT_VDD", f"{rv}.2", f"{cv}.1", f"{u}.VDD"); b.net("BAT_NEG", f"{jb}.2", f"{cv}.2", f"{u}.VSS", f"{q}.S1")
+b.net("PROT_DO", f"{u}.DO", f"{q}.G1"); b.net("PROT_CO", f"{u}.CO", f"{q}.G2"); b.net("PROT_DRAIN", f"{q}.D1", f"{q}.D2")
+b.net("GND", f"{q}.S2", f"{rm}.2", f"{jp}.3"); b.net("PROT_VM", f"{u}.VM", f"{rm}.1"); b.net("PS_CTRL", f"{jp}.2", f"{rps}.1"); b.net("PROT_PS", f"{rps}.2", f"{u}.PS")
+
 TOPOS = [b.done() for b in T]
+
+# ---------------------------------------------------------------- bài rút khỏi bộ đang dùng (16/12/2026)
+# Tiêu chí (một cho mọi bài): trong một họ topology lồng nhau, giữ bài gốc nhỏ nhất và những bài mà phần thêm mang một bài học
+# chưa có ở bài đang dùng khác; rút bài mà phần thêm chỉ là lặp lại một khối đã có (LED, nút, kênh MOSFET, cổng I2C, TVS...).
+# Số đo: Jaccard có trọng số của tập linh kiện, và tỉ lệ linh kiện của bài này nằm trong bài phủ nó. ID giữ nguyên, không tái dùng.
+RETIRED = {
+    "T10": (["T11", "T14", "T51"], "AP2112K + 2 tụ nằm trọn trong T11 (thêm RC trễ EN) và T14; bài LDO SOT-23-5 cơ bản nay là T51 (S-1335J33, LDO chủ repo dùng)"),
+    "T12": (["T09", "T35"], "T09 thêm 1 LED báo nguồn; cặp R + LED đã có ở T35 và T50"),
+    "T19": (["T18", "T35"], "T18 thêm 1 LED; T35 có 4 kênh LED cùng khối"),
+    "T20": (["T18", "T46"], "T18 thêm 1 nút có RC; T46 có 4 nút cùng khối"),
+    "T30": (["T32", "T33"], "2 kênh MOSFET nằm trọn trong T32 (4 kênh); T33 cùng 2 kênh có thêm diode dập"),
+    "T31": (["T32", "T37"], "3 kênh: chỉ kém T32 một kênh; RGB đầy đủ ở T37"),
+    "T39": (["T38", "T40"], "T38 thêm 2 TVS trên A/B; TVS cho RS485 đã có ở T40 và T50"),
+    "T42": (["T21", "T41"], "T21 thêm 2 cổng I2C giống nhau, tức lặp khối của T41"),
+    "T44": (["T43", "T50"], "ESP32 + microSD nằm trọn trong T50; khối microSD riêng ở T43"),
+}
+
+def _multiset(t):
+    return collections.Counter(p["part"] for p in t["parts"])
+
+for _t in TOPOS:
+    if _t["id"] in RETIRED:
+        _covered, _why = RETIRED[_t["id"]]
+        _mine = _multiset(_t)
+        _stats = {}
+        for _other in _covered:
+            _theirs = _multiset(next(x for x in TOPOS if x["id"] == _other))
+            _keys = set(_mine) | set(_theirs)
+            _stats[_other] = {"jaccard": round(sum(min(_mine[k], _theirs[k]) for k in _keys) / sum(max(_mine[k], _theirs[k]) for k in _keys), 2),
+                              "contained": round(sum(min(_mine[k], _theirs[k]) for k in _mine) / sum(_mine.values()), 2)}
+        _t["retired"] = {"date": "2026-12-16", "covered_by": _covered, "reason": _why, "similarity": _stats}
 
 # ---------------------------------------------------------------- check
 def check(comps, topos):
@@ -403,6 +598,10 @@ def check(comps, topos):
                 if r not in refs or pin not in comps[refs[r]]["pins"]: err.append(f"{tid}: target sai {p['ref']}->{p['target']}")
             pins_used = [nd for nd in used if nd.startswith(p["ref"] + ".")]
             if not pins_used: err.append(f"{tid}: {p['ref']} không nối gì")
+    active = {t["id"] for t in topos if "retired" not in t}
+    for t in topos:
+        for other in t.get("retired", {}).get("covered_by", []):
+            if other not in active: err.append(f"{t['id']}: bài phủ {other} không phải bài đang dùng")
     return err
 
 if __name__ == "__main__":
@@ -413,5 +612,6 @@ if __name__ == "__main__":
         os.makedirs(os.path.join(ROOT, "dataset"), exist_ok=True)
         json.dump({"version": 1, "components": C}, open(os.path.join(ROOT, "dataset/components.json"), "w"), indent=1, ensure_ascii=False)
         json.dump({"version": 1, "topologies": TOPOS}, open(os.path.join(ROOT, "dataset/topologies.json"), "w"), indent=1, ensure_ascii=False)
-    cats = collections.Counter(t["category"] for t in TOPOS)
-    print(f"OK {len(TOPOS)} topology, {len(C)} linh kiện; {dict(cats)}")
+    cats = collections.Counter(t["category"] for t in TOPOS if "retired" not in t)
+    active = [t["id"] for t in TOPOS if "retired" not in t]
+    print(f"OK {len(TOPOS)} topology ({len(active)} đang dùng, {len(TOPOS) - len(active)} đã rút), {len(C)} linh kiện; {dict(cats)}")

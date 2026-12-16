@@ -17,10 +17,10 @@
   "R2": {
    "at": [
     5.4,
-    10.4
+    10.55
    ],
    "rot": -90,
-   "why": "CC2 pull-down trong chữ U của VBUS, cách nhánh trái >= 0,55 mm (H17)."
+   "why": "CC2 pull-down trong chữ U của VBUS, cách nhánh trái >= 0,55 mm (H17). Hạ 0,15 mm (16/12) để chỗ gập của CC2 cách mép pad >= nửa bề rộng track."
   },
   "R1": {
    "at": [
@@ -83,16 +83,6 @@
    "why": "Nhánh phải: thẳng xuống, một đoạn chéo 45° bắt đầu thấp nhất đủ cách pad GND của R1 0,55 mm, rồi vào cạnh phải pad tụ."
   },
   {
-   "net": "VBUS",
-   "layer": "F.Cu",
-   "width": 0.25,
-   "path": [
-    "C1.1",
-    "s 1.0"
-   ],
-   "why": "Dòng tổng rời nút chung qua cạnh dưới pad tụ, ra tải."
-  },
-  {
    "net": "CC1",
    "layer": "F.Cu",
    "width": 0.25,
@@ -110,11 +100,11 @@
    "width": 0.25,
    "path": [
     "J1.B5",
-    "y=8.5",
+    "y=8.545",
     "se 0.65",
     "R2.1"
    ],
-   "why": "CC2 rời nhánh trái bằng đoạn chéo ngay dưới hàng pad."
+   "why": "CC2 rời pad xuống, một đoạn chéo 45° dưới pad SBU (A8) rồi vào mép trên pad R2 đúng trục; hai chỗ gập cách mép pad >= nửa bề rộng track."
   },
   {
    "net": "GND",

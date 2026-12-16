@@ -1,0 +1,8 @@
+(version 1)
+# Sinh bởi refkit/rulebook.py; không sửa tay.
+# H17 (sổ luật 15/12): pour nguồn rộng w thì mọi trace, via, pad khác net cách nó ít nhất w.
+# Miễn: zone GND (Hải 15/12) và pad của chính linh kiện mà route nối vào (bước chân do footprint quyết định).
+# land pattern của LGA-12_2x2mm_P0.5mm: pad khác net cách nhau 0.150 mm
+(rule "pad_gap_U1"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.memberOfFootprint('U1') && B.memberOfFootprint('U1')")
+  (constraint clearance (min 0.15mm)))

@@ -1,0 +1,365 @@
+{
+ "topology": "T53",
+ "board": {
+  "w": 28.02,
+  "h": 17.45,
+  "why": "Bố trí theo EVM 2 lớp TPS563200EVM-652 của TI (SLVUAA3A, hình 5-1..5-3): IC quay để VIN-SW-GND nằm ở hàng trên, tụ vào xếp chồng phía trên IC bắc ngang khe VIN (trái) | GND (phải), SW thoát lên đảo 2 via xuống thanh đồng lớp dưới tới cuộn cảm bên phải, phân áp FB bên trái, tụ boot dưới cuộn cảm, đường cảm biến FB đi lớp dưới."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    3.995,
+    3.09
+   ],
+   "rot": -90,
+   "why": "Cạnh W, chân 1 (+12V) cùng hàng với tụ vào trên cùng; thân connector quay ra mép."
+  },
+  "C1": {
+   "at": [
+    10.2,
+    3.09
+   ],
+   "rot": 0,
+   "why": "10 uF 1206: pad 1 (VIN) trái, pad 2 (GND) phải, bắc ngang khe VIN|GND như EVM; pad 1 thẳng hàng pad 1 của C3."
+  },
+  "C2": {
+   "at": [
+    10.2,
+    5.53
+   ],
+   "rot": 0,
+   "why": "10 uF thứ hai ngay dưới C1, cùng cách bắc ngang."
+  },
+  "C3": {
+   "at": [
+    9.5,
+    7.55
+   ],
+   "rot": 0,
+   "why": "100 nF là tụ gần chân nhất: vòng nóng C3 -> VIN (chân 3) -> FET -> GND (chân 1) -> C3 khép hoàn toàn trên lớp trên. Cách IC đúng bằng chỗ của đảo via SW (H22)."
+  },
+  "U1": {
+   "at": [
+    9.5,
+    12.0
+   ],
+   "rot": -90,
+   "why": "Hàng trên VIN - SW - GND quay lên chồng tụ vào; hàng dưới VFB - EN - VBST quay xuống phía yên tĩnh. Đúng hướng của EVM TI."
+  },
+  "L1": {
+   "at": [
+    13.7,
+    9.45
+   ],
+   "rot": 0,
+   "why": "Cuộn cảm bên phải, pad 1 (SW) quay về IC, cùng độ cao với đảo via SW: thanh SW lớp dưới ngắn nhất."
+  },
+  "C4": {
+   "at": [
+    12.515,
+    13.47
+   ],
+   "rot": 90,
+   "why": "Tụ boot đứng ngay dưới pad SW của cuộn cảm (pad 2 lên, nối pad SW 1.1 mm); pad 1 (BST) về chân VBST."
+  },
+  "C5": {
+   "at": [
+    17.39,
+    10.925
+   ],
+   "rot": -90,
+   "why": "22 uF thứ nhất ngay sau pad ra của cuộn cảm: pad 1 trên đường +5V, pad 2 (GND) quay xuống."
+  },
+  "C6": {
+   "at": [
+    19.83,
+    10.925
+   ],
+   "rot": -90,
+   "why": "22 uF thứ hai; điểm cảm biến (Kelvin) của FB lấy ngay ở pad 1 của tụ này."
+  },
+  "J2": {
+   "at": [
+    23.97,
+    9.45
+   ],
+   "rot": 90,
+   "why": "Cạnh E, chân 1 (+5V) cùng hàng đường ra, chân 2 (GND) phía trên."
+  },
+  "R2": {
+   "at": [
+    6.15,
+    13.1375
+   ],
+   "rot": 180,
+   "why": "Điện trở dưới 10k nằm ngang ngay trái chân VFB: nút FB ngắn, ở phía đối diện nút SW và cuộn cảm."
+  },
+  "R1": {
+   "at": [
+    6.825,
+    10.1375
+   ],
+   "rot": -90,
+   "why": "Điện trở trên 54.9k đứng trên nút FB, pad 2 xuống nút FB, pad 1 nhận đường cảm biến từ tụ ra."
+  },
+  "R3": {
+   "at": [
+    9.5,
+    15.675
+   ],
+   "rot": 90,
+   "why": "Kéo lên EN 10k như EVM: thẳng dưới chân EN, pad 1 (VIN) quay xuống."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp; vùng GND lớp trên chiếm nửa phải chồng tụ vào và chảy xuống chân GND của IC qua khe giữa đảo via SW và via ở đầu cuộn cảm: nửa vòng nóng phía GND không qua via."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+12V",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.1",
+    "C1.1",
+    "C2.1",
+    "C3.1",
+    "z:U1.3"
+   ],
+   "why": "Nguồn vào -> hai tụ 10 uF -> tụ 100 nF -> chân VIN: dải VIN bên trái khe VIN|GND."
+  },
+  {
+   "net": "SW",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.2",
+    [
+     9.5,
+     8.65
+    ]
+   ],
+   "why": "Chân SW lên đảo via giữa IC và tụ 100 nF (đảo nằm trong vòng nóng, như EVM TI)."
+  },
+  {
+   "net": "SW",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "via": [
+    0.8,
+    0.4
+   ],
+   "path": [
+    [
+     9.5,
+     9.45
+    ],
+    "via",
+    [
+     11.3,
+     9.45
+    ],
+    "via",
+    "x=L1.1"
+   ],
+   "why": "Via SW thứ nhất xuống thanh đồng SW lớp dưới, sang via ở đầu cuộn cảm, lên pad SW của L1."
+  },
+  {
+   "net": "SW",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "via": [
+    0.8,
+    0.4
+   ],
+   "path": [
+    [
+     9.5,
+     8.65
+    ],
+    "via",
+    [
+     11.3,
+     8.65
+    ],
+    "via",
+    "y=9.45"
+   ],
+   "why": "Via SW thứ hai song song: 2 via khoan 0.4 mm mỗi đầu cho 2 A (H19: 2 x 1.15 A)."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "L1.2",
+    "C5.1",
+    "C6.1",
+    "J2.1"
+   ],
+   "why": "Đường ra: cuộn cảm -> hai tụ 22 uF -> connector."
+  },
+  {
+   "net": "BST",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.6",
+    [
+     10.45,
+     14.245
+    ],
+    "x=C4.1"
+   ],
+   "why": "Chân VBST xuống rồi sang tụ boot."
+  },
+  {
+   "net": "SW",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "C4.2",
+    "L1.1"
+   ],
+   "why": "Đầu SW của tụ boot nối thẳng lên pad SW của cuộn cảm (như EVM)."
+  },
+  {
+   "net": "FB",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.4",
+    "R2.1"
+   ],
+   "why": "Nút FB: chân VFB -> điện trở dưới, 1 mm."
+  },
+  {
+   "net": "FB",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R1.2",
+    "z:R2.1"
+   ],
+   "why": "Điện trở trên vào nút FB."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "C6.1",
+    "n 1.1",
+    "via",
+    "y=1.0",
+    "x=5.625",
+    "y=9.3125",
+    "via",
+    "x=R1.1"
+   ],
+   "why": "Đường cảm biến Kelvin từ pad 1 của C6 (điểm điều chỉnh) về điện trở trên, đi lớp dưới dọc mép trên board như EVM TI: không chung đồng với dòng tải, xa thanh SW."
+  },
+  {
+   "net": "EN_BUCK",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.5",
+    "R3.2"
+   ],
+   "why": "EN thẳng xuống điện trở kéo lên."
+  },
+  {
+   "net": "+12V",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    [
+     8.725,
+     8.43
+    ],
+    "x=4.4",
+    "y=16.5",
+    "x=R3.1"
+   ],
+   "why": "Nhánh VIN cho điện trở kéo lên EN, tách SAU tụ 100 nF, chạy vòng bên trái và mép dưới; dòng micro-ampe nên giữ trace mồi."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    [
+     12.85,
+     3.09
+    ]
+   ],
+   "why": "Via GND cạnh pad GND của C1."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    [
+     12.85,
+     5.53
+    ]
+   ],
+   "why": "Via GND cạnh pad GND của C2."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    [
+     11.325,
+     7.55
+    ]
+   ],
+   "why": "Via GND cạnh pad GND của C3."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    [
+     11.4,
+     10.8625
+    ]
+   ],
+   "why": "Via GND ngay phải chân GND của IC."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C5.2",
+    "s 1.25"
+   ],
+   "why": "Via hồi của C5."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C6.2",
+    "s 1.25"
+   ],
+   "why": "Via hồi của C6."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "R2.2",
+    "s 1.1"
+   ],
+   "why": "Via GND của điện trở dưới phân áp."
+  }
+ ],
+ "unverified": [
+  "Dòng ra định mức của board là 2 A (TPS563200 chịu 3 A): giới hạn bởi 2 via SW khoan 0.4 mm mỗi đầu theo ước tính H19 thận trọng (1.15 A/via).",
+  "Cuộn cảm 3.3 uH cần Isat >= 4 A, DCR thấp; footprint XAL4030 dùng làm đại diện cỡ 4x4 mm.",
+  "Nhiệt của IC và cuộn cảm chưa tính; chưa mô phỏng EMI."
+ ]
+}

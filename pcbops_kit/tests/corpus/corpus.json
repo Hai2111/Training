@@ -138,36 +138,10 @@
    "+3V3"
   ]
  },
- "T10_ldo_ap2112k": {
-  "topology": "T10",
-  "currents": {},
-  "pour_nets": [],
-  "pairs": [],
-  "power_nets": [
-   "+5V",
-   "+3V3"
-  ]
- },
  "T11_ldo_ap2112k_en_rc": {
   "topology": "T11",
   "currents": {},
   "pour_nets": [],
-  "pairs": [],
-  "power_nets": [
-   "+5V",
-   "+3V3"
-  ]
- },
- "T12_ldo_ams1117_power_led": {
-  "topology": "T12",
-  "currents": {
-   "+5V": 1.0,
-   "+3V3": 1.0
-  },
-  "pour_nets": [
-   "+3V3",
-   "+5V"
-  ],
   "pairs": [],
   "power_nets": [
    "+5V",
@@ -233,24 +207,6 @@
  },
  "T18_stm8_min": {
   "topology": "T18",
-  "currents": {},
-  "pour_nets": [],
-  "pairs": [],
-  "power_nets": [
-   "+5V"
-  ]
- },
- "T19_stm8_led": {
-  "topology": "T19",
-  "currents": {},
-  "pour_nets": [],
-  "pairs": [],
-  "power_nets": [
-   "+5V"
-  ]
- },
- "T20_stm8_button": {
-  "topology": "T20",
   "currents": {},
   "pour_nets": [],
   "pairs": [],
@@ -378,42 +334,6 @@
    "+5V"
   ]
  },
- "T30_stm8_nmos_2ch": {
-  "topology": "T30",
-  "currents": {
-   "+5V": 2.0,
-   "LOAD1": 2.0,
-   "LOAD2": 2.0
-  },
-  "pour_nets": [
-   "+5V",
-   "LOAD1",
-   "LOAD2"
-  ],
-  "pairs": [],
-  "power_nets": [
-   "+5V"
-  ]
- },
- "T31_stm8_nmos_rgb3": {
-  "topology": "T31",
-  "currents": {
-   "+5V": 2.0,
-   "LOAD1": 2.0,
-   "LOAD2": 2.0,
-   "LOAD3": 2.0
-  },
-  "pour_nets": [
-   "+5V",
-   "LOAD1",
-   "LOAD2",
-   "LOAD3"
-  ],
-  "pairs": [],
-  "power_nets": [
-   "+5V"
-  ]
- },
  "T32_stm8_nmos_4ch": {
   "topology": "T32",
   "currents": {
@@ -523,20 +443,6 @@
    "+3V3"
   ]
  },
- "T39_rs485_tvs": {
-  "topology": "T39",
-  "currents": {},
-  "pour_nets": [],
-  "pairs": [
-   [
-    "RS485_A",
-    "RS485_B"
-   ]
-  ],
-  "power_nets": [
-   "+3V3"
-  ]
- },
  "T40_esp32_rs485": {
   "topology": "T40",
   "currents": {},
@@ -560,26 +466,8 @@
    "+3V3"
   ]
  },
- "T42_esp32_i2c_two_ports": {
-  "topology": "T42",
-  "currents": {},
-  "pour_nets": [],
-  "pairs": [],
-  "power_nets": [
-   "+3V3"
-  ]
- },
  "T43_microsd_spi": {
   "topology": "T43",
-  "currents": {},
-  "pour_nets": [],
-  "pairs": [],
-  "power_nets": [
-   "+3V3"
-  ]
- },
- "T44_esp32_microsd": {
-  "topology": "T44",
   "currents": {},
   "pour_nets": [],
   "pairs": [],
@@ -648,5 +536,341 @@
    "+5V",
    "+3V3"
   ]
+ },
+ "T51_ldo_s1335_sot23_5": {
+  "topology": "T51",
+  "currents": {
+   "VBAT": 0.15,
+   "+3V3": 0.15
+  },
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "VBAT",
+   "+3V3"
+  ]
+ },
+ "T52_charger_mcp73831_sot23_5": {
+  "topology": "T52",
+  "currents": {
+   "VBUS": 0.55,
+   "VBAT": 0.5
+  },
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "VBUS",
+   "VBAT"
+  ]
+ },
+ "T53_buck_tps563200_sync": {
+  "topology": "T53",
+  "currents": {
+   "+12V": 0.95,
+   "SW": 2.0,
+   "+5V": 2.0
+  },
+  "pour_nets": [
+   "+12V",
+   "+5V",
+   "SW"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "+12V",
+   "+5V"
+  ],
+  "smps": {
+   "name": "TPS563200 buck đồng bộ",
+   "kind": "buck_sync",
+   "layer": "F.Cu",
+   "hot_loop": [
+    "C3.1",
+    "U1.3",
+    "U1.1",
+    "C3.2"
+   ],
+   "sw_net": "SW",
+   "inductor": "L1",
+   "quiet_nets": [
+    "FB",
+    "EN_BUCK"
+   ],
+   "fb": {
+    "pin": "U1.4",
+    "top": "R1.1",
+    "sense": "C6.1"
+   },
+   "boot": {
+    "pads": [
+     "C4.1",
+     "C4.2"
+    ],
+    "pins": [
+     "U1.6",
+     "L1.1"
+    ]
+   }
+  }
+ },
+ "T54_boost_mt3608": {
+  "topology": "T54",
+  "currents": {
+   "VBAT": 1.8,
+   "SW": 1.8,
+   "+5V": 1.0
+  },
+  "pour_nets": [
+   "+5V",
+   "SW",
+   "VBAT"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "VBAT",
+   "+5V"
+  ],
+  "smps": {
+   "name": "MT3608 boost",
+   "kind": "boost",
+   "layer": "F.Cu",
+   "hot_loop": [
+    "U1.1",
+    "D1.2",
+    "D1.1",
+    "C2.1",
+    "C2.2",
+    "U1.2"
+   ],
+   "sw_net": "SW",
+   "inductor": "L1",
+   "quiet_nets": [
+    "FB"
+   ],
+   "fb": {
+    "pin": "U1.3",
+    "top": "R1.1",
+    "sense": "C3.1"
+   }
+  }
+ },
+ "T55_buck_lmr14010a_async": {
+  "topology": "T55",
+  "currents": {
+   "+12V": 0.5,
+   "SW": 1.0,
+   "+5V": 1.0
+  },
+  "pour_nets": [
+   "+5V",
+   "SW"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "+12V",
+   "+5V"
+  ],
+  "smps": {
+   "name": "LMR14010A buck không đồng bộ",
+   "kind": "buck_async",
+   "layer": "F.Cu",
+   "hot_loop": [
+    "C2.1",
+    "U1.5",
+    "U1.6",
+    "D1.1",
+    "D1.2",
+    "C2.2"
+   ],
+   "sw_net": "SW",
+   "inductor": "L1",
+   "quiet_nets": [
+    "FB"
+   ],
+   "fb": {
+    "pin": "U1.3",
+    "top": "R1.1",
+    "sense": "C4.1"
+   },
+   "boot": {
+    "pads": [
+     "C3.1",
+     "C3.2"
+    ],
+    "pins": [
+     "U1.1",
+     "D1.1"
+    ]
+   }
+  }
+ },
+ "T56_buck_tlv62569_sot23_5": {
+  "topology": "T56",
+  "currents": {
+   "+5V": 1.6,
+   "SW": 2.0,
+   "+3V3": 2.0
+  },
+  "pour_nets": [
+   "+3V3",
+   "+5V",
+   "SW"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "+5V",
+   "+3V3"
+  ],
+  "smps": {
+   "name": "TLV62569 buck đồng bộ SOT-23-5",
+   "kind": "buck_sync",
+   "layer": "F.Cu",
+   "hot_loop": [
+    "C1.1",
+    "U1.4",
+    "U1.2",
+    "C1.2"
+   ],
+   "sw_net": "SW",
+   "inductor": "L1",
+   "quiet_nets": [
+    "FB"
+   ],
+   "fb": {
+    "pin": "U1.5",
+    "top": "R1.1",
+    "sense": "J2.1"
+   }
+  }
+ },
+ "T57_power_tree_buck_ldo": {
+  "topology": "T57",
+  "currents": {
+   "+12V": 1.0,
+   "SW": 2.0,
+   "+5V": 2.0,
+   "+3V3": 0.15
+  },
+  "pour_nets": [
+   "+12V",
+   "+5V",
+   "SW"
+  ],
+  "pairs": [],
+  "power_nets": [
+   "+12V",
+   "+5V",
+   "+3V3"
+  ],
+  "smps": {
+   "name": "AP63205 buck đồng bộ (vùng ồn)",
+   "kind": "buck_sync",
+   "layer": "F.Cu",
+   "hot_loop": [
+    "C1.1",
+    "U1.3",
+    "U1.4",
+    "C1.2"
+   ],
+   "sw_net": "SW",
+   "inductor": "L1",
+   "quiet_nets": [
+    "EN_LDO",
+    "LDO_SST",
+    "+3V3"
+   ],
+   "fb": {
+    "pin": "U1.1",
+    "top": "U1.1",
+    "sense": "C3.1"
+   },
+   "boot": {
+    "pads": [
+     "C2.1",
+     "C2.2"
+    ],
+    "pins": [
+     "U1.6",
+     "L1.1"
+    ]
+   }
+  }
+ },
+ "T58_sensor_node_lis2dh12_sht40": {
+  "topology": "T58",
+  "currents": {
+   "+3V3": 0.1
+  },
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "+3V3"
+  ]
+ },
+ "T59_bms_s82n1b_ssm6n58nu": {
+  "topology": "T59",
+  "currents": {
+   "VBAT": 0.3,
+   "BAT_NEG": 0.3,
+   "PROT_DRAIN": 0.3
+  },
+  "pour_nets": [],
+  "pairs": [],
+  "power_nets": [
+   "VBAT",
+   "BAT_NEG",
+   "PROT_DRAIN"
+  ],
+  "planes": {
+   "regions": [
+    {
+     "net": "BAT_NEG",
+     "layer": "F.Cu",
+     "polygon": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       10.85,
+       0.0
+      ],
+      [
+       10.85,
+       13.2
+      ],
+      [
+       0.0,
+       13.2
+      ]
+     ],
+     "name": "PLANE_BATNEG_F"
+    },
+    {
+     "net": "BAT_NEG",
+     "layer": "B.Cu",
+     "polygon": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       10.85,
+       0.0
+      ],
+      [
+       10.85,
+       13.2
+      ],
+      [
+       0.0,
+       13.2
+      ]
+     ],
+     "name": "PLANE_BATNEG_B"
+    }
+   ],
+   "_why": "H36: BAT- (âm pin, VSS của S-82N1B) là vùng riêng bên trái, chỉ nối P- (GND) qua cặp MOSFET"
+  }
  }
 }

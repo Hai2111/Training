@@ -1,0 +1,198 @@
+{
+ "topology": "T56",
+ "board": {
+  "w": 22.652,
+  "h": 13.3,
+  "why": "Theo hình 20 (TLV62569DBV Layout) của datasheet: IC nằm trên đường chia VIN/VOUT (trên) - GND (dưới); tụ vào trái và tụ ra phải đều đứng dọc bắc qua đường chia; GND chảy vào dưới thân IC qua khe giữa chân VIN và chân FB (vị trí trống của cạnh 2 chân) tới chân GND; cuộn cảm phía trên; phân áp FB phía dưới."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    3.455,
+    5.55
+   ],
+   "rot": -90,
+   "why": "Cạnh W, chân 1 (+5V) trên hàng VIN, chân 2 (GND) bên dưới."
+  },
+  "C1": {
+   "at": [
+    6.775,
+    6.5
+   ],
+   "rot": -90,
+   "why": "Tụ vào 4.7 uF đứng dọc ngay trái IC: pad 1 (VIN) cùng hàng chân VIN, pad 2 (GND) cùng hàng chân FB; GND của nó chảy qua khe dưới thân IC tới chân GND (vòng nóng khép trên lớp trên)."
+  },
+  "U1": {
+   "at": [
+    9.9,
+    6.5
+   ],
+   "rot": 180,
+   "why": "Hướng của hình 20 TI: VIN trên trái, FB dưới trái, SW trên phải, GND giữa phải, EN dưới phải."
+  },
+  "L1": {
+   "at": [
+    12.537,
+    2.455
+   ],
+   "rot": 0,
+   "why": "Cuộn cảm phía trên: pad 1 (SW) thẳng trục trên chân SW (nút SW là một đoạn thẳng ngắn), pad 2 thẳng trên tụ ra."
+  },
+  "C2": {
+   "at": [
+    14.037,
+    6.5
+   ],
+   "rot": -90,
+   "why": "Tụ ra 22 uF đứng dọc ngay phải IC: pad 1 (+3V3) dưới pad ra của cuộn cảm, pad 2 (GND) sát chân GND."
+  },
+  "J2": {
+   "at": [
+    18.602,
+    5.55
+   ],
+   "rot": 90,
+   "why": "Cạnh E, chân 1 (+3V3) cùng hàng đường ra, chân 2 (GND) phía trên."
+  },
+  "R2": {
+   "at": [
+    9.5875,
+    9.025
+   ],
+   "rot": 0,
+   "why": "Điện trở dưới 100k ngay dưới chân FB: pad 1 (FB) thẳng dưới chân, pad 2 (GND) phải."
+  },
+  "R1": {
+   "at": [
+    9.5875,
+    10.625
+   ],
+   "rot": 180,
+   "why": "Điện trở trên 453k: pad 2 (FB) cùng cột nút FB, pad 1 (+3V3) nhận đường cảm biến."
+  },
+  "C3": {
+   "at": [
+    9.5375,
+    12.225
+   ],
+   "rot": 180,
+   "why": "Tụ feed-forward 6.8 pF song song điện trở trên (datasheet: 6.8 pF cho R2 = 100k)."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp; lớp trên chảy vào dưới thân IC qua khe giữa chân VIN và FB để nối pad GND của tụ vào với chân GND (như hình 20 của TI)."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.1",
+    "C1.1",
+    "U1.4"
+   ],
+   "why": "Nguồn vào -> tụ vào -> chân VIN, một hàng."
+  },
+  {
+   "net": "SW",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.3",
+    "L1.1"
+   ],
+   "why": "Chân SW thẳng lên pad SW của cuộn cảm (0.9 mm)."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "L1.2",
+    "C2.1",
+    "J2.1"
+   ],
+   "why": "Đường ra: cuộn cảm -> tụ ra -> connector."
+  },
+  {
+   "net": "FB",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.5",
+    "R2.1",
+    "R1.2",
+    "C3.2"
+   ],
+   "why": "Nút FB một cột dọc dưới chân FB: chân -> điện trở dưới -> điện trở trên -> tụ feed-forward."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R1.1",
+    "z:C3.1"
+   ],
+   "why": "Đầu +3V3 của điện trở trên và tụ feed-forward."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J2.1",
+    "y=R1.1",
+    "x=R1.1"
+   ],
+   "why": "Đường cảm biến từ chân +3V3 của connector (điểm tải) xuống rồi sang điện trở trên, dưới tụ ra, xa nút SW."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "C1.1",
+    "y=4.45",
+    "via",
+    "x=5.3",
+    "y=9.4",
+    "x=11.5",
+    "via",
+    "y=8.4",
+    "nw 0.463",
+    "U1.1"
+   ],
+   "why": "EN nối VIN (datasheet: không để hở): tách ở pad tụ vào, đi lớp dưới vòng dưới phân áp, lên chân EN qua via (như hình 20 có via ở chân EN)."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C1.2",
+    "s 1.05"
+   ],
+   "why": "Via GND của tụ vào."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C2.2",
+    "s 1.05"
+   ],
+   "why": "Via GND của tụ ra."
+  }
+ ],
+ "unverified": [
+  "Cuộn cảm 2.2 uH cần Isat >= 2.5 A; footprint SWPA4030 làm đại diện cỡ 4x4 mm.",
+  "Tụ vào 4.7 uF/0805 theo bảng của TI; với cáp vào dài nên thêm tụ khối ở connector."
+ ]
+}

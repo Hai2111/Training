@@ -1,0 +1,42 @@
+{
+ "topology": "T58",
+ "source_plan": "refdesigns_rulebook/T58_sensor_node_lis2dh12_sht40/plan.json",
+ "params": {
+  "currents": {
+   "+3V3": 0.1
+  },
+  "why": "SHT40 bật heater 200 mW (khoảng 61 mA ở 3.3 V) + LIS2DH12 dưới 0.2 mA: dưới ngưỡng pour, trace mồi 0.25 mm đủ"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [],
+ "vias_added": {
+  "fence": 0,
+  "grid": 16
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [],
+ "tees_fixed": [
+  {
+   "net": "+3V3",
+   "at": [
+    14.4,
+    10.28
+   ],
+   "cut_mm": 0.5
+  }
+ ],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {},
+  "first_errors": []
+ },
+ "gnd_tie_vias_added": []
+}

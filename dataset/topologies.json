@@ -979,7 +979,30 @@
     "R_VIA",
     "R_WIDTH"
    ],
-   "difficulty": 1
+   "difficulty": 1,
+   "retired": {
+    "date": "2026-12-16",
+    "covered_by": [
+     "T11",
+     "T14",
+     "T51"
+    ],
+    "reason": "AP2112K + 2 tụ nằm trọn trong T11 (thêm RC trễ EN) và T14; bài LDO SOT-23-5 cơ bản nay là T51 (S-1335J33, LDO chủ repo dùng)",
+    "similarity": {
+     "T11": {
+      "jaccard": 0.67,
+      "contained": 1.0
+     },
+     "T14": {
+      "jaccard": 0.38,
+      "contained": 0.75
+     },
+     "T51": {
+      "jaccard": 0.33,
+      "contained": 0.75
+     }
+    }
+   }
   },
   {
    "id": "T11",
@@ -1200,7 +1223,25 @@
     "R_VIA",
     "R_WIDTH"
    ],
-   "difficulty": 1
+   "difficulty": 1,
+   "retired": {
+    "date": "2026-12-16",
+    "covered_by": [
+     "T09",
+     "T35"
+    ],
+    "reason": "T09 thêm 1 LED báo nguồn; cặp R + LED đã có ở T35 và T50",
+    "similarity": {
+     "T09": {
+      "jaccard": 0.67,
+      "contained": 0.67
+     },
+     "T35": {
+      "jaccard": 0.18,
+      "contained": 0.5
+     }
+    }
+   }
   },
   {
    "id": "T13",
@@ -2145,7 +2186,25 @@
     "R_VIA",
     "R_WIDTH"
    ],
-   "difficulty": 2
+   "difficulty": 2,
+   "retired": {
+    "date": "2026-12-16",
+    "covered_by": [
+     "T18",
+     "T35"
+    ],
+    "reason": "T18 thêm 1 LED; T35 có 4 kênh LED cùng khối",
+    "similarity": {
+     "T18": {
+      "jaccard": 0.75,
+      "contained": 0.75
+     },
+     "T35": {
+      "jaccard": 0.57,
+      "contained": 1.0
+     }
+    }
+   }
   },
   {
    "id": "T20",
@@ -2319,7 +2378,25 @@
     "R_VIA",
     "R_WIDTH"
    ],
-   "difficulty": 2
+   "difficulty": 2,
+   "retired": {
+    "date": "2026-12-16",
+    "covered_by": [
+     "T18",
+     "T46"
+    ],
+    "reason": "T18 thêm 1 nút có RC; T46 có 4 nút cùng khối",
+    "similarity": {
+     "T18": {
+      "jaccard": 0.6,
+      "contained": 0.6
+     },
+     "T46": {
+      "jaccard": 0.45,
+      "contained": 1.0
+     }
+    }
+   }
   },
   {
    "id": "T21",
@@ -4331,7 +4408,25 @@
     "R_VIA",
     "R_WIDTH"
    ],
-   "difficulty": 2
+   "difficulty": 2,
+   "retired": {
+    "date": "2026-12-16",
+    "covered_by": [
+     "T32",
+     "T33"
+    ],
+    "reason": "2 kênh MOSFET nằm trọn trong T32 (4 kênh); T33 cùng 2 kênh có thêm diode dập",
+    "similarity": {
+     "T32": {
+      "jaccard": 0.6,
+      "contained": 0.92
+     },
+     "T33": {
+      "jaccard": 0.87,
+      "contained": 1.0
+     }
+    }
+   }
   },
   {
    "id": "T31",
@@ -4613,7 +4708,25 @@
     "R_VIA",
     "R_WIDTH"
    ],
-   "difficulty": 3
+   "difficulty": 3,
+   "retired": {
+    "date": "2026-12-16",
+    "covered_by": [
+     "T32",
+     "T37"
+    ],
+    "reason": "3 kênh: chỉ kém T32 một kênh; RGB đầy đủ ở T37",
+    "similarity": {
+     "T32": {
+      "jaccard": 0.75,
+      "contained": 0.94
+     },
+     "T37": {
+      "jaccard": 0.6,
+      "contained": 0.94
+     }
+    }
+   }
   },
   {
    "id": "T32",
@@ -6398,7 +6511,25 @@
     "R_VIA",
     "R_WIDTH"
    ],
-   "difficulty": 2
+   "difficulty": 2,
+   "retired": {
+    "date": "2026-12-16",
+    "covered_by": [
+     "T38",
+     "T40"
+    ],
+    "reason": "T38 thêm 2 TVS trên A/B; TVS cho RS485 đã có ở T40 và T50",
+    "similarity": {
+     "T38": {
+      "jaccard": 0.78,
+      "contained": 0.78
+     },
+     "T40": {
+      "jaccard": 0.5,
+      "contained": 0.89
+     }
+    }
+   }
   },
   {
    "id": "T40",
@@ -6913,7 +7044,25 @@
     "R_VIA",
     "R_WIDTH"
    ],
-   "difficulty": 2
+   "difficulty": 2,
+   "retired": {
+    "date": "2026-12-16",
+    "covered_by": [
+     "T21",
+     "T41"
+    ],
+    "reason": "T21 thêm 2 cổng I2C giống nhau, tức lặp khối của T41",
+    "similarity": {
+     "T21": {
+      "jaccard": 0.64,
+      "contained": 0.64
+     },
+     "T41": {
+      "jaccard": 0.33,
+      "contained": 0.36
+     }
+    }
+   }
   },
   {
    "id": "T43",
@@ -7350,7 +7499,25 @@
     "R_VIA",
     "R_WIDTH"
    ],
-   "difficulty": 3
+   "difficulty": 3,
+   "retired": {
+    "date": "2026-12-16",
+    "covered_by": [
+     "T43",
+     "T50"
+    ],
+    "reason": "ESP32 + microSD nằm trọn trong T50; khối microSD riêng ở T43",
+    "similarity": {
+     "T43": {
+      "jaccard": 0.5,
+      "contained": 0.53
+     },
+     "T50": {
+      "jaccard": 0.42,
+      "contained": 0.93
+     }
+    }
+   }
   },
   {
    "id": "T45",
@@ -8723,6 +8890,1545 @@
     "R_WIDTH"
    ],
    "difficulty": 3
+  },
+  {
+   "id": "T51",
+   "name": "ldo_s1335_sot23_5",
+   "category": "regulation",
+   "intent": "LDO S-1335J33 (SOT-23-5, LDO chủ repo hay dùng) từ pin Li-ion ra 3V3: ON/OFF, SST kéo lên VIN",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "JST_PH_2",
+     "value": "BAT",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "S-1335J33",
+     "value": "S-1335J33-M5T1U3",
+     "tier": 3
+    },
+    {
+     "ref": "C1",
+     "part": "C_0603",
+     "value": "4.7u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VIN"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "4.7u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VOUT"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.ON_OFF"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.SST"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VIN"
+    },
+    {
+     "ref": "J2",
+     "part": "HDR_2",
+     "value": "3V3",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    }
+   ],
+   "nets": [
+    {
+     "name": "VBAT",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VIN",
+      "C1.1",
+      "R1.1",
+      "R2.1",
+      "C3.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.VSS",
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "J2.2"
+     ]
+    },
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "U1.VOUT",
+      "C2.1",
+      "J2.1"
+     ]
+    },
+    {
+     "name": "EN_LDO",
+     "class": "sensitive",
+     "nodes": [
+      "U1.ON_OFF",
+      "R1.2"
+     ]
+    },
+    {
+     "name": "LDO_SST",
+     "class": "signal",
+     "nodes": [
+      "U1.SST",
+      "R2.2"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T52",
+   "name": "charger_mcp73831_sot23_5",
+   "category": "power_input",
+   "intent": "Sạc Li-ion MCP73831 (SOT-23-5, pinout khác S-1335) từ USB-C, PROG 2k = 500 mA, LED STAT sáng khi sạc đầy",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "USB_C_16P",
+     "value": "USB-C 16P",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC1"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "5.1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "J1.CC2"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "10u",
+     "tier": 4,
+     "role": "bulk",
+     "target": "J1.VBUS"
+    },
+    {
+     "ref": "U1",
+     "part": "MCP73831",
+     "value": "MCP73831T-2ACI/OT",
+     "tier": 3
+    },
+    {
+     "ref": "C2",
+     "part": "C_0805",
+     "value": "4.7u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VDD"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0805",
+     "value": "4.7u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VBAT"
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "2k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.PROG"
+    },
+    {
+     "ref": "R4",
+     "part": "R_0603",
+     "value": "1k",
+     "tier": 4
+    },
+    {
+     "ref": "D1",
+     "part": "LED_0603",
+     "value": "red",
+     "tier": 4
+    },
+    {
+     "ref": "J2",
+     "part": "JST_PH_2",
+     "value": "BAT",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "S"
+    }
+   ],
+   "nets": [
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.GND",
+      "J1.SHIELD",
+      "R1.2",
+      "R2.2",
+      "C1.2",
+      "U1.VSS",
+      "C2.2",
+      "C3.2",
+      "R3.2",
+      "J2.2",
+      "D1.K"
+     ]
+    },
+    {
+     "name": "VBUS",
+     "class": "power",
+     "nodes": [
+      "J1.VBUS",
+      "C1.1",
+      "U1.VDD",
+      "C2.1"
+     ]
+    },
+    {
+     "name": "CC1",
+     "class": "signal",
+     "nodes": [
+      "J1.CC1",
+      "R1.1"
+     ]
+    },
+    {
+     "name": "CC2",
+     "class": "signal",
+     "nodes": [
+      "J1.CC2",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "VBAT",
+     "class": "power",
+     "nodes": [
+      "U1.VBAT",
+      "C3.1",
+      "J2.1"
+     ]
+    },
+    {
+     "name": "PROG",
+     "class": "signal",
+     "nodes": [
+      "U1.PROG",
+      "R3.1"
+     ]
+    },
+    {
+     "name": "CHG_STAT",
+     "class": "signal",
+     "nodes": [
+      "U1.STAT",
+      "R4.1"
+     ]
+    },
+    {
+     "name": "CHG_LED",
+     "class": "signal",
+     "nodes": [
+      "R4.2",
+      "D1.A"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 20,
+    "h_mm": 20,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T53",
+   "name": "buck_tps563200_sync",
+   "category": "smps",
+   "intent": "Buck đồng bộ TPS563200 12V -> 5V 3A: vòng nóng CIN-VIN-GND, nút SW, tụ boot, phân áp FB Kelvin",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "JST_XH_2",
+     "value": "12V IN",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "TPS563200",
+     "value": "TPS563200DDCR",
+     "tier": 3
+    },
+    {
+     "ref": "C1",
+     "part": "C_1206",
+     "value": "10u 25V",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VIN"
+    },
+    {
+     "ref": "C2",
+     "part": "C_1206",
+     "value": "10u 25V",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VIN"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VIN"
+    },
+    {
+     "ref": "C4",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VBST"
+    },
+    {
+     "ref": "L1",
+     "part": "L_XAL4030",
+     "value": "3.3uH Isat>=4A",
+     "tier": 3,
+     "role": "satellite",
+     "target": "U1.SW"
+    },
+    {
+     "ref": "C5",
+     "part": "C_1206",
+     "value": "22u 10V",
+     "tier": 4
+    },
+    {
+     "ref": "C6",
+     "part": "C_1206",
+     "value": "22u 10V",
+     "tier": 4
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "54.9k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VFB"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VFB"
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.EN"
+    },
+    {
+     "ref": "J2",
+     "part": "JST_XH_2",
+     "value": "5V OUT",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+12V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VIN",
+      "C1.1",
+      "C2.1",
+      "C3.1",
+      "R3.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.GND",
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "C5.2",
+      "C6.2",
+      "R2.2",
+      "J2.2"
+     ]
+    },
+    {
+     "name": "SW",
+     "class": "switch",
+     "nodes": [
+      "U1.SW",
+      "L1.1",
+      "C4.2"
+     ]
+    },
+    {
+     "name": "BST",
+     "class": "switch",
+     "nodes": [
+      "U1.VBST",
+      "C4.1"
+     ]
+    },
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "L1.2",
+      "C5.1",
+      "C6.1",
+      "R1.1",
+      "J2.1"
+     ]
+    },
+    {
+     "name": "FB",
+     "class": "sensitive",
+     "nodes": [
+      "U1.VFB",
+      "R1.2",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "EN_BUCK",
+     "class": "sensitive",
+     "nodes": [
+      "U1.EN",
+      "R3.2"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 20,
+    "h_mm": 20,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T54",
+   "name": "boost_mt3608",
+   "category": "smps",
+   "intent": "Boost MT3608 pin Li-ion -> 5V 1A: vòng nóng ở phía ra SW-diode-COUT-GND, diode SOD-123F",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "JST_PH_2",
+     "value": "BAT",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "MT3608",
+     "value": "MT3608",
+     "tier": 3
+    },
+    {
+     "ref": "C1",
+     "part": "C_1206",
+     "value": "22u 10V",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.IN"
+    },
+    {
+     "ref": "L1",
+     "part": "L_5040",
+     "value": "4.7uH Isat>=3A",
+     "tier": 3,
+     "role": "satellite",
+     "target": "U1.SW"
+    },
+    {
+     "ref": "D1",
+     "part": "PMEG3020EH",
+     "value": "PMEG3020EH",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.SW"
+    },
+    {
+     "ref": "C2",
+     "part": "C_1206",
+     "value": "22u 10V",
+     "tier": 4
+    },
+    {
+     "ref": "C3",
+     "part": "C_1206",
+     "value": "22u 10V",
+     "tier": 4
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "73.2k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.FB"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.FB"
+    },
+    {
+     "ref": "J2",
+     "part": "JST_PH_2",
+     "value": "5V OUT",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    }
+   ],
+   "nets": [
+    {
+     "name": "VBAT",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "C1.1",
+      "L1.1",
+      "U1.IN",
+      "U1.EN"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.GND",
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "R2.2",
+      "J2.2"
+     ]
+    },
+    {
+     "name": "SW",
+     "class": "switch",
+     "nodes": [
+      "U1.SW",
+      "L1.2",
+      "D1.A"
+     ]
+    },
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "D1.K",
+      "C2.1",
+      "C3.1",
+      "R1.1",
+      "J2.1"
+     ]
+    },
+    {
+     "name": "FB",
+     "class": "sensitive",
+     "nodes": [
+      "U1.FB",
+      "R1.2",
+      "R2.1"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 20,
+    "h_mm": 20,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T55",
+   "name": "buck_lmr14010a_async",
+   "category": "smps",
+   "intent": "Buck không đồng bộ LMR14010A 12V -> 5V 1A + Schottky SOD-123: diode nằm trong vòng nóng CIN-VIN-SW-D-GND",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "JST_XH_2",
+     "value": "12V IN",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "U1",
+     "part": "LMR14010A",
+     "value": "LMR14010ADDCR",
+     "tier": 3
+    },
+    {
+     "ref": "C1",
+     "part": "C_1206",
+     "value": "10u 25V",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VIN"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VIN"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.CB"
+    },
+    {
+     "ref": "L1",
+     "part": "L_5040",
+     "value": "22uH Isat>=1.5A",
+     "tier": 3,
+     "role": "satellite",
+     "target": "U1.SW"
+    },
+    {
+     "ref": "D1",
+     "part": "B5819W",
+     "value": "B5819W",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.SW"
+    },
+    {
+     "ref": "C4",
+     "part": "C_1206",
+     "value": "22u 10V",
+     "tier": 4
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "54.9k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.FB"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.FB"
+    },
+    {
+     "ref": "J2",
+     "part": "JST_PH_2",
+     "value": "5V OUT",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+12V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VIN",
+      "C1.1",
+      "C2.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.GND",
+      "C1.2",
+      "C2.2",
+      "D1.A",
+      "C4.2",
+      "R2.2",
+      "J2.2"
+     ]
+    },
+    {
+     "name": "SW",
+     "class": "switch",
+     "nodes": [
+      "U1.SW",
+      "L1.1",
+      "D1.K",
+      "C3.2"
+     ]
+    },
+    {
+     "name": "BST",
+     "class": "switch",
+     "nodes": [
+      "U1.CB",
+      "C3.1"
+     ]
+    },
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "L1.2",
+      "C4.1",
+      "R1.1",
+      "J2.1"
+     ]
+    },
+    {
+     "name": "FB",
+     "class": "sensitive",
+     "nodes": [
+      "U1.FB",
+      "R1.2",
+      "R2.1"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 20,
+    "h_mm": 20,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T56",
+   "name": "buck_tlv62569_sot23_5",
+   "category": "smps",
+   "intent": "Buck TLV62569 (SOT-23-5, cùng vỏ với LDO T51) 5V -> 3V3 2A: L 2.2uH, tụ feed-forward 6.8 pF",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "JST_PH_2",
+     "value": "5V IN",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "TLV62569DBV",
+     "value": "TLV62569DBVR",
+     "tier": 3
+    },
+    {
+     "ref": "C1",
+     "part": "C_0805",
+     "value": "4.7u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VIN"
+    },
+    {
+     "ref": "L1",
+     "part": "L_4030",
+     "value": "2.2uH Isat>=2.5A",
+     "tier": 3,
+     "role": "satellite",
+     "target": "U1.SW"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0805",
+     "value": "22u",
+     "tier": 4
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "453k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.FB"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "100k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.FB"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "6.8p",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.FB"
+    },
+    {
+     "ref": "J2",
+     "part": "JST_XH_2",
+     "value": "3V3 OUT",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VIN",
+      "U1.EN",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.GND",
+      "C1.2",
+      "C2.2",
+      "R2.2",
+      "J2.2"
+     ]
+    },
+    {
+     "name": "SW",
+     "class": "switch",
+     "nodes": [
+      "U1.SW",
+      "L1.1"
+     ]
+    },
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "L1.2",
+      "C2.1",
+      "R1.1",
+      "C3.1",
+      "J2.1"
+     ]
+    },
+    {
+     "name": "FB",
+     "class": "sensitive",
+     "nodes": [
+      "U1.FB",
+      "R1.2",
+      "R2.1",
+      "C3.2"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 20,
+    "h_mm": 20,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T57",
+   "name": "power_tree_buck_ldo",
+   "category": "system",
+   "intent": "Cây nguồn 12V -> AP63205 5V -> S-1335 3V3: chia vùng ồn (SMPS) / vùng yên (LDO), thứ tự dòng chảy",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "JST_XH_2",
+     "value": "12V IN",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "AP63205",
+     "value": "AP63205WU-7",
+     "tier": 3
+    },
+    {
+     "ref": "C1",
+     "part": "C_1206",
+     "value": "10u 50V",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VIN"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.BST"
+    },
+    {
+     "ref": "L1",
+     "part": "L_5040",
+     "value": "4.7uH Isat>=3A",
+     "tier": 3,
+     "role": "satellite",
+     "target": "U1.SW"
+    },
+    {
+     "ref": "C3",
+     "part": "C_1206",
+     "value": "22u 10V",
+     "tier": 4
+    },
+    {
+     "ref": "C4",
+     "part": "C_1206",
+     "value": "22u 10V",
+     "tier": 4
+    },
+    {
+     "ref": "J2",
+     "part": "HDR_2",
+     "value": "5V OUT",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "N"
+    },
+    {
+     "ref": "U2",
+     "part": "S-1335J33",
+     "value": "S-1335J33-M5T1U3",
+     "tier": 3
+    },
+    {
+     "ref": "C5",
+     "part": "C_0603",
+     "value": "4.7u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.VIN"
+    },
+    {
+     "ref": "C6",
+     "part": "C_0603",
+     "value": "4.7u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.VOUT"
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.ON_OFF"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "10k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.SST"
+    },
+    {
+     "ref": "J3",
+     "part": "HDR_2",
+     "value": "3V3 OUT",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+12V",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VIN",
+      "U1.EN",
+      "C1.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.GND",
+      "C1.2",
+      "C3.2",
+      "C4.2",
+      "J2.2",
+      "U2.VSS",
+      "C5.2",
+      "C6.2",
+      "J3.2"
+     ]
+    },
+    {
+     "name": "SW",
+     "class": "switch",
+     "nodes": [
+      "U1.SW",
+      "L1.1",
+      "C2.2"
+     ]
+    },
+    {
+     "name": "BST",
+     "class": "switch",
+     "nodes": [
+      "U1.BST",
+      "C2.1"
+     ]
+    },
+    {
+     "name": "+5V",
+     "class": "power",
+     "nodes": [
+      "L1.2",
+      "C3.1",
+      "C4.1",
+      "U1.FB",
+      "J2.1",
+      "U2.VIN",
+      "C5.1",
+      "R1.1",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "U2.VOUT",
+      "C6.1",
+      "J3.1"
+     ]
+    },
+    {
+     "name": "EN_LDO",
+     "class": "sensitive",
+     "nodes": [
+      "U2.ON_OFF",
+      "R1.2"
+     ]
+    },
+    {
+     "name": "LDO_SST",
+     "class": "signal",
+     "nodes": [
+      "U2.SST",
+      "R2.2"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 20,
+    "h_mm": 20,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T58",
+   "name": "sensor_node_lis2dh12_sht40",
+   "category": "interface",
+   "intent": "Nút cảm biến I2C: LIS2DH12 (LGA-12 bước 0.5) + SHT40 (DFN-4), tụ 0402, cổng JST 6 chân; thoát chân LGA không đi giữa pad, nhóm chân bị kẹp nối bằng via",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "JST_PH_6",
+     "value": "SENSOR",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "LIS2DH12",
+     "value": "LIS2DH12TR",
+     "tier": 3
+    },
+    {
+     "ref": "C1",
+     "part": "C_0402",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VDD_IO"
+    },
+    {
+     "ref": "C2",
+     "part": "C_0402",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VDD"
+    },
+    {
+     "ref": "C3",
+     "part": "C_0603",
+     "value": "10u",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VDD"
+    },
+    {
+     "ref": "U2",
+     "part": "SHT40",
+     "value": "SHT40-AD1F",
+     "tier": 3
+    },
+    {
+     "ref": "C4",
+     "part": "C_0402",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U2.VDD"
+    }
+   ],
+   "nets": [
+    {
+     "name": "+3V3",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "U1.VDD",
+      "U1.VDD_IO",
+      "U1.CS",
+      "U1.SDO_SA0",
+      "C1.1",
+      "C2.1",
+      "C3.1",
+      "U2.VDD",
+      "C4.1"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "J1.2",
+      "U1.GND",
+      "U1.RES",
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "U2.VSS",
+      "C4.2"
+     ]
+    },
+    {
+     "name": "ACC_INT2",
+     "class": "signal",
+     "nodes": [
+      "J1.3",
+      "U1.INT2"
+     ]
+    },
+    {
+     "name": "ACC_INT1",
+     "class": "signal",
+     "nodes": [
+      "J1.4",
+      "U1.INT1"
+     ]
+    },
+    {
+     "name": "I2C_SCL",
+     "class": "signal",
+     "nodes": [
+      "J1.5",
+      "U1.SCL",
+      "U2.SCL"
+     ]
+    },
+    {
+     "name": "I2C_SDA",
+     "class": "signal",
+     "nodes": [
+      "J1.6",
+      "U1.SDA",
+      "U2.SDA"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "T59",
+   "name": "bms_s82n1b_ssm6n58nu",
+   "category": "power_input",
+   "intent": "Bảo vệ pin 1 cell S-82N1B (SNT-6A) + 2 MOSFET SSM6N58NU (UDFN6): BAT- và P- là hai net, không gộp vào một mặt GND",
+   "parts": [
+    {
+     "ref": "J1",
+     "part": "JST_PH_2",
+     "value": "BAT",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "W"
+    },
+    {
+     "ref": "U1",
+     "part": "S-82N1BAA",
+     "value": "S-82N1BAA-I6T1U7",
+     "tier": 3
+    },
+    {
+     "ref": "Q1",
+     "part": "SSM6N58NU",
+     "value": "SSM6N58NU",
+     "tier": 3
+    },
+    {
+     "ref": "R1",
+     "part": "R_0603",
+     "value": "330",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VDD"
+    },
+    {
+     "ref": "C1",
+     "part": "C_0603",
+     "value": "100n",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VDD"
+    },
+    {
+     "ref": "R2",
+     "part": "R_0603",
+     "value": "470",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.VM"
+    },
+    {
+     "ref": "R3",
+     "part": "R_0603",
+     "value": "1k",
+     "tier": 4,
+     "role": "satellite",
+     "target": "U1.PS"
+    },
+    {
+     "ref": "J2",
+     "part": "JST_PH_3",
+     "value": "PACK",
+     "tier": 1,
+     "role": "anchor",
+     "edge": "E"
+    }
+   ],
+   "nets": [
+    {
+     "name": "VBAT",
+     "class": "power",
+     "nodes": [
+      "J1.1",
+      "R1.1",
+      "J2.1"
+     ]
+    },
+    {
+     "name": "PROT_VDD",
+     "class": "signal",
+     "nodes": [
+      "R1.2",
+      "C1.1",
+      "U1.VDD"
+     ]
+    },
+    {
+     "name": "BAT_NEG",
+     "class": "power",
+     "nodes": [
+      "J1.2",
+      "C1.2",
+      "U1.VSS",
+      "Q1.S1"
+     ]
+    },
+    {
+     "name": "PROT_DO",
+     "class": "signal",
+     "nodes": [
+      "U1.DO",
+      "Q1.G1"
+     ]
+    },
+    {
+     "name": "PROT_CO",
+     "class": "signal",
+     "nodes": [
+      "U1.CO",
+      "Q1.G2"
+     ]
+    },
+    {
+     "name": "PROT_DRAIN",
+     "class": "power",
+     "nodes": [
+      "Q1.D1",
+      "Q1.D2"
+     ]
+    },
+    {
+     "name": "GND",
+     "class": "gnd",
+     "nodes": [
+      "Q1.S2",
+      "R2.2",
+      "J2.3"
+     ]
+    },
+    {
+     "name": "PROT_VM",
+     "class": "signal",
+     "nodes": [
+      "U1.VM",
+      "R2.1"
+     ]
+    },
+    {
+     "name": "PS_CTRL",
+     "class": "signal",
+     "nodes": [
+      "J2.2",
+      "R3.1"
+     ]
+    },
+    {
+     "name": "PROT_PS",
+     "class": "signal",
+     "nodes": [
+      "R3.2",
+      "U1.PS"
+     ]
+    }
+   ],
+   "board": {
+    "w_mm": 15,
+    "h_mm": 15,
+    "layers": 2,
+    "note": "kích thước gợi ý; bài test có thể yêu cầu thu nhỏ"
+   },
+   "checks": [
+    "DRC_NATIVE",
+    "P_CROSS",
+    "P_EDGE",
+    "P_HPWL",
+    "P_OVERLAP",
+    "P_SAT_ANGLE",
+    "P_SAT_DIST",
+    "R_UNROUTED",
+    "R_VIA",
+    "R_WIDTH"
+   ],
+   "difficulty": 2
   }
  ]
 }

@@ -390,11 +390,11 @@
     "J1.A4",
     "D1.1",
     "C1.1",
-    "y=12.55",
+    "y=12.2",
     "se 0.3",
-    "x=13.15"
+    "x=15.0"
    ],
-   "why": "Cột nguồn: pad VBUS phải -> pad cathode TVS -> pad tụ bulk, mỗi pad được đi XUYÊN (vào mép trên, ra mép dưới, đúng trục); rồi vát 45° sang E thành trunk chạy ngang giữa tụ bulk và chân 16 (cách pad GND của tụ 0.505 mm; pad chân 16 bên dưới cùng net). Trunk đi tiếp về E cho các tải khác của thiết kế. Sổ luật 15/12: trunk ngang hạ 0,5 mm (y 12,85) để pour 0,8 mm cách pad GND của tụ bulk >= 0,8 mm (H17)."
+   "why": "Cột nguồn: pad VBUS phải -> pad cathode TVS -> pad tụ bulk, mỗi pad được đi XUYÊN (vào mép trên, ra mép dưới, đúng trục); rồi vát 45° sang E thành trunk chạy ngang giữa tụ bulk và chân 16 (cách pad GND của tụ 0.505 mm; pad chân 16 bên dưới cùng net). Trunk đi tiếp về E cho các tải khác của thiết kế. Sổ luật 15/12: trunk ngang hạ 0,5 mm (y 12,85) để pour 0,8 mm cách pad GND của tụ bulk >= 0,8 mm (H17). Sửa 16/12: trunk lên y 12,5 (không còn sát mép trên pad chân 16 và tụ 100 nF) và chạy tới x 15 trong route của tụ bulk, nên pour của nó được miễn khe w với pad GND của chính tụ bulk; phần đi tiếp bắt đầu sau x 15, cách pad đó >= 0,8 mm."
   },
   {
    "net": "+5V",
@@ -403,7 +403,7 @@
    "path": [
     [
      13.15,
-     12.85
+     12.5
     ],
     "C3.1"
    ],
@@ -714,20 +714,20 @@
    "width": 0.5,
    "path": [
     [
-     13.15,
-     12.85
+     15.0,
+     12.5
     ],
     [
      23.4,
-     12.85
+     12.5
     ],
     [
      23.8,
-     13.25
+     12.9
     ],
     [
      23.8,
-     39.45
+     39.3
     ],
     "sw 5.1",
     "J4.1"
@@ -754,7 +754,7 @@
    "path": [
     [
      15.6,
-     12.85
+     12.5
     ],
     "y=24.9",
     "sw 0.4",

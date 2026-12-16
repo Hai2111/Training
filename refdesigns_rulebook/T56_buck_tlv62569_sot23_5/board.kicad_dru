@@ -1,0 +1,14 @@
+(version 1)
+# Sinh bởi refkit/rulebook.py; không sửa tay.
+# H17 (sổ luật 15/12): pour nguồn rộng w thì mọi trace, via, pad khác net cách nó ít nhất w.
+# Miễn: zone GND (Hải 15/12) và pad của chính linh kiện mà route nối vào (bước chân do footprint quyết định).
+# H31: ô công suất của bộ nguồn xung: +3V3, +5V, GND, SW miễn khe w với nhau (giữ khe gia công).
+(rule "H17_P1F_SW"
+  (condition "A.Type == 'Zone' && A.Name == 'P1F_SW' && !(B.Type == 'Zone' && (B.NetName == 'GND')) && !(B.Type == 'Pad' && (B.memberOfFootprint('L1') || B.memberOfFootprint('U1'))) && !(B.NetName == '+3V3' || B.NetName == '+5V' || B.NetName == 'GND')")
+  (constraint clearance (min 0.8mm)))
+(rule "H17_P2F_3V3"
+  (condition "A.Type == 'Zone' && A.Name == 'P2F_3V3' && !(B.Type == 'Zone' && (B.NetName == 'GND')) && !(B.Type == 'Pad' && (B.memberOfFootprint('C2') || B.memberOfFootprint('J2') || B.memberOfFootprint('L1'))) && !(B.NetName == '+5V' || B.NetName == 'GND' || B.NetName == 'SW')")
+  (constraint clearance (min 0.8mm)))
+(rule "H17_P0F_5V"
+  (condition "A.Type == 'Zone' && A.Name == 'P0F_5V' && !(B.Type == 'Zone' && (B.NetName == 'GND')) && !(B.Type == 'Pad' && (B.memberOfFootprint('C1') || B.memberOfFootprint('J1') || B.memberOfFootprint('U1'))) && !(B.NetName == '+3V3' || B.NetName == 'GND' || B.NetName == 'SW')")
+  (constraint clearance (min 0.6mm)))

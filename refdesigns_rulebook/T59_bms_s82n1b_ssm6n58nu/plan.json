@@ -1,0 +1,263 @@
+{
+ "topology": "T59",
+ "board": {
+  "w": 21.0,
+  "h": 13.2,
+  "why": "Pin (BAT) cạnh W, pack (PACK) cạnh E, VBAT đi thẳng dọc mép dưới. Phía trên: hai MOSFET (Q1) ở giữa là cầu nối duy nhất giữa vùng BAT- (trái) và vùng P- (phải); IC bảo vệ (U1) ngay dưới Q1, hai điện trở R2/R3 và tụ lọc VDD quanh IC."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    2.4,
+    10.4
+   ],
+   "rot": 90,
+   "why": "Cạnh W: chân 1 (VBAT) dưới cùng hàng VBAT, chân 2 (BAT-) phía trên đi vào vùng BAT-."
+  },
+  "J2": {
+   "at": [
+    17.5,
+    10.4
+   ],
+   "rot": 90,
+   "why": "Cạnh E, thân quay ra mép: chân 1 (VBAT) cùng hàng VBAT, chân 2 PS, chân 3 (P-) trên cùng trong vùng P-."
+  },
+  "Q1": {
+   "at": [
+    11.0,
+    2.6
+   ],
+   "rot": 0,
+   "why": "S1 (trên trái) quay về vùng BAT-, S2 (dưới phải) về vùng P-, G1 bên trái và G2 bên phải nhận DO và CO từ IC bên dưới; hai pad drain giữa nối nhau bằng một cầu ngắn."
+  },
+  "U1": {
+   "at": [
+    10.0,
+    7.0
+   ],
+   "rot": -90,
+   "why": "Hàng trên DO-CO-PS quay lên Q1 và sang phải; hàng dưới VSS-VDD-VM: VSS về vùng BAT-, VDD xuống tụ lọc, VM sang R2. Với vỏ SNT-6A và UDFN6 này, đây là hướng duy nhất mọi tín hiệu đi một lớp không cắt nhau."
+  },
+  "C1": {
+   "at": [
+    9.225,
+    9.3
+   ],
+   "rot": 180,
+   "why": "Tụ 100 nF: pad 1 thẳng dưới chân VDD, pad 2 (BAT-) cạnh chân VSS: vòng VDD-C1-VSS nhỏ nhất."
+  },
+  "R1": {
+   "at": [
+    12.3,
+    9.3
+   ],
+   "rot": 180,
+   "why": "330 Ohm từ VBAT vào pad 1 của C1 (VBAT -> R1 -> tụ -> chân VDD); datasheet: độ chính xác ngưỡng quá áp được bảo đảm với R1 = 330 Ohm."
+  },
+  "R2": {
+   "at": [
+    12.8,
+    7.44
+   ],
+   "rot": 0,
+   "why": "470 Ohm từ VM xuống P-: pad 2 nằm trong vùng P-."
+  },
+  "R3": {
+   "at": [
+    13.45,
+    5.75
+   ],
+   "rot": 180,
+   "why": "1 kOhm bảo vệ chân PS, trên đường từ PS của IC sang chân 2 của J2."
+  }
+ },
+ "zones": [
+  {
+   "net": "BAT_NEG",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "rect": [
+    0,
+    0,
+    10.85,
+    13.2
+   ],
+   "why": "Vùng BAT- (âm pin, cũng là VSS của IC) đổ hai lớp ở nửa trái; không gộp với P-."
+  },
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "rect": [
+    11.15,
+    0,
+    21.0,
+    13.2
+   ],
+   "why": "Vùng P- (âm pack, GND của tải) đổ hai lớp ở nửa phải; hai vùng chỉ nối qua hai MOSFET."
+  }
+ ],
+ "routes": [
+  {
+   "net": "VBAT",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.1",
+    "J2.1"
+   ],
+   "why": "VBAT thẳng từ pin sang pack dọc mép dưới."
+  },
+  {
+   "net": "VBAT",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R1.1",
+    "y=J1.1"
+   ],
+   "why": "R1 lấy VBAT bằng một nhánh ngắn xuống thanh VBAT."
+  },
+  {
+   "net": "PROT_VDD",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R1.2",
+    "C1.1",
+    "U1.5"
+   ],
+   "why": "R1 -> tụ -> chân VDD (nguồn -> tụ -> tải)."
+  },
+  {
+   "net": "PROT_DO",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.3",
+    "y=Q1.2",
+    "Q1.2"
+   ],
+   "why": "DO lên dọc mép trái Q1, vào G1 từ bên trái."
+  },
+  {
+   "net": "PROT_CO",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.2",
+    "y=4.95",
+    "x=13.4",
+    "y=Q1.5",
+    "Q1.5"
+   ],
+   "why": "CO vòng dưới rồi lên dọc mép phải Q1, vào G2 từ bên phải; chừa túi cho via P- của S2."
+  },
+  {
+   "net": "PROT_PS",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.1",
+    "x=11.6",
+    "ne 0.31",
+    "R3.2"
+   ],
+   "why": "PS sang điện trở bảo vệ."
+  },
+  {
+   "net": "PS_CTRL",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "R3.1",
+    "x=15.6",
+    "y=J2.2",
+    "J2.2"
+   ],
+   "why": "Điện trở bảo vệ -> chân PS của connector pack."
+  },
+  {
+   "net": "PROT_VM",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.6",
+    "x=10.85",
+    "ne 0.5",
+    "R2.1"
+   ],
+   "why": "VM sang R2."
+  },
+  {
+   "net": "PROT_DRAIN",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "Q1.6#2",
+    "Q1.3#2"
+   ],
+   "why": "Cầu nối hai drain chung (D1-D2) giữa hai pad lộ; dòng pin đi qua đây."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    [
+     12.75,
+     4.05
+    ]
+   ],
+   "why": "Via P- trong túi cạnh S2 (CO bao quanh): dòng pack xuống lớp dưới."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    [
+     11.95,
+     4.25
+    ]
+   ],
+   "why": "Via P- thứ hai cạnh S2."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    [
+     14.65,
+     8.3
+    ]
+   ],
+   "why": "Via P- của pad 2 R2."
+  },
+  {
+   "net": "BAT_NEG",
+   "via_at": [
+    [
+     9.2,
+     1.2
+    ]
+   ],
+   "why": "Via BAT- cạnh S1."
+  },
+  {
+   "net": "BAT_NEG",
+   "via_at": [
+    [
+     8.45,
+     8.1
+    ]
+   ],
+   "why": "Via BAT- chung cho chân VSS và pad 2 của C1."
+  }
+ ],
+ "unverified": [
+  "Ngưỡng quá dòng xả của S-82N1BAA: VDIOV = 0.039 V trên hai MOSFET nối tiếp; với RDS(on) điển hình khoảng 70-80 mOhm mỗi con thì cắt ở khoảng 0.25-0.3 A. Board định mức 0.3 A; cần dòng lớn hơn phải đổi MOSFET hoặc biến thể IC.",
+  "Footprint SNT-6A và UDFN6 lấy từ thư viện của chủ repo, chưa đối chiếu land pattern của ABLIC/Toshiba."
+ ]
+}

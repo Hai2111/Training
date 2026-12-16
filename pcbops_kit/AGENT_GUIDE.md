@@ -10,6 +10,8 @@
 | Cặp vi sai | hành lang (danh sách điểm đường tâm, bội số 45°), width/gap (hoặc lệnh `impedance`) | vát góc 90°, hai track song song khe không đổi, đuôi ra/vào pad thẳng trục và **tự hẹp lại** bằng pad, chọn bên P/N, kiểm khe; **xung đột thì không ghi gì và hoàn lại track cũ** |
 | Bù chiều dài | nhóm net, dung sai, (hai pad đầu/cuối nếu net có nhánh) | đo theo **đường đi** giữa hai pad (bỏ nhánh cụt), meander chữ nhật vát 45° chỉ trên đoạn thuộc đường đi, trượt dọc đoạn tìm chỗ trống, hạ biên độ khi vướng; **nhóm không đạt thì hoàn lại** |
 | Đổ via GND | bước lưới, net cần bọc, via tay | via cạnh pad GND chưa có via, hàng via bọc pour và net được khai, lưới đều; ngoài courtyard và vùng cấm, cách mép mọi pad ≥ `via_pad_edge`; via tay bị từ chối thì nói lý do |
+| Nguồn xung (chỉ đo) | pad của vòng nóng theo thứ tự, net SW, cuộn cảm, net yên, chân FB / điện trở trên / điểm cảm biến, tụ boot | vòng nóng có khép bằng đồng một lớp không, diện tích đa giác nối tâm pad, via và đồng ngoài pad của nút SW, khe net yên tới SW (mặc định = w của pour SW), net yên chồng SW ở lớp kia hay dưới cuộn cảm, FB Kelvin, khoảng tụ boot; **không sửa board** |
+| Footprint bước nhỏ | khả năng pad – pad của xưởng (`fab.pad_gap`) | tự thêm luật `PAD_GAP_<ref>` cho cặp pad của chính footprint có khe nhỏ hơn `fab.clearance` (LGA, QFN); khe dưới `fab.pad_gap` thì cảnh báo; track, via, zone vẫn giữ `fab.clearance` |
 | Kiểm | đọc tóm tắt, quyết định sửa gì | DRC KiCad (kèm vài mục "chưa nối"), bề rộng track, chạc 90°, pour bị thắt kèm **vật cản**, chiều dài, trở kháng ước tính |
 
 Agent vẫn làm tay: xếp linh kiện, chọn hành lang, route tín hiệu thường, và quyết định khi tool báo không làm được.
@@ -29,7 +31,7 @@ Agent vẫn làm tay: xếp linh kiện, chọn hành lang, route tín hiệu th
 ```json
 {
  "pcb": "in.kicad_pcb", "out": "out/board.kicad_pcb", "overwrite": false, "ground": "GND",
- "fab": {"clearance": 0.2, "via": [0.6, 0.3], "via_pad_edge": 0.30, "edge": 0.3, "min_thickness": 0.2},
+ "fab": {"clearance": 0.2, "via": [0.6, 0.3], "via_pad_edge": 0.30, "edge": 0.3, "min_thickness": 0.2, "pad_gap": 0.15},
  "stackup": {"height": 0.2, "er": 4.3, "copper_um": 35},
 
  "planes": {"layers": ["F.Cu", "B.Cu"], "pad_connection": "solid",
@@ -53,6 +55,9 @@ Agent vẫn làm tay: xếp linh kiện, chọn hành lang, route tín hiệu th
  "stitch": {"grid": 2.4, "spacing": 1.6, "pad_vias": 1, "big_pad_vias": 2, "big_pad_mm2": 4.0, "pad_reach": 1.0,
             "pad_spacing": 1.0, "fence": true, "fence_nets": ["RS485_A", "RS485_B"], "fence_pitch": 2.4, "fence_gap": null,
             "grid_enabled": true, "manual": [[12.0, 30.5]]},
+ "smps": {"name": "TPS563200 buck", "layer": "F.Cu", "hot_loop": ["C3.1", "U1.3", "U1.1", "C3.2"], "sw_net": "SW",
+          "inductor": "L1", "quiet_nets": ["FB", "EN_BUCK"], "noise_gap_mm": null,
+          "fb": {"pin": "U1.4", "top": "R1.1", "sense": "C6.1"}, "boot": {"pads": ["C4.1", "C4.2"], "pins": ["U1.6", "L1.1"]}},
  "check": true
 }
 ```
@@ -77,6 +82,13 @@ Agent vẫn làm tay: xếp linh kiện, chọn hành lang, route tín hiệu th
 | `match[].partial` | giữ phần đã bù khi nhóm không đạt | false (hoàn lại) |
 | `stitch.manual` | via GND agent tự chỉ chỗ; bị từ chối thì báo lý do | — |
 | `stitch.pad_reach` | via cạnh pad: mép via cách mép pad không quá giá trị này | 1.0 |
+| `fab.pad_gap` | khe pad – pad nhỏ nhất xưởng làm được; sàn cho luật `PAD_GAP_<ref>` của footprint bước nhỏ | 0.15 (JLCPCB) |
+| `smps` | một dict hoặc list dict, mỗi bộ nguồn xung một mục; chỉ đo, kết quả ở `result["smps"]` | — |
+| `smps.hot_loop` | pad theo thứ tự quanh vòng dòng nóng; hai pad liền nhau cùng net phải nối bằng đồng một lớp (`layer`), khác net phải cùng linh kiện | — |
+| `smps.quiet_nets`, `noise_gap_mm` | net yên và khe tối thiểu tới đồng SW | khe = w lớn nhất của pour SW |
+| `smps.fb` | `pin` chân FB; `top` pad điện trở trên; `sense` điểm lấy áp (tụ ra): phải có track riêng không chạm pad khác | — |
+| `smps.boot` | hai pad tụ boot và hai chân nó nối: báo tổng khoảng cách để so phương án | — |
+| `smps.max_sw_vias` | số via tối đa cho phép trên nút SW (tuỳ board) | không giới hạn |
 
 ## 4. Đọc tóm tắt
 
@@ -94,6 +106,8 @@ Agent vẫn làm tay: xếp linh kiện, chọn hành lang, route tín hiệu th
 | `! cảnh báo: khoá lạ '…'` | sửa chính tả khoá; khoá ghi chú hãy bắt đầu bằng `_` |
 | `{"error": "cặp …: from[0] = … thuộc net …"}` | thứ tự `from`/`to` là [P, N] |
 | `! <loại DRC>` | lỗi do KiCad báo; xem `<out>.drc.json` |
+| `smps … CHƯA ĐẠT` + vấn đề | vòng nóng không khép một lớp → dời tụ vào/diode sát cặp chân, nối GND bằng đồng lớp linh kiện; net yên gần SW hoặc chồng lớp kia → đổi tuyến; FB không Kelvin → kéo track riêng từ tụ ra về điện trở trên |
+| `! footprint dưới khả năng xưởng: …` | footprint có hai pad khác net sát hơn `fab.pad_gap`: đổi land pattern hoặc xưởng |
 
 ## 5. Giới hạn đã biết
 
@@ -103,3 +117,5 @@ Agent vẫn làm tay: xếp linh kiện, chọn hành lang, route tín hiệu th
 - w của pour (IPC-2221) và trở kháng (IPC-2141A) là **ước tính**; kiểm lại bằng công cụ của xưởng.
 - Đổ via chỉ dùng via xuyên; cần zone GND ở cả hai lớp ngoài.
 - Tool không dời linh kiện hay track tín hiệu; chỉ báo vật cản.
+- `smps` chỉ đo; diện tích vòng nóng là đa giác nối tâm pad (để so phương án của cùng IC), không phải diện tích dòng thật. Vị trí tụ, diode, cuộn cảm vẫn do agent chọn theo bố trí mẫu của đúng IC.
+- `power` chưa có "ô công suất" (H31 của sổ luật): mọi net nguồn giữ khe w với nhau; ở bộ nguồn xung dày, pour có thể bị báo thắt.

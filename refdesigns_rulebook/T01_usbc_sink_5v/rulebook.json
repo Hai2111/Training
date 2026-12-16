@@ -8,10 +8,9 @@
   "why": "USB-C không PD: tối đa 3 A ở 5 V; không có tải trên board nên lấy khả năng nguồn",
   "route_amps": {
    "0": 1.5,
-   "1": 1.5,
-   "2": 3.0
+   "1": 1.5
   },
-  "route_amps_why": "mỗi pad VBUS gánh một nửa dòng (nhánh 1,5 A); dòng tổng 3 A rời nút chung tại pad tụ",
+  "route_amps_why": "mỗi pad VBUS gánh một nửa dòng (nhánh 1,5 A) tới pad tụ; board không có tải nên không có nhánh ra",
   "entry": {
    "0": [
     1.405,
@@ -25,15 +24,6 @@
  },
  "seed_width_mm": 0.25,
  "pours": [
-  {
-   "zone": "P2F_VBUS",
-   "net": "VBUS",
-   "w_mm": 1.4,
-   "exempt_pads_of": [
-    "C1"
-   ],
-   "layer": "F.Cu"
-  },
   {
    "zone": "P0F_VBUS",
    "net": "VBUS",
@@ -57,7 +47,7 @@
  ],
  "vias_added": {
   "fence": 4,
-  "grid": 6
+  "grid": 8
  },
  "grid_mm": 2.4,
  "gnd_vias_moved_for_H22": [],
@@ -76,5 +66,6 @@
    "warning:silk_edge_clearance": 2
   },
   "first_errors": []
- }
+ },
+ "gnd_tie_vias_added": []
 }

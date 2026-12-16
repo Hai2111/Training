@@ -63,7 +63,47 @@ Mỗi luật là nguyên tắc + tham số của board, không chỉnh riêng ch
 
 Chủ repo: *"tiếp tục hoàn thiện pcb tool đi, nguyên tắc là tối ưu cho các agent khả năng tự động trong các trường hợp lặp lại như đổ via, route nguồn, route cặp vi sai, plane zone, matching"*.
 
-- efkit/ops.py (+ efkit/opsgeom.py hình học thuần): chạy trên board KiCad bất kỳ theo một spec JSON; các bước planes, power, pairs, match, stitch, check. Lấy lại logic của ulebook.py (pour theo dòng, luật khe = w, lưới via, kiểm thắt) và oute_lang.py (đường tâm cặp vi sai, dogleg) nhưng không cần plan.json.
-- Thêm so với ulebook.py: dòng riêng cho nhánh theo hộp vùng (1B), lối vào pad mặc định, danh sách vật cản khi pour bị thắt, cặp vi sai không ghi khi xung đột, meander chia nhiều đoạn và hoàn lại khi nhóm không đạt, vùng plane nguồn có báo đảo đồng, via cạnh pad GND.
-- Thử trên board Training (efkit/ops_selftest.py, 5 kịch bản, 0 lỗi): T01 bỏ zone/via rồi dựng lại cho DRC 0/0, pour không thắt, w 1,4 / 0,55 / 0,55 mm như bản dựng bằng ulebook.py; T24 route lại cặp USB từ một đường tâm 3 điểm rồi bù lệch về 0,0 mm, DRC 0/0; T24 đường tâm cắt chân CH340C thì không ghi và báo đúng chân; T50 đổ 131 via (20 cạnh pad, 109 lưới, 2 bọc RS-485) trong khoảng 5 giây, DRC 0/0; T50 nhóm SD_CLK/CMD/D0 thiếu 4,8 mm không đủ chỗ thì hoàn lại.
+- `refkit/ops.py` (+ `refkit/opsgeom.py` hình học thuần): chạy trên board KiCad bất kỳ theo một spec JSON; các bước planes, power, pairs, match, stitch, check. Lấy lại logic của `rulebook.py` (pour theo dòng, luật khe = w, lưới via, kiểm thắt) và `route_lang.py` (đường tâm cặp vi sai, dogleg) nhưng không cần plan.json.
+- Thêm so với `rulebook.py`: dòng riêng cho nhánh theo hộp vùng (1B), lối vào pad mặc định, danh sách vật cản khi pour bị thắt, cặp vi sai không ghi khi xung đột, meander chia nhiều đoạn và hoàn lại khi nhóm không đạt, vùng plane nguồn có báo đảo đồng, via cạnh pad GND.
+- Thử trên board Training (`refkit/ops_selftest.py`, 5 kịch bản, 0 lỗi): T01 bỏ zone/via rồi dựng lại cho DRC 0/0, pour không thắt, w 1,4 / 0,55 / 0,55 mm như bản dựng bằng `rulebook.py`; T24 route lại cặp USB từ một đường tâm 3 điểm rồi bù lệch về 0,0 mm, DRC 0/0; T24 đường tâm cắt chân CH340C thì không ghi và báo đúng chân; T50 đổ 131 via (20 cạnh pad, 109 lưới, 2 bọc RS-485) trong khoảng 5 giây, DRC 0/0; T50 nhóm SD_CLK/CMD/D0 thiếu 4,8 mm không đủ chỗ thì hoàn lại.
 - Pha hình học thuần chạy trong CI (python -m refkit.ops_selftest --pure).
+
+## 16/12/2026 — hiệu chỉnh bộ 50 bài, 9 bài mới, sửa công cụ
+
+Yêu cầu của chủ repo: bỏ bài lặp không đáng kể, thêm bài có package khác, LDO SOT-23-5 hay dùng (S-1335), bộ nguồn xung có vòng nóng tối ưu, trace nguồn có luật riêng.
+
+- Rút 9 bài (T10, T12, T19, T20, T30, T31, T39, T42, T44) theo một tiêu chí chung (xem `_retired/README.md`); thư mục kết quả chuyển vào `_retired/`.
+- Thêm 9 bài T51–T59, plan viết tay trong `refdesigns_rulebook/<bài>/plan.json`, mỗi bài một `NOTES.md` (datasheet đối chiếu, số đo, giả định):
+  T51 LDO S-1335 SOT-23-5; T52 sạc MCP73831 SOT-23-5 + USB-C; T53 buck TPS563200 (bố trí theo EVM SLVUAA3A); T54 boost MT3608; T55 buck LMR14010A + Schottky;
+  T56 buck TLV62569 SOT-23-5 (theo Figure 20 TI); T57 cây nguồn AP63205 + S-1335; T58 LIS2DH12 LGA-12 + SHT40 DFN-4; T59 bảo vệ pin S-82N1B SNT-6A + SSM6N58NU UDFN6.
+- Công cụ:
+  - `refkit/smps.py` (mới): đo vòng nóng (khép trên một lớp, diện tích), nút SW (via, đồng ngoài pad), net yên (khe tới SW, chồng lớp kia, dưới cuộn cảm), FB Kelvin, tụ boot.
+  - `refkit/rulebook.py`: tham số `smps` và `cell_nets` (H31: các net của chính ô công suất miễn khe w với nhau); luật khe pad cho footprint bước nhỏ; bước bẻ chạc 45° và trượt via tín hiệu
+    không còn sinh mẩu track < 0,15 mm hay chỗ gập sát pad (trước đó 16 bài cũ có lỗi hình học chặn do chính hai bước này); bước đặt thêm via GND cho pad chưa có via trong 1 mm khi còn chỗ hợp lệ.
+  - `refkit/plan.py`: `keepouts` (rule area: vùng cấm đổ đồng dưới cảm biến, ST TN0018 / Sensirion SHT4x); `footprint_gap_rules` (luật `pad_gap_<ref>` theo land pattern,
+    sàn = khả năng pad-pad của xưởng, mặc định 0,15 mm JLCPCB); `fp-lib-table` cạnh board cho thư viện `Refkit` (footprint riêng: ABLIC SNT-6A, Toshiba UDFN6 — chân drain và pad lộ cùng số là jumper).
+- Sửa plan bài cũ để hết lỗi hình học: T01, T02 (CC2 vào R2 đúng trục, R2 hạ 0,15 mm, bỏ mẩu VBUS treo), T03 (CC1/CC2 vào điện trở từ cạnh bên, VBUS vào tụ thẳng), T32 (đoạn chéo +5V dừng cách J3 0,175 mm),
+  T37 (trunk +5V lên y 12,5 trong route của tụ bulk, chạc tới tụ 100 nF bẻ 45° được, J4 vào thẳng).
+- Kết quả: 50/50 DRC 0 lỗi 0 chưa nối, không chạc 90°, không pour thắt, `refkit.geometry` 0 lỗi chặn, 5/5 SMPS đạt. Quy ước GND: 364/382 pad có via trong 1 mm; 18 pad còn lại không có chỗ via
+  cách mọi pad >= 0,30 mm (H22) trong 1 mm:
+  - T11 U1.2: 1.524 mm
+  - T14 U1.2: 1.718 mm
+  - T15 U2.2: 1.293 mm
+  - T21 C2.2: 2.425 mm
+  - T22 C5.2: 2.425 mm
+  - T23 C2.2: 2.425 mm
+  - T27 C7.2: 2.425 mm
+  - T28 U1.2: 1.718 mm
+  - T40 C2.2: 2.381 mm
+  - T49 C2.2: 2.425 mm
+  - T50 C8.2: 1.53 mm
+  - T50 C5.2: 2.425 mm
+  - T51 U1.2: 2.025 mm
+  - T52 U1.2: 1.275 mm
+  - T54 U1.2: 2.598 mm
+  - T56 R2.2: 4.221 mm
+  - T57 U2.2: 3.027 mm
+  - T57 U1.4: 1.6 mm
+- Sổ luật bản 16/12 (H01–H39, mục 4b và 8c): [SO_LUAT_LAYOUT_2026-12-16.md](SO_LUAT_LAYOUT_2026-12-16.md).
+- pcbops_kit 0.3.0: corpus thay bằng 50 bài 16/12 (T59 khai vùng BAT− trong `planes.regions`, 5 bộ nguồn xung khai `smps`); bước `smps` và luật `PAD_GAP_<ref>`; tự kiểm 157/157 phép, phản ví dụ 32/32 (thêm C30–C32).
+- CI: `refkit.pick --selftest` lấy board của bài chỉ có bản sổ luật (T51–T59) trong `refdesigns_rulebook/`; `python -m refkit.reference` ghi bài đã rút và bài chỉ theo sổ luật vào `refdesigns/README.md` thay vì báo "chưa có".

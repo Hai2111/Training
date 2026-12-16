@@ -1,0 +1,254 @@
+{
+ "topology": "T57",
+ "source_plan": "refdesigns_rulebook/T57_power_tree_buck_ldo/plan.json",
+ "params": {
+  "currents": {
+   "+12V": 1.0,
+   "SW": 2.0,
+   "+5V": 2.0,
+   "+3V3": 0.15
+  },
+  "why": "AP63205 ra 5 V / 2 A (gồm 150 mA cho LDO); vào 12 V: 5 x 2 / 12 / 0.88 = 0.95 A; S-1335 ra tối đa 150 mA",
+  "route_amps": {
+   "1": 0,
+   "4": 0,
+   "6": 0,
+   "7": 0,
+   "11": 0
+  },
+  "route_amps_why": "EN nối VIN, đầu SW của tụ boot, nhánh header 5V (đo riêng), đường cảm biến FB, nhánh kéo lên của LDO: dòng nhỏ hoặc không đi qua chúng",
+  "cell_nets": [
+   "+12V",
+   "SW",
+   "BST",
+   "GND",
+   "+5V"
+  ],
+  "cell_why": "H31: ô công suất của AP63205; vùng LDO (EN_LDO, LDO_SST, +3V3) không thuộc ô",
+  "smps": {
+   "name": "AP63205 buck đồng bộ (vùng ồn)",
+   "kind": "buck_sync",
+   "layer": "F.Cu",
+   "hot_loop": [
+    "C1.1",
+    "U1.3",
+    "U1.4",
+    "C1.2"
+   ],
+   "sw_net": "SW",
+   "inductor": "L1",
+   "quiet_nets": [
+    "EN_LDO",
+    "LDO_SST",
+    "+3V3"
+   ],
+   "fb": {
+    "pin": "U1.1",
+    "top": "U1.1",
+    "sense": "C3.1"
+   },
+   "boot": {
+    "pads": [
+     "C2.1",
+     "C2.2"
+    ],
+    "pins": [
+     "U1.6",
+     "L1.1"
+    ]
+   }
+  }
+ },
+ "seed_width_mm": 0.25,
+ "pours": [
+  {
+   "zone": "P2F_SW",
+   "net": "SW",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "L1",
+    "U1"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P5F_5V",
+   "net": "+5V",
+   "w_mm": 0.8,
+   "exempt_pads_of": [
+    "C3",
+    "C4",
+    "C5",
+    "L1",
+    "U2"
+   ],
+   "layer": "F.Cu"
+  },
+  {
+   "zone": "P0F_12V",
+   "net": "+12V",
+   "w_mm": 0.35,
+   "exempt_pads_of": [
+    "C1",
+    "J1",
+    "U1"
+   ],
+   "layer": "F.Cu"
+  }
+ ],
+ "vias_added": {
+  "fence": 1,
+  "grid": 50
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    11.438,
+    6.95
+   ],
+   "to": [
+    12.203,
+    8.798
+   ],
+   "gap_before": 0.038
+  },
+  {
+   "from": [
+    10.775,
+    10.195
+   ],
+   "to": [
+    10.775,
+    10.445
+   ],
+   "gap_before": 0.05
+  }
+ ],
+ "tees_fixed": [],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {},
+  "first_errors": []
+ },
+ "gnd_tie_vias_added": [],
+ "smps": [
+  {
+   "name": "AP63205 buck đồng bộ (vùng ồn)",
+   "kind": "buck_sync",
+   "problems": [],
+   "hot_loop": {
+    "pads": [
+     "C1.1",
+     "U1.3",
+     "U1.4",
+     "C1.2"
+    ],
+    "area_mm2": 5.212,
+    "perimeter_mm": 9.272,
+    "edges": [
+     {
+      "from": "C1.1",
+      "to": "U1.3",
+      "net": "+12V",
+      "kind": "copper",
+      "same_layer": true
+     },
+     {
+      "from": "U1.3",
+      "to": "U1.4",
+      "kind": "part"
+     },
+     {
+      "from": "U1.4",
+      "to": "C1.2",
+      "net": "GND",
+      "kind": "copper",
+      "same_layer": true
+     },
+     {
+      "from": "C1.2",
+      "to": "C1.1",
+      "kind": "part"
+     }
+    ],
+    "closed_on_layer": true
+   },
+   "sw": {
+    "net": "SW",
+    "vias": 0,
+    "copper_outside_pads_mm2": {
+     "F.Cu": 2.997,
+     "B.Cu": 0.0
+    },
+    "layers_with_copper": [
+     "F.Cu"
+    ]
+   },
+   "quiet": {
+    "noise_gap_mm": 0.8,
+    "nets": [
+     {
+      "net": "EN_LDO",
+      "min_gap_to_sw_mm": 11.55,
+      "overlaps_sw_other_layer": false,
+      "under_inductor": false,
+      "ok": true
+     },
+     {
+      "net": "LDO_SST",
+      "min_gap_to_sw_mm": 13.825,
+      "overlaps_sw_other_layer": false,
+      "under_inductor": false,
+      "ok": true
+     },
+     {
+      "net": "+3V3",
+      "min_gap_to_sw_mm": 13.825,
+      "overlaps_sw_other_layer": false,
+      "under_inductor": false,
+      "ok": true
+     }
+    ]
+   },
+   "fb": {
+    "net": "+5V",
+    "node_pads": [
+     "C3.1",
+     "C4.1",
+     "C5.1",
+     "J2.1",
+     "L1.2",
+     "R1.1",
+     "R2.1",
+     "U2.1"
+    ],
+    "node_span_mm": 20.626,
+    "sense_net": "+5V",
+    "sense_track_mm": 19.823,
+    "touches_other_pads": [],
+    "kelvin": true
+   },
+   "boot": {
+    "pads": [
+     "C2.1",
+     "C2.2"
+    ],
+    "pins": [
+     "U1.6",
+     "L1.1"
+    ],
+    "span_mm": 6.549
+   },
+   "ok": true
+  }
+ ]
+}

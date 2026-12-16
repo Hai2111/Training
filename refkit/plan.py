@@ -21,6 +21,10 @@ plan.json:
    "zones": [{"net": "GND", "layers": ["B.Cu"], "solid": false, "rect": [x1, y1, x2, y2], "clearance": 0.25, "why": "..."}],
                                                     "rect" tuỳ chọn; "clearance": khe giữa đồng của zone và đồng khác net, mặc định 0.25 mm
                                                     (khe hở GỐC: quanh một track rộng w hơn mức đó, khe hở là w theo luật trong .kicad_dru)
+   "keepouts": [{"rect": [x1, y1, x2, y2], "layers": ["F.Cu"], "deny": ["zones"], "why": "..."}],
+                                                    tuỳ chọn: vùng cấm (rule area của KiCad). "deny" gồm "zones" (không đổ đồng), "tracks", "vias";
+                                                    mặc định chỉ "zones". Ví dụ: không đổ đồng lớp trên dưới thân cảm biến MEMS LGA (ST TN0018),
+                                                    không đồng nào dưới cảm biến ẩm ngoài pad (Sensirion SHT4x)
    "silk_refs": false                               tuỳ chọn: true để in refdes lên silkscreen
    "routes": [{"net": "CC1", "layer": "F.Cu", "width": 0.25, "path": ["J1.A5", "s 1.0", "d:R1.1"], "why": "..."},
               {"pair": ["USB_DP", "USB_DN"], "from": ["J1.B6", "J1.A7"], "path": ["y=18.0"], "tails": [["sw 0.3", "U1.5"], ["y=19.3", "sw 0.3", "U1.6"]],
@@ -35,6 +39,7 @@ plan.json:
 """
 import argparse
 import json
+import math
 import os
 import sys
 
@@ -64,6 +69,10 @@ POUR_GAP_OVER_TRACK_WIDTH = 1.0
 # (menu Route, phím 6) của KiCad lấy khi vẽ cặp bằng tay trên board này. Cặp mang tên khác (RS485_A/RS485_B) thì công cụ đó không nhận, nên không gán.
 PAIR_CLASS = {"clearance": 0.2, "track_width": 0.25, "via_diameter": 0.6, "via_drill": 0.3,
               "diff_pair_width": 0.25, "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25}
+# Khe pad dán - pad dán (khác net) nhỏ nhất xưởng phổ thông nhận: JLCPCB 0.15 mm (trang năng lực, 12/2026; track-track 0.10 mm).
+# Chỉ dùng làm sàn cho khe giữa các pad của CHÍNH một footprint bước nhỏ (footprint_gap_rules); mọi khe khác giữ khe hở của net class.
+# Board làm ở xưởng khác: ghi "fab_min_pad_gap" trong "rules" của plan.json.
+FAB_MIN_CLEARANCE = 0.15
 
 
 def load_dataset():
@@ -87,7 +96,7 @@ def pad_nets(topology, components):
 
 
 def write_project(path, topology, plan):
-    rules = {**DEFAULT_RULES, **plan.get("rules", {})}
+    rules = {key: value for key, value in {**DEFAULT_RULES, **plan.get("rules", {})}.items() if key != "fab_min_pad_gap"}   # khoá riêng của refkit, không phải luật KiCad
     sheet = {"wire_width": 6, "bus_width": 12}
     diff = [net["name"] for net in topology["nets"] if net["class"] == "diff"]
     paired = [name for name in diff if (diffpair.complement(name) or (None,))[0] in diff]
@@ -121,8 +130,71 @@ def pour_rules(widths, base=ZONE_CLEARANCE, factor=POUR_GAP_OVER_TRACK_WIDTH):
     return "\n".join(lines) + "\n"
 
 
+def footprint_gap_rules(board, clearance, floor_gap=FAB_MIN_CLEARANCE):
+    """Luật riêng (.kicad_dru) cho footprint có hai pad khác net đứng sát nhau hơn `clearance` (LGA, QFN, WLCSP bước 0.5 mm trở xuống).
+
+    Khe giữa các pad của CHÍNH footprint đó do land pattern của nhà sản xuất quyết định (LGA-12 2x2 mm bước 0.5 mm: pad 0.35 mm, khe 0.15 mm),
+    nên luật chỉ hạ khe hở cho cặp pad cùng footprint, xuống đúng khe nhỏ nhất của land pattern; track, via, zone và pad của linh kiện khác vẫn
+    giữ `clearance`. Khe dưới FAB_MIN_CLEARANCE thì dừng: footprint đó không gia công được ở xưởng phổ thông.
+    Khe đo trên hộp bao của pad: đúng với pad chữ nhật theo trục, nhỏ hơn hoặc bằng khe thật với pad bo góc (nên luật không bao giờ lỏng hơn thực tế).
+    """
+    import pcbnew
+
+    lines = []
+    for footprint in sorted(board.GetFootprints(), key=lambda item: item.GetReference()):
+        boxes = []
+        for pad in footprint.Pads():
+            if not pad.IsOnCopperLayer():                # lỗ dán thiếc riêng (pad chỉ có F.Paste) không phải đồng
+                continue
+            box = pad.GetBoundingBox()
+            boxes.append((pad.GetNetCode(), pad.GetNumber(), [pcbnew.ToMM(value) for value in (box.GetLeft(), box.GetTop(), box.GetRight(), box.GetBottom())]))
+        smallest = None
+        for index, (net_a, number_a, a) in enumerate(boxes):
+            for net_b, number_b, b in boxes[index + 1:]:
+                if net_a == net_b and net_a != 0:
+                    continue
+                if number_a and number_a == number_b:      # cùng số chân = cùng một chân của linh kiện
+                    continue
+                dx = max(b[0] - a[2], a[0] - b[2], 0.0)
+                dy = max(b[1] - a[3], a[1] - b[3], 0.0)
+                gap = math.hypot(dx, dy)
+                smallest = gap if smallest is None else min(smallest, gap)
+        if smallest is None or smallest >= clearance - 1e-6:
+            continue
+        reference = footprint.GetReference()
+        if smallest < floor_gap - 1e-6:
+            raise SystemExit(f"{reference}: hai pad khác net cách nhau {smallest:.3f} mm, dưới khả năng gia công {floor_gap} mm")
+        floor = math.floor(smallest / 0.005 + 1e-6) * 0.005
+        lines += [f"# land pattern của {footprint.GetFPID().GetLibItemName()}: pad khác net cách nhau {smallest:.3f} mm",
+                  f'(rule "pad_gap_{reference}"',
+                  f"  (condition \"A.Type == 'Pad' && B.Type == 'Pad' && A.memberOfFootprint('{reference}') && B.memberOfFootprint('{reference}')\")",
+                  f"  (constraint clearance (min {floor:g}mm)))"]
+    return lines
+
+
+def write_library_table(board_dir, topology, components, fp_dir=None):
+    """fp-lib-table cạnh board cho các thư viện footprint riêng của refkit (refkit/footprints/<tên>.pretty): KiCad mở board
+    và chạy DRC sẽ tìm được footprint gốc (không báo lib_footprint_issues). Đường dẫn tương đối theo ${KIPRJMOD}."""
+    own = os.path.join(ROOT, "refkit", "footprints")
+    libraries = sorted({components[part["part"]]["footprint"].split(":", 1)[0] for part in topology["parts"]})
+    local = [name for name in libraries if footprint_dir(name, fp_dir) == os.path.join(own, name + ".pretty")]
+    path = os.path.join(board_dir, "fp-lib-table")
+    if not local:
+        return None
+    lines = ["(fp_lib_table", "  (version 7)"]
+    for name in local:
+        relative = os.path.relpath(os.path.join(own, name + ".pretty"), board_dir).replace(os.sep, "/")
+        lines.append(f'  (lib (name "{name}")(type "KiCad")(uri "${{KIPRJMOD}}/{relative}")(options "")(descr "refkit: footprint riêng"))')
+    lines.append(")")
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write("\n".join(lines) + "\n")
+    return path
+
+
 def footprint_dir(library, override=None):
-    candidates = [override, os.environ.get("KICAD10_FOOTPRINT_DIR"), os.environ.get("KICAD9_FOOTPRINT_DIR"), os.environ.get("KICAD8_FOOTPRINT_DIR"),
+    # refkit/footprints/<thư viện>.pretty: footprint KiCad không có sẵn (ví dụ Refkit:ABLIC_SNT-6A), tìm trước thư viện chuẩn
+    candidates = [override, os.path.join(ROOT, "refkit", "footprints"),
+                  os.environ.get("KICAD10_FOOTPRINT_DIR"), os.environ.get("KICAD9_FOOTPRINT_DIR"), os.environ.get("KICAD8_FOOTPRINT_DIR"),
                   os.path.join(os.path.dirname(os.path.dirname(sys.executable)), "share", "kicad", "footprints"), "/usr/share/kicad/footprints"]
     for base in candidates:
         if base and os.path.isdir(os.path.join(base, library + ".pretty")):
@@ -265,10 +337,37 @@ def build(topology, components, plan, out_path, stage="route", fp_dir=None, show
                     zone.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
                 board.Add(zone)
                 counts["zones"] += 1
+        for keepout_plan in plan.get("keepouts", []):
+            # Vùng cấm: KiCad bỏ trống vùng này khi fill zone (và cấm track/via nếu ghi trong "deny"); pad vẫn được phép.
+            unknown = set(keepout_plan.get("deny", ["zones"])) - {"zones", "tracks", "vias"}
+            if unknown:
+                raise SystemExit(f"keepout: không hiểu deny {sorted(unknown)} (chỉ có zones, tracks, vias)")
+            deny = set(keepout_plan.get("deny", ["zones"]))
+            area = pcbnew.ZONE(board)
+            area.SetIsRuleArea(True)
+            layers = pcbnew.LSET()
+            for layer in keepout_plan["layers"]:
+                layers.AddLayer(layer_id[layer])
+            area.SetLayerSet(layers)
+            area.SetDoNotAllowZoneFills("zones" in deny)
+            area.SetDoNotAllowTracks("tracks" in deny)
+            area.SetDoNotAllowVias("vias" in deny)
+            area.SetDoNotAllowPads(False)
+            area.SetDoNotAllowFootprints(False)
+            outline = area.Outline()
+            outline.NewOutline()
+            x1, y1, x2, y2 = keepout_plan["rect"]
+            for x, y in ((x1, y1), (x2, y1), (x2, y2), (x1, y2)):
+                outline.Append(mm(x), mm(y))
+            board.Add(area)
+            counts["keepouts"] = counts.get("keepouts", 0) + 1
 
     write_project(os.path.splitext(out_path)[0] + ".kicad_pro", topology, plan)
+    write_library_table(os.path.dirname(os.path.abspath(out_path)), topology, components, fp_dir)
     with open(os.path.splitext(out_path)[0] + ".kicad_dru", "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(pour_rules(widths))
+        clearance = max(values["clearance"] for values in {**DEFAULT_CLASSES, **plan.get("net_classes", {})}.values())
+        floor_gap = plan.get("rules", {}).get("fab_min_pad_gap", FAB_MIN_CLEARANCE)
+        handle.write(pour_rules(widths) + "".join(line + "\n" for line in footprint_gap_rules(board, clearance, floor_gap)))
     pcbnew.SaveBoard(out_path, board, True)
     if stage == "route" and plan.get("stitch") and counts["zones"]:
         # Via khâu: đọc lại board vừa lưu (chưa fill) bằng bộ đọc thuần Python, để chỗ đứng của từng via được tính bằng đúng đoạn mã mà `refkit.stitch --house` dùng khi kiểm.

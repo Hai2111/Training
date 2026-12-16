@@ -1,0 +1,322 @@
+{
+ "topology": "T57",
+ "board": {
+  "w": 34.38,
+  "h": 14.64,
+  "why": "Cây nguồn chia hai vùng theo dòng chảy: vùng ồn bên trái (AP63205, tụ vào dưới IC, cuộn cảm, tụ ra) và vùng yên bên phải (S-1335, tụ của LDO, hai điện trở kéo lên), nối nhau bằng một thanh +5V; LDO cách cuộn cảm khoảng 9 mm."
+ },
+ "placement": {
+  "J1": {
+   "at": [
+    3.995,
+    8.945
+   ],
+   "rot": -90,
+   "why": "Cạnh W, chân 1 (+12V) cùng hàng tụ vào, thân quay ra mép."
+  },
+  "C1": {
+   "at": [
+    9.3,
+    8.945
+   ],
+   "rot": 0,
+   "why": "Tụ vào 10 uF nằm ngang ngay dưới IC: pad 1 thẳng dưới chân VIN, pad 2 thẳng dưới chân GND (hai chân kề nhau ở cùng đầu vỏ): vòng nóng khép trên lớp trên, không qua via."
+  },
+  "U1": {
+   "at": [
+    9.3,
+    6.0
+   ],
+   "rot": 0,
+   "why": "VIN và GND quay xuống tụ vào; SW quay sang cuộn cảm; BST trên phải; FB trên trái, xa SW."
+  },
+  "C2": {
+   "at": [
+    10.8,
+    2.35
+   ],
+   "rot": 0,
+   "why": "Tụ boot phía trên: pad 1 thẳng trên chân BST, pad 2 xuống đầu trên pad SW của cuộn cảm."
+  },
+  "L1": {
+   "at": [
+    14.545,
+    6.0
+   ],
+   "rot": 0,
+   "why": "Cuộn cảm ngay phải IC, pad 1 (SW) cùng hàng chân SW (0.9 mm)."
+  },
+  "C3": {
+   "at": [
+    18.935,
+    7.475
+   ],
+   "rot": -90,
+   "why": "Tụ ra 22 uF thứ nhất ngay sau cuộn cảm; điểm cảm biến FB ở pad 1."
+  },
+  "C4": {
+   "at": [
+    21.375,
+    7.475
+   ],
+   "rot": -90,
+   "why": "Tụ ra 22 uF thứ hai; header 5V và LDO lấy điện sau tụ này."
+  },
+  "J2": {
+   "at": [
+    21.375,
+    3.265
+   ],
+   "rot": 90,
+   "why": "Header 5V ra cạnh N, chân 1 thẳng trên pad 1 của C4."
+  },
+  "C5": {
+   "at": [
+    23.445,
+    6.775
+   ],
+   "rot": -90,
+   "why": "Tụ vào của LDO (CIN = CL = 4.7 uF) trên thanh +5V ngay trước chân VIN."
+  },
+  "U2": {
+   "at": [
+    26.745,
+    6.95
+   ],
+   "rot": 0,
+   "why": "S-1335 ở vùng yên: VIN và VOUT trên hàng thanh nguồn, ON/OFF và SST ở hàng dưới."
+  },
+  "C6": {
+   "at": [
+    29.62,
+    6.775
+   ],
+   "rot": -90,
+   "why": "Tụ ra của LDO ngay sau chân VOUT."
+  },
+  "J3": {
+   "at": [
+    32.26,
+    6.0
+   ],
+   "rot": 0,
+   "why": "Header 3V3 cạnh E, chân 1 cùng hàng ra."
+  },
+  "R1": {
+   "at": [
+    25.6075,
+    10.27
+   ],
+   "rot": 90,
+   "why": "Kéo lên ON/OFF đứng thẳng dưới chân 3 (như T51)."
+  },
+  "R2": {
+   "at": [
+    27.8825,
+    10.27
+   ],
+   "rot": 90,
+   "why": "Kéo lên SST đứng thẳng dưới chân 4."
+  }
+ },
+ "zones": [
+  {
+   "net": "GND",
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "solid": true,
+   "why": "GND đổ cả hai lớp; pad GND của tụ vào nối chân GND của AP63205 bằng đồng lớp trên."
+  }
+ ],
+ "routes": [
+  {
+   "net": "+12V",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "J1.1",
+    "C1.1",
+    "z:U1.3"
+   ],
+   "why": "Nguồn vào -> tụ vào -> thẳng lên chân VIN."
+  },
+  {
+   "net": "+12V",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.3",
+    "U1.2"
+   ],
+   "why": "EN nối VIN (datasheet: nối VIN hoặc để hở)."
+  },
+  {
+   "net": "SW",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.5",
+    "L1.1"
+   ],
+   "why": "Chân SW sang pad SW của cuộn cảm."
+  },
+  {
+   "net": "BST",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U1.6",
+    "z:C2.1"
+   ],
+   "why": "Chân BST thẳng lên tụ boot."
+  },
+  {
+   "net": "SW",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "C2.2",
+    "x=12.695",
+    "y=L1.1"
+   ],
+   "why": "Đầu SW của tụ boot xuống đầu trên pad SW của cuộn cảm."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "L1.2",
+    "C3.1",
+    "C4.1",
+    "C5.1",
+    "U2.1"
+   ],
+   "why": "Thanh +5V theo thứ tự dòng chảy: cuộn cảm -> hai tụ ra -> tụ vào của LDO -> chân VIN của LDO."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "C4.1",
+    "J2.1"
+   ],
+   "why": "Header 5V lấy điện ở pad tụ ra cuối cùng."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "C3.1",
+    "y=1.0",
+    "x=U1.1",
+    "y=U1.1"
+   ],
+   "why": "Đường cảm biến (AP63205 bản 5 V: FB nối thẳng VOUT) từ pad 1 của C3 vòng phía trên tụ boot về chân FB."
+  },
+  {
+   "net": "+3V3",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U2.5",
+    "C6.1",
+    "J3.1"
+   ],
+   "why": "Chân VOUT -> tụ ra LDO -> header."
+  },
+  {
+   "net": "EN_LDO",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U2.3",
+    "R1.2"
+   ],
+   "why": "ON/OFF thẳng xuống điện trở kéo lên."
+  },
+  {
+   "net": "LDO_SST",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    "U2.4",
+    "R2.2"
+   ],
+   "why": "SST thẳng xuống điện trở kéo lên."
+  },
+  {
+   "net": "+5V",
+   "layer": "F.Cu",
+   "width": 0.25,
+   "path": [
+    [
+     24.1325,
+     6.0
+    ],
+    "se 0.3",
+    "y=10.695",
+    "se 0.4",
+    "x=R1.1",
+    "x=R2.1"
+   ],
+   "why": "Nhánh +5V cho hai điện trở kéo lên tách SAU tụ vào của LDO, xuống khe giữa C5 và LDO."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C1.2",
+    "s 1.25"
+   ],
+   "why": "Via GND của tụ vào."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "U1.4",
+    "e 1.0"
+   ],
+   "why": "Via GND ngay phải chân GND."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C3.2",
+    "s 1.25"
+   ],
+   "why": "Via hồi của C3."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C4.2",
+    "s 1.25"
+   ],
+   "why": "Via hồi của C4."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C5.2",
+    "s 1.05"
+   ],
+   "why": "Via GND của tụ vào LDO."
+  },
+  {
+   "net": "GND",
+   "via_at": [
+    "C6.2",
+    "s 1.05"
+   ],
+   "why": "Via GND của tụ ra LDO."
+  }
+ ],
+ "unverified": [
+  "S-1335 chịu tối đa 5.5 V vào: AP63205 ra 5 V +-1.5 % nằm trong giới hạn; nhiệt LDO (5 - 3.3) x 0.15 = 0.26 W.",
+  "Dòng 5 V định mức 2 A gồm cả 150 mA của LDO."
+ ]
+}

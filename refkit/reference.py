@@ -239,22 +239,36 @@ def notes(topology, folder, plan, report):
 
 
 def index(components, topologies, reports):
+    rulebook_root = os.path.join(ROOT, "refdesigns_rulebook")
+    rulebook_only = {}
+    for topology_id in topologies:
+        if topology_id not in reports:
+            found = sorted(glob.glob(os.path.join(rulebook_root, topology_id + "_*", "board.kicad_pcb")))
+            if found:
+                rulebook_only[topology_id] = os.path.basename(os.path.dirname(found[0]))
+    retired = [topology_id for topology_id, topology in topologies.items() if topology.get("retired")]
+    active = [topology_id for topology_id in topologies if topology_id not in retired]
     lines = ["# Thiết kế tham chiếu (reference designs)", "",
              "Sinh tự động bởi `python -m refkit.reference rebuild`. Mỗi thiết kế là một `plan.json` viết tay, biên dịch bằng `refkit/plan.py`,",
              "kiểm bằng DRC native của KiCad và chấm bằng `refkit/score.py`. Xem `NOTES.md` trong từng thư mục.", "",
-             f"**{len(reports)} / {len(topologies)} topology đã có thiết kế tham chiếu.**", "",
+             f"**{len(reports)} / {len(topologies)} topology có thiết kế tham chiếu theo quy ước cũ ở thư mục này.** "
+             f"Bộ đang dùng: {len(active)} bài; {len(retired)} bài đã rút (giữ để tra, xem `../refdesigns_rulebook/_retired/README.md`); "
+             f"{len(rulebook_only)} bài chỉ dựng theo sổ luật trong `../refdesigns_rulebook/`.", "",
              "| ID | Tên | Khó | Tham chiếu | Trạng thái | Điểm | Board (mm) | Track mm / via | DRC lỗi / chưa nối |", "|---|---|---|---|---|---|---|---|---|"]
     for topology_id, topology in topologies.items():
+        mark = " (đã rút)" if topology.get("retired") else ""
         if topology_id in reports:
             folder, report = reports[topology_id]
             metrics = report["metrics"]
             drc = metrics.get("drc") if isinstance(metrics.get("drc"), dict) else {}
-            lines.append(f"| {topology_id} | {topology['name']} | {topology['difficulty']} | [{os.path.basename(folder)}]({os.path.basename(folder)}/NOTES.md) | **{report['status']}** | "
+            lines.append(f"| {topology_id} | {topology['name']} | {topology['difficulty']} | [{os.path.basename(folder)}]({os.path.basename(folder)}/NOTES.md) | **{report['status']}**{mark} | "
                          f"{report['score']['total']} | {metrics['board_mm'][0]} x {metrics['board_mm'][1]} | {metrics['track_len_mm']} / {metrics['vias']} | {drc.get('errors', '?')} / {drc.get('unconnected', '?')} |")
+        elif topology_id in rulebook_only:
+            folder = rulebook_only[topology_id]
+            lines.append(f"| {topology_id} | {topology['name']} | {topology['difficulty']} | [{folder}](../refdesigns_rulebook/{folder}/NOTES.md) | chỉ theo sổ luật{mark} | | | | |")
         else:
-            lines.append(f"| {topology_id} | {topology['name']} | {topology['difficulty']} | — | chưa có | | | | |")
+            lines.append(f"| {topology_id} | {topology['name']} | {topology['difficulty']} | — | chưa có{mark} | | | | |")
     return "\n".join(lines) + "\n"
-
 
 def build():
     components, topologies = scoring.load_dataset()

@@ -1,0 +1,70 @@
+{
+ "topology": "T52",
+ "source_plan": "refdesigns_rulebook/T52_charger_mcp73831_sot23_5/plan.json",
+ "params": {
+  "currents": {
+   "VBUS": 0.55,
+   "VBAT": 0.5
+  },
+  "why": "MCP73831 PROG 2k: 500 mA; dưới ngưỡng pour"
+ },
+ "seed_width_mm": 0.25,
+ "pours": [],
+ "vias_added": {
+  "fence": 0,
+  "grid": 27
+ },
+ "grid_mm": 2.4,
+ "gnd_vias_moved_for_H22": [
+  {
+   "from": [
+    1.555,
+    9.2
+   ],
+   "to": [
+    1.499,
+    9.117
+   ],
+   "gap_before": 0.225
+  },
+  {
+   "from": [
+    10.825,
+    14.7
+   ],
+   "to": [
+    10.975,
+    14.7
+   ],
+   "gap_before": 0.175
+  },
+  {
+   "from": [
+    11.775,
+    17.85
+   ],
+   "to": [
+    11.825,
+    17.85
+   ],
+   "gap_before": 0.263
+  }
+ ],
+ "tees_fixed": [],
+ "tees_not_fixed": [],
+ "vias_too_close_to_pad": [],
+ "track_widths_mm": [
+  0.25
+ ],
+ "tees_90": [],
+ "pours_pinched": [],
+ "drc": {
+  "errors": 0,
+  "unconnected": 0,
+  "by_kind": {
+   "warning:silk_edge_clearance": 2
+  },
+  "first_errors": []
+ },
+ "gnd_tie_vias_added": []
+}

@@ -8,10 +8,9 @@
    "why": "USB-C không PD: tối đa 3 A ở 5 V; không có tải trên board nên lấy khả năng nguồn",
    "route_amps": {
     "0": 1.5,
-    "1": 1.5,
-    "2": 3.0
+    "1": 1.5
    },
-   "route_amps_why": "mỗi pad VBUS gánh một nửa dòng (nhánh 1,5 A); dòng tổng 3 A rời nút chung tại pad tụ",
+   "route_amps_why": "mỗi pad VBUS gánh một nửa dòng (nhánh 1,5 A) tới pad tụ; board không có tải nên không có nhánh ra",
    "entry": {
     "0": [
      1.405,
@@ -30,10 +29,9 @@
    "why": "USB-C không PD: tối đa 3 A ở 5 V",
    "route_amps": {
     "0": 1.5,
-    "1": 1.5,
-    "2": 3.0
+    "1": 1.5
    },
-   "route_amps_why": "mỗi pad VBUS gánh một nửa dòng (nhánh 1,5 A); dòng tổng 3 A rời nút chung tại pad tụ",
+   "route_amps_why": "mỗi pad VBUS gánh một nửa dòng (nhánh 1,5 A) tới pad tụ; board không có tải nên không có nhánh ra",
    "entry": {
     "0": [
      1.405,
@@ -371,6 +369,294 @@
   "T50": {
    "currents": {},
    "why": "ESP32-S3 + SP3485 + microSD + LED khoảng 0,75 A, dưới ngưỡng pour"
+  },
+  "T51": {
+   "currents": {
+    "VBAT": 0.15,
+    "+3V3": 0.15
+   },
+   "why": "S-1335: tối đa 150 mA, dưới ngưỡng pour (trace mồi 0.25 mm đủ)"
+  },
+  "T53": {
+   "currents": {
+    "+12V": 0.95,
+    "SW": 2.0,
+    "+5V": 2.0
+   },
+   "why": "Ra 5 V / 2 A (định mức của board, giới hạn bởi via SW theo H19); vào 12 V: 5 x 2 / 12 / 0.9 = 0.93 A; nút SW mang dòng cuộn cảm 2 A",
+   "route_amps": {
+    "6": 0,
+    "9": 0,
+    "11": 0
+   },
+   "route_amps_why": "nhánh dòng nhỏ: đầu SW của tụ boot (dòng nạp cổng), đường cảm biến FB, nhánh VIN cho điện trở kéo lên EN",
+   "entry": {
+    "1": [
+     0.95,
+     0.0
+    ]
+   },
+   "entry_why": "đoạn 0.95 mm từ tâm chân SW ra khỏi hàng chân là lối vào pad: hai chân VIN và GND kề bên cách 0.35 mm",
+   "cell_nets": [
+    "+12V",
+    "SW",
+    "BST",
+    "GND",
+    "+5V"
+   ],
+   "cell_why": "H31: ô công suất của bộ buck; FB và EN_BUCK không thuộc ô nên vẫn giữ khe w với mọi pour của ô",
+   "smps": {
+    "name": "TPS563200 buck đồng bộ",
+    "kind": "buck_sync",
+    "layer": "F.Cu",
+    "hot_loop": [
+     "C3.1",
+     "U1.3",
+     "U1.1",
+     "C3.2"
+    ],
+    "sw_net": "SW",
+    "inductor": "L1",
+    "quiet_nets": [
+     "FB",
+     "EN_BUCK"
+    ],
+    "fb": {
+     "pin": "U1.4",
+     "top": "R1.1",
+     "sense": "C6.1"
+    },
+    "boot": {
+     "pads": [
+      "C4.1",
+      "C4.2"
+     ],
+     "pins": [
+      "U1.6",
+      "L1.1"
+     ]
+    }
+   }
+  },
+  "T55": {
+   "currents": {
+    "+12V": 0.5,
+    "SW": 1.0,
+    "+5V": 1.0
+   },
+   "why": "Ra 5 V / 1 A (LMR14010A); vào 12 V: 5 x 1 / 12 / 0.85 = 0.49 A; nút SW và diode mang dòng cuộn cảm 1 A",
+   "route_amps": {
+    "3": 0,
+    "7": 0
+   },
+   "route_amps_why": "đầu SW của tụ boot và đường cảm biến FB: dòng nhỏ",
+   "cell_nets": [
+    "+12V",
+    "SW",
+    "BST",
+    "GND",
+    "+5V"
+   ],
+   "cell_why": "H31: ô công suất của bộ buck",
+   "smps": {
+    "name": "LMR14010A buck không đồng bộ",
+    "kind": "buck_async",
+    "layer": "F.Cu",
+    "hot_loop": [
+     "C2.1",
+     "U1.5",
+     "U1.6",
+     "D1.1",
+     "D1.2",
+     "C2.2"
+    ],
+    "sw_net": "SW",
+    "inductor": "L1",
+    "quiet_nets": [
+     "FB"
+    ],
+    "fb": {
+     "pin": "U1.3",
+     "top": "R1.1",
+     "sense": "C4.1"
+    },
+    "boot": {
+     "pads": [
+      "C3.1",
+      "C3.2"
+     ],
+     "pins": [
+      "U1.1",
+      "D1.1"
+     ]
+    }
+   }
+  },
+  "T54": {
+   "currents": {
+    "VBAT": 1.8,
+    "SW": 1.8,
+    "+5V": 1.0
+   },
+   "why": "Ra 5 V / 1 A từ pin 3.0-4.2 V: dòng vào và dòng cuộn cảm trung bình 5 x 1 / 3.0 / 0.9 = 1.85 A; diode và tụ ra mang dòng ra 1 A (xung tới dòng đỉnh cuộn cảm)",
+   "route_amps": {
+    "1": 0,
+    "2": 0,
+    "9": 0
+   },
+   "route_amps_why": "nhánh nuôi chân IN/EN của IC và đường cảm biến FB: dòng nhỏ",
+   "cell_nets": [
+    "VBAT",
+    "SW",
+    "GND",
+    "+5V"
+   ],
+   "cell_why": "H31: ô công suất của bộ boost; FB không thuộc ô",
+   "smps": {
+    "name": "MT3608 boost",
+    "kind": "boost",
+    "layer": "F.Cu",
+    "hot_loop": [
+     "U1.1",
+     "D1.2",
+     "D1.1",
+     "C2.1",
+     "C2.2",
+     "U1.2"
+    ],
+    "sw_net": "SW",
+    "inductor": "L1",
+    "quiet_nets": [
+     "FB"
+    ],
+    "fb": {
+     "pin": "U1.3",
+     "top": "R1.1",
+     "sense": "C3.1"
+    }
+   }
+  },
+  "T56": {
+   "currents": {
+    "+5V": 1.6,
+    "SW": 2.0,
+    "+3V3": 2.0
+   },
+   "why": "Ra 3.3 V / 2 A (TLV62569); vào 5 V: 3.3 x 2 / 5 / 0.85 = 1.55 A; nút SW mang dòng cuộn cảm 2 A",
+   "route_amps": {
+    "4": 0,
+    "5": 0,
+    "6": 0
+   },
+   "route_amps_why": "đầu +3V3 của phân áp, đường cảm biến FB và nhánh EN: dòng nhỏ",
+   "cell_nets": [
+    "+5V",
+    "SW",
+    "GND",
+    "+3V3"
+   ],
+   "cell_why": "H31: ô công suất của bộ buck; FB không thuộc ô",
+   "smps": {
+    "name": "TLV62569 buck đồng bộ SOT-23-5",
+    "kind": "buck_sync",
+    "layer": "F.Cu",
+    "hot_loop": [
+     "C1.1",
+     "U1.4",
+     "U1.2",
+     "C1.2"
+    ],
+    "sw_net": "SW",
+    "inductor": "L1",
+    "quiet_nets": [
+     "FB"
+    ],
+    "fb": {
+     "pin": "U1.5",
+     "top": "R1.1",
+     "sense": "J2.1"
+    }
+   }
+  },
+  "T57": {
+   "currents": {
+    "+12V": 1.0,
+    "SW": 2.0,
+    "+5V": 2.0,
+    "+3V3": 0.15
+   },
+   "why": "AP63205 ra 5 V / 2 A (gồm 150 mA cho LDO); vào 12 V: 5 x 2 / 12 / 0.88 = 0.95 A; S-1335 ra tối đa 150 mA",
+   "route_amps": {
+    "1": 0,
+    "4": 0,
+    "6": 0,
+    "7": 0,
+    "11": 0
+   },
+   "route_amps_why": "EN nối VIN, đầu SW của tụ boot, nhánh header 5V (đo riêng), đường cảm biến FB, nhánh kéo lên của LDO: dòng nhỏ hoặc không đi qua chúng",
+   "cell_nets": [
+    "+12V",
+    "SW",
+    "BST",
+    "GND",
+    "+5V"
+   ],
+   "cell_why": "H31: ô công suất của AP63205; vùng LDO (EN_LDO, LDO_SST, +3V3) không thuộc ô",
+   "smps": {
+    "name": "AP63205 buck đồng bộ (vùng ồn)",
+    "kind": "buck_sync",
+    "layer": "F.Cu",
+    "hot_loop": [
+     "C1.1",
+     "U1.3",
+     "U1.4",
+     "C1.2"
+    ],
+    "sw_net": "SW",
+    "inductor": "L1",
+    "quiet_nets": [
+     "EN_LDO",
+     "LDO_SST",
+     "+3V3"
+    ],
+    "fb": {
+     "pin": "U1.1",
+     "top": "U1.1",
+     "sense": "C3.1"
+    },
+    "boot": {
+     "pads": [
+      "C2.1",
+      "C2.2"
+     ],
+     "pins": [
+      "U1.6",
+      "L1.1"
+     ]
+    }
+   }
+  },
+  "T52": {
+   "currents": {
+    "VBUS": 0.55,
+    "VBAT": 0.5
+   },
+   "why": "MCP73831 PROG 2k: 500 mA; dưới ngưỡng pour"
+  },
+  "T58": {
+   "currents": {
+    "+3V3": 0.1
+   },
+   "why": "SHT40 bật heater 200 mW (khoảng 61 mA ở 3.3 V) + LIS2DH12 dưới 0.2 mA: dưới ngưỡng pour, trace mồi 0.25 mm đủ"
+  },
+  "T59": {
+   "currents": {
+    "VBAT": 0.3,
+    "BAT_NEG": 0.3,
+    "GND": 0.3,
+    "PROT_DRAIN": 0.3
+   },
+   "why": "S-82N1BAA cắt quá dòng xả ở VDIOV = 0.039 V trên 2 x RDS(on) của SSM6N58NU (khoảng 70-80 mOhm điển hình mỗi con): khoảng 0.25-0.3 A; dưới ngưỡng pour"
   }
  }
 }

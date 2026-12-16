@@ -35,7 +35,7 @@ DRU_BEGIN = "# >>> pcbops (sinh tự động, sửa spec rồi chạy lại thay
 DRU_END = "# <<< pcbops"
 POWER_PREFIX = "PWR_"
 
-DEFAULT_FAB = {"clearance": 0.2, "via": [0.6, 0.3], "via_pad_edge": 0.30, "edge": 0.3, "min_thickness": 0.2}
+DEFAULT_FAB = {"clearance": 0.2, "via": [0.6, 0.3], "via_pad_edge": 0.30, "edge": 0.3, "min_thickness": 0.2, "pad_gap": 0.15}
 
 
 # ----------------------------------------------------------------------------------------------------------------------------
@@ -993,10 +993,47 @@ def copy_project(source, out):
             shutil.copyfile(src, os.path.splitext(out)[0] + ext)
 
 
+def footprint_gap_rules(ctx):
+    """Footprint bước nhỏ (LGA, QFN): hai pad khác net của CHÍNH nó đứng sát nhau hơn fab.clearance thì thêm luật riêng cho cặp pad
+    cùng footprint, bằng khe nhỏ nhất của land pattern (không thấp hơn fab.pad_gap, khả năng pad-pad của xưởng). Track, via, zone
+    và pad của linh kiện khác vẫn giữ fab.clearance. Khe đo trên hộp bao pad (với pad bo góc thì nhỏ hơn hoặc bằng khe thật)."""
+    pcbnew = ctx.pcbnew
+    clearance, floor = ctx.fab["clearance"], ctx.fab["pad_gap"]
+    rules, too_close = [], []
+    for footprint in ctx.board.GetFootprints():
+        boxes = []
+        for pad in footprint.Pads():
+            if not pad.IsOnCopperLayer():
+                continue
+            box = pad.GetBoundingBox()
+            boxes.append((pad.GetNetCode(), pad.GetNumber(), [pcbnew.ToMM(v) for v in (box.GetLeft(), box.GetTop(), box.GetRight(), box.GetBottom())]))
+        smallest = None
+        for index, (net_a, number_a, a) in enumerate(boxes):
+            for net_b, number_b, b in boxes[index + 1:]:
+                if (net_a == net_b and net_a != 0) or (number_a and number_a == number_b):
+                    continue
+                gap = math.hypot(max(b[0] - a[2], a[0] - b[2], 0.0), max(b[1] - a[3], a[1] - b[3], 0.0))
+                smallest = gap if smallest is None else min(smallest, gap)
+        if smallest is None or smallest >= clearance - 1e-6:
+            continue
+        reference = footprint.GetReference()
+        if smallest < floor - 1e-6:
+            too_close.append(f"{reference}: hai pad khác net cách nhau {smallest:.3f} mm < fab.pad_gap {floor} mm")
+            continue
+        value = math.floor(smallest / 0.005 + 1e-6) * 0.005
+        rules.append((f"PAD_GAP_{reference}",
+                      f"A.Type == 'Pad' && B.Type == 'Pad' && A.memberOfFootprint('{reference}') && B.memberOfFootprint('{reference}')", value))
+    return rules, too_close
+
+
 def save_and_fill(ctx, out):
     pcbnew = ctx.pcbnew
     copy_project(ctx.source, out)
     pcbnew.SaveBoard(out, ctx.board, True)
+    gap_rules, too_close = footprint_gap_rules(ctx)
+    known = {name for name, _, _ in ctx.rules}
+    ctx.rules += [rule for rule in gap_rules if rule[0] not in known]
+    ctx.warnings += [f"footprint dưới khả năng xưởng: {item}" for item in too_close]
     write_rules(ctx, out)
     board = pcbnew.LoadBoard(out)                    # nạp lại để zone filler đọc luật mới
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
@@ -1064,14 +1101,15 @@ def problems_count(result):
     count += len((result.get("stitch") or {}).get("gnd_pads_without_via", []))
     count += 1 if (result.get("stitch") or {}).get("skipped") else 0
     count += len(((result.get("stitch") or {}).get("manual") or {}).get("rejected", []))
+    count += sum(len(item.get("problems", [])) for item in result.get("smps", []))
     return count
 
 
 
 # ----------------------------------------------------------------------------------------------------------------------------
 SCHEMA = {
-    "_top": {"pcb", "out", "overwrite", "ground", "fab", "stackup", "planes", "power", "pairs", "match", "stitch", "check"},
-    "fab": {"clearance", "via", "via_pad_edge", "edge", "min_thickness"},
+    "_top": {"pcb", "out", "overwrite", "ground", "fab", "stackup", "planes", "power", "pairs", "match", "stitch", "check", "smps"},
+    "fab": {"clearance", "via", "via_pad_edge", "edge", "min_thickness", "pad_gap"},
     "stackup": {"height", "er", "copper_um"},
     "planes": {"layers", "pad_connection", "regions"},
     "planes.regions": {"net", "layer", "polygon", "priority", "name", "pad_connection"},
@@ -1200,6 +1238,12 @@ def run(spec, pcb=None, out=None, only=None):
     result = {"pcb": out, "ground": ctx.ground, **ctx.report, "warnings": ctx.warnings}
     if spec.get("check", True) is not False:
         result["check"] = op_check(out, spec, ctx.pours, board)
+    if spec.get("smps"):
+        from pcbops import smps as smps_check
+        specs = spec["smps"] if isinstance(spec["smps"], list) else [spec["smps"]]
+        widths = [w for _, net_name, w, _, _ in ctx.pours if any(net_name == item.get("sw_net") for item in specs)]
+        default_gap = max(widths) if widths else ctx.fab["clearance"]
+        result["smps"] = [smps_check.check(board, item, default_gap) for item in specs]
     report_path = os.path.splitext(out)[0] + ".ops.json"
     result["report"] = report_path
     with open(report_path, "w", encoding="utf-8", newline="\n") as handle:
@@ -1211,6 +1255,12 @@ def summary(result):
     """Vài dòng cho agent đọc: đủ để quyết định bước tiếp, chi tiết nằm trong <board>.ops.json."""
     lines = []
     check = result.get("check", {})
+    for item in result.get("smps", []):
+        loop = item["hot_loop"]
+        lines.append(f"smps {item['name']}: vòng nóng {loop['area_mm2']} mm2, khép một lớp={loop['closed_on_layer']}, via SW={item['sw']['vias']}, "
+                     + ("đạt" if item["ok"] else "CHƯA ĐẠT"))
+        for problem in item.get("problems", []):
+            lines.append(f"  ! {problem}")
     if check:
         drc = check["drc"]
         lines.append(f"DRC errors={drc['errors']} unconnected={drc['unconnected']} tees90={len(check['tees_90'])} "

@@ -171,7 +171,7 @@ def corpus(only=None):
         try:
             started = time.time()
             pcb = prepare(name, "stitch", True, True)
-            result = ops.run({"planes": {}, "stitch": {"grid": 2.4, "fence_nets": [n for p in info["pairs"] for n in p]}}, pcb, pcb.replace("in.", "out."))
+            result = ops.run({"planes": info.get("planes", {}), "stitch": {"grid": 2.4, "fence_nets": [n for p in info["pairs"] for n in p]}}, pcb, pcb.replace("in.", "out."))
             drc = result["check"]["drc"]
             row["stitch"] = {"errors": drc["errors"], "unconnected": drc["unconnected"], "vias": result["stitch"]["added"],
                              "pads_without_via": len(result["stitch"]["gnd_pads_without_via"]), "s": round(time.time() - started, 1)}
@@ -181,7 +181,7 @@ def corpus(only=None):
             if info["currents"]:
                 started = time.time()
                 pcb = prepare(name, "power", True, False)
-                result = ops.run({"planes": {}, "power": {"nets": info["currents"]}, "stitch": {"grid": 2.4}}, pcb, pcb.replace("in.", "out."))
+                result = ops.run({"planes": info.get("planes", {}), "power": {"nets": info["currents"]}, "stitch": {"grid": 2.4}}, pcb, pcb.replace("in.", "out."))
                 drc = result["check"]["drc"]
                 row["power"] = {"errors": drc["errors"], "unconnected": drc["unconnected"], "pinched": len(result["check"]["pours_pinched"]),
                                 "w": {n["net"]: n["w"] for n in result["power"]["nets"]}, "s": round(time.time() - started, 1)}
@@ -190,7 +190,7 @@ def corpus(only=None):
                 expect(drc["errors"] == 0 and drc["unconnected"] == 0,
                        f"{name} power: DRC {drc['errors']}/{drc['unconnected']}, pour thắt {len(result['check']['pours_pinched'])} (báo, không tính trượt)")
                 pcb = prepare(name, "power_relocate", True, False)
-                result = ops.run({"planes": {}, "power": {"nets": info["currents"], "relocate_gnd_vias": True}, "stitch": {"grid": 2.4}},
+                result = ops.run({"planes": info.get("planes", {}), "power": {"nets": info["currents"], "relocate_gnd_vias": True}, "stitch": {"grid": 2.4}},
                                  pcb, pcb.replace("in.", "out."))
                 drc = result["check"]["drc"]
                 row["power_relocate"] = {"errors": drc["errors"], "unconnected": drc["unconnected"], "pinched": len(result["check"]["pours_pinched"]),
@@ -198,6 +198,16 @@ def corpus(only=None):
                 expect(drc["errors"] == 0 and drc["unconnected"] == 0,
                        f"{name} power+relocate: DRC {drc['errors']}/{drc['unconnected']}, pour thắt {len(result['check']['pours_pinched'])}, "
                        f"dời {len(result['power']['gnd_vias_removed_from_w_gap'])} via GND")
+            if info.get("smps"):
+                started = time.time()
+                pcb = prepare(name, "smps", False, False)
+                result = ops.run({"smps": info["smps"]}, pcb, pcb.replace("in.", "out."))
+                drc = result["check"]["drc"]
+                items = result["smps"]
+                row["smps"] = {"errors": drc["errors"], "unconnected": drc["unconnected"], "ok": [item["ok"] for item in items],
+                               "loop_mm2": [item["hot_loop"]["area_mm2"] for item in items], "s": round(time.time() - started, 1)}
+                expect(drc["errors"] == 0 and all(item["ok"] for item in items),
+                       f"{name} smps: DRC {drc['errors']}, " + "; ".join(p for item in items for p in item["problems"]))
             for p, n in info["pairs"]:
                 started = time.time()
                 pcb = prepare(name, f"match_{p}", False, False)

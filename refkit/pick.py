@@ -23,6 +23,7 @@ Giới hạn: phép chọn dựa trên loại linh kiện và cách chúng nối
 nhưng khác yêu cầu (dòng lớn, cách ly, RF) vẫn nhận cùng một đề nghị. Đề nghị là điểm bắt đầu để đọc NOTES.md và plan.json của thiết kế đó.
 """
 import argparse
+import glob
 import collections
 import json
 import math
@@ -327,6 +328,10 @@ def selftest(root=ROOT):
         folder = techniques.get(topology["id"], {}).get("folder")
         path = os.path.join(root, "refdesigns", folder or "", "board.kicad_pcb")
         if not folder or not os.path.exists(path):
+            # bài chỉ có bản dựng theo sổ luật (T51 trở đi, thêm 16/12): board nằm trong refdesigns_rulebook/
+            found = sorted(glob.glob(os.path.join(root, "refdesigns_rulebook", topology["id"] + "_*", "board.kicad_pcb")))
+            path = found[0] if found else None
+        if not path:
             failed.append(topology["id"] + " (không thấy board)")
             continue
         offers = pick(netlist_of_board(model.Board(path)), topologies, shown=len(topologies))["board"]
