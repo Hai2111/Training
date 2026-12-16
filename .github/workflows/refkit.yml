@@ -8,6 +8,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: python -m compileall -q refkit
+      - name: Hình học của refkit.ops (meander, vát góc, đuôi cặp vi sai, IPC-2221)
+        run: python -m refkit.ops_selftest --pure
       - name: Tự kiểm bộ chấm bằng đột biến
         run: python -m refkit.selftest
       - name: Chấm lại thiết kế tham chiếu, so với file đã commit

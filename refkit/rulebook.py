@@ -631,7 +631,7 @@ def run(topo_id, params, components, topologies, out_root=OUT_ROOT):
     return result
 
 
-def check(board, out_path, seed, pair_nets, pour_zones):
+def check(board, out_path, seed, pair_nets, pour_zones, report_path=None):
     import pcbnew
     # H16 "không thắt cổ chai": KiCad không báo lỗi khi tự cắt pour cho đủ khe; đo đồng thật so với đồng thiết kế
     pinched = []
@@ -703,7 +703,7 @@ def check(board, out_path, seed, pair_nets, pour_zones):
             straight = [(u, v) for i, u in enumerate(directions) for v in directions[i + 1:] if u[0] * v[0] + u[1] * v[1] < -0.999]
             if any(abs(w[0] * u[0] + w[1] * u[1]) < 0.02 for u, v in straight for w in directions if w is not u and w is not v):
                 tees.append({"net": net_name, "at": list(point)})
-    report_path = os.path.join(os.path.dirname(out_path), "drc.json")
+    report_path = report_path or os.path.join(os.path.dirname(out_path), "drc.json")
     for attempt in range(2):                          # kicad-cli đôi khi treo ở lần chạy đầu khi KiCad khác đang bận: chạy lại một lần
         try:
             subprocess.run([KICAD_CLI, "pcb", "drc", "--format", "json", "--severity-all", "--all-track-errors", "--output", report_path, out_path],

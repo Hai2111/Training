@@ -58,3 +58,12 @@ Mỗi luật là nguyên tắc + tham số của board, không chỉnh riêng ch
 - Chờ chủ repo: giới hạn trên của w (H17) và via GND giữ w hay khe gốc; 0,30 mm (H22) cố định hay theo board; pad GND đặc hay thermal (H24).
 - `refkit/score.py` cũ vẫn chấm theo track nguồn rộng, nên bộ này nằm riêng ở `refdesigns_rulebook/`.
 - Khi chạy `--all`, tiến trình python của KiCad đôi khi bật hộp "wxWidgets Debug Alert" lúc thoát; kết quả không đổi.
+
+## 6. refkit.ops — tool cho các việc lặp lại (16/12)
+
+Chủ repo: *"tiếp tục hoàn thiện pcb tool đi, nguyên tắc là tối ưu cho các agent khả năng tự động trong các trường hợp lặp lại như đổ via, route nguồn, route cặp vi sai, plane zone, matching"*.
+
+- efkit/ops.py (+ efkit/opsgeom.py hình học thuần): chạy trên board KiCad bất kỳ theo một spec JSON; các bước planes, power, pairs, match, stitch, check. Lấy lại logic của ulebook.py (pour theo dòng, luật khe = w, lưới via, kiểm thắt) và oute_lang.py (đường tâm cặp vi sai, dogleg) nhưng không cần plan.json.
+- Thêm so với ulebook.py: dòng riêng cho nhánh theo hộp vùng (1B), lối vào pad mặc định, danh sách vật cản khi pour bị thắt, cặp vi sai không ghi khi xung đột, meander chia nhiều đoạn và hoàn lại khi nhóm không đạt, vùng plane nguồn có báo đảo đồng, via cạnh pad GND.
+- Thử trên board Training (efkit/ops_selftest.py, 5 kịch bản, 0 lỗi): T01 bỏ zone/via rồi dựng lại cho DRC 0/0, pour không thắt, w 1,4 / 0,55 / 0,55 mm như bản dựng bằng ulebook.py; T24 route lại cặp USB từ một đường tâm 3 điểm rồi bù lệch về 0,0 mm, DRC 0/0; T24 đường tâm cắt chân CH340C thì không ghi và báo đúng chân; T50 đổ 131 via (20 cạnh pad, 109 lưới, 2 bọc RS-485) trong khoảng 5 giây, DRC 0/0; T50 nhóm SD_CLK/CMD/D0 thiếu 4,8 mm không đủ chỗ thì hoàn lại.
+- Pha hình học thuần chạy trong CI (python -m refkit.ops_selftest --pure).
