@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## 0.2.0 — 16/12/2026 (phản ví dụ)
+
+29 phản ví dụ (`tests/counterexamples.py`, `COUNTEREXAMPLES.md`): bản 0.1.0 xử lý đúng 11/29, bản này 29/29. Thay đổi:
+
+- Bước kiểm spec trước khi động vào board: khoá lạ (gõ nhầm) → cảnh báo; giá trị ngoài miền (dòng âm, `grid`/`pitch`/`width` ≤ 0,
+  `fab.via` sai) → lỗi mã 1; net GND, net của `pairs`/`match`/`planes.regions`/`power.routes` không có → lỗi mã 1; net/pad tham chiếu
+  trong `fence_nets`/`entries` không có, `zdiff` thiếu `stackup` → cảnh báo. Mọi cảnh báo là một việc (mã thoát 2).
+- Không còn ghi đè mặc định: thiếu `out` → `<pcb>.ops.kicad_pcb`; `out` trùng `pcb` cần `"overwrite": true`.
+- Cặp vi sai: kiểm net của bốn pad `from`/`to` (thứ tự [P, N]); kiểm pad nằm trên lớp của cặp; đồng phải nằm trong Edge.Cuts và cách mép ≥ `fab.edge`.
+- `match`: net bị đứt giữa hai pad của `between` → lỗi rõ ràng thay vì dùng tổng chiều dài.
+- `power`: kiểm H19 — mỗi cụm via đổi lớp phải chịu được dòng của net/nhánh (`geom.via_amps`, IPC-2221 thành lỗ mạ); hộp `branches` không trùng track nào → cảnh báo.
+- `planes`: board không có Edge.Cuts → lỗi rõ ràng (KiCad trả hộp bao, không phải đường bao).
+- Bộ chạy phản ví dụ diệt cả cây tiến trình khi hết giờ (tiến trình con giữ pipe làm treo bộ chạy).
+
 ## 0.1.0 — 16/12/2026
 
 Bản đầu, tách từ `refkit/ops.py` của repo Training thành kit độc lập (không cần dataset, plan.json hay refkit).

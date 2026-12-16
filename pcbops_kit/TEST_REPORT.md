@@ -1,7 +1,9 @@
-# Báo cáo tự kiểm — pcbops 0.1.0 (16/12/2026)
+# Báo cáo tự kiểm — pcbops 0.2.0 (16/12/2026)
 
 Máy: Windows, KiCad 10.0 (Python và kicad-cli đi kèm). Lệnh: `tests\run_selftest.cmd` (cả ba phần). Kết quả: **141 phép đạt,
-0 lỗi**. Chi tiết từng board: `tests/corpus_report.json`.
+0 lỗi** (chạy lại sau khi sửa theo phản ví dụ: vẫn 141/141). Chi tiết từng board: `tests/corpus_report.json`.
+
+Phản ví dụ (`tests\run_counterexamples.cmd`): **29/29** được xử lý đúng (bản 0.1.0: 11/29). Xem `COUNTEREXAMPLES.md`.
 
 ## Hình học thuần (`--pure`, chạy cả trong CI, không cần KiCad)
 

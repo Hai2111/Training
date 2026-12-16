@@ -16,7 +16,10 @@ Agent vẫn làm tay: xếp linh kiện, chọn hành lang, route tín hiệu th
 
 ## 2. Quy trình
 
-1. Viết `spec.json` cạnh board (đường dẫn tương đối tính từ thư mục của spec). Luôn đặt `out` khác `pcb`.
+1. Viết `spec.json` cạnh board (đường dẫn tương đối tính từ thư mục của spec). Không khai `out` thì kết quả ghi vào
+   `<pcb>.ops.kicad_pcb`; `out` trùng `pcb` bị từ chối trừ khi khai `"overwrite": true`.
+   Tool kiểm spec trước khi chạy: giá trị ngoài miền (dòng âm, `grid` = 0, `pitch` = 0…), net bắt buộc không có, `from`/`to` của cặp
+   không đúng net → lỗi mã 1; khoá lạ (gõ nhầm), net/pad tham chiếu không có, `zdiff` mà thiếu `stackup` → dòng `! cảnh báo` (mã 2).
 2. `run.cmd run spec.json`. Đọc dòng cuối `KẾT QUẢ`. Mã thoát 0 là xong.
 3. Mỗi dòng `!` là một việc. Sửa **spec** (hoặc board), chạy lại. Tool luôn đọc lại `pcb` gốc nên chạy lại không chồng kết quả.
 4. Cần chi tiết: `<out>.ops.json` (cả báo cáo), `<out>.drc.json` (DRC của KiCad), hoặc `--json`.
@@ -25,7 +28,7 @@ Agent vẫn làm tay: xếp linh kiện, chọn hành lang, route tín hiệu th
 
 ```json
 {
- "pcb": "in.kicad_pcb", "out": "out/board.kicad_pcb", "ground": "GND",
+ "pcb": "in.kicad_pcb", "out": "out/board.kicad_pcb", "overwrite": false, "ground": "GND",
  "fab": {"clearance": 0.2, "via": [0.6, 0.3], "via_pad_edge": 0.30, "edge": 0.3, "min_thickness": 0.2},
  "stackup": {"height": 0.2, "er": 4.3, "copper_um": 35},
 
@@ -64,6 +67,7 @@ Agent vẫn làm tay: xếp linh kiện, chọn hành lang, route tín hiệu th
 | `power.entries` | độ dài lối vào pad (mm từ tâm pad): rộng bằng pad, chỉ giữ khe gốc — dùng khi chân connector bên cạnh nằm trong khe w | phần trong pad + w/2 |
 | `power.routes` | trace mồi viết bằng cú pháp đường tâm (`route_lang`): `"z:C1.1"` vào pad đúng trục, `"x=…"`, `"y=…"`, `"ne 0.5"`, `"via"` | — |
 | `power.relocate_gnd_vias` | bỏ via GND nằm trong khe w của pour mới; `stitch` đặt lại ở chỗ hợp lệ | false |
+| `power.via_plating_um` | bề dày mạ lỗ để ước tính dòng qua via (kiểm H19: mỗi chỗ đổi lớp đủ via cho dòng đi qua) | 25 |
 | `pairs[].path` | đường tâm, mọi đoạn bội số 45°; góc 90° được vát `chamfer` | chamfer = 2 × (width + gap) |
 | `pairs[].tail_width` | bề rộng đuôi; luôn ≤ cạnh nhỏ của pad đích (neck-down tự động) | = width |
 | `pairs[].clear_box` | xoá track cũ của hai net nằm trọn trong hộp; **hoàn lại** nếu cặp mới không ghi được | không xoá |
@@ -86,6 +90,9 @@ Agent vẫn làm tay: xếp linh kiện, chọn hành lang, route tín hiệu th
 | `! pad GND chưa có via cạnh pad` | thử `stitch.manual` (tool nói lý do nếu từ chối), tăng `pad_reach`, hoặc dời linh kiện |
 | `! via tay … bị từ chối: <lý do>` | chọn chỗ khác theo lý do |
 | `! chưa nối: …` | đồng bị cắt rời; xem pad được kể |
+| `! via: … chỗ đổi lớp … thiếu, cần >= n via` | thêm via ở chỗ đổi lớp đó (H19), hoặc giảm dòng nhánh nếu khai thừa |
+| `! cảnh báo: khoá lạ '…'` | sửa chính tả khoá; khoá ghi chú hãy bắt đầu bằng `_` |
+| `{"error": "cặp …: from[0] = … thuộc net …"}` | thứ tự `from`/`to` là [P, N] |
 | `! <loại DRC>` | lỗi do KiCad báo; xem `<out>.drc.json` |
 
 ## 5. Giới hạn đã biết

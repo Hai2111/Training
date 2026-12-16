@@ -2,8 +2,8 @@
 """pcbops — lệnh tự động cho các việc lặp lại của layout PCB trên BẤT KỲ board KiCad 10 nào.
 
 Agent viết một spec JSON nói ý đồ (net nào mang bao nhiêu dòng, cặp vi sai đi hành lang nào, nhóm nào phải bằng chiều dài, bước
-lưới via); tool làm hình học, kiểm clearance trước khi ghi, chạy DRC của KiCad và in vài dòng tóm tắt. Không bao giờ ghi đè đầu
-vào trừ khi out trùng pcb. Chạy bằng Python của KiCad (run.cmd tự tìm):
+lưới via); tool kiểm spec (khoá lạ, miền giá trị, net/pad tồn tại), làm hình học, kiểm clearance trước khi ghi, chạy DRC của KiCad
+và in vài dòng tóm tắt. Không có "out" thì ghi <pcb>.ops.kicad_pcb; ghi đè đầu vào chỉ khi khai "overwrite": true. Chạy bằng Python của KiCad (run.cmd tự tìm):
 
     run.cmd run spec.json
     run.cmd planes|power|pair|match|stitch --pcb IN --out OUT --spec spec.json
@@ -52,6 +52,7 @@ class Ctx:
         self.ground = spec.get("ground", "GND")
         self.report = {}
         self.rules = []            # (tên, điều kiện, khe mm) của khối luật pcbops
+        self.warnings = []         # cảnh báo cho agent (mỗi cảnh báo là một việc: mã thoát 2)
         self.pours = []            # (tên zone, net, w, refs miễn, layer)
         self.refresh()
 
@@ -93,7 +94,9 @@ class Ctx:
             board.GetBoardPolygonOutlines(outline)
         except TypeError:
             board.GetBoardPolygonOutlines(outline, True)
-        self.outline = self.rings(outline)
+        edge_items = [d for d in board.GetDrawings() if d.GetLayer() == self.pcbnew.Edge_Cuts]
+        edge_items += [g for f in board.GetFootprints() for g in f.GraphicalItems() if g.GetLayer() == self.pcbnew.Edge_Cuts]
+        self.outline = self.rings(outline) if edge_items else []      # không có Edge.Cuts: KiCad trả hộp bao, không phải đường bao
         xs = [x for ring in self.outline for x, _ in ring] or [0.0]
         ys = [y for ring in self.outline for _, y in ring] or [0.0]
         self.extent = (min(xs), min(ys), max(xs), max(ys))
@@ -207,6 +210,13 @@ class Ctx:
         shape = self.pcbnew.SHAPE_SEGMENT(self.vec(a), self.vec(b), self.mm(width))
         hits = self.conflicts(shape, net, layer_id, self.fab["clearance"] if clearance is None else clearance, skip)
         # zone khác net (pour nguồn): khoảng cách tới đường bao, lấy mẫu dọc đoạn
+        if self.outline:                                   # đồng phải nằm trong Edge.Cuts và cách mép ít nhất fab.edge
+            steps = max(2, int(math.dist(a, b) / 0.1) + 1)
+            for k in range(steps):
+                point = (a[0] + (b[0] - a[0]) * k / (steps - 1), a[1] + (b[1] - a[1]) * k / (steps - 1))
+                if geo.distance_to_rings(point, self.outline) != 0 or min(geo.depth_in_ring(point, r) for r in self.outline) < width / 2 + self.fab["edge"]:
+                    hits.append("mép board (Edge.Cuts)")
+                    break
         for no_vias, no_tracks, layers, rings in self.keepouts:
             if no_tracks and layer_id in layers:
                 steps = max(2, int(math.dist(a, b) / 0.1) + 1)
@@ -298,14 +308,18 @@ class Ctx:
         else:
             names = sorted(pad_nodes)
             pairs = [(a, b) for i, a in enumerate(names) for b in names[i + 1:]]
+        if net not in self.nets:
+            raise SpecError(f"không có net {net} trên board")
         result = (self.net_length(net), [t for t in self.net_tracks(net)], None)
         longest = -1.0
+        found = False
         for a, b in pairs:
             best, back = dijkstra(pad_nodes[a])
             reach = [(best[n], n) for n in pad_nodes[b] if n in best]
             if not reach:
                 continue
             cost, node = min(reach)
+            found = True
             if between or cost > longest:
                 used = []
                 while node in back:
@@ -314,6 +328,8 @@ class Ctx:
                         used.append(track)
                 result = (cost, used, (a, b))
                 longest = cost
+        if between and not found:
+            raise SpecError(f"net {net}: không có đường nối bằng track giữa {between[0]} và {between[1]} (net bị đứt?)")
         return result
 
     def delete(self, item):
@@ -385,6 +401,8 @@ def op_power(ctx, cfg):
             x1, y1, x2, y2 = branch["box"]
             inside = [t for t in rest if all(x1 <= q[0] <= x2 and y1 <= q[1] <= y2 for q in (ctx.pt(t.GetStart()), ctx.pt(t.GetEnd())))]
             rest = [t for t in rest if t not in inside]
+            if not inside:
+                ctx.warnings.append(f"power.branches: box {branch['box']} của {net} không chứa trọn track nào (toạ độ nhầm?)")
             groups.append((net, branch["amps"], inside, f"b{index}"))
         groups.append((net, amps, rest, ""))
     result = []
@@ -456,6 +474,34 @@ def op_power(ctx, cfg):
                 priority -= 1
         result.append({"net": net + (f"[{suffix}]" if suffix else ""), "amps": amps, "w": w, "pour": True, "layers": sorted(k for k, v in by_layer.items() if v),
                        "exempt_pads_of": sorted(refs)})
+    # H19: đổi lớp nguồn đủ via — gom via của net thành cụm (cách nhau <= 2 mm), mỗi cụm phải chịu được dòng của net/nhánh đi qua
+    via_warnings = []
+    plating = cfg.get("via_plating_um", 25.0)
+    for net, amps, tracks, suffix in groups:
+        if not tracks or amps <= 0:
+            continue
+        layers = {t.GetLayer() for t in tracks}
+        if len(layers) < 2:
+            continue
+        net_vias = [v for v in ctx.board.GetTracks() if v.GetClass() == "PCB_VIA" and v.GetNetname() == net]
+        ends = [p for t in tracks for p in (ctx.pt(t.GetStart()), ctx.pt(t.GetEnd()))]
+        mine = [v for v in net_vias if any(math.dist(ctx.pt(v.GetPosition()), p) < 1e-3 for p in ends)]
+        clusters = []
+        for via in mine:
+            point = ctx.pt(via.GetPosition())
+            for cluster in clusters:
+                if any(math.dist(point, ctx.pt(other.GetPosition())) <= 2.0 for other in cluster):
+                    cluster.append(via)
+                    break
+            else:
+                clusters.append([via])
+        for cluster in clusters:
+            capacity = sum(geo.via_amps(ctx.to_mm(v.GetDrill()), plating, rise) for v in cluster)
+            if capacity < amps:
+                each = geo.via_amps(ctx.to_mm(cluster[0].GetDrill()), plating, rise)
+                at = ctx.pt(cluster[0].GetPosition())
+                via_warnings.append(f"{net}{'[' + suffix + ']' if suffix else ''}: chỗ đổi lớp tại ({at[0]:.2f}, {at[1]:.2f}) có {len(cluster)} via "
+                                    f"~{capacity:.1f} A < {amps:g} A: thiếu, cần >= {math.ceil(amps / each)} via khoan {ctx.to_mm(cluster[0].GetDrill()):g} mm (H19)")
     relocated = []
     if cfg.get("relocate_gnd_vias") and ctx.pours:
         radius = ctx.fab["via"][0] / 2
@@ -468,6 +514,7 @@ def op_power(ctx, cfg):
                 relocated.append([round(point[0], 3), round(point[1], 3)])
                 ctx.delete(item)
     ctx.report["power"] = {"seed_width": seed, "routes_drawn": drawn, "nets": result, "gnd_vias_removed_from_w_gap": relocated,
+                           "via_warnings": via_warnings,
                            "note": "w theo IPC-2221 (đồng ngoài, tăng nhiệt cho trước) là ước tính"}
 
 
@@ -522,6 +569,17 @@ def op_pairs(ctx, pairs):
             continue
         start_pads = [ctx.pad(spec["from"][0]), ctx.pad(spec["from"][1])]
         end_pads = [ctx.pad(spec["to"][0]), ctx.pad(spec["to"][1])]
+        for pad, net, key in ((start_pads[0], p_net, "from[0]"), (start_pads[1], n_net, "from[1]"), (end_pads[0], p_net, "to[0]"), (end_pads[1], n_net, "to[1]")):
+            if pad.GetNetname() != net:
+                restore()
+                raise SpecError(f"cặp {p_net}/{n_net}: {key} = {ctx.pad_name(pad)} thuộc net {pad.GetNetname() or '(không net)'}, không phải {net} "
+                                f"(thứ tự from/to là [P, N])")
+        off_layer = [ctx.pad_name(p) for p in start_pads + end_pads if not p.IsOnLayer(ctx.layer(layer))]
+        if off_layer:
+            restore()
+            out.append({"pair": [p_net, n_net], "ok": False, "written": False, "restored": removed,
+                        "problems": [f"pad {', '.join(off_layer)} không nằm trên lớp {layer}: đổi layer hoặc thêm via (chưa hỗ trợ via giữa cặp)"]})
+            continue
         sp = [ctx.pt(p.GetPosition()) for p in start_pads]
         if math.dist(sp[0], plus[0]) + math.dist(sp[1], minus[0]) <= math.dist(sp[0], minus[0]) + math.dist(sp[1], plus[0]):
             sides = (plus, minus)
@@ -999,6 +1057,8 @@ def problems_count(result):
     count += sum(1 for pair in result.get("pairs", []) if not pair.get("ok"))
     count += sum(1 for group in result.get("match", []) if not group.get("ok"))
     count += len(result.get("match_skipped", []))
+    count += len(result.get("warnings", []))
+    count += len((result.get("power") or {}).get("via_warnings", []))
     count += sum(1 for region in (result.get("planes") or {}).get("regions", []) if isinstance(region, dict) and region.get("note"))
     count += sum(1 for net in (result.get("power") or {}).get("nets", []) if net.get("note"))
     count += len((result.get("stitch") or {}).get("gnd_pads_without_via", []))
@@ -1007,14 +1067,129 @@ def problems_count(result):
     return count
 
 
+
+# ----------------------------------------------------------------------------------------------------------------------------
+SCHEMA = {
+    "_top": {"pcb", "out", "overwrite", "ground", "fab", "stackup", "planes", "power", "pairs", "match", "stitch", "check"},
+    "fab": {"clearance", "via", "via_pad_edge", "edge", "min_thickness"},
+    "stackup": {"height", "er", "copper_um"},
+    "planes": {"layers", "pad_connection", "regions"},
+    "planes.regions": {"net", "layer", "polygon", "priority", "name", "pad_connection"},
+    "power": {"seed_width", "rise_c", "copper_um", "nets", "branches", "entries", "routes", "relocate_gnd_vias", "via_plating_um"},
+    "power.branches": {"net", "box", "amps"},
+    "power.routes": {"net", "amps", "layer", "path"},
+    "pairs": {"p", "n", "from", "to", "path", "width", "gap", "layer", "chamfer", "tail_width", "clear_box", "zdiff", "rise_ns"},
+    "match": {"nets", "tolerance", "target", "between", "amplitude", "pitch", "partial", "length", "pad_margin"},
+    "stitch": {"grid", "spacing", "pad_vias", "big_pad_vias", "big_pad_mm2", "pad_reach", "pad_spacing", "fence", "fence_nets",
+               "fence_pitch", "fence_gap", "grid_enabled", "manual"},
+}
+
+
+def validate_spec(spec, ctx):
+    """Kiểm spec trước khi động vào board. Lỗi chắc chắn (giá trị ngoài miền, net bắt buộc không có) -> SpecError (mã 1);
+    khoá lạ, net/pad tham chiếu không có -> cảnh báo (mã 2). Khoá bắt đầu bằng "_" là ghi chú, bỏ qua."""
+    warn = ctx.warnings.append
+
+    def unknown(where, data, allowed):
+        if isinstance(data, dict):
+            for key in data:
+                if not key.startswith("_") and key not in allowed:
+                    warn(f"khoá lạ '{key}' trong {where} (bị bỏ qua; gõ nhầm?) — khoá hợp lệ: {', '.join(sorted(allowed))}")
+
+    def positive(where, value, allow_zero=False):
+        if value is None:
+            return
+        if not isinstance(value, (int, float)) or value < 0 or (value == 0 and not allow_zero):
+            raise SpecError(f"{where} = {value!r}: phải là số {'>= 0' if allow_zero else '> 0'}")
+
+    unknown("spec", spec, SCHEMA["_top"])
+    for section in ("fab", "stackup", "planes", "power", "stitch"):
+        if isinstance(spec.get(section), dict):
+            unknown(section, spec[section], SCHEMA[section])
+    fab = spec.get("fab", {})
+    for key in ("clearance", "via_pad_edge", "min_thickness"):
+        positive(f"fab.{key}", fab.get(key))
+    positive("fab.edge", fab.get("edge"), allow_zero=True)
+    if "via" in fab and not (isinstance(fab["via"], list) and len(fab["via"]) == 2 and fab["via"][0] > fab["via"][1] > 0):
+        raise SpecError(f"fab.via = {fab['via']!r}: phải là [đường kính, lỗ khoan] với đường kính > lỗ khoan > 0")
+    if spec.get("stackup"):
+        positive("stackup.height", spec["stackup"].get("height"))
+        positive("stackup.er", spec["stackup"].get("er"))
+    needs_ground = any(spec.get(key) not in (None, False) for key in ("planes", "stitch"))
+    if needs_ground and ctx.ground not in ctx.nets:
+        raise SpecError(f"không có net GND tên '{ctx.ground}' trên board (khoá ground); các net có: "
+                        + ", ".join(sorted(str(n) for n in ctx.nets.keys() if str(n))[:20]))
+    planes = spec.get("planes") or {}
+    if isinstance(planes, dict):
+        for index, region in enumerate(planes.get("regions", [])):
+            unknown(f"planes.regions[{index}]", region, SCHEMA["planes.regions"])
+            if region.get("net") not in ctx.nets:
+                raise SpecError(f"planes.regions[{index}]: không có net {region.get('net')}")
+    power = spec.get("power") or {}
+    if isinstance(power, dict):
+        positive("power.seed_width", power.get("seed_width"))
+        for net, amps in (power.get("nets") or {}).items():
+            positive(f"power.nets.{net}", amps)
+        for index, branch in enumerate(power.get("branches", [])):
+            unknown(f"power.branches[{index}]", branch, SCHEMA["power.branches"])
+            positive(f"power.branches[{index}].amps", branch.get("amps"))
+            box = branch.get("box", [])
+            if len(box) != 4 or box[0] >= box[2] or box[1] >= box[3]:
+                raise SpecError(f"power.branches[{index}].box = {box!r}: phải là [x1, y1, x2, y2] với x1 < x2, y1 < y2")
+        for index, route in enumerate(power.get("routes", [])):
+            unknown(f"power.routes[{index}]", route, SCHEMA["power.routes"])
+            positive(f"power.routes[{index}].amps", route.get("amps"), allow_zero=True)
+            if route.get("net") not in ctx.nets:
+                raise SpecError(f"power.routes[{index}]: không có net {route.get('net')}")
+        for pad_name in (power.get("entries") or {}):
+            if pad_name not in ctx.pad_objs:
+                warn(f"power.entries: không có pad {pad_name} (bị bỏ qua)")
+    for index, pair in enumerate(spec.get("pairs") or []):
+        unknown(f"pairs[{index}]", pair, SCHEMA["pairs"])
+        for key in ("width", "gap", "chamfer", "tail_width", "zdiff", "rise_ns"):
+            positive(f"pairs[{index}].{key}", pair.get(key))
+        for key in ("p", "n"):
+            if pair.get(key) not in ctx.nets:
+                raise SpecError(f"pairs[{index}].{key}: không có net {pair.get(key)}")
+        if pair.get("zdiff") and not spec.get("stackup"):
+            warn(f"pairs[{index}] có zdiff = {pair['zdiff']} nhưng spec không có stackup: trở kháng KHÔNG được kiểm")
+    for index, group in enumerate(spec.get("match") or []):
+        unknown(f"match[{index}]", group, SCHEMA["match"])
+        positive(f"match[{index}].tolerance", group.get("tolerance"), allow_zero=True)
+        for key in ("pitch", "amplitude", "pad_margin"):
+            positive(f"match[{index}].{key}", group.get(key))
+        if len(group.get("nets", [])) < 2:
+            raise SpecError(f"match[{index}].nets: cần ít nhất hai net")
+        for net in group["nets"]:
+            if net not in ctx.nets:
+                raise SpecError(f"match[{index}]: không có net {net}")
+        if group.get("length", "path") not in ("path", "total"):
+            raise SpecError(f"match[{index}].length = {group['length']!r}: chỉ nhận 'path' hoặc 'total'")
+    stitch = spec.get("stitch") or {}
+    if isinstance(stitch, dict):
+        for key in ("grid", "fence_pitch", "big_pad_mm2"):
+            positive(f"stitch.{key}", stitch.get(key))
+        for key in ("spacing", "pad_reach", "pad_spacing", "pad_vias", "big_pad_vias", "fence_gap"):
+            positive(f"stitch.{key}", stitch.get(key), allow_zero=True)
+        for net in stitch.get("fence_nets", []):
+            if net not in ctx.nets:
+                warn(f"stitch.fence_nets: không có net {net} (bị bỏ qua)")
+
 # ----------------------------------------------------------------------------------------------------------------------------
 STEPS = (("planes", op_planes), ("power", op_power), ("pairs", op_pairs), ("match", op_match), ("stitch", op_stitch))
 
 
+def default_out(pcb):
+    return os.path.splitext(pcb)[0] + ".ops.kicad_pcb"
+
+
 def run(spec, pcb=None, out=None, only=None):
     pcb = pcb or spec["pcb"]
-    out = out or spec.get("out") or pcb
+    out = out or spec.get("out") or default_out(pcb)
+    if os.path.abspath(out) == os.path.abspath(pcb) and not spec.get("overwrite"):
+        raise SpecError("out trùng pcb: sẽ ghi đè board đầu vào; đặt out khác, hoặc khai \"overwrite\": true nếu thật sự muốn")
     ctx = Ctx(pcb, spec)
+    validate_spec(spec, ctx)
     for key, function in STEPS:
         if only and key not in only:
             continue
@@ -1022,7 +1197,7 @@ def run(spec, pcb=None, out=None, only=None):
             function(ctx, spec[key])
             ctx.refresh()
     board = save_and_fill(ctx, out)
-    result = {"pcb": out, "ground": ctx.ground, **ctx.report}
+    result = {"pcb": out, "ground": ctx.ground, **ctx.report, "warnings": ctx.warnings}
     if spec.get("check", True) is not False:
         result["check"] = op_check(out, spec, ctx.pours, board)
     report_path = os.path.splitext(out)[0] + ".ops.json"
@@ -1063,6 +1238,8 @@ def summary(result):
             lines.append(f"  {item['note']}")
     if "power" in result and result["power"].get("gnd_vias_removed_from_w_gap"):
         lines.append(f"power: bỏ {len(result['power']['gnd_vias_removed_from_w_gap'])} via GND nằm trong khe w (stitch đặt lại chỗ hợp lệ)")
+    for warning in (result.get("power") or {}).get("via_warnings", []):
+        lines.append(f"  ! via: {warning}")
     if "power" in result:
         for net in result["power"]["nets"]:
             lines.append(f"power {net['net']}: {net.get('amps')} A -> w {net.get('w')} mm" + (" pour" if net.get("pour") else "") +
@@ -1100,6 +1277,8 @@ def summary(result):
         for region in planes.get("regions", []):
             if isinstance(region, dict) and region.get("note"):
                 lines.append(f"  ! {region['name']}: {region['note']}")
+    for warning in result.get("warnings", []):
+        lines.append(f"  ! cảnh báo: {warning}")
     remaining = problems_count(result)
     lines.append("KẾT QUẢ: sạch" if remaining == 0 else
                  f"KẾT QUẢ: còn {remaining} việc (số DRC ở dòng đầu và các dòng '!'), chi tiết trong {os.path.basename(result.get('report', '')) or 'báo cáo --json'}")
@@ -1168,7 +1347,7 @@ def main(argv=None):
                     spec[key] = {}
                 else:
                     raise SpecError(f"lệnh {args.command} cần khoá '{key}' trong spec")
-        result = run(spec, pcb, args.out or spec.get("out") or pcb, only)
+        result = run(spec, pcb, args.out or spec.get("out"), only)
     print(json.dumps(result, indent=1, ensure_ascii=False) if args.json else summary(result))
     return 0 if problems_count(result) == 0 else 2
 

@@ -15,6 +15,14 @@ def ipc_width(amps, rise_c=10.0, copper_um=35.0):
     return area_mil2 / (copper_um / 25.4) * 0.0254
 
 
+def via_amps(drill, plating_um=25.0, rise_c=10.0):
+    """Dòng (A) một via chịu được: tiết diện thành lỗ mạ pi * (khoan + mạ) * mạ, tra IPC-2221 cho dây TRONG (k = 0.024, an toàn
+    hơn dây ngoài). Ước tính: 0.3 mm ~ 0.95 A, 0.4 mm ~ 1.15 A ở +10 °C."""
+    plating = plating_um / 1000.0
+    area_mil2 = math.pi * (drill + plating) * plating / 0.00064516
+    return 0.024 * rise_c ** 0.44 * area_mil2 ** 0.725
+
+
 def round_up(value, step=0.05):
     return round(math.ceil(value / step - 1e-9) * step, 4)
 

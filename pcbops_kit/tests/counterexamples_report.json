@@ -1,0 +1,234 @@
+[
+ {
+  "case": "C01_pair_pads_swapped",
+  "group": "đầu vào sai",
+  "expected": "from của P là pad thuộc net N: từ chối (mã 1), không nối chập hai net",
+  "pass": true,
+  "exit": 1,
+  "observed": "SpecError: cặp USB_DP/USB_DN: from[0] = J1.A7 thuộc net USB_DN, không phải USB_DP (thứ tự from/to là [P, N])"
+ },
+ {
+  "case": "C02_pair_layer_without_pads",
+  "group": "hình học",
+  "expected": "cặp trên B.Cu trong khi pad là SMD ở F.Cu: không ghi, nói rõ pad không nằm trên lớp",
+  "pass": true,
+  "exit": 2,
+  "observed": "e,\n   \"written\": false,\n   \"restored\": 6,\n   \"problems\": [\n    \"pad J1.B6, J1.A7, U1.5, U1.6 không nằm trên lớp B.Cu: đổi layer hoặc thêm via (chưa hỗ trợ via giữa cặp)\"\n   ]\n  }\n ],\n \"warnings\": [],\n \"report\": \"C:\\\\Users\\\\Hahai\\\\AppData\\\\Local\\\\Temp\\\\pcbops_counter_syk2_wwt\\\\C02\\\\out/b.ops.json\"\n}"
+ },
+ {
+  "case": "C03_pair_through_keepout",
+  "group": "hình học",
+  "expected": "đường tâm đi qua vùng cấm track: không ghi, có 'keepout' trong chỗ xung đột",
+  "pass": true,
+  "exit": 2,
+  "observed": "\": [\n      [\n       7.6,\n       9.5\n      ],\n      [\n       7.6,\n       18.6986\n      ]\n     ],\n     \"hits\": [\n      \"keepout (cấm track)\"\n     ]\n    }\n   ],\n   \"restored\": 6\n  }\n ],\n \"warnings\": [],\n \"report\": \"C:\\\\Users\\\\Hahai\\\\AppData\\\\Local\\\\Temp\\\\pcbops_counter_syk2_wwt\\\\C03\\\\out/b.ops.json\"\n}"
+ },
+ {
+  "case": "C04_segment_outside_board",
+  "group": "hình học",
+  "expected": "đoạn track nằm ngoài Edge.Cuts phải bị coi là xung đột",
+  "pass": true,
+  "exit": 0,
+  "observed": "[\"mép board (Edge.Cuts)\"]"
+ },
+ {
+  "case": "C05_typo_top_level_key",
+  "group": "báo sạch nhưng sai",
+  "expected": "khoá 'stich' gõ nhầm: cảnh báo khoá lạ và không báo sạch",
+  "pass": true,
+  "exit": 2,
+  "observed": "khoá lạ 'stich' trong spec (bị bỏ qua; gõ nhầm?) — khoá hợp lệ: check, fab, ground, match, out, overwrite, pairs, pcb, planes, power, stackup, stitch"
+ },
+ {
+  "case": "C06_typo_sub_key",
+  "group": "báo sạch nhưng sai",
+  "expected": "khoá con 'grd' gõ nhầm trong stitch: cảnh báo",
+  "pass": true,
+  "exit": 2,
+  "observed": "khoá lạ 'grd' trong stitch (bị bỏ qua; gõ nhầm?) — khoá hợp lệ: big_pad_mm2, big_pad_vias, fence, fence_gap, fence_nets, fence_pitch, grid, grid_enabled, manual, pad_reach, pad_spacing, pad_vias, spacing"
+ },
+ {
+  "case": "C07_default_out_overwrites_input",
+  "group": "đầu vào sai",
+  "expected": "spec không có 'out': không được ghi đè board đầu vào",
+  "pass": true,
+  "exit": 0,
+  "observed": "wt\\\\C07\\\\in.ops.kicad_pcb\",\n \"ground\": \"GND\",\n \"planes\": {\n  \"ground\": \"GND\",\n  \"created\": [\n   \"F.Cu\",\n   \"B.Cu\"\n  ],\n  \"kept\": [],\n  \"regions\": [],\n  \"pad_connection\": \"solid\"\n },\n \"warnings\": [],\n \"report\": \"C:\\\\Users\\\\Hahai\\\\AppData\\\\Local\\\\Temp\\\\pcbops_counter_syk2_wwt\\\\C07\\\\in.ops.ops.json\"\n}"
+ },
+ {
+  "case": "C08_grid_zero",
+  "group": "đầu vào sai",
+  "expected": "stitch.grid = 0: từ chối ngay (mã 1), không treo",
+  "pass": true,
+  "exit": 1,
+  "observed": "SpecError: stitch.grid = 0: phải là số > 0"
+ },
+ {
+  "case": "C09_negative_current",
+  "group": "đầu vào sai",
+  "expected": "dòng âm: từ chối (mã 1)",
+  "pass": true,
+  "exit": 1,
+  "observed": "SpecError: power.nets.VBUS = -3.0: phải là số > 0"
+ },
+ {
+  "case": "C10_ground_net_missing",
+  "group": "đầu vào sai",
+  "expected": "ground = 'GNDA' không có trên board: lỗi nói rõ net không tồn tại",
+  "pass": true,
+  "exit": 1,
+  "observed": "SpecError: không có net GND tên 'GNDA' trên board (khoá ground); các net có: CC1, CC2, GND, VBUS"
+ },
+ {
+  "case": "C11_match_unknown_net",
+  "group": "đầu vào sai",
+  "expected": "match có net không tồn tại: lỗi nói rõ tên net",
+  "pass": true,
+  "exit": 1,
+  "observed": "SpecError: match[0]: không có net NOPE"
+ },
+ {
+  "case": "C12_match_open_net",
+  "group": "báo sạch nhưng sai",
+  "expected": "net bị đứt giữa hai pad của between: báo không có đường nối, không âm thầm dùng tổng chiều dài",
+  "pass": true,
+  "exit": 1,
+  "observed": "SpecError: net SD_CLK: không có đường nối bằng track giữa J3.5 và U2.20 (net bị đứt?)"
+ },
+ {
+  "case": "C13_power_through_one_via",
+  "group": "báo sạch nhưng sai",
+  "expected": "3 A đổi lớp qua 1 via: cảnh báo số via không đủ dòng (H19)",
+  "pass": true,
+  "exit": 2,
+  "observed": "},\n     {\n      \"item\": \"track USB_DP\",\n      \"gap_mm\": 0.448,\n      \"at\": [\n       5.45,\n       8.7\n      ]\n     }\n    ]\n   }\n  ],\n  \"net_lengths_mm\": {},\n  \"impedance\": {},\n  \"gnd_vias\": 18\n },\n \"report\": \"C:\\\\Users\\\\Hahai\\\\AppData\\\\Local\\\\Temp\\\\pcbops_counter_syk2_wwt\\\\C13\\\\out/b.ops.json\"\n}"
+ },
+ {
+  "case": "C14_zdiff_without_stackup",
+  "group": "báo sạch nhưng sai",
+  "expected": "pair có zdiff nhưng spec không có stackup: cảnh báo trở kháng không được kiểm",
+  "pass": true,
+  "exit": 2,
+  "observed": "pairs[0] có zdiff = 90 nhưng spec không có stackup: trở kháng KHÔNG được kiểm"
+ },
+ {
+  "case": "C15_match_pitch_zero",
+  "group": "đầu vào sai",
+  "expected": "match.pitch = 0: từ chối rõ ràng, không lỗi chia cho 0",
+  "pass": true,
+  "exit": 1,
+  "observed": "SpecError: match[0].pitch = 0: phải là số > 0"
+ },
+ {
+  "case": "C16_branch_box_matches_nothing",
+  "group": "báo sạch nhưng sai",
+  "expected": "box của branches không chứa track nào (gõ nhầm toạ độ): cảnh báo",
+  "pass": true,
+  "exit": 2,
+  "observed": "power.branches: box [50, 50, 60, 60] của VBUS không chứa trọn track nào (toạ độ nhầm?)"
+ },
+ {
+  "case": "C17_entry_pad_typo",
+  "group": "báo sạch nhưng sai",
+  "expected": "entries trỏ tới pad không có ('J1.A99'): cảnh báo",
+  "pass": true,
+  "exit": 2,
+  "observed": "power.entries: không có pad J1.A99 (bị bỏ qua)"
+ },
+ {
+  "case": "C18_fence_net_typo",
+  "group": "báo sạch nhưng sai",
+  "expected": "fence_nets có net không tồn tại: cảnh báo",
+  "pass": true,
+  "exit": 2,
+  "observed": "stitch.fence_nets: không có net RS485_X (bị bỏ qua)"
+ },
+ {
+  "case": "C19_no_edge_cuts",
+  "group": "đầu vào sai",
+  "expected": "board không có Edge.Cuts: planes từ chối rõ ràng",
+  "pass": true,
+  "exit": 1,
+  "observed": "board không có đường bao Edge.Cuts kín"
+ },
+ {
+  "case": "C20_huge_current",
+  "group": "báo sạch nhưng sai",
+  "expected": "50 A trên board 13 x 15 mm: không được báo sạch",
+  "pass": true,
+  "exit": 2,
+  "observed": "]\n     },\n     {\n      \"item\": \"via GND\",\n      \"gap_mm\": -0.3,\n      \"at\": [\n       10.8,\n       13.8\n      ]\n     }\n    ]\n   }\n  ],\n  \"net_lengths_mm\": {},\n  \"impedance\": {},\n  \"gnd_vias\": 14\n },\n \"report\": \"C:\\\\Users\\\\Hahai\\\\AppData\\\\Local\\\\Temp\\\\pcbops_counter_syk2_wwt\\\\C20\\\\out/b.ops.json\"\n}"
+ },
+ {
+  "case": "C21_manual_via_outside",
+  "group": "hình học",
+  "expected": "via tay ngoài board: từ chối kèm lý do",
+  "pass": true,
+  "exit": 2,
+  "observed": "\"first_unconnected\": [],\n   \"report\": \"b.drc.json\"\n  },\n  \"track_widths_mm\": [\n   0.25\n  ],\n  \"tees_90\": [],\n  \"pours_pinched\": [],\n  \"net_lengths_mm\": {},\n  \"impedance\": {},\n  \"gnd_vias\": 15\n },\n \"report\": \"C:\\\\Users\\\\Hahai\\\\AppData\\\\Local\\\\Temp\\\\pcbops_counter_syk2_wwt\\\\C21\\\\out/b.ops.json\"\n}"
+ },
+ {
+  "case": "C22_pair_path_not_45",
+  "group": "đầu vào sai",
+  "expected": "đường tâm có đoạn lệch 45°: không ghi, báo lỗi đường tâm, track cũ được hoàn lại",
+  "pass": true,
+  "exit": 2,
+  "observed": ".drc.json\"\n  },\n  \"track_widths_mm\": [\n   0.25\n  ],\n  \"tees_90\": [],\n  \"pours_pinched\": [],\n  \"net_lengths_mm\": {\n   \"USB_DP\": 15.845,\n   \"USB_DN\": 15.108\n  },\n  \"impedance\": {},\n  \"gnd_vias\": 33\n },\n \"report\": \"C:\\\\Users\\\\Hahai\\\\AppData\\\\Local\\\\Temp\\\\pcbops_counter_syk2_wwt\\\\C22\\\\out/b.ops.json\"\n}"
+ },
+ {
+  "case": "C23_pair_tails_would_cross",
+  "group": "hình học",
+  "expected": "đường tâm vòng xuống dưới pad đích làm đuôi P/N có thể cắt nhau: không bao giờ ghi ra chập (DRC 0 lỗi)",
+  "pass": true,
+  "exit": 2,
+  "observed": ".drc.json\"\n  },\n  \"track_widths_mm\": [\n   0.25\n  ],\n  \"tees_90\": [],\n  \"pours_pinched\": [],\n  \"net_lengths_mm\": {\n   \"USB_DP\": 15.845,\n   \"USB_DN\": 15.108\n  },\n  \"impedance\": {},\n  \"gnd_vias\": 33\n },\n \"report\": \"C:\\\\Users\\\\Hahai\\\\AppData\\\\Local\\\\Temp\\\\pcbops_counter_syk2_wwt\\\\C23\\\\out/b.ops.json\"\n}"
+ },
+ {
+  "case": "C24_meander_beside_keepout",
+  "group": "hình học",
+  "expected": "vùng cấm track ngay cạnh đoạn dài duy nhất: meander không được lấn vào (không thêm lỗi DRC nào dính track USB)",
+  "pass": true,
+  "exit": 2,
+  "observed": ".drc.json\"\n  },\n  \"track_widths_mm\": [\n   0.25\n  ],\n  \"tees_90\": [],\n  \"pours_pinched\": [],\n  \"net_lengths_mm\": {\n   \"USB_DP\": 12.689,\n   \"USB_DN\": 14.459\n  },\n  \"impedance\": {},\n  \"gnd_vias\": 33\n },\n \"report\": \"C:\\\\Users\\\\Hahai\\\\AppData\\\\Local\\\\Temp\\\\pcbops_counter_syk2_wwt\\\\C24\\\\out/b.ops.json\"\n}"
+ },
+ {
+  "case": "C25_board_level_via_keepout",
+  "group": "hình học",
+  "expected": "vùng cấm via cấp board rộng giữa board: stitch không đặt via GND nào trong đó",
+  "pass": true,
+  "exit": 2,
+  "observed": "\"first_unconnected\": [],\n   \"report\": \"b.drc.json\"\n  },\n  \"track_widths_mm\": [\n   0.2\n  ],\n  \"tees_90\": [],\n  \"pours_pinched\": [],\n  \"net_lengths_mm\": {},\n  \"impedance\": {},\n  \"gnd_vias\": 105\n },\n \"report\": \"C:\\\\Users\\\\Hahai\\\\AppData\\\\Local\\\\Temp\\\\pcbops_counter_syk2_wwt\\\\C25\\\\out/b.ops.json\"\n}"
+ },
+ {
+  "case": "C26_entry_longer_than_track",
+  "group": "đầu vào sai",
+  "expected": "entries 50 mm (dài hơn cả track): không lỗi, không DRC lỗi",
+  "pass": true,
+  "exit": 2,
+  "observed": "]\n     },\n     {\n      \"item\": \"track CC1\",\n      \"gap_mm\": 0.607,\n      \"at\": [\n       7.75,\n       8.6\n      ]\n     }\n    ]\n   }\n  ],\n  \"net_lengths_mm\": {},\n  \"impedance\": {},\n  \"gnd_vias\": 14\n },\n \"report\": \"C:\\\\Users\\\\Hahai\\\\AppData\\\\Local\\\\Temp\\\\pcbops_counter_syk2_wwt\\\\C26\\\\out/b.ops.json\"\n}"
+ },
+ {
+  "case": "C27_unicode_space_path",
+  "group": "môi trường",
+  "expected": "thư mục có dấu tiếng Việt và dấu cách: chạy bình thường, có file kết quả",
+  "pass": true,
+  "exit": 0,
+  "observed": "report\": \"bản mới.drc.json\"\n  },\n  \"track_widths_mm\": [\n   0.25\n  ],\n  \"tees_90\": [],\n  \"pours_pinched\": [],\n  \"net_lengths_mm\": {},\n  \"impedance\": {},\n  \"gnd_vias\": 15\n },\n \"report\": \"C:\\\\Users\\\\Hahai\\\\AppData\\\\Local\\\\Temp\\\\pcbops_counter_syk2_wwt\\\\Tài liệu có dấu cách\\\\kết quả/bản mới.ops.json\"\n}"
+ },
+ {
+  "case": "C28_overwrite_opt_in",
+  "group": "đầu vào sai",
+  "expected": "overwrite: true với out trùng pcb: được phép, file đầu vào được ghi lại",
+  "pass": true,
+  "exit": 0,
+  "observed": "r_syk2_wwt\\\\C28\\\\in.kicad_pcb\",\n \"ground\": \"GND\",\n \"planes\": {\n  \"ground\": \"GND\",\n  \"created\": [\n   \"F.Cu\",\n   \"B.Cu\"\n  ],\n  \"kept\": [],\n  \"regions\": [],\n  \"pad_connection\": \"solid\"\n },\n \"warnings\": [],\n \"report\": \"C:\\\\Users\\\\Hahai\\\\AppData\\\\Local\\\\Temp\\\\pcbops_counter_syk2_wwt\\\\C28\\\\in.ops.json\"\n}"
+ },
+ {
+  "case": "C29_repeatable",
+  "group": "môi trường",
+  "expected": "chạy cùng spec hai lần: cùng số via, cùng pour, cùng kết quả kiểm",
+  "pass": true,
+  "exit": 2,
+  "observed": "]\n     },\n     {\n      \"item\": \"track CC1\",\n      \"gap_mm\": 0.607,\n      \"at\": [\n       7.75,\n       8.6\n      ]\n     }\n    ]\n   }\n  ],\n  \"net_lengths_mm\": {},\n  \"impedance\": {},\n  \"gnd_vias\": 11\n },\n \"report\": \"C:\\\\Users\\\\Hahai\\\\AppData\\\\Local\\\\Temp\\\\pcbops_counter_syk2_wwt\\\\C29\\\\out/b.ops.json\"\n}"
+ }
+]

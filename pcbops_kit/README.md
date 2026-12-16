@@ -21,6 +21,7 @@ run.cmd run examples\02_pair_T24\spec.json           cặp vi sai từ một đ�
 run.cmd run examples\03_stitch_T50\spec.json         plane + đổ via trên board 36 x 48 mm
 run.cmd run examples\04_match_T50\spec.json          bù chiều dài một bus (nhóm không đủ chỗ được hoàn lại)
 tests\run_selftest.cmd --pure --examples              tự kiểm (~40 s);  --corpus: 50 board (~6 phút)
+tests\run_counterexamples.cmd                         29 phản ví dụ: đầu vào cố ý gây khó (~8 phút)
 ```
 
 Linux/macOS: `./run.sh` (Python có module `pcbnew`).
@@ -35,7 +36,8 @@ Linux/macOS: `./run.sh` (Python có module `pcbnew`).
 | `lengths --pcb X [--nets A,B]` | chiều dài tổng và theo đường đi giữa hai pad của từng net |
 | `impedance --target 90 --height 0.2 --er 4.3` | gợi ý width/gap cho cặp vi sai (không cần KiCad) |
 
-Mã thoát: **0** sạch · **2** chạy xong nhưng còn việc cho agent (các dòng `!`) · **1** lỗi đầu vào (in một dòng `{"error": ...}`).
+Mã thoát: **0** sạch · **2** chạy xong nhưng còn việc cho agent (các dòng `!`, kể cả cảnh báo khoá lạ) · **1** lỗi đầu vào (in một dòng `{"error": ...}`).
+Không khai `out` thì kết quả ghi vào `<pcb>.ops.kicad_pcb`; ghi đè đầu vào chỉ khi khai `"overwrite": true`.
 
 ## Cấu trúc
 
@@ -51,6 +53,7 @@ eval/                    5 bài đánh giá cho agent khác + grade.cmd chấm k
 AGENT_GUIDE.md           quy trình, đủ khoá của spec, cách đọc tóm tắt, giới hạn
 TEST_REPORT.md           kết quả tự kiểm của bản này
 CHANGELOG.md             thay đổi và lỗi đã tìm thấy khi tự kiểm
+COUNTEREXAMPLES.md       29 phản ví dụ: hành vi đúng, kết quả bản cũ / bản mới, giới hạn còn lại
 ```
 
 Nguồn: repo `Hai2111/Training`, nhánh `vector/refkit-2026-12-01`, thư mục `pcbops_kit/`.
