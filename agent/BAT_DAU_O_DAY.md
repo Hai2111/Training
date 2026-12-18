@@ -79,6 +79,7 @@
 - Python 3.12 cho phần không cần KiCad: `refkit.pick`, `refkit.geometry`, `refkit.gaps`, `refkit.ground`, `refkit.diffpair`, dataset.
 - Python của KiCad hỏng nếu môi trường mang `PYTHONHOME`/`PYTHONPATH` của Python khác: xoá hai biến này trước khi gọi
   (`pcbops_kit\run.cmd` tự làm).
+- Gọi `pcbops_kit\run.cmd` bằng đường dẫn tương đối, đứng ở gốc repo (PowerShell hoặc cmd); đã chạy được trong thư mục có dấu cách và chữ có dấu. Nếu gọi qua `cmd /c` với đường dẫn tuyệt đối có dấu cách, bọc cả lệnh thêm một cặp ngoặc kép: `cmd /c ""C:\…\pcbops_kit\run.cmd" run "C:\…\spec.json""`.
 - Kiểm môi trường trước khi làm (khoảng 1 phút), chạy từ gốc repo:
   `python tools/build_dataset.py --check`, `python -m refkit.pick --selftest`, `pcbops_kit\tests\run_selftest.cmd --pure --examples`.
 
