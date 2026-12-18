@@ -1,5 +1,7 @@
 # Training — bộ bài test PCB placement/routing cho agent
 
+> **Agent tự layout: bắt đầu ở [agent/BAT_DAU_O_DAY.md](agent/BAT_DAU_O_DAY.md)** — quy trình từng bước có điểm dừng và tiêu chí đạt ([agent/QUY_TRINH_AGENT.md](agent/QUY_TRINH_AGENT.md)), mẫu tham số board, sổ luật 16/12, tool và ví dụ chạy được.
+
 Repo này là **bài test để agent luyện và tự sửa sai** trên các topology mạch nhỏ, lặp lại nhiều, xây từ các linh kiện hay gặp (USB-C, CH340C, STM8S003, ESP32-S3, AMS1117/AP2112K, AO3400A/AO3401A, SP3485, microSD, TVS/ESD, JST/header…).
 
 ```

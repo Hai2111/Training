@@ -14,7 +14,7 @@
 | Footprint bước nhỏ | khả năng pad – pad của xưởng (`fab.pad_gap`) | tự thêm luật `PAD_GAP_<ref>` cho cặp pad của chính footprint có khe nhỏ hơn `fab.clearance` (LGA, QFN); khe dưới `fab.pad_gap` thì cảnh báo; track, via, zone vẫn giữ `fab.clearance` |
 | Kiểm | đọc tóm tắt, quyết định sửa gì | DRC KiCad (kèm vài mục "chưa nối"), bề rộng track, chạc 90°, pour bị thắt kèm **vật cản**, chiều dài, trở kháng ước tính |
 
-Agent vẫn làm tay: xếp linh kiện, chọn hành lang, route tín hiệu thường, và quyết định khi tool báo không làm được.
+Agent vẫn quyết định: xếp linh kiện, chọn hành lang và đường tâm của từng net, và cách xử lý khi tool báo không làm được. Tín hiệu thường vẽ bằng `power.routes` với `"amps": 0` (tool vẽ đúng đường tâm, không tự tìm đường).
 
 ## 2. Quy trình
 
@@ -70,7 +70,7 @@ Agent vẫn làm tay: xếp linh kiện, chọn hành lang, route tín hiệu th
 | `power.nets` | dòng (A) của cả net | — |
 | `power.branches` | track nằm trọn trong `box` lấy dòng riêng (nhánh hẹp hơn trục) | — |
 | `power.entries` | độ dài lối vào pad (mm từ tâm pad): rộng bằng pad, chỉ giữ khe gốc — dùng khi chân connector bên cạnh nằm trong khe w | phần trong pad + w/2 |
-| `power.routes` | trace mồi viết bằng cú pháp đường tâm (`route_lang`): `"z:C1.1"` vào pad đúng trục, `"x=…"`, `"y=…"`, `"ne 0.5"`, `"via"` | — |
+| `power.routes` | trace mồi viết bằng cú pháp đường tâm (`route_lang`): `"z:C1.1"` vào pad đúng trục, `"x=…"`, `"y=…"`, `"ne 0.5"`, `"via"`. `"amps": 0` = chỉ vẽ trace, không pour: dùng để đi dây **tín hiệu** trên board bất kỳ (ví dụ chạy được: `agent/examples/T41_route_signals/` của repo Training). Tool vẽ đúng như viết, không tự tránh vật cản: chạy `check` sau mỗi khối | — |
 | `power.relocate_gnd_vias` | bỏ via GND nằm trong khe w của pour mới; `stitch` đặt lại ở chỗ hợp lệ | false |
 | `power.via_plating_um` | bề dày mạ lỗ để ước tính dòng qua via (kiểm H19: mỗi chỗ đổi lớp đủ via cho dòng đi qua) | 25 |
 | `pairs[].path` | đường tâm, mọi đoạn bội số 45°; góc 90° được vát `chamfer` | chamfer = 2 × (width + gap) |

@@ -1,0 +1,168 @@
+{
+ "_doc": "Tham số board theo mục 6 sổ luật 16/12 (refdesigns_rulebook/SO_LUAT_LAYOUT_2026-12-16.md). Mục ghi REQUIRED thiếu thì hỏi người; mục có giá trị sẵn là mặc định: dùng và ghi vào báo cáo là giả định. Khoá bắt đầu bằng _ là ghi chú. Cách ghép vào spec của pcbops: agent/QUY_TRINH_AGENT.md, mục cuối.",
+ "board": {
+  "name": "REQUIRED",
+  "layers": 2,
+  "thickness_mm": "REQUIRED (thường 1.6)",
+  "copper_um": 35,
+  "size_mm": "REQUIRED [rộng, cao] hoặc 'theo Edge.Cuts có sẵn'",
+  "enclosure_notes": "chiều cao linh kiện, vùng cấm cơ khí, cạnh nào ra connector"
+ },
+ "fab": {
+  "_note": "năng lực của xưởng đã chọn; sàn cứng của mọi khoảng cách (H25). Số dưới đây là của JLCPCB 2 lớp, kiểm lại khi đặt.",
+  "name": "REQUIRED",
+  "clearance": 0.2,
+  "via": [
+   0.6,
+   0.3
+  ],
+  "via_pad_edge": 0.3,
+  "edge": 0.3,
+  "min_thickness": 0.2,
+  "pad_gap": 0.15
+ },
+ "seed_width_mm": 0.25,
+ "rise_c": 10,
+ "power": {
+  "_note": "dòng lấy từ tải thật (datasheet IC, định mức connector), không lấy từ bề rộng track có sẵn. Với trace mồi 0.25 mm, đồng 35 um, tăng nhiệt 10 C: tới khoảng 0.85 A trace mồi đủ (IPC-2221), từ khoảng 0.9 A tool đổ pour rộng w.",
+  "nets": {
+   "VIN_EXAMPLE": {
+    "amps": "REQUIRED",
+    "why": "tải nào, tính thế nào"
+   }
+  },
+  "branches": [
+   {
+    "_note": "nhánh nhỏ hơn trục (1B): track nằm trọn trong hộp lấy dòng này",
+    "net": "",
+    "box": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "amps": 0
+   }
+  ],
+  "low_current_routes": [
+   "đường cảm biến FB, nhánh kéo lên EN/SST, đầu SW của tụ boot: giữ trace mồi, không pour"
+  ],
+  "flow_order": {
+   "VIN_EXAMPLE": [
+    "J1.1",
+    "D1.1 (TVS)",
+    "C1.1",
+    "U1.VIN"
+   ]
+  }
+ },
+ "smps": [
+  {
+   "_note": "mỗi bộ nguồn xung một mục; chỉ đo (H30–H34). Xem pcbops_kit/AGENT_GUIDE.md mục smps.",
+   "name": "",
+   "kind": "buck_sync | buck_async | boost",
+   "layer": "F.Cu",
+   "hot_loop": [
+    "Cin.1",
+    "U.VIN",
+    "U.GND",
+    "Cin.2"
+   ],
+   "sw_net": "SW",
+   "inductor": "L1",
+   "quiet_nets": [
+    "FB",
+    "EN"
+   ],
+   "fb": {
+    "pin": "U.FB",
+    "top": "Rtop.1",
+    "sense": "Cout.1"
+   },
+   "boot": {
+    "pads": [
+     "Cb.1",
+     "Cb.2"
+    ],
+    "pins": [
+     "U.BST",
+     "L1.1"
+    ]
+   },
+   "cell_nets": [
+    "VIN",
+    "SW",
+    "BST",
+    "GND",
+    "VOUT"
+   ]
+  }
+ ],
+ "diff_pairs": [
+  {
+   "p": "",
+   "n": "",
+   "zdiff_ohm": null,
+   "rise_ns": null,
+   "width": null,
+   "gap": null,
+   "tolerance_mm": 0.05,
+   "_note": "zdiff trống = không cần kiểm soát trở kháng; khi có zdiff thì phải có stackup_for_impedance"
+  }
+ ],
+ "stackup_for_impedance": {
+  "height": null,
+  "er": null
+ },
+ "sensitive_nets": [
+  {
+   "net": "",
+   "keep_from": [
+    "SW"
+   ],
+   "gap_mm": null,
+   "_note": "gap trống = w lớn nhất của pour nguồn nhiễu (H32)"
+  }
+ ],
+ "noise_sources": [
+  {
+   "what": "",
+   "why": ""
+  }
+ ],
+ "fixed_parts": [
+  {
+   "ref": "",
+   "at": null,
+   "rot": null,
+   "side": "F",
+   "edge": "N|E|S|W",
+   "why": "REQUIRED với connector, lỗ bắt vít"
+  }
+ ],
+ "keepouts": [
+  {
+   "layer": "F.Cu",
+   "polygon": [],
+   "deny": [
+    "tracks",
+    "vias",
+    "zones"
+   ],
+   "why": "anten / cảm biến (H13, H37)"
+  }
+ ],
+ "decisions": {
+  "_note": "câu còn chờ chủ repo (mục 7 sổ luật); giá trị dưới đây là mặc định tạm = cách tool đang làm",
+  "H17_w_upper_limit_mm": null,
+  "H17_gnd_via_keeps_w": true,
+  "H22_via_pad_edge_mm": 0.3,
+  "H24_gnd_pad_connection": "solid",
+  "H31_power_cell": true,
+  "H36_kelvin_vss_vm": true,
+  "H37_humidity_sensor_no_copper_both_layers": true
+ },
+ "sources": [
+  "datasheet, EVM, trang năng lực xưởng đã dùng"
+ ]
+}

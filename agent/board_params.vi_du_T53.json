@@ -1,0 +1,157 @@
+{
+ "_doc": "Ví dụ đã điền cho bài T53 (buck TPS563200 12 V -> 5 V 2 A). Board kết quả: refdesigns_rulebook/T53_buck_tps563200_sync/board.kicad_pcb; dòng và lý do lấy từ refkit/rulebook_params.json.",
+ "board": {
+  "name": "T53_buck_tps563200_sync",
+  "layers": 2,
+  "thickness_mm": 1.6,
+  "copper_um": 35,
+  "size_mm": [
+   28.02,
+   17.45
+  ],
+  "enclosure_notes": "J1 (12 V vào) cạnh W, J2 (5 V ra) cạnh E"
+ },
+ "fab": {
+  "name": "JLCPCB 2 lớp (kiểm lại khi đặt)",
+  "clearance": 0.2,
+  "via": [
+   0.6,
+   0.3
+  ],
+  "via_pad_edge": 0.3,
+  "edge": 0.3,
+  "min_thickness": 0.2,
+  "pad_gap": 0.15
+ },
+ "seed_width_mm": 0.25,
+ "rise_c": 10,
+ "power": {
+  "nets": {
+   "+12V": {
+    "amps": 0.95,
+    "why": "5 V x 2 A / 12 V / hiệu suất 0.9 = 0.93 A"
+   },
+   "SW": {
+    "amps": 2.0,
+    "why": "nút SW mang dòng cuộn cảm 2 A"
+   },
+   "+5V": {
+    "amps": 2.0,
+    "why": "định mức ra của board, giới hạn bởi 2 via SW ở mỗi chỗ đổi lớp (H19)"
+   }
+  },
+  "branches": [],
+  "low_current_routes": [
+   "đường cảm biến FB: +5V từ C6.1 về R1.1 (Kelvin)",
+   "đầu SW của tụ boot C4.2 -> L1.1",
+   "nhánh +12V kéo lên EN qua R3"
+  ],
+  "flow_order": {
+   "+12V": [
+    "J1.1",
+    "C1.1",
+    "C2.1",
+    "C3.1",
+    "U1.3"
+   ],
+   "+5V": [
+    "L1.2",
+    "C5.1",
+    "C6.1",
+    "J2.1"
+   ]
+  }
+ },
+ "smps": [
+  {
+   "name": "TPS563200 buck đồng bộ",
+   "kind": "buck_sync",
+   "layer": "F.Cu",
+   "hot_loop": [
+    "C3.1",
+    "U1.3",
+    "U1.1",
+    "C3.2"
+   ],
+   "sw_net": "SW",
+   "inductor": "L1",
+   "quiet_nets": [
+    "FB",
+    "EN_BUCK"
+   ],
+   "fb": {
+    "pin": "U1.4",
+    "top": "R1.1",
+    "sense": "C6.1"
+   },
+   "boot": {
+    "pads": [
+     "C4.1",
+     "C4.2"
+    ],
+    "pins": [
+     "U1.6",
+     "L1.1"
+    ]
+   },
+   "cell_nets": [
+    "+12V",
+    "SW",
+    "BST",
+    "GND",
+    "+5V"
+   ]
+  }
+ ],
+ "diff_pairs": [],
+ "stackup_for_impedance": null,
+ "sensitive_nets": [
+  {
+   "net": "FB",
+   "keep_from": [
+    "SW"
+   ],
+   "gap_mm": 0.8
+  },
+  {
+   "net": "EN_BUCK",
+   "keep_from": [
+    "SW"
+   ],
+   "gap_mm": 0.8
+  }
+ ],
+ "noise_sources": [
+  {
+   "what": "nút SW: U1.2, L1.1, C4.2 và hai cặp via SW",
+   "why": "nút chuyển mạch của buck"
+  }
+ ],
+ "fixed_parts": [
+  {
+   "ref": "J1",
+   "edge": "W",
+   "why": "12 V vào"
+  },
+  {
+   "ref": "J2",
+   "edge": "E",
+   "why": "5 V ra"
+  }
+ ],
+ "keepouts": [],
+ "decisions": {
+  "_note": "câu còn chờ chủ repo (mục 7 sổ luật); giá trị dưới đây là mặc định tạm = cách tool đang làm",
+  "H17_w_upper_limit_mm": null,
+  "H17_gnd_via_keeps_w": true,
+  "H22_via_pad_edge_mm": 0.3,
+  "H24_gnd_pad_connection": "solid",
+  "H31_power_cell": true,
+  "H36_kelvin_vss_vm": true,
+  "H37_humidity_sensor_no_copper_both_layers": true
+ },
+ "sources": [
+  "TI SLVSCB0E (TPS56x200, Layout Guidelines)",
+  "TI SLVUAA3A (EVM TPS563200: bố trí khi VIN và GND hai bên SW)"
+ ]
+}
